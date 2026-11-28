@@ -1777,10 +1777,10 @@ PAGINAS.efetivacao = () => {
   const foto = $('#efFoto');
   const textoPost = (a) => {
     const nb = bugsDe(d).length, ne = execDe(d);
-    const abre = nv === 'pleno' ? `${a ? 'fui promovida' : 'fui promovido'} a QA pleno no FlowDesk 🎉` : `${a ? 'fui efetivada' : 'fui efetivado'} como QA júnior no FlowDesk 🎉`;
-    return `${abre}\n\nforam ${nb} bugs reportados, ${ne} cenários executados${db != null ? ` e um desafio final em que achei ${db} de 3 bugs escondidos` : ' e um desafio final sem ninguém me guiando'}\n\n`
-      + `o FlowDesk é o sistema de prática do curso Vida de QA, do Vinícius Torales. lá a gente trabalha como QA de verdade: lê o card, conversa com o time, testa e reporta bug com evidência\n\n`
-      + `próximo passo: ${C.prox}\n\n` + (CURSO_URL ? `${CURSO_URL}\n\n` : '') + '#QA #testedesoftware #carreiraemtecnologia';
+    const abre = nv === 'pleno' ? `${a ? 'Fui promovida' : 'Fui promovido'} a QA pleno no FlowDesk 🎉` : `${a ? 'Fui efetivada' : 'Fui efetivado'} como QA júnior no FlowDesk 🎉`;
+    return `${abre}\n\nForam ${nb} bugs reportados, ${ne} cenários executados${db != null ? ` e um desafio final em que achei ${db} de 3 bugs escondidos` : ' e um desafio final sem ninguém me guiando'}\n\n`
+      + `O FlowDesk é o sistema de prática do curso Vida de QA, do Vinícius Torales. Lá a gente trabalha como QA de verdade: lê o card, conversa com o time, testa e reporta bug com evidência\n\n`
+      + `Próximo passo: ${C.prox}\n\n` + (CURSO_URL ? `${CURSO_URL}\n\n` : '') + '#QA #testedesoftware #carreiraemtecnologia';
   };
   const linka = () => { $('#efLinkedin').href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent($('#efTxt').value); };
   const pinta = () => {
