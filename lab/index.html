@@ -330,6 +330,7 @@ const cache={};function carrega(src){if(!cache[src]){cache[src]=new Image();cach
 function base(){const limpo=st.clima==='sol';return `img/${st.cidade}-${st.periodo==='dia'?(limpo?'dia':'nublado'):(limpo?'noite':'noite-nublada')}.jpg`}
 let luzes=[];
 function noiteEm(tz,d){const h=+new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hour12:false}).format(d);return h<6||h>=18}
+let cenaCidade=null;
 function abreSala(id,dia=2){const f=FIL.find(x=>x.id===id);st.cidade=id;st.dia=dia;
   if(dia===2){st.clima=f.clima;st.periodo=ehNoite(f.tz)?'noite':'dia'}
   else{st.clima=f.hist[dia].clima;st.periodo='dia'}
@@ -348,7 +349,9 @@ function atualiza(){
   document.getElementById('verHoje').hidden=hoje;
   const se=document.getElementById('selo');se.hidden=hoje;se.className='selo'+((st.dia??2)>2?' prev':'');se.textContent=(st.dia??2)>2?'PREVISÃO':'JÁ ACONTECEU';
   const src=base(),im=carrega(src);
-  const troca=()=>{const prox=1-ativa;imgs[prox].src=src;imgs[prox].style.opacity=1;imgs[ativa].style.opacity=0;ativa=prox;achaLuzes(im)};
+  const nova=cenaCidade!==st.cidade;
+  const troca=()=>{const prox=1-ativa;if(nova)imgs.forEach(i=>i.style.transition='none');imgs[prox].src=src;imgs[prox].style.opacity=1;imgs[ativa].style.opacity=0;ativa=prox;cenaCidade=st.cidade;achaLuzes(im);if(nova)requestAnimationFrame(()=>requestAnimationFrame(()=>imgs.forEach(i=>i.style.transition='')))};
+  if(nova&&!im.complete)imgs.forEach(i=>{i.style.transition='none';i.style.opacity=0});
   if(imgs[ativa].getAttribute('src')===src)achaLuzes(im);else if(im.complete)troca();else im.onload=troca;
   reinicia();
 }
