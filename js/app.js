@@ -2459,7 +2459,7 @@ function d2Nota(d) {
   if (marcas[1] === 'inventado') pPlano += 10; if (marcas[3] === 'lugar') pPlano += 10;
   if (/(4|quarta|quatro|mais de (3|tr[eê]s)|m[áa]ximo|limite de (3|tr[eê]s)).{0,40}foto|foto.{0,40}(4|quarta|quatro|m[áa]ximo|limite)/i.test(falta)) pPlano += 10;
   pPlano = Math.max(0, pPlano - 5 * Object.entries(marcas).filter(([i, v]) => v && v !== 'ok' && D2_PLANO_CERTO[i] !== v).length);
-  const bugs = d.cards.filter((b) => b.tipo === 'bug' && b.relacionado === 'FD-130');
+  const bugs = d.cards.filter((b) => b.tipo === 'bug' && b.relacionado === 'FD-130' && b.evidencia);  // bug sem evidência não conta
   const achados = D2_BUGS.filter(([, a, b]) => bugs.some((bg) => { const t = textoBug(bg); return a.test(t) && b.test(t); }));
   const certosOnde = D2_ONDE.filter(([, ok], i) => ok.includes(onde[i])).length;
   const pBug = Math.round(40 * achados.length / 3), pOnde = 5 * certosOnde, total = pPlano + pBug + pOnde;
@@ -2486,6 +2486,7 @@ function desafio2Html(d) {
             <div class="campo"><label for="d2bp${k}">Passos pra reproduzir</label><textarea class="in" id="d2bp${k}" data-test="d2-bug-passos-${k + 1}" rows="2" placeholder="1. Abrir…  2. …">${esc(b.passos || '')}</textarea></div>
             <div class="d2-b2"><div class="campo"><label for="d2be${k}">Resultado esperado</label><input class="in" id="d2be${k}" data-test="d2-bug-esperado-${k + 1}" value="${esc(b.esperado || '')}"></div>
             <div class="campo"><label for="d2bo${k}">Resultado obtido</label><input class="in" id="d2bo${k}" data-test="d2-bug-obtido-${k + 1}" value="${esc(b.obtido || '')}"></div></div>
+            <div class="campo"><label for="d2bv${k}">Evidência <small>(print ou vídeo do bug)</small></label><label class="arquivo" for="d2bv${k}"><input type="file" id="d2bv${k}" data-test="d2-bug-evidencia-${k + 1}" accept="image/*,video/*"><span class="btn sec peq">Escolher arquivo</span><span class="nome" id="d2bvn${k}" data-test="d2-bug-evidencia-nome-${k + 1}">${b.evidencia ? esc(b.evidencia) : 'Nenhum arquivo escolhido'}</span></label></div>
             <div class="d2-ba"><span class="erro" id="d2berr${k}" role="alert"></span><button type="button" class="btn peq" data-d2b="${k}" data-test="d2-salvar-bug-${k + 1}">${id ? 'Atualizar bug' : 'Salvar bug'}</button></div></div>`; }).join('')}
         <div class="dn" data-test="d2-bugs"><span>Bugs ligados ao FD-130</span><b>${nb}</b></div></div>
       <div class="d2-p"><h4>3 · Onde cada teste mora</h4>
@@ -2508,14 +2509,17 @@ function ligaDesafio2(d, refaz) {
   const salvaFalta = () => { const v = $('#d2Falta').value.trim(), st = $('#d2FaltaSt'); guarda((x) => { x.falta = v; }); st.textContent = v ? '✓ Salvo. Dá pra mudar até entregar o desafio.' : 'Escreve o caso que falta antes de salvar.'; st.classList.toggle('ok', !!v); };
   if ($('#d2Falta')) { $('#d2Falta').oninput = () => { $('#d2FaltaSt').textContent = 'Clica em Salvar (ou aperta Enter).'; $('#d2FaltaSt').classList.remove('ok'); };
     $('#d2Falta').onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvaFalta(); } }; $('#d2FaltaOk').onclick = salvaFalta; }
+  [0, 1, 2].forEach((k) => { const f = $(`#d2bv${k}`); if (f) f.onchange = () => { $(`#d2bvn${k}`).textContent = f.files[0] ? f.files[0].name : 'Nenhum arquivo escolhido'; }; });
   $$('[data-d2b]').forEach((bt) => { bt.onclick = () => {
     const k = +bt.dataset.d2b, v = (q) => $(`#${q}${k}`).value.trim(), err = $(`#d2berr${k}`);
+    const arq = $(`#d2bv${k}`).files[0], jaTem = (() => { const dd0 = dados(), id0 = ((dd0.d2 || {}).slots || [])[k], c0 = id0 && dd0.cards.find((x) => x.id === id0); return c0 && c0.evidencia; })();
     const falta = [['d2bt', 'o título'], ['d2bp', 'os passos'], ['d2be', 'o resultado esperado'], ['d2bo', 'o resultado obtido']].filter(([q]) => !v(q)).map(([, n]) => n);
+    if (!arq && !jaTem) falta.push('a evidência (o print ou o vídeo: sem ela, o dev não vê o que você viu)');
     if (falta.length) { err.textContent = 'Falta preencher ' + falta.join(', ') + '.'; return; }
     err.textContent = '';
     const dd = dados(); dd.d2 = dd.d2 || {}; dd.d2.slots = dd.d2.slots || []; let id = dd.d2.slots[k], c = id && dd.cards.find((x) => x.id === id);
     if (!c) { id = 'BUG-' + String(dd.proximoBug++).padStart(2, '0'); c = { id, coluna: 'afazer', resp: 'gabriela', tipo: 'bug', prioridade: 'Alta', relacionado: 'FD-130', cenario: '', evidencia: '', criterios: [], ok: [], comentarios: [], criadoEm: agora() }; dd.cards.push(c); dd.d2.slots[k] = id; (dd.chat.bugs = dd.chat.bugs || []).push({ de: 'voce', tx: `Abri o ${id}: ${v('d2bt')}`, quando: agora() }); }
-    Object.assign(c, { titulo: v('d2bt'), passos: v('d2bp'), esperado: v('d2be'), obtido: v('d2bo') });
+    Object.assign(c, { titulo: v('d2bt'), passos: v('d2bp'), esperado: v('d2be'), obtido: v('d2bo') }); if (arq) c.evidencia = arq.name;
     salvar(); refaz();
   }; });
   if ($('#d2Fim')) $('#d2Fim').onclick = () => {
