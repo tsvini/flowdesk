@@ -2450,9 +2450,9 @@ const D2_PLANO = [['Enviar uma foto JPG pequena', 'smoke'], ['Foto de até 10 MB
 const D2_PLANO_CERTO = { 1: 'inventado', 3: 'lugar' };  // o 10 MB não está no card; os 20 MB no smoke travam todo pedido de revisão
 const D2_ONDE = [['Enviar uma foto pequena', ['smoke']], ['A quarta foto é recusada', ['regressivo']], ['A tela do chamado com 3 fotos abre em menos de 2 segundos', ['regressivo']],
   ['O robô de acessibilidade no novo chamado, na tela do celular', ['regressivo']], ['Tirar foto de verdade num celular de verdade', ['manual']], ['Enviar uma foto de 20 MB e ver a recusa', ['regressivo', 'manual']]];
-const D2_BUGS = [['api', /api|servidor|request|post\b|backend|porta de tr/i, /mb|tamanho|grande|limite|qualquer/i, 'O servidor aceita foto de qualquer tamanho'],
-  ['nome', /leitor|sem nome|nome acess|aria|r[óo]tulo|label|acessibil|axe/i, /c[aâ]mera|foto|bot[ãa]o|celular/i, 'No celular, o botão de foto não tem nome'],
-  ['tempo', /lent|demor|segundos|tempo|trav|performance|desempenho|lighthouse/i, /foto|chamado|imagem|miniatura/i, 'Com fotos grandes, a tela do chamado demora mais de 5 segundos']];
+const D2_BUGS = [['api', /api|servidor|request|post\b|backend|porta de tr|curl|postman|rota/i, /mb|mega|tamanho|grande|limite|qualquer|pesad/i, 'O servidor aceita foto de qualquer tamanho'],
+  ['nome', /leitor|sem nome|nome acess|aria|r[óo]tulo|label|acessibil|axe|[áa]udio|sem descri[çc][ãa]o|s[óo] (um )?[íi]cone|n[ãa]o (fala|diz|anuncia|l[êe])|screen ?reader/i, /c[aâ]mera|foto|bot[ãa]o|celular/i, 'No celular, o botão de foto não tem nome'],
+  ['tempo', /lent|demor|segundos|tempo|trav|performance|desempenho|lighthouse|carreg|pesad|congel/i, /foto|chamado|imagem|miniatura/i, 'Com fotos grandes, a tela do chamado demora mais de 5 segundos']];
 function d2Nota(d) {
   const x = d.d2 || {}, marcas = x.plano || {}, falta = x.falta || '', onde = x.onde || {};
   let pPlano = 0;
