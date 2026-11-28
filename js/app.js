@@ -1027,14 +1027,13 @@ PAGINAS['novo-chamado'] = () => {
     <form class="fcard" id="f" novalidate>
       <div class="campo"><label for="titulo">Título <i aria-hidden="true">*</i><span class="contador" data-test="contador-titulo" id="cont" aria-hidden="true">0/100</span></label><input class="in" id="titulo" maxlength="100" aria-required="true" data-test="titulo" placeholder="Resuma o problema em uma frase"></div>
       <div class="campo"><label for="descricao">Descrição <i aria-hidden="true">*</i></label><textarea class="in" id="descricao" aria-required="true" data-test="descricao" placeholder="Descreva o problema…"></textarea></div>
-      ${M8 ? `<div class="campo"><label for="cliente">Cliente</label><div class="nc-env"><select class="in" id="cliente" data-test="cliente">${CLIENTES.map((c) => `<option>${c.nome}</option>`).join('')}</select>
-          <button class="btn nc-aviao" data-test="criar-chamado"${REGR.has('rotulo') || REGR.has('acessibilidade') ? '' : ' aria-label="Enviar chamado" title="Enviar chamado"'}>${SVG('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>')}</button></div></div>
+      ${M8 ? `<div class="campo"><label for="cliente">Cliente</label><select class="in" id="cliente" data-test="cliente">${CLIENTES.map((c) => `<option>${c.nome}</option>`).join('')}</select></div>
         <div class="campo"><div class="rot-an">Anexo <small>(opcional · PDF, PNG ou JPG até 5 MB)</small></div>
         ${REGR.has('acessibilidade') ? `<div class="arquivo"><input type="file" id="anexo" data-test="anexo" class="arq-vis" accept=".pdf,.png,.jpg,.jpeg"><span class="nome" id="nomeArq" data-test="nome-anexo"></span><button type="button" class="icone" id="tiraArq" data-test="remover-anexo" hidden>Remover</button></div>`
           : `<label class="arquivo" for="anexo"><input type="file" id="anexo" data-test="anexo" accept=".pdf,.png,.jpg,.jpeg"><span class="btn sec peq">Escolher arquivo</span><span class="nome" id="nomeArq" data-test="nome-anexo">Nenhum arquivo escolhido</span><button type="button" class="icone" id="tiraArq" data-test="remover-anexo" hidden>Remover</button></label>`}</div>
         ${fotosLiberadas() ? `<div class="campo" data-test="campo-fotos"><div class="rot-an">Fotos <small>(opcional · JPG ou PNG, até 5 MB cada, no máximo 3)</small></div>
           <div class="fotos-l"><button type="button" class="btn sec peq foto-add" id="fotoAdd" data-test="adicionar-foto">${SVG('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}<span class="foto-tx">Adicionar foto</span></button><input type="file" id="fotos" data-test="fotos" accept="image/png,image/jpeg" multiple hidden><div class="fotos-mini" id="fotosL" data-test="lista-fotos"></div></div></div>` : ''}
-        <div class="fbtns"><a class="btn sec" href="chamados.html" data-test="cancelar">Cancelar</a></div>`
+        <div class="fbtns"><a class="btn sec" href="chamados.html" data-test="cancelar">Cancelar</a><button class="btn nc-aviao" data-test="criar-chamado"${REGR.has('rotulo') || REGR.has('acessibilidade') ? '' : ' aria-label="Enviar chamado" title="Enviar chamado"'}>${SVG('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>')}</button></div>`
       : `<div class="campo"><label for="cliente">Cliente</label><select class="in" id="cliente" data-test="cliente">${CLIENTES.map((c) => `<option>${c.nome}</option>`).join('')}</select></div>
       <div class="campo"><label>Anexo <small>(opcional · PDF, PNG ou JPG até 5 MB)</small></label>
         <label class="arquivo" for="anexo"><input type="file" id="anexo" data-test="anexo" accept=".pdf,.png,.jpg,.jpeg"><span class="btn sec peq">Escolher arquivo</span><span class="nome" id="nomeArq" data-test="nome-anexo">Nenhum arquivo escolhido</span><button type="button" class="icone" id="tiraArq" data-test="remover-anexo" hidden>Remover</button></label></div>
@@ -2442,7 +2441,7 @@ const d2Aberto = (d = dados()) => !!d && (d.conquistas || []).includes('ep65') &
 const fotosLiberadas = (d = dados()) => !!d && (d.cards.some((c) => c.id === 'FD-130') || (d.conquistas || []).includes('d2'));
 function garanteD2(d) {
   if (!d2Aberto(d) || d.cards.some((c) => c.id === 'FD-130')) return;
-  d.cards.push({ id: 'FD-130', titulo: 'Foto pelo celular no chamado', coluna: 'qa', resp: 'gabriela', tipo: 'story', prioridade: 'Alta', descricao: 'O cliente quer mandar a foto do problema (o forno, a impressora, a tela de erro) junto com o chamado, direto do celular. A tela e o servidor do curso (POST /api/chamados/:id/fotos) conferem as regras.', criterios: [...IA_REGRAS], ok: [], comentarios: [] });
+  d.cards.push({ id: 'FD-130', titulo: 'Foto pelo celular no chamado', coluna: 'qa', resp: 'gabriela', tipo: 'story', prioridade: 'Alta', descricao: 'O cliente quer mandar a foto do problema (o forno, a impressora, a tela de erro) junto com o chamado, direto do celular. A tela e o servidor conferem as regras.', criterios: [...IA_REGRAS], ok: [], comentarios: [] });
   (d.chat['time-produto'] = d.chat['time-produto'] || []).push({ de: 'lucas', tx: 'O FD-130 sobe sexta e é o seu desafio de pleno. Deixei no card um plano que a IA escreveu. Parece pronto. Não está. 😉', quando: agora() });
   LS.set(chaveDados(), d);
 }
@@ -2480,11 +2479,18 @@ function desafio2Html(d) {
       <div class="d2-p"><h4>1 · O plano que a IA escreveu</h4><p class="dica">Pra cada linha: está certa, foi inventada (não está no card), ou está no lugar errado?</p>
         ${D2_PLANO.map(([t, o], i) => `<div class="d2-l"><span><b>${i + 1}.</b> ${t} <i>· ${o}</i></span><select class="in" data-d2p="${i}" data-test="d2-plano-${i + 1}">${op('ok', 'Certo', marcas[i] || 'ok')}${op('inventado', 'Inventado', marcas[i])}${op('lugar', 'No lugar errado', marcas[i])}</select></div>`).join('')}
         <div class="campo" style="margin-top:10px"><label for="d2Falta">O que falta no plano</label><input class="in" id="d2Falta" data-test="d2-falta" value="${esc(x.falta || '')}" placeholder="O caso que nenhuma linha testa"></div></div>
-      <div class="d2-p"><h4>2 · Explora o card</h4><p class="dica">Testa no <a href="novo-chamado.html">novo chamado</a> (no computador e na tela do celular), na tela do chamado e no servidor do curso. Cada bug vira um card de bug no <a href="quadro.html">quadro</a>, ligado ao FD-130.</p>
+      <div class="d2-p"><h4>2 · Explora o card e reporta os bugs</h4><p class="dica">Testa no <a href="novo-chamado.html">novo chamado</a> (no computador e na tela do celular), na tela do chamado e no servidor do curso (POST /api/chamados/:id/fotos). Achou um bug? Preenche um espaço abaixo e clica em <b>Salvar bug</b>: ele vira um card de bug no <a href="quadro.html">quadro</a>, ligado ao FD-130.</p>
+        ${[0, 1, 2].map((k) => { const id = (x.slots || [])[k], b = id && d.cards.find((c) => c.id === id) || {};
+          return `<div class="d2-bug${id ? ' salvo' : ''}" data-test="d2-bug-${k + 1}"><div class="d2-bh"><b>Bug ${k + 1}</b><span class="d2-bs" data-test="d2-bug-status-${k + 1}">${id ? `✓ salvo no quadro como <a href="card.html?id=${id}">${id}</a>` : 'ainda vazio'}</span></div>
+            <div class="campo"><label for="d2bt${k}">Título</label><input class="in" id="d2bt${k}" data-test="d2-bug-titulo-${k + 1}" value="${esc(b.titulo || '')}" placeholder="O que está errado, numa frase"></div>
+            <div class="campo"><label for="d2bp${k}">Passos pra reproduzir</label><textarea class="in" id="d2bp${k}" data-test="d2-bug-passos-${k + 1}" rows="2" placeholder="1. Abrir…  2. …">${esc(b.passos || '')}</textarea></div>
+            <div class="d2-b2"><div class="campo"><label for="d2be${k}">Resultado esperado</label><input class="in" id="d2be${k}" data-test="d2-bug-esperado-${k + 1}" value="${esc(b.esperado || '')}"></div>
+            <div class="campo"><label for="d2bo${k}">Resultado obtido</label><input class="in" id="d2bo${k}" data-test="d2-bug-obtido-${k + 1}" value="${esc(b.obtido || '')}"></div></div>
+            <div class="d2-ba"><span class="erro" id="d2berr${k}" role="alert"></span><button type="button" class="btn peq" data-d2b="${k}" data-test="d2-salvar-bug-${k + 1}">${id ? 'Atualizar bug' : 'Salvar bug'}</button></div></div>`; }).join('')}
         <div class="dn" data-test="d2-bugs"><span>Bugs ligados ao FD-130</span><b>${nb}</b></div></div>
       <div class="d2-p"><h4>3 · Onde cada teste mora</h4>
         ${D2_ONDE.map(([t], i) => `<div class="d2-l"><span>${t}</span><select class="in" data-d2o="${i}" data-test="d2-onde-${i + 1}"><option value="">Escolhe…</option>${op('smoke', 'Smoke', onde[i])}${op('regressivo', 'Regressivo da noite', onde[i])}${op('manual', 'Manual antes de subir', onde[i])}</select></div>`).join('')}</div>
-      <div class="dbt"><button class="btn" id="d2Fim" data-test="entregar-desafio2">Entregar desafio</button></div></div>`;
+      <div class="dbt"><span class="d2-salvo" id="d2Salvo" data-test="d2-salvo" aria-live="polite">Suas respostas são salvas sozinhas, a cada mudança.</span><button class="btn" id="d2Fim" data-test="entregar-desafio2">Entregar desafio</button></div></div>`;
   }
   const r = x.resultado || d2Nota(d), L = (n, t, v) => `<div class="dl"><span>${t}</span><b>${n}</b><i>${v}</i></div>`;
   return `<div class="desafio ${r.passou ? 'passou' : 'nao'}" data-test="desafio2-resultado"><div class="dk">DESAFIO 2 · RESULTADO</div><h3>${r.passou ? 'Promovido!' : 'Ainda não foi dessa vez'}</h3>
@@ -2493,12 +2499,24 @@ function desafio2Html(d) {
     ${r.passou ? '<a class="btn" href="efetivacao.html?nivel=pleno" data-test="ir-cartao-pleno">Pegar meu cartão de promoção</a>' : `<p>Pra passar: 70 pontos e pelo menos 2 bugs. Revisa o plano, testa de novo e reporta o que achar.</p><button class="btn" id="d2De" data-test="tentar-de-novo2">Tentar de novo</button>`}</div>`;
 }
 function ligaDesafio2(d, refaz) {
-  const guarda = (fn) => { const dd = dados(); dd.d2 = dd.d2 || {}; fn(dd.d2); salvar(); };
+  const avisa = () => { const el = $('#d2Salvo'); if (!el) return; el.textContent = '✓ Salvo'; el.classList.add('ok'); clearTimeout(avisa.t); avisa.t = setTimeout(() => { el.textContent = 'Suas respostas são salvas sozinhas, a cada mudança.'; el.classList.remove('ok'); }, 2200); };
+  const guarda = (fn) => { const dd = dados(); dd.d2 = dd.d2 || {}; fn(dd.d2); salvar(); avisa(); };
   if ($('#d2Go')) $('#d2Go').onclick = () => { guarda((x) => { x.inicio = agora(); x.tentativa = (x.tentativa || 0) + 1; }); location.reload(); };
   if ($('#d2De')) $('#d2De').onclick = () => { guarda((x) => { x.entregue = null; x.resultado = null; x.tentativa = (x.tentativa || 0) + 1; }); location.reload(); };
   $$('[data-d2p]').forEach((el) => { el.onchange = () => guarda((x) => { x.plano = { ...(x.plano || {}), [el.dataset.d2p]: el.value }; }); });
   $$('[data-d2o]').forEach((el) => { el.onchange = () => guarda((x) => { x.onde = { ...(x.onde || {}), [el.dataset.d2o]: el.value }; }); });
   if ($('#d2Falta')) $('#d2Falta').oninput = () => guarda((x) => { x.falta = $('#d2Falta').value; });
+  if ($('#d2Falta')) $('#d2Falta').onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); guarda((x) => { x.falta = $('#d2Falta').value; }); $('#d2Falta').blur(); } };
+  $$('[data-d2b]').forEach((bt) => { bt.onclick = () => {
+    const k = +bt.dataset.d2b, v = (q) => $(`#${q}${k}`).value.trim(), err = $(`#d2berr${k}`);
+    const falta = [['d2bt', 'o título'], ['d2bp', 'os passos'], ['d2be', 'o resultado esperado'], ['d2bo', 'o resultado obtido']].filter(([q]) => !v(q)).map(([, n]) => n);
+    if (falta.length) { err.textContent = 'Falta preencher ' + falta.join(', ') + '.'; return; }
+    err.textContent = '';
+    const dd = dados(); dd.d2 = dd.d2 || {}; dd.d2.slots = dd.d2.slots || []; let id = dd.d2.slots[k], c = id && dd.cards.find((x) => x.id === id);
+    if (!c) { id = 'BUG-' + String(dd.proximoBug++).padStart(2, '0'); c = { id, coluna: 'afazer', resp: 'gabriela', tipo: 'bug', prioridade: 'Alta', relacionado: 'FD-130', cenario: '', evidencia: '', criterios: [], ok: [], comentarios: [], criadoEm: agora() }; dd.cards.push(c); dd.d2.slots[k] = id; (dd.chat.bugs = dd.chat.bugs || []).push({ de: 'voce', tx: `Abri o ${id}: ${v('d2bt')}`, quando: agora() }); }
+    Object.assign(c, { titulo: v('d2bt'), passos: v('d2bp'), esperado: v('d2be'), obtido: v('d2bo') });
+    salvar(); refaz();
+  }; });
   if ($('#d2Fim')) $('#d2Fim').onclick = () => {
     const bt = $('#d2Fim'); if (!bt.dataset.ok) { bt.dataset.ok = 1; bt.textContent = 'Confirmar entrega'; bt.setAttribute('data-test', 'confirmar-entrega2'); return; }
     const dd = dados(); dd.d2 = dd.d2 || {}; dd.d2.entregue = agora(); const r = d2Nota(dd); dd.d2.resultado = r;

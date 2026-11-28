@@ -1303,3 +1303,8 @@ textarea.in.curto{min-height:84px;resize:vertical;line-height:1.45}
 .chat-tranc{flex:none;display:flex;align-items:center;gap:14px;margin:0 26px 20px;padding:14px 18px;border:1px dashed var(--line2);border-radius:14px;background:#12131c;color:#b9bccd}.chat-tranc>svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--acc2);stroke-width:2}.chat-tranc b{display:block;color:#fff;font-size:15px;margin-bottom:2px}.chat-tranc span{font-size:13px}.chat-tranc .btn{margin-left:auto;flex:none}
 /* telas baixas (notebook 1440x810): o desfile do time não cabe e ficaria cortado */
 @media (max-height:900px){.desfile{display:none}}
+.d2-bug{border:1px dashed #3b2a6e;border-radius:12px;padding:12px 14px;margin:10px 0;background:rgba(14,12,28,.6)}.d2-bug.salvo{border-style:solid;border-color:#2f7a4f}
+.d2-bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.d2-bs{font-size:13px;color:var(--mut)}.d2-bug.salvo .d2-bs{color:#4ade80}
+.d2-b2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.d2-b2{grid-template-columns:1fr}}
+.d2-ba{display:flex;justify-content:flex-end;align-items:center;gap:12px}.d2-ba .erro{color:#f87171;font-size:13px}
+.d2-salvo{font-size:13px;color:var(--mut);margin-right:auto}.d2-salvo.ok{color:#4ade80;font-weight:600}
