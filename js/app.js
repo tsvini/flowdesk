@@ -1044,6 +1044,7 @@ PAGINAS['novo-chamado'] = () => {
   if (M8 && REGR.has('acessibilidade')) $('.nc-lado').classList.add('nc-baixo');
   let arquivo = null, fotos = [];
   if ($('#fotoAdd')) {
+    const celular = () => { if (innerWidth <= 700) provaD2('celular'); }; celular(); addEventListener('resize', celular);
     const pinta = () => { $('#fotosL').innerHTML = fotos.map((f, i) => `<div class="foto-i" data-test="foto"><img src="${f.mini}" alt=""><span>${esc(f.nome)} <i>(${tamanho(f.tamanho)})</i></span><button type="button" class="icone" data-tira="${i}" aria-label="Remover a foto ${esc(f.nome)}">Remover</button></div>`).join('');
       $$('[data-tira]').forEach((b) => { b.onclick = () => { fotos.splice(+b.dataset.tira, 1); pinta(); }; }); };
     const mini = (file) => createImageBitmap(file).then((bm) => { const k = 96 / Math.max(bm.width, bm.height), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k)); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.6); }).catch(() => '');
@@ -2460,7 +2461,9 @@ function d2Nota(d) {
   if (/(4|quarta|quatro|mais de (3|tr[eê]s)|m[áa]ximo|limite de (3|tr[eê]s)).{0,40}foto|foto.{0,40}(4|quarta|quatro|m[áa]ximo|limite)/i.test(falta)) pPlano += 10;
   pPlano = Math.max(0, pPlano - 5 * Object.entries(marcas).filter(([i, v]) => v && v !== 'ok' && D2_PLANO_CERTO[i] !== v).length);
   const bugs = d.cards.filter((b) => b.tipo === 'bug' && b.relacionado === 'FD-130' && b.evidencia);  // bug sem evidência não conta
-  const achados = D2_BUGS.filter(([, a, b]) => bugs.some((bg) => { const t = textoBug(bg); return a.test(t) && b.test(t); }));
+  const pv = x.provas || {}, mbDe = (t) => Math.max(0, ...[...t.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:mb|mega)/gi)].map((m) => parseFloat(m[1].replace(',', '.'))), ...[...t.matchAll(/\b(\d{7,})\b/g)].map((m) => +m[1] / 1048576));
+  const reproduziu = { api: (t) => /\b201\b|created|aceit/i.test(t) && mbDe(t) > 5, nome: () => !!pv.celular, tempo: () => !!pv.lenta };
+  const achados = D2_BUGS.filter(([id, a, b]) => bugs.some((bg) => { const t = textoBug(bg); return a.test(t) && b.test(t) && reproduziu[id](t); }));
   const certosOnde = D2_ONDE.filter(([, ok], i) => ok.includes(onde[i])).length;
   const pBug = Math.round(40 * achados.length / 3), pOnde = 5 * certosOnde, total = pPlano + pBug + pOnde;
   return { pPlano, achados: achados.map((a) => a[0]), pBug, certosOnde, pOnde, total, passou: total >= 70 && achados.length >= 2 };
@@ -2514,6 +2517,12 @@ function ligaDesafio2(d, refaz) {
     const k = +bt.dataset.d2b, v = (q) => $(`#${q}${k}`).value.trim(), err = $(`#d2berr${k}`);
     const arq = $(`#d2bv${k}`).files[0], jaTem = (() => { const dd0 = dados(), id0 = ((dd0.d2 || {}).slots || [])[k], c0 = id0 && dd0.cards.find((x) => x.id === id0); return c0 && c0.evidencia; })();
     const falta = [['d2bt', 'o título'], ['d2bp', 'os passos'], ['d2be', 'o resultado esperado'], ['d2bo', 'o resultado obtido']].filter(([q]) => !v(q)).map(([, n]) => n);
+    const fraco = [];
+    if (v('d2bt') && v('d2bt').split(/\s+/).length < 4) fraco.push('o título precisa dizer o que está errado numa frase (pelo menos 4 palavras)');
+    if (v('d2bp') && v('d2bp').split(/\n|\d+\.\s/).filter((x) => x.trim().length > 3).length < 2) fraco.push('os passos precisam ter pelo menos 2 passos (1. … 2. …)');
+    if (v('d2be') && v('d2be').length < 10) fraco.push('o esperado precisa dizer o que deveria acontecer');
+    if (v('d2bo') && v('d2bo').length < 10) fraco.push('o obtido precisa dizer o que aconteceu de verdade');
+    if (fraco.length && !falta.length) { err.textContent = 'Quase: ' + fraco.join('; ') + '.'; return; }
     if (!arq && !jaTem) falta.push('a evidência (o print ou o vídeo: sem ela, o dev não vê o que você viu)');
     if (falta.length) { err.textContent = 'Falta preencher ' + falta.join(', ') + '.'; return; }
     err.textContent = '';
@@ -2532,9 +2541,11 @@ function ligaDesafio2(d, refaz) {
   };
 }
 // tela do chamado com fotos: desenha as fotos no tamanho original (bug do FD-130). Fotos grandes travam a tela antes de aparecer.
+// o que o aluno fez de verdade no site (o bug só conta na nota do D2 se ele reproduziu)
+const provaD2 = (k) => { const d = dados(); if (!d) return; d.d2 = d.d2 || {}; d.d2.provas = d.d2.provas || {}; if (!d.d2.provas[k]) { d.d2.provas[k] = agora(); salvar(); } };
 function fotosPesadas(x) {
   const mb = (x.fotos || []).reduce((s, f) => s + (f.tamanho || 0), 0) / 1048576;
-  if (mb > 6) { const fim = performance.now() + mb * 420; while (performance.now() < fim) { /* desenhando a foto inteira */ } }
+  if (mb > 6) { provaD2('lenta'); const fim = performance.now() + mb * 420; while (performance.now() < fim) { /* desenhando a foto inteira */ } }
 }
 
 // ---------- link da aula (aula.html?ep=16) ----------
