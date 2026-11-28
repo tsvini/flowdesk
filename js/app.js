@@ -2478,7 +2478,7 @@ function desafio2Html(d) {
     return `<div class="desafio rodando d2" data-test="desafio2"><div class="dk">DESAFIO 2 · EM ANDAMENTO</div>
       <div class="d2-p"><h4>1 · O plano que a IA escreveu</h4><p class="dica">Pra cada linha: está certa, foi inventada (não está no card), ou está no lugar errado?</p>
         ${D2_PLANO.map(([t, o], i) => `<div class="d2-l"><span><b>${i + 1}.</b> ${t} <i>· ${o}</i></span><select class="in" data-d2p="${i}" data-test="d2-plano-${i + 1}">${op('ok', 'Certo', marcas[i] || 'ok')}${op('inventado', 'Inventado', marcas[i])}${op('lugar', 'No lugar errado', marcas[i])}</select></div>`).join('')}
-        <div class="campo" style="margin-top:10px"><label for="d2Falta">O que falta no plano</label><input class="in" id="d2Falta" data-test="d2-falta" value="${esc(x.falta || '')}" placeholder="O caso que nenhuma linha testa"></div></div>
+        <div class="campo" style="margin-top:10px"><label for="d2Falta">O que falta no plano</label><div class="d2-falta"><input class="in" id="d2Falta" data-test="d2-falta" value="${esc(x.falta || '')}" placeholder="O caso que nenhuma linha testa"><button type="button" class="btn peq" id="d2FaltaOk" data-test="d2-salvar-falta">Salvar</button></div><span class="d2-fs" id="d2FaltaSt" data-test="d2-falta-status" aria-live="polite">${x.falta ? '✓ Salvo. Dá pra mudar até entregar o desafio.' : ''}</span></div></div>
       <div class="d2-p"><h4>2 · Explora o card e reporta os bugs</h4><p class="dica">Testa no <a href="novo-chamado.html">novo chamado</a> (no computador e na tela do celular), na tela do chamado e no servidor do curso (POST /api/chamados/:id/fotos). Achou um bug? Preenche um espaço abaixo e clica em <b>Salvar bug</b>: ele vira um card de bug no <a href="quadro.html">quadro</a>, ligado ao FD-130.</p>
         ${[0, 1, 2].map((k) => { const id = (x.slots || [])[k], b = id && d.cards.find((c) => c.id === id) || {};
           return `<div class="d2-bug${id ? ' salvo' : ''}" data-test="d2-bug-${k + 1}"><div class="d2-bh"><b>Bug ${k + 1}</b><span class="d2-bs" data-test="d2-bug-status-${k + 1}">${id ? `✓ salvo no quadro como <a href="card.html?id=${id}">${id}</a>` : 'ainda vazio'}</span></div>
@@ -2503,10 +2503,11 @@ function ligaDesafio2(d, refaz) {
   const guarda = (fn) => { const dd = dados(); dd.d2 = dd.d2 || {}; fn(dd.d2); salvar(); avisa(); };
   if ($('#d2Go')) $('#d2Go').onclick = () => { guarda((x) => { x.inicio = agora(); x.tentativa = (x.tentativa || 0) + 1; }); location.reload(); };
   if ($('#d2De')) $('#d2De').onclick = () => { guarda((x) => { x.entregue = null; x.resultado = null; x.tentativa = (x.tentativa || 0) + 1; }); location.reload(); };
-  $$('[data-d2p]').forEach((el) => { el.onchange = () => guarda((x) => { x.plano = { ...(x.plano || {}), [el.dataset.d2p]: el.value }; }); });
-  $$('[data-d2o]').forEach((el) => { el.onchange = () => guarda((x) => { x.onde = { ...(x.onde || {}), [el.dataset.d2o]: el.value }; }); });
-  if ($('#d2Falta')) $('#d2Falta').oninput = () => guarda((x) => { x.falta = $('#d2Falta').value; });
-  if ($('#d2Falta')) $('#d2Falta').onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); guarda((x) => { x.falta = $('#d2Falta').value; }); $('#d2Falta').blur(); } };
+  $$('[data-d2p]').forEach((el) => { el.onchange = () => { guarda((x) => { x.plano = { ...(x.plano || {}), [el.dataset.d2p]: el.value }; }); toast(`Linha ${+el.dataset.d2p + 1} salva`); }; });
+  $$('[data-d2o]').forEach((el) => { el.onchange = () => { guarda((x) => { x.onde = { ...(x.onde || {}), [el.dataset.d2o]: el.value }; }); toast('Salvo'); }; });
+  const salvaFalta = () => { const v = $('#d2Falta').value.trim(), st = $('#d2FaltaSt'); guarda((x) => { x.falta = v; }); st.textContent = v ? '✓ Salvo. Dá pra mudar até entregar o desafio.' : 'Escreve o caso que falta antes de salvar.'; st.classList.toggle('ok', !!v); };
+  if ($('#d2Falta')) { $('#d2Falta').oninput = () => { $('#d2FaltaSt').textContent = 'Clica em Salvar (ou aperta Enter).'; $('#d2FaltaSt').classList.remove('ok'); };
+    $('#d2Falta').onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salvaFalta(); } }; $('#d2FaltaOk').onclick = salvaFalta; }
   $$('[data-d2b]').forEach((bt) => { bt.onclick = () => {
     const k = +bt.dataset.d2b, v = (q) => $(`#${q}${k}`).value.trim(), err = $(`#d2berr${k}`);
     const falta = [['d2bt', 'o título'], ['d2bp', 'os passos'], ['d2be', 'o resultado esperado'], ['d2bo', 'o resultado obtido']].filter(([q]) => !v(q)).map(([, n]) => n);
