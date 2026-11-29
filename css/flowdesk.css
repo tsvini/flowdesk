@@ -1309,3 +1309,7 @@ textarea.in.curto{min-height:84px;resize:vertical;line-height:1.45}
 .d2-ba{display:flex;justify-content:flex-end;align-items:center;gap:12px}.d2-ba .erro{color:#f87171;font-size:13px}
 .d2-salvo{font-size:13px;color:var(--mut);margin-right:auto}.d2-salvo.ok{color:#4ade80;font-weight:600}
 .d2-falta{display:flex;gap:10px}.d2-falta .in{flex:1}.d2-fs{display:block;font-size:13px;color:var(--mut);margin-top:6px;min-height:18px}.d2-fs.ok{color:#4ade80;font-weight:600}
+/* quadro: o time anda colado no rodapé da página (sem faixa vazia embaixo) e entra/sai pelas bordas com esmaecido */
+body[data-page="quadro"] .conteudo{padding-bottom:0}
+body[data-page="quadro"] .main{padding-bottom:0}
+.desfile{margin-bottom:0;border-bottom:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
