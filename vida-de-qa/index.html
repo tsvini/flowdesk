@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vida de QA</title>
+<link rel="icon" href="img/icon.png">
+<meta name="description" content="Curso em formato de jogo 2D: você entra no time da FlowDesk, acha bugs de verdade e vai de estagiário a pleno com Cypress.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vida de QA: seu primeiro emprego de QA começa no episódio 1">
+<meta property="og:description" content="Curso em formato de jogo 2D. De estagiário a pleno, com Cypress de verdade.">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="artifact-thumbnail" href="img/og.jpg">
+
+<style>
+/* VOICE: o amigo QA sênior te chamando pro time, direto e animado
+   IDEA: a página é o seu crachá da FlowDesk, que muda de estagiário pra júnior e pleno
+   PICTURE: o time 2D acenando no escritório, com o seu crachá pendurado no cordão
+   COLOUR and TYPE: noite FlowDesk #0B0C12, roxo #7C3AED só em botão e detalhe, lilás #A78BFA, verde aprovado; Space Grotesk + Inter
+   LAYOUT: cena larga no topo, carreira com crachá fixo, quadro FlowDesk, caça aos bugs, cartões, Vida de QA 2, lançamento */
+@font-face{font-family:Inter;font-weight:400;src:url(fontes/inter-regular.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;src:url(fontes/inter-semibold.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:700 900;src:url(fontes/inter-bold.woff2) format('woff2')}
+@font-face{font-family:SG;font-weight:600;src:url(fontes/sg-600.woff2) format('woff2')}
+@font-face{font-family:SG;font-weight:700;src:url(fontes/sg-700.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#0B0C12;--p1:#12131C;--p2:#181A26;--line:#26283C;--tx:#F1F2F6;--mut:#9A9EB2;--acc:#7C3AED;--lil:#C4B5FD;--ok:#22C55E;--err:#f87171}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--tx);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--lil)}
+h1,h2,h3{font-family:SG,Inter,sans-serif;line-height:1.08;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(30px,4vw,46px);margin-bottom:14px}
+h3{font-size:21px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(64px,8vw,120px) 0}
+.lead{color:var(--mut);max-width:60ch;font-size:18px}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 26px;border-radius:12px;background:linear-gradient(135deg,#8B5CF6,#6D28D9 60%,#5B21B6);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);color:#fff;font-weight:700;font-size:17px;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.btn:not(.sec)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:not(.sec):hover::after{left:120%}
+.btn.sec{background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#6d4fd6,#26283C 60%,#1f4d3d) border-box!important;border:1.5px solid transparent!important;box-shadow:none}
+.btn.sec{color:var(--tx)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lil);outline-offset:3px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(11,12,18,.78);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;height:72px}
+.marca{display:flex;align-items:center;gap:12px;color:var(--tx);text-decoration:none}
+.marca .selo-logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(#171230,#171230) padding-box,linear-gradient(135deg,#A78BFA,#7C3AED 50%,#34D399) border-box;border:1.5px solid transparent;box-shadow:0 0 0 4px rgba(124,58,237,.08),0 8px 20px rgba(124,58,237,.25)}
+.marca .selo-logo img{height:22px}
+.marca b{display:block;font:700 21px/1.1 SG,sans-serif;letter-spacing:-.2px;background:linear-gradient(90deg,#DDD6FE,#A78BFA 25%,#6EE7B7 50%,#A78BFA 75%,#DDD6FE);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 7s linear infinite}
+@keyframes brilho{to{background-position:-200% 0}}
+.marca small{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-top:4px}
+.marca,nav .btn{white-space:nowrap}.so-cel{display:none}
+nav .links{display:flex;gap:2px;margin-left:auto;padding:4px;border-radius:99px;background:linear-gradient(var(--p1),var(--p1)) padding-box,linear-gradient(90deg,#3b2a6e,#26283C 50%,#1f4d3d) border-box;border:1px solid transparent}
+nav .links a{position:relative;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid transparent;transition:color .2s,background .2s,border-color .2s}
+nav .links a:hover{color:var(--tx);background:#171826}
+nav .links a.on{color:#fff;background:linear-gradient(135deg,#8B5CF6,#6D28D9);box-shadow:0 4px 16px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+nav .btn{height:44px;padding:0 20px;font-size:15px;border-radius:99px;box-shadow:0 8px 24px rgba(124,58,237,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+/* hero */
+.hero{position:relative;padding:clamp(40px,6vw,80px) 0 0;background:radial-gradient(900px 520px at 75% 30%,#24164a 0%,transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:40px}
+.hero h1{font-size:clamp(40px,5.2vw,64px);margin-bottom:22px;max-width:14ch}
+.hero .lead{max-width:56ch}
+.hero .lead{margin-bottom:30px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:28px}
+.fatos{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--mut);font-size:15px}
+.fatos b{color:var(--tx)}
+.palco{position:relative;max-width:1200px;margin:10px auto 0;padding:0 max(5vw,18px);display:flex;justify-content:center;overflow:hidden}
+.palco .time{position:relative;width:min(1040px,100%);height:auto;display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+.chao{position:absolute;left:0;right:0;bottom:0;height:90px;background:radial-gradient(50% 100% at 50% 100%,rgba(124,58,237,.38),transparent)}
+.hero{border-bottom:1px solid var(--line)}
+/* crachá */
+.cracha{width:210px;background:linear-gradient(160deg,#3a2477,#1d1440 70%);border:1px solid #4b3596;border-radius:16px;padding:16px 16px 14px;box-shadow:0 24px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);text-align:center;position:relative}
+.cracha::before{content:"";position:absolute;top:-10px;left:50%;width:46px;height:16px;margin-left:-23px;background:#2a2b3a;border-radius:6px;border:1px solid #3d3f55}
+.cracha .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#d6ccff;font-weight:700}
+.cracha .top span{display:flex;align-items:center;gap:6px}
+.cracha .top img{height:16px}
+.cracha .foto{width:92px;height:92px;border-radius:50%;margin:14px auto 10px;border:3px solid #a78bfa;background:#120d26;overflow:hidden}
+.cracha .foto img{width:100%;height:100%}
+.cracha .nome{font:700 20px SG,sans-serif}
+.cracha .cargo{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:99px;background:#a78bfa;color:#1a1033;font-size:13px;font-weight:800}
+.cracha.junior{background:linear-gradient(160deg,#5b2fd0,#2a1563 70%);border-color:#7c5ae6}
+.cracha.pleno{background:linear-gradient(160deg,#0f7a55,#0b2e24 70%);border-color:#2fbf86}
+.cracha.pleno .foto{border-color:#4ade80}.cracha.pleno .foto img{filter:hue-rotate(-115deg)}.cracha.pleno .cargo{background:#34d399;color:#06281c}.cracha.pleno .top{color:#c8f5e2}
+.cracha.bloq{background:linear-gradient(160deg,#24253a,#14151f 70%);border-color:#33354d}.cracha.bloq .foto{border-color:#4a4c66;display:grid;place-items:center;font:700 40px SG,sans-serif;color:#6b6e8a}.cracha.bloq .cargo{background:#33354d;color:#cfd1dc}
+.cracha{transition:background .5s,border-color .5s}
+.cracha .barra{height:22px;margin-top:14px;background:repeating-linear-gradient(90deg,#cfc4ff 0 2px,transparent 2px 4px,#cfc4ff 4px 5px,transparent 5px 8px);opacity:.55;border-radius:3px}
+.cordao{position:relative;justify-self:center;margin-top:-10px;z-index:3;transform-origin:50% -120px;animation:cai 1.4s cubic-bezier(.3,1.4,.5,1) .3s both,balanca 6s ease-in-out 1.7s infinite}
+.cordao::before{content:"";position:absolute;bottom:100%;left:50%;width:14px;height:120px;margin-left:-7px;background:linear-gradient(90deg,#5b21b6,#7c3aed,#5b21b6)}
+@keyframes cai{from{transform:translateY(-260px)}to{transform:translateY(0)}}
+@keyframes balanca{0%,100%{transform:rotate(0)}50%{transform:rotate(2.5deg)}}
+.carimbo{animation:carimbo .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes carimbo{from{transform:scale(1.5);opacity:0}to{transform:none;opacity:1}}
+/* time */
+.time-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:44px}
+.pessoa{background:var(--p1);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:default;transition:border-color .2s}
+.pessoa:hover,.pessoa:focus-within{border-color:#4b3596}
+.pessoa .cena{height:230px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(80% 70% at 50% 100%,#24164a,transparent)}
+.pessoa video{max-height:220px;max-width:100%;object-fit:contain}
+.pessoa .info{padding:16px 18px 20px}
+.pessoa .papel{color:var(--lil);font-size:14px;font-weight:700}
+.pessoa p{color:var(--mut);font-size:15px;margin-top:6px;line-height:1.5}
+/* carreira */
+.carreira .wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:64px}
+.fixo{position:sticky;top:120px;align-self:start;padding-top:40px}
+.fixo .cracha{margin:0 auto}
+.fixo small{display:block;text-align:center;color:var(--mut);font-size:13px;margin-top:16px}
+.etapa{position:relative;padding:40px 0 40px 46px;border-left:2px solid var(--line)}
+.etapa::before{content:attr(data-n);position:absolute;left:-19px;top:40px;width:36px;height:36px;border-radius:50%;background:var(--p2);border:2px solid var(--line);display:grid;place-items:center;font:700 15px SG,sans-serif;color:var(--mut);transition:.3s}
+.etapa.on::before{background:var(--acc);border-color:var(--acc);color:#fff}
+.etapa h3{font-size:28px;margin-bottom:10px}
+.etapa ul{list-style:none;margin-top:16px;display:grid;gap:10px}
+.etapa li{padding-left:28px;position:relative;color:#cfd1dc}
+.etapa li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:4px;border:2px solid var(--ok)}
+.etapa li::after{content:"";position:absolute;left:5px;top:9px;width:4px;height:7px;border:solid var(--ok);border-width:0 2px 2px 0;transform:rotate(45deg)}
+/* flowdesk quadro */
+.fd{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:center}
+.janela{background:var(--p1);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.janela .barra-top{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--p2);align-items:center}
+.janela .barra-top i{width:11px;height:11px;border-radius:50%;background:#2e3044}
+.janela .barra-top span{margin-left:10px;font-size:13px;color:var(--mut)}
+.quadro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:16px;position:relative}
+.col h4{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between}
+.cardf{background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;line-height:1.35;margin-bottom:8px}
+.cardf em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:6px}
+.cardf.qa{border-color:#4b3596;background:#1e1836}
+.cardf.qa em{color:var(--lil)}
+.voa{position:absolute;transition:transform 1.1s cubic-bezier(.6,0,.3,1),box-shadow .3s}
+.voa.erguido{box-shadow:0 18px 30px rgba(0,0,0,.55)}
+/* caça */
+.caca{background:linear-gradient(180deg,transparent,#120c24 30%,#120c24 70%,transparent)}
+.caca .wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;align-items:center}
+.slots{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0}
+.slot{flex:1 1 150px;border:1.5px dashed #4b3596;border-radius:14px;padding:18px;text-align:center;color:var(--mut);font-size:14px}
+.slot b{display:block;font:700 30px SG,sans-serif;color:var(--tx);margin-bottom:4px}
+.caca video{width:100%;height:auto}
+/* cartão */
+.cartao{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:56px;align-items:center}
+.cartao img{width:100%;border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+/* pilha de cartões */
+.pilha{position:relative;aspect-ratio:1600/836;margin:20px 30px 30px 0}
+.pilha img{position:absolute;inset:0;width:100%;border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.55);transition:transform .6s cubic-bezier(.3,1.2,.5,1),opacity .6s;cursor:pointer}
+.pilha .c-pleno{transform:translate(30px,26px) rotate(3deg);opacity:.75}
+.pilha.pleno .c-junior{transform:translate(30px,26px) rotate(3deg);opacity:.75;z-index:1}
+.pilha.pleno .c-pleno{transform:none;opacity:1;z-index:2}
+.abas{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.abas button{height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:600 15px Inter,sans-serif;cursor:pointer}
+.abas button[aria-selected=true]{background:var(--p2);border-color:#4b3596;color:var(--tx)}
+.abas button[data-c=pleno][aria-selected=true]{border-color:#2fbf86}
+/* vida de qa 2 */
+.vq2 .wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:56px;align-items:center;max-width:980px}
+.vq2 .cracha{margin:0 auto;opacity:.9}
+.selo{display:inline-block;padding:4px 12px;border-radius:99px;border:1px solid #4b3596;color:var(--lil);font-size:14px;font-weight:700;margin-bottom:14px}
+/* lançamento */
+.beta{background:radial-gradient(800px 400px at 50% 0%,#24164a,transparent 70%)}
+.centro{text-align:center}.centro .lead{margin:0 auto}
+/* faq e cursos */
+.faq{max-width:780px;margin:30px auto 0}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{font-weight:700;font-size:18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--lil);font-size:24px;line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mut);margin-top:10px}
+.cursos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.curso{display:block;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:24px;text-decoration:none;color:var(--tx);transition:border-color .2s}
+.curso:hover{border-color:#4b3596}
+.curso span{color:var(--mut);font-size:15px;display:block;margin-top:6px}
+footer{border-top:1px solid var(--line);padding:56px 0 26px;color:var(--mut);font-size:15px;background:linear-gradient(180deg,#0d0e16,var(--bg))}
+.rodape{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:40px}
+.r-marca p{margin-top:16px;max-width:42ch;line-height:1.6}
+footer h4{color:var(--tx);font-size:15px;margin-bottom:12px}
+footer .rodape a:not(.marca){display:block;color:var(--mut);text-decoration:none;padding:4px 0}
+footer .rodape a:not(.marca):hover{color:var(--tx)}
+.r-base{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+.bicho{background:none;border:0;cursor:pointer;padding:6px;opacity:.35;transition:opacity .2s}
+.bicho:hover{opacity:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,240%);visibility:hidden;background:var(--p2);border:1px solid #4b3596;border-radius:14px;padding:14px 20px;z-index:50;box-shadow:0 20px 50px rgba(0,0,0,.6);transition:transform .4s cubic-bezier(.3,1.4,.5,1);max-width:calc(100% - 32px);font-size:15px}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+@media(max-width:1000px){.time-grid{grid-template-columns:repeat(3,minmax(0,1fr))}nav .links{display:none}nav .btn{margin-left:auto}}
+@media(max-width:860px){.rodape{grid-template-columns:repeat(2,minmax(0,1fr))}.r-marca{grid-column:1/-1}.hero .wrap,.fd,.cartao,.caca .wrap,.vq2 .wrap{grid-template-columns:minmax(0,1fr)}.vq2 .wrap{gap:30px}.hero .cordao{display:none}.carreira .wrap{grid-template-columns:minmax(0,1fr);gap:0}.fixo{display:none}.caca video{max-width:260px;margin:0 auto;display:block}.fatos{padding-bottom:10px}}
+@media(max-width:600px){.time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quadro{grid-template-columns:repeat(2,minmax(0,1fr))}.cursos{grid-template-columns:minmax(0,1fr)}.cracha{width:190px}nav .btn{padding:0 14px}.marca small{display:none}.so-pc{display:none}.so-cel{display:inline}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="marca" href="#topo"><span class="selo-logo"><img src="img/icon.png" alt=""></span><span><b>Vida de QA</b><small>Curso de QA na prática</small></span></a>
+  <div class="links"><a href="#time">O time</a><a href="#carreira">Carreira</a><a href="#flowdesk">FlowDesk</a><a href="#caca">Caça aos bugs</a><a href="#faq">Dúvidas</a></div>
+  <a class="btn" href="#lancamento" data-curso><span class="so-pc">Em breve na Udemy</span><span class="so-cel">Em breve</span></a>
+</div></nav>
+
+<header class="hero" id="topo"><div class="wrap">
+  <div>
+    <h1>Seu primeiro emprego de QA começa no episódio 1</h1>
+    <p class="lead">Um curso em formato de jogo 2D. Você entra no time da FlowDesk, lê os cards, conversa com dev e product owner, acha bugs de verdade e automatiza o regressivo com Cypress.</p>
+    <div class="ctas"><a class="btn" href="#lancamento" data-curso>Em breve na Udemy</a><a class="btn sec" href="#carreira">Ver o que tem no curso</a></div>
+    <div class="fatos"><span><b>~3h</b> de aulas</span><span><b>~70</b> episódios</span><span><b>Cypress</b> com Gherkin e Cucumber</span><span><b>+70</b> alunos na turma beta</span></div>
+  </div>
+    <div class="cordao"><div class="cracha" id="cracha1">
+      <div class="top"><span><img src="img/icon.png" alt="">FlowDesk</span>ID 0001</div>
+      <div class="foto"><img src="img/av_voce.png" alt=""></div>
+      <div class="nome">Você</div>
+      <div class="cargo">QA estagiário</div>
+      <div class="barra"></div>
+    </div></div>
+</div>
+  <div class="palco">
+    <div class="chao"></div>
+    <video class="time" src="img/time_acena.webm" poster="img/time_acena.png" autoplay muted loop playsinline aria-label="O time da FlowDesk acenando"></video>
+  </div>
+</header>
+
+<section class="band" id="time"><div class="wrap">
+  <h2>Você não estuda sozinho, trabalha com um time</h2>
+  <p class="lead">Cada episódio é um dia na FlowDesk. O time te passa trabalho, cobra prazo, discorda de você e te ajuda quando você trava. Passe o mouse em cada um.</p>
+  <div class="time-grid" id="timeGrid"></div>
+</div></section>
+
+<section class="band carreira" id="carreira"><div class="wrap">
+  <aside class="fixo"><div class="cracha" id="cracha2">
+      <div class="top"><span><img src="img/icon.png" alt="">FlowDesk</span>ID 0001</div>
+      <div class="foto"><img src="img/av_voce.png" alt=""></div>
+      <div class="nome">Você</div>
+      <div class="cargo" id="cargo2">QA estagiário</div>
+      <div class="barra"></div>
+    </div><small>Seu crachá muda conforme você avança</small></aside>
+  <div>
+    <h2>De estagiário a pleno, sem pular etapa</h2>
+    <p class="lead">Ninguém é promovido cedo demais. Você só sobe de cargo quando passa nos desafios.</p>
+    <div id="etapas"></div>
+  </div>
+</div></section>
+
+<section class="band" id="flowdesk"><div class="wrap fd">
+  <div>
+    <h2>Você treina no mesmo sistema que aparece na aula</h2>
+    <p class="lead">O FlowDesk existe de verdade. Tudo que você vê no vídeo você faz no site: abre o card, executa os cenários, reporta o bug e move pra homologação.</p>
+    <p style="margin-top:26px"><a class="btn sec" href="https://tsvini.github.io/flowdesk/">Conhecer o FlowDesk</a></p>
+  </div>
+  <div class="janela" aria-hidden="true">
+    <div class="barra-top"><i></i><i></i><i></i><span>FlowDesk · Quadro da sprint</span></div>
+    <div class="quadro" id="quadro"></div>
+  </div>
+</div></section>
+
+<section class="band caca" id="caca"><div class="wrap">
+  <div>
+    <h2>Tem 3 bugs escondidos no FlowDesk</h2>
+    <p class="lead">As dicas estão espalhadas pelo curso inteiro. Quem achar e reportar primeiro, com a prova no FlowDesk, ganha acesso grátis ao Vida de QA 2 quando ele lançar.</p>
+    <div class="slots"><div class="slot"><b>?</b>Bug 1 · sem dono</div><div class="slot"><b>?</b>Bug 2 · sem dono</div><div class="slot"><b>?</b>Bug 3 · sem dono</div></div>
+    <p style="color:var(--mut);font-size:15px">Um deles é bem chato de achar. Dica de graça: olho em tudo, até nesta página.</p>
+  </div>
+  <video src="img/vinicius_lupa_v2.webm" poster="img/vinicius_lupa_v2.png" autoplay muted loop playsinline aria-label="Vinícius procurando bugs com uma lupa"></video>
+</div></section>
+
+<section class="band"><div class="wrap cartao">
+  <div class="pilha" id="pilha">
+    <img class="c-pleno" src="img/exemplo-cartao-pleno.jpg" alt="Cartão de promoção a QA pleno da FlowDesk" loading="lazy">
+    <img class="c-junior" src="img/exemplo-cartao.jpg" alt="Cartão de efetivação de QA júnior da FlowDesk" loading="lazy">
+  </div>
+  <div>
+    <h2>Cada promoção vira um cartão pra postar</h2>
+    <p class="lead">Passou no desafio, ganha o cartão com seu nome, os bugs que reportou e os cenários que executou, assinado pelo time. Um na efetivação pra júnior, outro na promoção pra pleno.</p>
+    <div class="abas" role="tablist"><button role="tab" aria-selected="true" data-c="junior">Efetivação · júnior</button><button role="tab" aria-selected="false" data-c="pleno">Promoção · pleno</button></div>
+  </div>
+</div></section>
+
+<section class="band vq2"><div class="wrap">
+  <div class="cracha bloq"><div class="top"><span><img src="img/icon.png" alt="">FlowDesk</span>ID 0001</div><div class="foto">?</div><div class="nome">Você</div><div class="cargo">QA sênior</div><div class="barra"></div></div>
+  <div>
+    <p class="selo">Em produção</p>
+    <h2>Depois vem o Vida de QA 2</h2>
+    <p class="lead">Do pleno ao sênior. Agora você tem uma estagiária pra guiar e decisões que ninguém toma por você. Os 3 primeiros a achar os bugs escondidos no FlowDesk ganham o curso de graça.</p>
+  </div>
+</div></section>
+
+<section class="band beta centro" id="lancamento"><div class="wrap">
+  <h2>Ajustes finais antes de abrir pra todo mundo</h2>
+  <p class="lead">Mais de 70 alunos já estão fazendo o curso na turma beta e ajudando a deixar cada episódio no ponto. Assim que sair na Udemy, o link aparece aqui.</p>
+  <div class="ctas" style="justify-content:center;margin-top:30px"><a class="btn" href="#lancamento" data-curso>Em breve na Udemy</a><a class="btn sec" href="https://tsvini.github.io/flowdesk/">Conhecer o FlowDesk</a></div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap">
+  <h2 class="centro">Dúvidas</h2>
+  <div class="faq" id="faqs"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Outros cursos do Vini QA</h2>
+  <div class="cursos">
+    <a class="curso" href="https://www.udemy.com/courses/search/?q=cypress%20para%20leigos"><h3>Cypress para leigos</h3><span>Do zero, desde instalar o VS Code. Bom ponto de partida antes do Vida de QA.</span></a>
+    <a class="curso" href="https://www.udemy.com/courses/search/?q=playwright%20para%20leigos"><h3>Playwright para Leigos</h3><span>Testes automatizados do zero, subindo o nível até a parte avançada.</span></a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="rodape">
+    <div class="r-marca">
+      <a class="marca" href="#topo"><span class="selo-logo"><img src="img/icon.png" alt=""></span><span><b>Vida de QA</b><small>Curso de QA na prática</small></span></a>
+      <p>Criado por Vinícius Torales</p>
+    </div>
+    <div><h4>Curso</h4><a href="#time">O time</a><a href="#carreira">Carreira</a><a href="#caca">Caça aos bugs</a><a href="#faq">Dúvidas</a></div>
+    <div><h4>Prática</h4><a href="https://tsvini.github.io/flowdesk/">FlowDesk</a><a href="https://tsvini.github.io/flowdesk/lab/">FlowDesk Lab</a></div>
+    <div><h4>Outros cursos</h4><a href="https://www.udemy.com/courses/search/?q=cypress%20para%20leigos">Cypress para leigos</a><a href="https://www.udemy.com/courses/search/?q=playwright%20para%20leigos">Playwright para Leigos</a></div>
+  </div>
+  <div class="r-base">
+    <span>© 2026 Vinícius Torales. FlowDesk é uma empresa fictícia criada para o curso.</span>
+    <button class="bicho" id="bicho" aria-label="Um bug escondido">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M12 8V20M7 11 3 9M17 11l4-2M7 15H3M17 15h4M8 19l-3 2M16 19l3 2M9 6l-1-3M15 6l1-3"/></svg>
+    </button>
+  </div>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const time=[
+ {n:'Vinícius',p:'QA sênior',v:'vinicius_lupa_v2',t:'Seu mentor. Te ensina a pensar como QA e não deixa passar teste bobo.'},
+ {n:'Beatriz',p:'Product manager',v:'beatriz_fala',t:'Cuida do produto e decide o que é prioridade quando tudo parece urgente.'},
+ {n:'Rafael',p:'Product owner',v:'rafael_fala',t:'Escreve os cards. Às vezes falta coisa, e é você que vai perguntar.'},
+ {n:'Lucas',p:'Tech lead',v:'lucas_anda',t:'Segura a parte técnica e o regressivo antes de subir pra produção.'},
+ {n:'Gabriela',p:'Dev',v:'gabriela_quadro',t:'Corrige os bugs que você reporta. Report ruim, ela devolve.'}];
+const g=document.getElementById('timeGrid');
+g.innerHTML=time.map(x=>`<div class="pessoa" tabindex="0"><div class="cena"><video src="img/${x.v}.webm" poster="img/${x.v}.png" muted loop playsinline preload="metadata" aria-hidden="true"></video></div><div class="info"><h3>${x.n}</h3><div class="papel">${x.p}</div><p>${x.t}</p></div></div>`).join('');
+g.querySelectorAll('.pessoa').forEach(el=>{const v=el.querySelector('video');const on=()=>{v.play().catch(()=>{})},off=()=>{v.pause()};el.addEventListener('mouseenter',on);el.addEventListener('focus',on);el.addEventListener('mouseleave',off);el.addEventListener('blur',off)});
+
+const etapas=[
+ {c:'QA estagiário',k:'',h:'Estagiário',t:'Primeiro dia. Você aprende como o trabalho de QA funciona de verdade, dentro de um time.',l:['Ler card e perguntar o que falta','Escrever cenários em Gherkin só do que importa','Executar os testes e reportar bug que o dev entende','Mover o card certo pra coluna certa']},
+ {c:'QA júnior',k:'junior',h:'Júnior',t:'Passou no primeiro desafio, foi efetivado. Agora o time espera que você automatize.',l:['Cypress intermediário com Cucumber','Montar um regressivo automatizado de verdade','Escolher o que vale automatizar e o que não vale','Rodar o regressivo antes de subir pra produção']},
+ {c:'QA pleno',k:'pleno',h:'Pleno',t:'Decisões difíceis, sem resposta pronta. E no final, alguém novo chega no time.',l:['Testes de acessibilidade e performance','Usar IA em QA, com o lado bom e os cuidados','Defender sua decisão com dev, product owner e tech lead','Um final que puxa pro Vida de QA 2']}];
+document.getElementById('etapas').innerHTML=etapas.map((e,i)=>`<div class="etapa" data-n="${i+1}" data-c="${e.c}" data-k="${e.k}"><h3>${e.h}</h3><p class="lead">${e.t}</p><ul>${e.l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+const cargo2=document.getElementById('cargo2'),cr2=document.getElementById('cracha2'),ets=[...document.querySelectorAll('.etapa')];
+const secs=['time','carreira','flowdesk','caca','faq'].map(id=>document.getElementById(id)),navs=[...document.querySelectorAll('nav .links a')];
+let pend=false;
+function atualiza(){pend=false;
+  const meio=innerHeight*.5;let at=ets[0];
+  for(const e of ets)if(e.getBoundingClientRect().top<meio)at=e;
+  ets.forEach(x=>x.classList.toggle('on',+x.dataset.n<=+at.dataset.n));
+  if(cargo2.textContent!==at.dataset.c){cargo2.textContent=at.dataset.c;cr2.classList.remove('junior','pleno');if(at.dataset.k)cr2.classList.add(at.dataset.k);cargo2.classList.remove('carimbo');void cargo2.offsetWidth;cargo2.classList.add('carimbo')}
+  let ns=-1;secs.forEach((x,i)=>{const b=x.getBoundingClientRect();if(b.top<innerHeight*.4&&b.bottom>innerHeight*.4)ns=i});
+  navs.forEach((a,i)=>a.classList.toggle('on',i===ns));
+}
+addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(atualiza)}},{passive:true});
+addEventListener('resize',atualiza);atualiza();
+
+const cols=[
+ {h:'A fazer',c:[['Filtro de chamados por cliente','Rafael · PO'],['Exportar relatório em CSV','Beatriz · PM']]},
+ {h:'Em DEV',c:[['Corrigir data no detalhe do chamado','Gabriela · Dev']]},
+ {h:'Em teste',c:[['Login com email inválido','Você · QA',1],['Prioridade do chamado não salva','Você · QA',1]]},
+ {h:'Homologação',c:[['Busca no quadro','Lucas · Tech lead']]}];
+const q=document.getElementById('quadro');
+q.innerHTML=cols.map((c,i)=>`<div class="col" data-i="${i}"><h4>${c.h}<span>${c.c.length}</span></h4>${c.c.map(x=>`<div class="cardf${x[2]?' qa':''}">${x[0]}<em>${x[1]}</em></div>`).join('')}</div>`).join('');
+const qo=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;qo.disconnect();setTimeout(moveCard,700)},{threshold:.6});
+qo.observe(q);
+function moveCard(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const card=q.querySelector('.col[data-i="2"] .cardf'),dest=q.querySelector('.col[data-i="3"]');
+  const a=card.getBoundingClientRect(),qr=q.getBoundingClientRect();
+  const ph=document.createElement('div');ph.style.height=a.height+'px';ph.style.marginBottom='8px';card.before(ph);
+  card.classList.add('voa','erguido');Object.assign(card.style,{left:a.left-qr.left+'px',top:a.top-qr.top+'px',width:a.width+'px'});
+  const last=dest.lastElementChild.getBoundingClientRect();
+  requestAnimationFrame(()=>{card.style.transform=`translate(${last.left-a.left}px,${last.bottom+8-a.top}px)`});
+  setTimeout(()=>{card.classList.remove('voa','erguido');card.removeAttribute('style');card.querySelector('em').textContent='Aprovado pelo QA';card.querySelector('em').style.color='var(--ok)';dest.appendChild(card);ph.remove();
+    dest.querySelector('h4 span').textContent=dest.querySelectorAll('.cardf').length;q.querySelector('.col[data-i="2"] h4 span').textContent=q.querySelectorAll('.col[data-i="2"] .cardf').length},1200);
+}
+
+const faqs=[
+ ['Preciso saber programar?','Pra parte de QA, não. Pra parte de Cypress ajuda já ter visto o básico. Se nunca mexeu, o Cypress para leigos te prepara.'],
+ ['Onde fica o curso?','Na Udemy. A prática é no FlowDesk, que abre direto no navegador.'],
+ ['Dá pra fazer pelo celular?','O curso é feito pra computador. Você vai codar no VS Code e usar o FlowDesk junto com as aulas.'],
+ ['Quando lança?','Está nos ajustes finais, com mais de 70 alunos na turma beta. O link da Udemy entra nesta página assim que sair.'],
+ ['Como funciona a caça aos bugs?','São 3 bugs escondidos no FlowDesk. Quem achar um, reportar com a prova e for o primeiro, ganha o Vida de QA 2 de graça quando lançar.'],
+ ['O que é o Vida de QA 2?','A continuação, do pleno ao sênior. Ainda está em produção.']];
+document.getElementById('faqs').innerHTML=faqs.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+
+const toast=document.getElementById('toast');let tt;
+function avisa(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),4200)}
+document.getElementById('bicho').addEventListener('click',()=>avisa('Achou um bug! Esse aqui era só o treino. Os 3 de verdade estão no FlowDesk.'));
+
+// quando o curso sair, é só colocar o link aqui
+const CURSO_URL='';
+if(CURSO_URL)document.querySelectorAll('[data-curso]').forEach(a=>{a.href=CURSO_URL;const t=a.querySelector('.so-pc');if(t){t.textContent='Fazer o curso na Udemy';a.querySelector('.so-cel').textContent='Fazer o curso'}else a.textContent='Fazer o curso na Udemy'});
+
+const pilha=document.getElementById('pilha'),abas=document.querySelectorAll('.abas button');
+function mostra(c){pilha.classList.toggle('pleno',c==='pleno');abas.forEach(b=>b.setAttribute('aria-selected',b.dataset.c===c))}
+abas.forEach(b=>b.addEventListener('click',()=>mostra(b.dataset.c)));
+pilha.addEventListener('click',()=>mostra(pilha.classList.contains('pleno')?'junior':'pleno'));
+}
+</script>
+</body>
+</html>
