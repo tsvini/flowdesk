@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartão de conclusão · Playwright Nível 2 · FlowDesk</title><link rel="icon" href="../img/icon.png"><link rel="stylesheet" href="n2.css">
+<style>
+.ct-ed{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.ct-prev{position:relative;width:100%;aspect-ratio:1600/836;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.ct-bloq{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.ct-bloq img{display:block;width:100%;filter:saturate(.6) brightness(.55)}
+.ct-bloq>.cobre{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(closest-side,rgba(7,7,12,.82),rgba(7,7,12,.35))}
+.ct-bloq b{display:block;font-family:var(--tit);font-size:26px;margin-bottom:6px}
+.ct-barra{height:8px;border-radius:99px;background:#26233d;overflow:hidden;margin:12px auto 0;max-width:280px}.ct-barra i{display:block;height:100%;background:linear-gradient(90deg,var(--roxo2),var(--verde))}
+@media (max-width:600px){.ct-bloq>.cobre{position:static;background:var(--card);padding:18px 16px}.ct-bloq b{font-size:22px}}
+@media (max-width:900px){.ct-ed{grid-template-columns:1fr}}
+/* o cartão (1600x836), reduzido pra caber na tela */
+#cc{position:absolute;left:0;top:0;width:1600px;height:836px;transform-origin:0 0;transform:scale(var(--k,.5));overflow:hidden;color:#fff;font-family:Inter,sans-serif;
+  background:radial-gradient(900px 700px at 18% 40%,rgba(124,58,237,.42),transparent 62%),radial-gradient(700px 500px at 100% 100%,rgba(16,185,129,.16),transparent 60%),radial-gradient(600px 400px at 70% 0%,rgba(139,92,246,.14),transparent 60%),#07070c}
+#cc .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.35) 60%,transparent 100%);mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.35) 60%,transparent 100%)}
+#cc .sp{position:absolute;width:18px;height:18px}
+#cc .sp:before,#cc .sp:after{content:"";position:absolute;left:50%;top:50%;background:#e9e3ff;border-radius:2px;transform:translate(-50%,-50%)}
+#cc .sp:before{width:2px;height:18px}#cc .sp:after{width:18px;height:2px}
+#cc .nome{position:absolute;left:0;width:590px;top:592px;text-align:center;font-family:'Space Grotesk';font-weight:700;font-size:46px;letter-spacing:-.5px;white-space:nowrap}
+#cc .cargo{position:absolute;top:660px;left:295px;transform:translateX(-50%);padding:12px 30px;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#8b5cf6);font-weight:800;letter-spacing:4px;font-size:20px;box-shadow:0 10px 30px rgba(124,58,237,.5);white-space:nowrap}
+#cc .meta{position:absolute;left:0;width:590px;top:738px;text-align:center;color:#a9acc2;font-weight:600;font-size:17px;letter-spacing:2px}
+#cc .meta b{color:#fff}
+#cc .r{position:absolute;left:640px;top:70px;width:890px}
+#cc .k{display:inline-flex;align-items:center;gap:14px;padding:12px 24px;border-radius:999px;border:1.5px solid rgba(52,211,153,.45);background:rgba(6,78,59,.28);color:#6ee7b7;font-weight:800;letter-spacing:5px;font-size:20px}
+#cc .k i{width:12px;height:12px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399}
+#cc h1{font-family:'Space Grotesk';font-weight:700;font-size:76px;line-height:1.04;letter-spacing:-2px;margin:24px 0 0;white-space:nowrap}
+#cc h1 em{font-style:normal;background:linear-gradient(90deg,#c4b5fd 0%,#a78bfa 35%,#34d399 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cc .term{margin-top:30px;border-radius:18px;background:linear-gradient(180deg,rgba(22,20,42,.92),rgba(12,11,24,.92));border:1.5px solid rgba(139,92,246,.35);box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden}
+#cc .tb{display:flex;align-items:center;gap:9px;padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}
+#cc .tb i{width:12px;height:12px;border-radius:50%}#cc .tb i:nth-child(1){background:#f87171}#cc .tb i:nth-child(2){background:#fbbf24}#cc .tb i:nth-child(3){background:#34d399}
+#cc .tb span{margin-left:12px;color:#a9acc2;font:600 16px/1 ui-monospace,Menlo,Consolas,monospace}
+#cc .tl{padding:16px 26px 20px;font:600 22px/1.75 ui-monospace,Menlo,Consolas,monospace;color:#d6d3f0}
+#cc .tl .cmd{color:#a9acc2}#cc .tl .cmd b{color:#c4b5fd;font-weight:600}
+#cc .row{display:flex;justify-content:space-between}
+#cc .no{color:#f87171}#cc .ok{color:#34d399}#cc .tl small{font-size:20px}
+#cc .st{display:flex;gap:18px;margin-top:22px}
+#cc .st div{flex:1;padding:18px 22px;border-radius:16px;border:1.5px solid rgba(139,92,246,.28);background:linear-gradient(180deg,rgba(30,24,60,.7),rgba(15,12,30,.7))}
+#cc .st b{display:block;font-family:'Space Grotesk';font-size:44px;line-height:1}
+#cc .st span{display:block;margin-top:8px;color:#bfc2d8;font-weight:600;font-size:17px}
+#cc .foot{position:absolute;left:640px;right:70px;top:744px;display:flex;align-items:center;justify-content:space-between}
+#cc .sig{display:flex;align-items:center;gap:14px;color:#a9acc2;font-weight:600;font-size:17px;white-space:nowrap}
+#cc .sig b{color:#c4b5fd}
+#cc .av{display:flex}#cc .av img{width:44px;height:44px;border-radius:50%;border:2px solid #1f1d33;margin-left:-12px;background:#16142a}
+
+#cc [hidden]{display:none!important}
+#cc .r{top:88px}#cc .term{margin-top:34px}#cc .st{margin-top:26px}#cc .foot{top:732px}
+#cc h1{font-size:68px;letter-spacing:-1.6px}
+#cc .nome{top:436px;overflow:hidden}#cc .cargo{top:506px}#cc .meta{top:584px}
+#cc .mp{position:absolute;left:25px;top:110px;width:544px;height:274px;border-radius:24px;padding:2px;background:conic-gradient(from 210deg,#c4b5fd,#8b5cf6,#34d399,#a7f3d0,#8b5cf6,#f0abfc,#c4b5fd);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 90px rgba(139,92,246,.4)}
+#cc .mp .in{position:relative;width:540px;height:270px;border-radius:22px;overflow:hidden;background:#0B0D24}
+#cc .mp img{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.7) saturate(.65) contrast(1.06)}
+#cc .mp .vel{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,12,0) 55%,rgba(7,7,12,.55))}
+#cc .pin{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(10,10,20,.85),0 0 16px #34d399}
+#cc .pin:after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(52,211,153,.45)}
+#cc .rot{position:absolute;transform:translate(14px,-50%);font-weight:700;font-size:13px;color:#ece9ff;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9)}
+#cc .rot.esq{transform:translate(calc(-100% - 14px),-50%)}
+#cc .mtag{position:absolute;left:16px;bottom:14px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:rgba(10,10,20,.82);border:1px solid rgba(255,255,255,.1);font-weight:800;font-size:14px;letter-spacing:2.5px;color:#e9e6ff}
+#cc .mtag i{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
+#cc .repo{position:absolute;left:0;width:594px;top:626px;display:flex;justify-content:center;align-items:center;gap:10px;color:#c9c5e8;font:600 17px/1 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden}
+#cc .repo svg{flex:none}
+#cc .cac{position:absolute;left:297px;transform:translateX(-50%);top:684px;white-space:nowrap;display:flex;align-items:center;gap:10px;padding:9px 18px 9px 12px;border-radius:999px;background:rgba(30,24,60,.85);border:1.5px solid rgba(196,181,253,.45);font-weight:800;font-size:15px;letter-spacing:2.5px;color:#e9e3ff}
+#cc .hist{display:flex;gap:8px;align-items:center}
+#cc .hist i{width:30px;height:24px;border-radius:6px;background:#26233d;border:1.5px solid #3a3360}
+#cc .hist i.verde{border:0;background:linear-gradient(180deg,#34d399,#10b981);box-shadow:0 0 12px rgba(52,211,153,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+#cc .hist i.vermelho{border:0;background:linear-gradient(180deg,#f87171,#dc2626);box-shadow:0 0 12px rgba(248,113,113,.4)}
+#cc .hist i.rodando{border-color:#a78bfa;background:rgba(124,58,237,.35)}
+#cc .sk{display:flex;gap:10px}
+#cc .sk span{white-space:nowrap;padding:9px 14px;border-radius:12px;border:1.5px solid rgba(139,92,246,.35);background:rgba(30,24,60,.6);color:#e9e6ff;font-weight:700;font-size:15px}
+</style></head>
+<body>
+<main class="n2-wrap">
+  <nav class="ct-abas" aria-label="Cartões"><a href="conclusao.html" class="on" data-test="ct-aba-conclusao">Monitor das Filiais no ar</a><a href="cartao.html" data-test="ct-aba-cacador">Caçador de bugs</a></nav>
+  <span class="n2-k verde"><i></i>Playwright Nível 2 · Conclusão</span>
+  <h1 class="n2-h">Seu cartão de conclusão</h1>
+  <p class="n2-sub">O cartão de quem terminou todas as missões. Sai com o seu nome, o seu repositório e os números do seu robô.</p>
+  <div id="area"></div>
+</main>
+<script src="caca-prova.js"></script>
+<script src="n2.js"></script>
+<script src="../js/vendor/html-to-image.js"></script>
+<script>
+const { $, esc, LS, perfil, cacaEstado, mural, brasilia, progresso, cronBrasilia } = N2;
+N2.topo('cartao');
+const pr = progresso();
+if (pr.feitas < pr.total) {
+  $('#area').innerHTML = `<div class="ct-bloq" data-test="ct-bloqueado"><img src="img/exemplo-cartao-conclusao.jpg" alt="Exemplo do cartão de conclusão"><div class="cobre"><div><b>Bloqueado</b><p class="n2-dica" style="color:#e8e6f5" data-test="ct-faltam">Faltam ${pr.total - pr.feitas} de ${pr.total} missões. O cartão sai quando todas estiverem concluídas.</p><div class="ct-barra"><i style="width:${Math.round(100 * pr.feitas / pr.total)}%"></i></div><p style="margin-top:16px"><a class="n2-btn" href="missoes.html">Ir pras missões</a></p></div></div></div>`;
+} else {
+  const r = LS.get('n2:resumo', null) || {}, cfg = LS.get('n2:cartao', { gen: 'o' });
+  let fim = LS.get('n2:concluidoEm', null); if (!fim) { fim = new Date().toISOString(); LS.set('n2:concluidoEm', fim); }
+  let bugs = 0, postEditado = !!cfg.postConclusaoEditado;
+  const AV = ['rafael', 'gabriela', 'lucas', 'beatriz'].map((x) => `<img src="../img/av_${x}.png" alt="">`).join('');
+  $('#area').innerHTML = `<div class="ct-ed"><div><div class="ct-prev" id="prev"><div id="cc" data-test="ct-conclusao">
+      <div class="dots"></div><i class="sp" style="left:600px;top:40px;transform:scale(.6)"></i><i class="sp" style="left:1515px;top:60px;transform:scale(.6)"></i><i class="sp" style="left:60px;top:520px;transform:scale(.7)"></i><i class="sp" style="left:560px;top:470px;transform:scale(.8)"></i>
+      <div class="mp"><div class="in"><img src="img/mapa.jpg" alt=""><div class="vel"></div><i class="pin" style="left:172.0px;top:202.4px"></i><b class="rot" style="left:172.0px;top:202.4px">Florianópolis</b><i class="pin" style="left:151.0px;top:90.7px"></i><b class="rot esq" style="left:151.0px;top:90.7px">Nova York</b><i class="pin" style="left:248.1px;top:77.6px"></i><b class="rot" style="left:248.1px;top:77.6px">Londres</b><i class="pin" style="left:219.8px;top:49.3px"></i><b class="rot esq" style="left:219.8px;top:49.3px">Reykjavik</b><i class="pin" style="left:337.9px;top:121.8px"></i><b class="rot" style="left:337.9px;top:121.8px">Dubai</b><i class="pin" style="left:414.0px;top:165.9px"></i><b class="rot esq" style="left:414.0px;top:165.9px">Cingapura</b><i class="pin" style="left:466.3px;top:98.9px"></i><b class="rot esq" style="left:466.3px;top:98.9px">Tóquio</b><i class="pin" style="left:481.0px;top:223.7px"></i><b class="rot esq" style="left:481.0px;top:223.7px">Sydney</b><div class="mtag"><i></i>8 FILIAIS VIGIADAS</div></div></div>
+      <div class="nome" id="ccNome" data-test="ct-nome"></div><div class="cargo">QA AUTOMAÇÃO</div><div class="meta">CONCLUÍDO EM <b id="ccData" data-test="ct-data"></b></div>
+      <div class="repo" id="ccRepo" data-test="ct-repo"><svg viewBox="0 0 16 16" width="20" height="20" fill="#c4b5fd" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg><span></span></div>
+      <div class="cac" id="ccCac" data-test="ct-cacador-selo" hidden><svg viewBox="-50 -60 100 110" width="26" height="28" aria-hidden="true"><g stroke="#c4b5fd" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-20 -10 L-40 -22 M-22 6 L-44 6 M-20 20 L-38 36 M20 -10 L40 -22 M22 6 L44 6 M20 20 L38 36"/><path d="M-9 -38 L-18 -54 M9 -38 L18 -54"/></g><ellipse cx="0" cy="8" rx="27" ry="35" fill="#8b5cf6" stroke="#ede9fe" stroke-width="4"/><circle cx="0" cy="-30" r="13" fill="#8b5cf6" stroke="#ede9fe" stroke-width="4"/><path d="M0 -24 V42" stroke="#ede9fe" stroke-width="4"/></svg><span></span></div>
+      <div class="r"><div class="k"><i></i>MONITOR DAS FILIAIS</div><h1>Terminei o Playwright Nível 2<br><em>com um robô no ar</em></h1>
+        <div class="term"><div class="tb"><i></i><i></i><i></i><span id="ccArq" data-test="ct-arquivo"></span></div><div class="tl">
+          <div class="row" id="ccCronLinha"><span class="cmd">on: schedule · cron: <b id="ccCron" data-test="ct-cron"></b></span><small id="ccHora" data-test="ct-hora"></small></div>
+          <div class="row"><span><span class="ok">✓</span> últimos 7 dias do robô</span><span class="hist" id="ccHist" data-test="ct-hist"></span></div>
+          <div class="row"><span><span class="ok">✓</span> tela conferida contra a API</span><small>clima, hora e acessibilidade</small></div></div></div>
+        <div class="st" id="ccSt" data-test="ct-numeros"></div></div>
+      <div class="foot"><div class="sk"><span>Playwright</span><span>TypeScript</span><span>GitHub Actions</span></div><div class="sig"><div class="av">${AV}</div><span>assinado pelo time</span></div></div>
+    </div></div><p class="n2-dica" id="aviso" data-test="ct-aviso"></p></div>
+    <aside class="n2-card"><label class="n2-campo"><span>Nome no cartão</span><input class="n2-in" id="inNome" maxlength="30" data-test="ct-input-nome"></label>
+      <button class="n2-btn" id="baixar" data-test="ct-baixar" style="width:100%;justify-content:center">Baixar cartão (PNG)</button>
+      <label class="n2-campo" style="margin-top:16px"><span>Poste no LinkedIn também</span><textarea class="n2-in" id="post" rows="10" data-test="ct-post"></textarea></label>
+      <button class="n2-btn sec" id="copiar">Copiar texto</button> <a class="n2-btn sec" id="linkedin" target="_blank" rel="noopener">Abrir o LinkedIn</a>
+      <p class="n2-dica">No LinkedIn, cole o texto e anexe a imagem que você baixou.</p></aside></div>`;
+  const ajusta = () => { $('#cc').style.setProperty('--k', $('#prev').clientWidth / 1600); };
+  addEventListener('resize', ajusta); ajusta();
+  // nome ou repositório comprido: diminui a letra em vez de vazar
+  const cabe = (el, max, min) => { let f = max; el.style.fontSize = f + 'px'; while (el.scrollWidth > el.clientWidth + 1 && f > min) el.style.fontSize = --f + 'px'; };
+  const repo = perfil().repo || r.repo || '';
+  const data = (d, o) => brasilia(d, o || { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const quandoRoda = () => { const f = String(r.cron || '').trim().split(/\s+/); if (f.length !== 5 || !/^\d+$/.test(f[0] + f[1])) return ''; const h = (+f[1] + 21) % 24, m = +f[0], hora = `${h}h${m ? String(m).padStart(2, '0') : ''}`; return f[4] === '*' ? `todo dia às ${hora}` : f[4] === '1-5' ? `de segunda a sexta às ${hora}` : `às ${hora}`; };
+  $('#inNome').value = perfil().nome || '';
+  const pinta = () => {
+    const a = cfg.gen === 'a', nome = $('#inNome').value.trim() || perfil().nome || 'Seu nome';
+    $('#ccNome').textContent = nome; cabe($('#ccNome'), 46, 28);
+    $('#ccData').textContent = data(fim);
+    $('#ccRepo').hidden = !repo; $('#ccRepo span').textContent = `github.com/${repo}`; cabe($('#ccRepo'), 17, 12);
+    $('#ccArq').textContent = r.cronArq || '.github/workflows';
+    $('#ccCronLinha').hidden = !r.cron; $('#ccCron').textContent = `'${r.cron || ''}'`; $('#ccHora').textContent = cronBrasilia(r.cron);
+    const h = (r.hist || []).slice(-7); $('#ccHist').innerHTML = Array(7 - h.length).fill('<i></i>').join('') + h.map((x) => `<i class="${esc(x.cor)}"></i>`).join('');
+    const num = (v) => (v == null ? '–' : String(v));
+    $('#ccSt').innerHTML = `<div><b>${num(r.testes)}</b><span>testes na suíte</span></div><div><b>${num(r.agendadas)}</b><span>execuções agendadas</span></div>${bugs ? `<div><b>${bugs}/3</b><span>bugs achados na caça</span></div>` : ''}`;
+    $('#ccCac').hidden = !bugs; $('#ccCac span').textContent = a ? 'CAÇADORA DE BUGS' : 'CAÇADOR DE BUGS';
+    $('#aviso').innerHTML = r.em ? `Números da última conferência do seu repositório, em ${data(r.em, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Pra atualizar, <a href="missoes.html">confira de novo nas missões</a>.` : 'Os números aparecem depois que você confere o repositório nas <a href="missoes.html">missões</a>.';
+    const qd = quandoRoda();
+    if (!postEditado) $('#post').value = `Terminei o Playwright Nível 2 com um robô no ar 🤖\n\nMeu monitor testa as 8 filiais do FlowDesk sozinho${qd ? `, ${qd},` : ''} no GitHub Actions: confere a tela contra a API, a hora e a acessibilidade, tudo em TypeScript\n\n${r.testes != null ? `${r.testes} testes na suíte e ${r.agendadas} execuções agendadas até agora\n\n` : ''}${bugs ? `Na caça aos bugs, achei ${bugs} dos 3 bugs escondidos e provei com teste 🐞\n\n` : ''}${repo ? `O código está em github.com/${repo}\n\n` : ''}Curso Playwright Nível 2, do Vinícius Torales\n\n#QA #Playwright #TypeScript #testedesoftware`;
+    $('#linkedin').href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent($('#post').value);
+  };
+  $('#inNome').oninput = () => { LS.set('n2:perfil', Object.assign(perfil(), { nome: $('#inNome').value.trim() })); pinta(); };
+  $('#post').oninput = () => { postEditado = true; cfg.postConclusaoEditado = true; LS.set('n2:cartao', cfg); $('#linkedin').href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent($('#post').value); };
+  $('#copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#post').value); $('#copiar').textContent = 'Copiado'; } catch (e) { $('#post').select(); } setTimeout(() => { $('#copiar').textContent = 'Copiar texto'; }, 1600); };
+  $('#baixar').onclick = async () => {
+    const bt = $('#baixar'); bt.disabled = true; bt.textContent = 'Gerando…';
+    try { await document.fonts.ready; const el = $('#cc'), k = el.style.getPropertyValue('--k'); el.style.setProperty('--k', 1);
+      const url = await window.htmlToImage.toPng(el, { pixelRatio: 1.5, width: 1600, height: 836, cacheBust: true }); el.style.setProperty('--k', k);
+      const a = document.createElement('a'); a.href = url; a.download = 'monitor-das-filiais-flowdesk.png'; a.click(); bt.textContent = 'Baixado';
+    } catch (e) { bt.textContent = 'Não deu pra gerar. Tenta de novo'; }
+    setTimeout(() => { bt.disabled = false; bt.textContent = 'Baixar cartão (PNG)'; }, 1800);
+  };
+  pinta();
+  document.fonts.ready.then(pinta);
+  // bugs da caça: provas conferidas no mural com o repositório do aluno (sem mural, as provas guardadas aqui)
+  (async () => {
+    const meu = (x) => repo && (x.repo || '').toLowerCase() === repo.toLowerCase();
+    try { const { itens } = await mural(); bugs = new Set(itens.filter((x) => x.status === 'conferida' && meu(x)).map((x) => x.n)).size; }
+    catch (e) { const st = cacaEstado(); bugs = [1, 2, 3].filter((n) => st[n] && st[n].prova).length; }
+    pinta();
+  })();
+}
+</script>
+</body></html>

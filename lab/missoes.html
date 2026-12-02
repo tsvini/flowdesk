@@ -30,6 +30,7 @@
   </section>
 
   <div id="missoes"></div>
+  <div id="fim"></div>
 </main>
 <script src="n2.js"></script>
 <script>
@@ -87,6 +88,9 @@ function desenhaMissoes(s) {
       <section class="n2-card" data-test="n2-missao-${m.ep}">${res.map(([t, d, v], i) => `<div class="n2-item ${v ? 'ok' : ''}" data-test="n2-item-${m.ep}-${i}"><b class="c">✓</b><div><strong>${esc(t)}</strong><small>${esc(d)}</small></div></div>`).join('')}</section>`;
   }).join('');
   LS.set('n2:ok', ok);
+  const pr = N2.progresso();
+  if (pr.feitas === pr.total && !LS.get('n2:concluidoEm', null)) LS.set('n2:concluidoEm', new Date().toISOString());
+  $('#fim').innerHTML = pr.feitas === pr.total ? `<section class="n2-card fim" data-test="n2-fim"><div><h2>Todas as missões concluídas</h2><p>Seu cartão "Monitor das Filiais no ar" está liberado.</p></div><a class="n2-btn" href="conclusao.html">Ver meu cartão</a></section>` : '';
 }
 const htmlRobo = (r) => {
   const dia = (d) => brasilia(d, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -102,7 +106,7 @@ $('#conferir').onclick = async () => {
   if (s.erro) { msg.className = 'n2-msg erro'; msg.textContent = s.erro; return; }
   // guarda só o resultado de cada item, não o código do aluno
   const ok = LS.get('n2:ok', {}); MISSOES.forEach((m) => m.itens.forEach(([, , f], i) => { if (f(s)) ok[`${m.ep}-${i}`] = true; })); LS.set('n2:ok', ok);
-  LS.set('n2:robo', robo(s)); LS.set('n2:conferidoEm', new Date().toISOString());
+  LS.set('n2:robo', robo(s)); LS.set('n2:resumo', N2.resumo(s)); LS.set('n2:conferidoEm', new Date().toISOString());
   msg.className = 'n2-msg ok'; msg.textContent = `Conferido: ${s.repo} (${s.paths.length} arquivos, ${s.runs.length} execuções agendadas no Actions).`;
   $('#quando').textContent = '';
   desenhaMissoes(s); desenhaRobo(s);
