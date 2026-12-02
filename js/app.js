@@ -55,8 +55,8 @@ const _sl = () => ['fl', '0w', 'd3', 'sk'].join('') + String.fromCharCode(81) + 
 // registra, sem avisar, que o comportamento aconteceu de verdade neste navegador
 function _pv(k) {
   const pc = CACA_API && LS.get('fd:placar', null); if (!pc || pc.encerrada || !_c(k)) return;
-  const T = pc.temporada || 1, n = _K[T - 1].indexOf(_hk(k)) + 1, p = LS.get('fd:caca-prova', {}), id = T + '-' + n;
-  if (n < 1 || p[id]) return; const q = Date.now(); p[id] = { t: T, n, q, tk: _h(`${T}|${n}|${q}|${_sl()}`) }; LS.set('fd:caca-prova', p);
+  const T = pc.temporada || 1, n = _K[T - 1].indexOf(_hk(k)) + 1, p = LS.get(('fd:caca-prova:' + sessao()), {}), id = T + '-' + n;
+  if (n < 1 || p[id]) return; const q = Date.now(); p[id] = { t: T, n, q, tk: _h(`${T}|${n}|${q}|${_sl()}`) }; LS.set(('fd:caca-prova:' + sessao()), p);
 }
 const _c = (k) => { const pc = CACA_API && LS.get('fd:placar', null); if (!pc || pc.encerrada) return 0; let h = 7; for (const ch of k) h = (h * 33 + ch.charCodeAt(0)) >>> 0; return (_K[(pc.temporada || 1) - 1] || []).includes(h % 4093) ? 1 : 0; };
 
@@ -1887,7 +1887,7 @@ const dataHora = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit'
 PAGINAS.caca = () => {
   const c = contas()[sessao()], mes = new Date().toLocaleDateString('pt-BR', { month: 'long' });
   const aberta = !!CACA_API;
-  const meus = LS.get('fd:caca-envios', []);
+  const meus = LS.get(('fd:caca-envios:' + sessao()), []);
   casca('caca', `<section class="caca-hero"><div class="ch-t"><div class="ch-k"><span id="tNum">TEMPORADA 1 DE 3</span><b class="${aberta ? 'ab' : ''}">${aberta ? 'ABERTA' : 'EM BREVE'}</b>${aberta ? '<i id="tFim">quando os 3 forem achados, a próxima temporada abre sozinha</i>' : ''}</div>
       <h1 data-test="titulo-pagina">3 bugs escondidos no FlowDesk.</h1><p>O primeiro a achar e reportar cada um dos 3 bugs ganha o <b>Vida de QA 2</b> de graça quando lançar. Preste atenção nas aulas.</p></div>
       ${aberta ? '<div class="ch-q" aria-hidden="true"><i>?</i><i>?</i><i>?</i><i>?</i><i>?</i></div>' : ''}<video src="img/anim/vinicius_lupa_v2.webm?v=1794859585" poster="img/anim/vinicius_lupa_v2.png?v=1794859585" autoplay muted loop playsinline aria-label="Vinícius com uma lupa procurando bugs"></video></section>
@@ -1910,7 +1910,7 @@ PAGINAS.caca = () => {
   let qual = 0, ltPg = 1; const LT_POR_PG = 5;
   // o aluno não escolhe número no escuro: o FlowDesk mostra só os bugs que ele reproduziu neste navegador
   const montaQual = (bugs) => {
-    const T = (LS.get('fd:placar', {}) || {}).temporada || 1, pr = LS.get('fd:caca-prova', {});
+    const T = (LS.get('fd:placar', {}) || {}).temporada || 1, pr = LS.get(('fd:caca-prova:' + sessao()), {});
     const ach = [1, 2, 3].filter((n) => pr[`${T}-${n}`]), tem = (n) => (bugs || []).some((b) => b.n === n && b.ganhador);
     $('#qual').innerHTML = ach.length ? `<div class="seg-b">${ach.map((n) => `<button type="button" data-qual="${n}" data-test="caca-bug-${n}" ${tem(n) ? 'disabled' : ''}>Bug #${n}${tem(n) ? ' · já achado' : ` · reproduzido em ${dataHora(pr[`${T}-${n}`].q)}`}</button>`).join('')}</div>`
       : '<p class="qual-vazio" data-test="caca-sem-prova">Você ainda não reproduziu nenhum bug da caça neste navegador. Quando reproduzir, ele aparece aqui sozinho, já com o número.</p>';
@@ -1966,9 +1966,9 @@ PAGINAS.caca = () => {
     if (!v('cObtC')) { erroCampo('cObtC', 'Escreva o resultado obtido'); ok = false; }
     if (!ok) return;
     try {
-      const r = await (await fetch(`${CACA_API}/envio`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nome: v('cNomeU'), turma: v('cTurma'), bug: qual, passos: v('cPas'), esperado: v('cEspC'), obtido: v('cObtC'), evidencia: v('cEvi'), ambiente: v('cAmb'), prova: LS.get('fd:caca-prova', {})[`${(LS.get('fd:placar', {}) || {}).temporada || 1}-${qual}`] || null }) })).json();
+      const r = await (await fetch(`${CACA_API}/envio`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nome: v('cNomeU'), turma: v('cTurma'), bug: qual, passos: v('cPas'), esperado: v('cEspC'), obtido: v('cObtC'), evidencia: v('cEvi'), ambiente: v('cAmb'), prova: LS.get(('fd:caca-prova:' + sessao()), {})[`${(LS.get('fd:placar', {}) || {}).temporada || 1}-${qual}`] || null }) })).json();
       if (!r.ok) return toast(r.erro || 'Não deu pra enviar', true);  // inclui recusado sem prova
-      meus.push({ id: r.id, bug: qual, quando: r.quando }); LS.set('fd:caca-envios', meus);
+      meus.push({ id: r.id, bug: qual, quando: r.quando }); LS.set(('fd:caca-envios:' + sessao()), meus);
       recado(r.ganhou ? `Confirmado! Você achou o bug #${qual}. Seu código: ${r.codigo}` : `Report enviado. Recibo ${r.recibo}`); location.reload();
     } catch (e) { toast('Sem conexão com o servidor da caça. Tenta de novo.', true); }
   };
