@@ -15,7 +15,7 @@ const N2 = (() => {
   function topo(pagina) {
     const it = (href, id, tx) => `<a href="${href}" class="${pagina === id ? 'on' : ''}" data-test="n2-nav-${id}">${tx}</a>`;
     document.body.insertAdjacentHTML('afterbegin', `<header class="n2-top"><a class="n2-logo" href="index.html"><img src="../img/icon.png" alt="">FlowDesk<small>Playwright Nível 2</small></a>
-      <nav class="n2-nav" aria-label="Playwright Nível 2">${it('index.html', 'clima', 'Clima das filiais')}${it('missoes.html', 'missoes', 'Missões')}${it('caca.html', 'caca', 'Caça aos bugs')}${it('cartao.html', 'cartao', 'Cartão')}</nav></header>`);
+      <nav class="n2-nav" aria-label="Playwright Nível 2">${it('index.html', 'clima', 'Clima das filiais')}${it('missoes.html', 'missoes', 'Missões')}${it('caca.html', 'caca', 'Caça aos bugs')}${it('conclusao.html', 'cartao', 'Cartões')}</nav></header>`);
   }
 
   // Lê o repositório público do aluno: árvore de arquivos, o texto do código e as execuções do GitHub Actions
@@ -36,8 +36,8 @@ const N2 = (() => {
       const ler = [...new Set([cfgPath, ...paths.filter((p) => /(^|\/)(package\.json|tsconfig\.json)$/.test(p) && !ignora.test(p)), ...paths.filter((p) => /^\.github\/workflows\/.+\.ya?ml$/.test(p)).slice(0, 12),
         ...codigos.slice(0, 80)])].filter(Boolean);
       const arquivos = {}; await Promise.all(ler.map(async (p) => { arquivos[p] = await raw(p); }));
-      const runs = ((await api('/actions/runs?event=schedule&per_page=20')) || {}).workflow_runs || []; // só as agendadas: é o robô
-      return { repo, branch: br, paths, arquivos, cfgPath, runs, url: info.html_url, api, raw };
+      const ag = (await api('/actions/runs?event=schedule&per_page=20')) || {}, runs = ag.workflow_runs || []; // só as agendadas: é o robô
+      return { repo, branch: br, paths, arquivos, cfgPath, runs, runsTotal: ag.total_count || runs.length, url: info.html_url, api, raw };
     } catch (e) {
       return { erro: e.message === 'limite' ? 'O GitHub limita as consultas sem login a 60 por hora. Espera um pouco e tenta de novo.' : 'Não deu pra falar com o GitHub agora. Tenta de novo daqui a pouco.' };
     }
@@ -126,6 +126,30 @@ const N2 = (() => {
     return { ...base, cor: ficou, titulo: `O robô rodou em ${quando} e ficou ${ficou}`, tx: ficou === 'verde' ? 'Tudo certo nas filiais.' : 'Abre a issue que o workflow criou e o relatório publicado.' };
   }
 
+  // números do cartão de conclusão (EP43): só contagens, nada do código do aluno
+  function resumo(s) {
+    const testes = (codigo(s).match(/\btest(?:\.only)?\s*\(\s*['"`]/g) || []).length;
+    let cron = '', cronArq = '';
+    for (const [p, t] of Object.entries(s.arquivos)) {
+      if (!/^\.github\/workflows\//.test(p) || !/\bschedule\s*:/.test(t)) continue;
+      const m = /cron\s*:\s*["']([^"']+)["']/.exec(t); if (m) { cron = m[1].trim(); cronArq = p; break; }
+    }
+    return { testes, agendadas: s.runsTotal || 0, cron, cronArq, hist: robo(s).hist, repo: s.repo, em: new Date().toISOString() };
+  }
+  // "0 10 * * *" -> "7h em Brasília" (o GitHub agenda em UTC; Brasília é UTC-3)
+  function cronBrasilia(cron) {
+    const f = String(cron || '').trim().split(/\s+/);
+    if (f.length !== 5 || !/^\d+$/.test(f[0]) || !/^\d+$/.test(f[1])) return '';
+    const h = (+f[1] + 21) % 24, m = +f[0];
+    const dias = f[4] === '*' ? '' : f[4] === '1-5' ? ', dias úteis' : '';
+    return `${h}h${m ? String(m).padStart(2, '0') : ''} em Brasília${dias}`;
+  }
+  // missões concluídas (o painel guarda o resultado de cada item em n2:ok)
+  function progresso() {
+    const ok = LS.get('n2:ok', {}), itens = MISSOES.flatMap((m) => m.itens.map((_, i) => `${m.ep}-${i}`));
+    return { feitas: itens.filter((k) => ok[k]).length, total: itens.length };
+  }
+
   // ---------- caça aos bugs (temporada 1) ----------
   const CACA = {
     aberta: false || new URLSearchParams(location.search).has('temporada'),
@@ -197,5 +221,5 @@ const N2 = (() => {
     return { itens, atualizadoEm: pub.atualizadoEm || null };
   }
 
-  return { LAB, $, esc, LS, perfil, b64, brasilia, topo, lerRepo, REPORTS, reports, confereReport, urlsCorrigidas, MISSOES, robo, CACA, cacaEstado, confereAchado, urlBug, urlCorrigido, confereProva, linkIssue, mural };
+  return { resumo, cronBrasilia, progresso, LAB, $, esc, LS, perfil, b64, brasilia, topo, lerRepo, REPORTS, reports, confereReport, urlsCorrigidas, MISSOES, robo, CACA, cacaEstado, confereAchado, urlBug, urlCorrigido, confereProva, linkIssue, mural };
 })();
