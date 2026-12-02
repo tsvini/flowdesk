@@ -189,14 +189,15 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 <nav><div class="wrap">
   <a class="marca" href="#topo"><span class="selo-logo"><img src="img/icon.png" alt=""></span><span><b>Vida de QA</b><small>Curso de QA na prática</small></span></a>
   <div class="links"><a href="#time">O time</a><a href="#carreira">Carreira</a><a href="#flowdesk">FlowDesk</a><a href="#caca">Caça aos bugs</a><a href="#faq">Dúvidas</a></div>
-  <a class="btn" href="#lancamento" data-curso><span class="so-pc">Em breve na Udemy</span><span class="so-cel">Em breve</span></a>
+  <a class="btn" href="#lancamento" data-curso><span class="so-pc">Estreia 2/12 na Udemy</span><span class="so-cel">Estreia 2/12</span></a>
 </div></nav>
 
 <header class="hero" id="topo"><div class="wrap">
   <div>
+    <span class="selo" id="estreia">Estreia na Udemy · quarta, 2 de dezembro</span>
     <h1>Seu primeiro emprego de QA começa no episódio 1</h1>
     <p class="lead">Um curso em formato de jogo 2D. Você entra no time da FlowDesk, lê os cards, conversa com dev e product owner, acha bugs de verdade e automatiza o regressivo com Cypress.</p>
-    <div class="ctas"><a class="btn" href="#lancamento" data-curso>Em breve na Udemy</a><a class="btn sec" href="#carreira">Ver o que tem no curso</a></div>
+    <div class="ctas"><a class="btn" href="#lancamento" data-curso>Estreia 2 de dezembro na Udemy</a><a class="btn sec" href="#carreira">Ver o que tem no curso</a></div>
     <div class="fatos"><span><b>~3h</b> de aulas</span><span><b>~70</b> episódios</span><span><b>Cypress</b> com Gherkin e Cucumber</span><span><b>+70</b> alunos na turma beta</span></div>
   </div>
     <div class="cordao"><div class="cracha" id="cracha1">
@@ -278,9 +279,10 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 </div></section>
 
 <section class="band beta centro" id="lancamento"><div class="wrap">
-  <h2>Ajustes finais antes de abrir pra todo mundo</h2>
-  <p class="lead">Mais de 70 alunos já estão fazendo o curso na turma beta e ajudando a deixar cada episódio no ponto. Assim que sair na Udemy, o link aparece aqui.</p>
-  <div class="ctas" style="justify-content:center;margin-top:30px"><a class="btn" href="#lancamento" data-curso>Em breve na Udemy</a><a class="btn sec" href="https://tsvini.github.io/flowdesk/">Conhecer o FlowDesk</a></div>
+  <span class="selo" id="estreia2">Quarta-feira, 2 de dezembro</span>
+  <h2>O curso está pronto. Estreia dia 2 de dezembro</h2>
+  <p class="lead">Mais de 70 alunos da turma beta fizeram o curso antes e ajudaram a deixar cada episódio no ponto. No dia da estreia, o link da Udemy aparece aqui.</p>
+  <div class="ctas" style="justify-content:center;margin-top:30px"><a class="btn" href="#lancamento" data-curso>Estreia 2/12 na Udemy</a><a class="btn sec" href="https://tsvini.github.io/flowdesk/">Conhecer o FlowDesk</a></div>
 </div></section>
 
 <section class="band" id="faq"><div class="wrap">
@@ -371,7 +373,7 @@ const faqs=[
  ['Preciso saber programar?','Pra parte de QA, não. Pra parte de Cypress ajuda já ter visto o básico. Se nunca mexeu, o Cypress para leigos te prepara.'],
  ['Onde fica o curso?','Na Udemy. A prática é no FlowDesk, que abre direto no navegador.'],
  ['Dá pra fazer pelo celular?','O curso é feito pra computador. Você vai codar no VS Code e usar o FlowDesk junto com as aulas.'],
- ['Quando lança?','Está nos ajustes finais, com mais de 70 alunos na turma beta. O link da Udemy entra nesta página assim que sair.'],
+ ['Quando lança?','Na quarta-feira, 2 de dezembro de 2026, na Udemy. O link entra nesta página no dia da estreia.'],
  ['Como funciona a caça aos bugs?','São 3 bugs escondidos no FlowDesk. Quem achar um, reportar com a prova e for o primeiro, ganha o Vida de QA 2 de graça quando lançar.'],
  ['O que é o Vida de QA 2?','A continuação, do pleno ao sênior. Ainda está em produção.']];
 document.getElementById('faqs').innerHTML=faqs.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
@@ -380,6 +382,10 @@ const toast=document.getElementById('toast');let tt;
 function avisa(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),4200)}
 document.getElementById('bicho').addEventListener('click',()=>avisa('Achou um bug! Esse aqui era só o treino. Os 3 de verdade estão no FlowDesk.'));
 
+// contagem da estreia (horário de Brasília): faltam N dias · é amanhã · é hoje
+(function(){const hoje=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date());const d=Math.round((Date.parse('2026-12-02')-Date.parse(hoje))/864e5);
+const t=d>1?`Estreia na Udemy em ${d} dias · quarta, 2 de dezembro`:d===1?'Estreia amanhã na Udemy · quarta, 2 de dezembro':d===0?'É hoje: estreia na Udemy':'';
+const s=document.getElementById('estreia');if(s){if(t)s.textContent=t;else s.remove()}})();
 // quando o curso sair, é só colocar o link aqui
 const CURSO_URL='';
 if(CURSO_URL)document.querySelectorAll('[data-curso]').forEach(a=>{a.href=CURSO_URL;const t=a.querySelector('.so-pc');if(t){t.textContent='Fazer o curso na Udemy';a.querySelector('.so-cel').textContent='Fazer o curso'}else a.textContent='Fazer o curso na Udemy'});
