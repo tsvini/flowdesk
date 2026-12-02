@@ -29,12 +29,15 @@ const N2 = (() => {
       const arvore = await api(`/git/trees/${encodeURIComponent(br)}?recursive=1`);
       const paths = ((arvore && arvore.tree) || []).filter((x) => x.type === 'blob' && !/(^|\/)node_modules\//.test(x.path)).map((x) => x.path);
       const raw = async (p) => { try { const r = await fetch(`https://raw.githubusercontent.com/${repo}/${encodeURIComponent(br)}/${p.split('/').map(encodeURIComponent).join('/')}`); return r.ok ? await r.text() : ''; } catch (e) { return ''; } };
-      const cfgPath = paths.find((p) => /(^|\/)playwright\.config\.(ts|js|mjs|cjs)$/.test(p)) || '';
-      const ler = [...new Set([cfgPath, ...paths.filter((p) => /(^|\/)(package\.json|tsconfig\.json)$/.test(p)), ...paths.filter((p) => /^\.github\/workflows\/.+\.ya?ml$/.test(p)).slice(0, 12),
-        ...paths.filter((p) => /\.(ts|js|mjs)$/.test(p) && !/\.d\.ts$/.test(p) && !/(^|\/)(playwright-report|test-results|dist)\//.test(p)).slice(0, 60)])].filter(Boolean);
+      const ignora = /(^|\/)(playwright-report|blob-report|test-results|dist|build|coverage|\.next)\//;
+      const cfgPath = paths.find((p) => /(^|\/)playwright\.config\.(ts|js|mjs|cjs)$/.test(p) && !ignora.test(p)) || '';
+      const eTeste = (p) => (/\.(spec|test)\.|(^|\/)(tests?|e2e|caca)\//.test(p) ? 0 : 1); // os testes primeiro
+      const codigos = paths.filter((p) => /\.(ts|js|mjs|cjs)$/.test(p) && !/\.d\.ts$/.test(p) && !ignora.test(p)).sort((a, b) => eTeste(a) - eTeste(b));
+      const ler = [...new Set([cfgPath, ...paths.filter((p) => /(^|\/)(package\.json|tsconfig\.json)$/.test(p) && !ignora.test(p)), ...paths.filter((p) => /^\.github\/workflows\/.+\.ya?ml$/.test(p)).slice(0, 12),
+        ...codigos.slice(0, 80)])].filter(Boolean);
       const arquivos = {}; await Promise.all(ler.map(async (p) => { arquivos[p] = await raw(p); }));
-      const runs = ((await api('/actions/runs?per_page=60')) || {}).workflow_runs || [];
-      return { repo, branch: br, paths, arquivos, cfgPath, runs, url: info.html_url };
+      const runs = ((await api('/actions/runs?event=schedule&per_page=20')) || {}).workflow_runs || []; // só as agendadas: é o robô
+      return { repo, branch: br, paths, arquivos, cfgPath, runs, url: info.html_url, api, raw };
     } catch (e) {
       return { erro: e.message === 'limite' ? 'O GitHub limita as consultas sem login a 60 por hora. Espera um pouco e tenta de novo.' : 'Não deu pra falar com o GitHub agora. Tenta de novo daqui a pouco.' };
     }
@@ -74,11 +77,11 @@ const N2 = (() => {
     { mod: 0, ep: 'EP05', titulo: 'De volta ao FlowDesk', itens: [
       ['Projeto Playwright em TypeScript', 'playwright.config.ts e tsconfig.json no repositório', (s) => /\.ts$/.test(s.cfgPath) && s.paths.some((p) => /(^|\/)tsconfig\.json$/.test(p))],
       ["testIdAttribute: 'data-test' no config", 'O getByTestId procura o data-test do /lab', (s) => /testIdAttribute\s*:\s*['"]data-test['"]/.test(cfg(s))],
-      ['Script typecheck com tsc --noEmit', 'O Playwright não confere tipos sozinho (EP02)', (s) => /"typecheck"\s*:\s*"[^"]*tsc[^"]*--noEmit/.test(texto(s, /(^|\/)package\.json$/))],
-      ['Teste que confere as 8 filiais', 'Seletor pelo começo filial- e toHaveCount(8)', (s) => /filial-/.test(codigo(s)) && /toHaveCount\(\s*8\s*\)/.test(codigo(s))],
+      ['Script typecheck com tsc --noEmit', 'O Playwright não confere tipos sozinho (EP02)', (s) => /"[^"]+"\s*:\s*"[^"]*\btsc\b[^"]*--noEmit/.test(texto(s, /(^|\/)package\.json$/))],
+      ['Teste que confere as 8 filiais', 'Seletor pelo começo filial- e toHaveCount(8)', (s) => /filial-/.test(codigo(s)) && /toHaveCount\(\s*(8|[\w.]+\.length)\s*\)/.test(codigo(s))],
     ] },
     { mod: 1, ep: 'EP13', titulo: 'A tela mente', itens: [
-      ['Tela conferida contra a API', 'waitForResponse ouvindo a Open-Meteo', (s) => /waitForResponse/.test(codigo(s)) && /open-meteo/i.test(codigo(s))],
+      ['Tela conferida contra a API', 'waitForResponse ouvindo a Open-Meteo', (s) => /waitForResponse/.test(codigo(s)) && /(open-meteo|forecast)/i.test(codigo(s))],
       ['Resposta tratada como unknown', 'E uma função que confere o tipo de verdade (x is T)', (s) => /\bunknown\b/.test(codigo(s)) && /\)\s*:\s*\w+\s+is\s+[A-Z]\w*/.test(codigo(s))],
       ['Teste de contrato', 'toMatchObject com expect.any(Number)', (s) => /toMatchObject/.test(codigo(s)) && /expect\.any\(\s*Number\s*\)/.test(codigo(s))],
     ] },
@@ -88,7 +91,7 @@ const N2 = (() => {
       ['Dia gravado com routeFromHAR', 'Um arquivo .har no repositório', (s) => /routeFromHAR/.test(codigo(s)) && s.paths.some((p) => /\.har$/.test(p))],
     ] },
     { mod: 3, ep: 'EP24', titulo: 'O relógio na sua mão', itens: [
-      ['Relógio controlado com page.clock', 'setFixedTime ou install', (s) => /clock\.(setFixedTime|install)\(/.test(codigo(s))],
+      ['Relógio controlado com page.clock', 'setFixedTime ou install', (s) => /clock\.(setFixedTime|install|setSystemTime)\(/.test(codigo(s))],
       ['Fuso fixo no config', 'timezoneId pro navegador ficar em Brasília', (s) => /timezoneId/.test(cfg(s))],
     ] },
     { mod: 4, ep: 'EP31', titulo: 'Ver e usar', itens: [
@@ -102,20 +105,25 @@ const N2 = (() => {
       ['Botão de rodar agora', 'workflow_dispatch no workflow', (s) => /workflow_dispatch/.test(workflows(s))],
       ['Testes divididos em máquinas', '--shard e merge-reports', (s) => /--shard/.test(workflows(s)) && /merge-reports/.test(workflows(s))],
       ['Teste instável conta como falha', 'failOnFlakyTests no config', (s) => /failOnFlakyTests\s*:/.test(cfg(s))],
-      ['Rodou agendado nas últimas 26 horas', 'Uma execução agendada que terminou verde', (s) => s.runs.some((r) => r.event === 'schedule' && r.conclusion === 'success' && horas(r.created_at) <= 26)],
+      ['Rodou agendado nas últimas 48 horas', 'Uma execução agendada que terminou verde', (s) => s.runs.some((r) => r.event === 'schedule' && r.conclusion === 'success' && horas(r.created_at) <= 48)],
     ] },
     { mod: 6, ep: 'EP42', titulo: 'Desafio final', itens: [
       ['Card do bug de sexta', 'Reportado aqui nesta página', () => !!reports().sexta],
-      ['Teste que pega o bug de sexta', 'Um teste que abre ?versao=sexta e confere Dubai', (s) => /dubai/i.test(codigo(s)) && /versao=sexta/.test(codigo(s))],
+      ['Teste que pega o bug de sexta', 'Um teste que abre ?versao=sexta e confere Dubai', (s) => /dubai/i.test(codigo(s)) && /versao=sexta/.test(codigo(s) + workflows(s))],
     ] },
   ];
-  // situação do robô (EP38): quem vigia o vigia
+  // situação do robô (EP38): quem vigia o vigia. O GitHub atrasa o agendamento em horas, então: atrasado depois de 26h, alarme depois de 48h
   function robo(s) {
     const ag = s.runs.filter((r) => r.event === 'schedule').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    if (!ag.length) return { cor: '', titulo: 'O robô ainda não rodou agendado', tx: 'Quando o workflow com schedule rodar pela primeira vez, ele aparece aqui.' };
-    const u = ag[0], h = horas(u.created_at), quando = brasilia(u.created_at, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    if (h > 26) return { cor: 'vermelho', titulo: `Alarme: o robô não roda há ${Math.floor(h)} horas`, tx: `A última execução agendada foi em ${quando}. Num repositório público, o GitHub desliga o agendamento depois de 60 dias sem atividade. Confere a aba Actions.` };
-    return { cor: u.conclusion === 'success' ? 'verde' : 'vermelho', titulo: u.conclusion === 'success' ? `O robô rodou em ${quando} e ficou verde` : `O robô rodou em ${quando} e ficou vermelho`, tx: u.conclusion === 'success' ? 'Tudo certo nas filiais.' : 'Abre a issue que o workflow criou e o relatório publicado.' };
+    const corDe = (r) => (r.status !== 'completed' ? 'rodando' : r.conclusion === 'success' ? 'verde' : 'vermelho');
+    const hist = ag.slice(0, 7).reverse().map((r) => ({ cor: corDe(r), quando: r.created_at, url: r.html_url }));
+    if (!ag.length) return { cor: '', titulo: 'O robô ainda não rodou agendado', tx: 'Quando o workflow com schedule rodar pela primeira vez, ele aparece aqui.', hist };
+    const u = ag[0], h = horas(u.created_at), quando = brasilia(u.created_at, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), base = { hist, url: u.html_url };
+    if (h > 48) return { ...base, cor: 'vermelho', titulo: `Alarme: o robô não roda há ${Math.floor(h)} horas`, tx: `A última execução agendada foi em ${quando}. O GitHub às vezes atrasa o agendamento, mas dois dias sem rodar é problema. Num repositório público, ele desliga o agendamento depois de 60 dias sem atividade. Confere a aba Actions.` };
+    if (corDe(u) === 'rodando') return { ...base, cor: 'rodando', titulo: `O robô está rodando agora (começou ${quando})`, tx: 'Confere de novo quando ele terminar.' };
+    const ficou = u.conclusion === 'success' ? 'verde' : 'vermelho';
+    if (h > 26) return { ...base, cor: 'ambar', titulo: `O robô está atrasado: rodou há ${Math.floor(h)} horas`, tx: `Foi em ${quando} e ficou ${ficou}. O GitHub às vezes atrasa o agendamento em horas. O alarme dispara se passar de 48 horas.` };
+    return { ...base, cor: ficou, titulo: `O robô rodou em ${quando} e ficou ${ficou}`, tx: ficou === 'verde' ? 'Tudo certo nas filiais.' : 'Abre a issue que o workflow criou e o relatório publicado.' };
   }
 
   // ---------- caça aos bugs (temporada 1) ----------
@@ -138,32 +146,55 @@ const N2 = (() => {
   const urlBug = () => `${LAB}${CACA_LAB_ABERTA() ? '' : '?temporada'}`;
   const urlCorrigido = (token) => `${LAB}?${CACA_LAB_ABERTA() ? '' : 'temporada&'}corrigido=${token}`;
   const CACA_LAB_ABERTA = () => false; // espelha o CACA_N2_ABERTA do index.html: troque os dois juntos ao abrir a temporada
-  // prova: um workflow do aluno que fica vermelho na versão com bug e verde na corrigida
+  // prova: um workflow do aluno que roda o mesmo teste vermelho na versão com bug e verde na corrigida (regras em caca-prova.js)
   async function confereProva(repo, n, token) {
     const s = await lerRepo(repo); if (s.erro) return s;
-    const wf = Object.entries(s.arquivos).filter(([p, t]) => /^\.github\/workflows\//.test(p) && t.includes(`corrigido=${token}`));
-    if (!wf.length) return { erro: `Não achei no ${s.repo} um workflow que rode o teste na versão corrigida (corrigido=${token}).` };
-    const [path, yml] = wf[0];
-    if (!/!\s*npx playwright test/.test(yml)) return { erro: 'O workflow precisa rodar o teste uma vez esperando vermelho na versão com bug (o passo com "! npx playwright test").' };
-    const run = s.runs.find((r) => r.path === path && r.conclusion === 'success');
-    if (!run) return { erro: 'O workflow ainda não terminou verde no GitHub. Roda ele pela aba Actions e confere de novo.' };
-    return { ok: true, repo: s.repo, run: run.html_url, quando: run.created_at, path };
+    const P = globalThis.CacaProva;
+    const wfs = Object.entries(s.arquivos).filter(([p, t]) => /^\.github\/workflows\//.test(p) && /corrigido=/.test(t));
+    if (!wfs.length) return { erro: `Não achei no ${s.repo} um workflow que rode o teste na versão corrigida (corrigido=${token}).` };
+    let erro = '';
+    try {
+      for (const [path, yml] of wfs) {
+        const w = P.confereWorkflow(yml, n); if (!w.ok) { erro = w.erro; continue; }
+        const rel = w.spec.replace(/^\.\//, ''), specPath = s.paths.find((p) => p === rel || p.endsWith('/' + rel));
+        const t = P.confereSpec(specPath ? (s.arquivos[specPath] || (await s.raw(specPath))) : '');
+        if (!t.ok) return { erro: t.erro };
+        const runs = ((await s.api(`/actions/workflows/${encodeURIComponent(path.split('/').pop())}/runs?per_page=10`)) || {}).workflow_runs || [];
+        const fim = runs.find((r) => r.status === 'completed');
+        if (!fim) return { erro: 'O workflow ainda não rodou até o fim no GitHub. Roda ele pela aba Actions e confere de novo.' };
+        if (fim.conclusion !== 'success') return { erro: 'A última execução desse workflow ficou vermelha. Abre ela no Actions pra ver qual passo falhou.' };
+        return { ok: true, repo: s.repo, run: fim.html_url, quando: fim.run_started_at || fim.created_at, path };
+      }
+    } catch (e) { return { erro: e.message === 'limite' ? 'O GitHub limita as consultas sem login a 60 por hora. Espera um pouco e tenta de novo.' : 'Não deu pra falar com o GitHub agora. Tenta de novo daqui a pouco.' }; }
+    return { erro };
   }
   function linkIssue(nome, n, prova) {
     const titulo = `${CACA.prefixo} Bug #${n} · ${nome}`;
     const corpo = `Bug #${n} da caça aos bugs do Playwright Nível 2 (temporada ${CACA.temporada}).\n\nNome no cartão: ${nome}\nRepositório: ${prova.repo}\nExecução verde: ${prova.run}\nWorkflow: ${prova.path}\n\nNão coloque aqui como achou o bug: o mural é público.`;
     return `https://github.com/${CACA.repoMural}/issues/new?title=${encodeURIComponent(titulo)}&body=${encodeURIComponent(corpo)}`;
   }
-  // mural: as issues da caça no repositório do FlowDesk, conferidas uma a uma pela prova
+  // mural: o robô do FlowDesk confere as issues de hora em hora e publica lab/mural.json (.github/workflows/mural-caca.yml)
   async function mural() {
-    const q = encodeURIComponent(`repo:${CACA.repoMural} is:issue in:title "${CACA.prefixo}"`);
-    const r = await fetch(`https://api.github.com/search/issues?q=${q}&sort=created&order=asc&per_page=100`, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!r.ok) throw new Error(r.status === 403 || r.status === 429 ? 'limite' : 'erro');
-    const itens = ((await r.json()).items || []).map((i) => {
-      const m = /Bug #(\d)/.exec(i.title), nome = (/Nome no cartão:\s*(.+)/.exec(i.body || '') || [])[1], repo = (/Repositório:\s*([\w.-]+\/[\w.-]+)/.exec(i.body || '') || [])[1];
-      return { n: m ? +m[1] : 0, nome: (nome || i.user.login).trim().slice(0, 40), repo, quando: i.created_at, issue: i.html_url, usuario: i.user.login };
-    }).filter((x) => x.n >= 1 && x.n <= 3 && x.repo);
-    return itens;
+    let pub = null;
+    for (const u of [`https://raw.githubusercontent.com/${CACA.repoMural}/main/lab/mural.json?t=${Math.floor(Date.now() / 3e5)}`, 'mural.json']) {
+      try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { pub = await r.json(); break; } } catch (e) { /* tenta o próximo */ }
+    }
+    if (!pub) throw new Error('erro');
+    const todas = pub.itens || [], itens = todas.filter((x) => x.status !== 'repetida');
+    // issues que o robô ainda não conferiu: uma consulta só; se o GitHub limitar, elas só não aparecem
+    try {
+      const q = encodeURIComponent(`repo:${CACA.repoMural} is:issue in:title "${CACA.prefixo}"`);
+      const r = await fetch(`https://api.github.com/search/issues?q=${q}&sort=created&order=asc&per_page=100`, { headers: { Accept: 'application/vnd.github+json' } });
+      if (r.ok) {
+        const ja = new Set(todas.map((x) => x.issueN));
+        for (const i of (await r.json()).items || []) {
+          if (ja.has(i.number)) continue;
+          const d = globalThis.CacaProva.leIssue(i.title, i.body); if (!d.n) continue;
+          itens.push({ issueN: i.number, issue: i.html_url, usuario: i.user.login, n: d.n, nome: d.nome || i.user.login, repo: d.repo, status: 'aguardando', aberta: i.created_at });
+        }
+      }
+    } catch (e) { /* sem as pendentes */ }
+    return { itens, atualizadoEm: pub.atualizadoEm || null };
   }
 
   return { LAB, $, esc, LS, perfil, b64, brasilia, topo, lerRepo, REPORTS, reports, confereReport, urlsCorrigidas, MISSOES, robo, CACA, cacaEstado, confereAchado, urlBug, urlCorrigido, confereProva, linkIssue, mural };

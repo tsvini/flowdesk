@@ -16,7 +16,7 @@ pre.cz-yml{margin:10px 0 0;max-height:320px;overflow:auto;background:#0b0b14;bor
 .cz-mural{width:100%;border-collapse:collapse;font-size:14px}
 .cz-mural th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line)}
 .cz-mural td{padding:10px;border-bottom:1px solid var(--line)}
-.cz-mural .ok{color:var(--verde);font-weight:700}.cz-mural .nao{color:var(--mut)}
+.cz-mural .ok{color:var(--verde);font-weight:700}.cz-mural .nao{color:var(--mut)}.cz-mural small{font-size:12px;font-weight:500;color:var(--mut)}
 @media (max-width:600px){.cz-mural th:nth-child(4),.cz-mural td:nth-child(4){display:none}.cz-mural th,.cz-mural td{padding:8px 6px}.cz-mural td{overflow-wrap:anywhere}.cz-mural th{letter-spacing:.04em}}
 .cz-fechada{border:1.5px solid rgba(255,181,71,.55);background:rgba(255,181,71,.08);color:#f3dcb3;border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:14px}
 .cz-fechada b{color:#fff}
@@ -63,8 +63,9 @@ pre.cz-yml{margin:10px 0 0;max-height:320px;overflow:auto;background:#0b0b14;bor
   </section>
 
   <div class="n2-mod"><h2>Mural de caçadores</h2><span id="sMural">conferido direto no GitHub</span></div>
-  <section class="n2-card"><table class="cz-mural" data-test="cz-mural"><thead><tr><th>#</th><th>Caçador</th><th>Bug</th><th>Quando</th><th>Prova</th></tr></thead><tbody id="tbMural"><tr><td colspan="5" class="nao">Carregando o mural…</td></tr></tbody></table></section>
+  <section class="n2-card"><table class="cz-mural" data-test="cz-mural"><thead><tr><th>#</th><th>Caçador</th><th>Bug</th><th>Quando</th><th>Prova</th></tr></thead><tbody id="tbMural"><tr><td colspan="5" class="nao">Carregando o mural…</td></tr></tbody></table><p class="n2-dica" id="muralQuando" data-test="cz-mural-quando"></p></section>
 </main>
+<script src="caca-prova.js"></script>
 <script src="n2.js"></script>
 <script>
 const { $, esc, LS, perfil, CACA, cacaEstado, confereAchado, urlBug, urlCorrigido, confereProva, linkIssue, mural, brasilia, b64 } = N2;
@@ -135,30 +136,22 @@ document.addEventListener('click', async (e) => {
 const st0 = cacaEstado(), ja = Object.keys(st0).map(Number).filter((n) => st0[n].token);
 if (ja.length) mostraProva(ja[0], st0[ja[0]].token);
 
-// placar e mural
-const tokenDe = (n) => b64(CACA.bugs.find((x) => x.n === n).t);
-async function confereLeve(repo, n) {
-  try {
-    const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=40&status=success`, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!r.ok) return null; const runs = (await r.json()).workflow_runs || [];
-    for (const run of runs) { const t = await fetch(`https://raw.githubusercontent.com/${repo}/${encodeURIComponent(run.head_branch)}/${run.path}`).then((x) => (x.ok ? x.text() : '')).catch(() => '');
-      if (t.includes(`corrigido=${tokenDe(n)}`) && /!\s*npx playwright test/.test(t)) return true; }
-    return false;
-  } catch (e) { return null; }
-}
-function placar(itens) {
-  $('#placar').innerHTML = [1, 2, 3].map((n) => { const d = itens.filter((x) => x.n === n && x.ok !== false);
+// placar e mural: o robô do FlowDesk confere as provas de hora em hora (mural.json)
+const ROTULO = { conferida: '✓ conferida', aguardando: 'aguardando o robô', 'nao-confere': 'não confere', invalida: 'invalidada' };
+function placar(ok) {
+  $('#placar').innerHTML = [1, 2, 3].map((n) => { const d = ok.filter((x) => x.n === n);
     return `<article class="cz-bug ${d.length ? 'pego' : ''}" data-test="cz-bug-${n}"><div class="h"><span>Bug #${n}</span><b>${d.length ? `${d.length} ${d.length > 1 ? 'CAÇADORES' : 'CAÇADOR'}` : 'LIVRE'}</b></div><div class="v">${d.length ? `Primeiro a provar: <strong>${esc(d[0].nome)}</strong>` : 'Ninguém provou ainda.'}</div></article>`; }).join('');
 }
 placar([]);
-mural().then(async (itens) => {
-  const tb = $('#tbMural');
+mural().then(({ itens, atualizadoEm }) => {
+  const tb = $('#tbMural'), ok = itens.filter((x) => x.status === 'conferida').sort((a, b) => new Date(a.quando) - new Date(b.quando)), resto = itens.filter((x) => x.status !== 'conferida');
+  LS.set('n2:mural', ok.map(({ n, nome, repo, usuario, quando }) => ({ n, nome, repo, usuario, quando })));
+  placar(ok);
+  $('#muralQuando').textContent = atualizadoEm ? `Conferido pelo robô do FlowDesk a cada hora. Última mudança: ${brasilia(atualizadoEm, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.` : 'Conferido pelo robô do FlowDesk a cada hora.';
   if (!itens.length) { tb.innerHTML = '<tr><td colspan="5" class="nao">Ninguém no mural ainda. O primeiro nome pode ser o seu.</td></tr>'; return; }
-  const linha = (x, i) => `<tr data-test="cz-mural-linha"><td>${i + 1}</td><td><b>${esc(x.nome)}</b><br><span class="nao">@${esc(x.usuario)}</span></td><td>#${x.n}</td><td>${brasilia(x.quando, { day: '2-digit', month: '2-digit', year: 'numeric' })}</td><td class="${x.ok ? 'ok' : 'nao'}">${x.ok === true ? '✓ conferida' : x.ok === false ? 'não confere' : 'conferindo…'}</td></tr>`;
-  const desenha = () => { tb.innerHTML = itens.map(linha).join(''); placar(itens); };
-  desenha();
-  for (const x of itens.slice(0, 30)) { x.ok = await confereLeve(x.repo, x.n); desenha(); }
-  LS.set('n2:mural', itens.filter((x) => x.ok).map(({ n, nome, repo, quando }) => ({ n, nome, repo, quando })));
-}).catch((e) => { $('#tbMural').innerHTML = `<tr><td colspan="5" class="nao">${e.message === 'limite' ? 'O GitHub limitou as consultas agora. Recarregue daqui a um minuto.' : 'Não deu pra carregar o mural agora.'}</td></tr>`; });
+  const data = (x) => { const d = x.quando || x.aberta; return d && !isNaN(new Date(d)) ? brasilia(d, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–'; };
+  const linha = (x, i) => `<tr data-test="cz-mural-linha" data-status="${x.status}"><td>${i == null ? '–' : i + 1}</td><td><b>${esc(x.nome)}</b><br><span class="nao">@${esc(x.usuario)}</span></td><td>#${x.n}</td><td>${data(x)}</td><td class="${x.status === 'conferida' ? 'ok' : 'nao'}">${ROTULO[x.status] || esc(x.status)}${x.motivo && x.status === 'nao-confere' ? `<br><small>${esc(x.motivo)}</small>` : ''}</td></tr>`;
+  tb.innerHTML = ok.map((x, i) => linha(x, i)).join('') + resto.map((x) => linha(x, null)).join('');
+}).catch(() => { $('#tbMural').innerHTML = '<tr><td colspan="5" class="nao">Não deu pra carregar o mural agora. Recarregue daqui a pouco.</td></tr>'; });
 </script>
 </body></html>

@@ -18,7 +18,7 @@
     </section>
     <section class="n2-card" data-test="n2-robo">
       <h2>O robô das 7h</h2>
-      <div class="n2-robo" id="robo"><div class="ic" aria-hidden="true"></div><div><h3>Confira o repositório pra ver o robô</h3><p class="n2-dica">Aqui aparece a última execução agendada do seu monitor, e o alarme se ele parar de rodar.</p></div></div>
+      <div id="robo"><div class="n2-robo"><div class="ic" aria-hidden="true"></div><div><h3>Confira o repositório pra ver o robô</h3><p class="n2-dica">Aqui aparece a última execução agendada do seu monitor, e o alarme se ele parar de rodar.</p></div></div></div>
     </section>
   </div>
 
@@ -37,6 +37,8 @@ const { $, esc, LS, perfil, lerRepo, REPORTS, reports, confereReport, urlsCorrig
 N2.topo('missoes');
 const ICO = { robo: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M10 16h4M3 12v3M21 12v3"/></svg>',
   verde: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  ambar: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#FFB547" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  rodando: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>',
   vermelho: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>' };
 const icoRobo = (cor) => ICO[cor] || ICO.robo;
 
@@ -86,11 +88,12 @@ function desenhaMissoes(s) {
   }).join('');
   LS.set('n2:ok', ok);
 }
-function desenhaRobo(s) {
-  const r = robo(s);
-  $('#robo').className = 'n2-robo ' + r.cor;
-  $('#robo').innerHTML = `<div class="ic" aria-hidden="true">${icoRobo(r.cor)}</div><div><h3 data-test="n2-robo-titulo">${esc(r.titulo)}</h3><p class="n2-dica">${esc(r.tx)}</p></div>`;
-}
+const htmlRobo = (r) => {
+  const dia = (d) => brasilia(d, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const hist = (r.hist || []).length ? `<div class="n2-hist" data-test="n2-robo-hist"><span>Últimas execuções agendadas</span><div>${r.hist.map((h) => `<a class="${h.cor}" href="${esc(h.url)}" target="_blank" rel="noopener" title="${dia(h.quando)}" aria-label="${dia(h.quando)}: ${h.cor}"></a>`).join('')}</div></div>` : '';
+  return `<div class="n2-robo ${r.cor}"><div class="ic" aria-hidden="true">${icoRobo(r.cor)}</div><div><h3 data-test="n2-robo-titulo">${esc(r.titulo)}</h3><p class="n2-dica">${esc(r.tx)}</p>${r.url ? `<p class="n2-dica"><a href="${esc(r.url)}" target="_blank" rel="noopener">Abrir a última execução no GitHub</a></p>` : ''}</div></div>${hist}`;
+};
+function desenhaRobo(s) { const r = robo(s); $('#robo').innerHTML = htmlRobo(r); }
 $('#conferir').onclick = async () => {
   salvaPerfil(); const bt = $('#conferir'), msg = $('#msg');
   bt.disabled = true; bt.textContent = 'Conferindo…'; msg.className = 'n2-msg'; msg.textContent = '';
@@ -100,13 +103,12 @@ $('#conferir').onclick = async () => {
   // guarda só o resultado de cada item, não o código do aluno
   const ok = LS.get('n2:ok', {}); MISSOES.forEach((m) => m.itens.forEach(([, , f], i) => { if (f(s)) ok[`${m.ep}-${i}`] = true; })); LS.set('n2:ok', ok);
   LS.set('n2:robo', robo(s)); LS.set('n2:conferidoEm', new Date().toISOString());
-  msg.className = 'n2-msg ok'; msg.textContent = `Conferido: ${s.repo} (${s.paths.length} arquivos, ${s.runs.length} execuções no Actions).`;
+  msg.className = 'n2-msg ok'; msg.textContent = `Conferido: ${s.repo} (${s.paths.length} arquivos, ${s.runs.length} execuções agendadas no Actions).`;
   $('#quando').textContent = '';
   desenhaMissoes(s); desenhaRobo(s);
 };
 const em = LS.get('n2:conferidoEm', null); if (em) $('#quando').textContent = `Última conferência: ${brasilia(em, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.`;
-const rb = LS.get('n2:robo', null); if (rb) { $('#robo').className = 'n2-robo ' + rb.cor; $('#robo').innerHTML = `<div class="ic" aria-hidden="true">${icoRobo(rb.cor)}</div><div><h3 data-test="n2-robo-titulo">${esc(rb.titulo)}</h3><p class="n2-dica">${esc(rb.tx)}</p></div>`; }
-if (!rb) $('#robo .ic').innerHTML = ICO.robo;
+const rb = LS.get('n2:robo', null); if (rb) $('#robo').innerHTML = htmlRobo(rb); else $('#robo .ic').innerHTML = ICO.robo;
 desenhaUrls(); desenhaBugs(); desenhaMissoes();
 </script>
 </body></html>
