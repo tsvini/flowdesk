@@ -80,5 +80,10 @@ textarea.n2-in{min-height:72px;resize:vertical}
 .n2-bug summary .st{margin-left:auto;font-size:12px;font-weight:700;color:var(--mut)}
 .n2-bug.feito summary .st{color:var(--verde)}
 .n2-bug form{margin-top:12px}
+.n2-card.fim{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-color:rgba(52,211,153,.5)}
+.n2-card.fim p{margin:0}
+.ct-abas{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+.ct-abas a{color:var(--mut);text-decoration:none;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px;border:1px solid var(--line)}
+.ct-abas a.on{color:#fff;background:var(--card2);border-color:var(--roxo2)}
 .n2-duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:700px){.n2-duas{grid-template-columns:1fr}.n2-top{flex-wrap:wrap;padding:12px 16px}.n2-nav{margin-left:0}.n2-wrap{padding:24px 16px 60px}h1.n2-h{font-size:30px}}
