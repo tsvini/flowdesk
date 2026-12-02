@@ -176,6 +176,18 @@
   input[type=range]{width:100%;accent-color:var(--roxo)}
   .rot{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-top:4px}
   
+  /* versões corrigidas: aviso da fonte de dados e estado de carregando */
+  .av-api{flex:1 1 100%;display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-radius:14px}
+  .av-api[hidden]{display:none}
+  .av-api svg{flex:0 0 22px;width:22px;height:22px;margin-top:1px}
+  .av-api b{display:block;color:#fff;font-size:15.5px;margin-bottom:3px}
+  .av-api span{display:block;font-size:14px;line-height:1.45}
+  .av-off{background:rgba(255,181,71,.10);border:1.5px solid rgba(255,181,71,.6)}.av-off span{color:#f3dcb3}
+  .av-load{background:rgba(139,92,246,.12);border:1.5px solid rgba(167,139,250,.55)}.av-load span{color:#d9ccff}
+  .carregando .tp,.carregando .stat:not(.s-hora) .st b{display:inline-block;min-width:44px;min-height:1em;border-radius:6px;background:linear-gradient(90deg,#2a2547,#3a3360,#2a2547);vertical-align:middle}
+  .carregando .stat:not(.s-hora) .st b{min-width:90px}
+  .carregando .chip .ic svg,.carregando .q svg,.carregando .q .mm,.carregando .cid svg,.carregando .cid small{opacity:0}
+  .carregando .q{background:linear-gradient(90deg,#1c1934,#26223f,#1c1934)!important;border-color:#2a2547!important}
   @media (prefers-reduced-motion:reduce){.pin.falha .ponto::after{animation:none}}
 </style>
 </head>
@@ -193,8 +205,9 @@
       <h1>Clima das filiais</h1>
       <p class="sub">O tempo agora nas 8 filiais do FlowDesk. Clique numa cidade pra abrir a sala.</p>
     </div>
+    <div class="av-api" id="avApi" data-test="aviso-api" role="status" hidden></div>
     <div class="resumo">
-      <div class="stat s-chuva"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .6-7.9A5.5 5.5 0 0 1 18.2 8 4 4 0 0 1 17.5 15z" fill="currentColor" opacity=".9"/><path class="a-gota" d="M9 18l-1 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="a-gota" d="M13 18l-1 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="a-gota" d="M17 18l-1 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="st"><small>Chuva agora</small><b id="rChuva" data-test="resumo-chuva">–</b></span></div>
+      <div class="stat s-chuva"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .6-7.9A5.5 5.5 0 0 1 18.2 8 4 4 0 0 1 17.5 15z" fill="currentColor" opacity=".9"/><path class="a-gota" d="M9 18l-1 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="a-gota" d="M13 18l-1 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="a-gota" d="M17 18l-1 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="st"><small id="rChuvaRot">Chuva agora</small><b id="rChuva" data-test="resumo-chuva">–</b></span></div>
       <div class="stat s-quente"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g class="a-raios" style="transform-origin:12px 12px" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></span><span class="st"><small>Mais quente</small><b id="rQuente" data-test="resumo-quente">–</b></span></div>
       <div class="stat s-frio"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg></span><span class="st"><small>Mais frio</small><b id="rFrio" data-test="resumo-frio">–</b></span></div>
       <div class="stat s-hora"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="st"><small>Brasília</small><b id="relogio" data-test="relogio-brasilia">–</b></span></div>
@@ -245,14 +258,26 @@ const FIL=[
 const SNAP={"em":"2026-11-27T20:00:00Z","dados":[{"cur":{"time":"2026-11-27T17:00","temperature_2m":23.6,"weather_code":3,"is_day":1,"relative_humidity_2m":62,"wind_speed_10m":12.3},"daily":{"time":["2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30"],"weather_code":[45,3,53,81,51,53],"temperature_2m_max":[27.8,25.2,25.4,24.2,24.5,24.5],"temperature_2m_min":[20.9,18.5,17.3,18.0,19.5,20.5]}},{"cur":{"time":"2026-11-27T15:00","temperature_2m":9.6,"weather_code":3,"is_day":1,"relative_humidity_2m":77,"wind_speed_10m":23.0},"daily":{"time":["2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30"],"weather_code":[3,63,51,3,3,63],"temperature_2m_max":[6.1,11.4,14.0,7.5,13.1,15.2],"temperature_2m_min":[0.0,5.8,4.8,4.2,3.1,5.5]}},{"cur":{"time":"2026-11-27T20:00","temperature_2m":5.1,"weather_code":3,"is_day":0,"relative_humidity_2m":83,"wind_speed_10m":11.9},"daily":{"time":["2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30"],"weather_code":[3,3,51,61,3,3],"temperature_2m_max":[6.4,6.2,5.6,11.2,10.4,11.8],"temperature_2m_min":[3.8,2.7,2.0,5.6,4.6,8.7]}},{"cur":{"time":"2026-11-27T20:00","temperature_2m":4.4,"weather_code":0,"is_day":0,"relative_humidity_2m":64,"wind_speed_10m":28.4},"daily":{"time":["2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30"],"weather_code":[61,61,61,61,63,86],"temperature_2m_max":[5.7,7.7,6.9,6.5,4.6,0.7],"temperature_2m_min":[2.4,2.7,1.8,1.8,0.3,-4.2]}},{"cur":{"time":"2026-11-28T00:00","temperature_2m":25.2,"weather_code":0,"is_day":0,"relative_humidity_2m":68,"wind_speed_10m":2.7},"daily":{"time":["2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01"],"weather_code":[0,0,0,0,0,0],"temperature_2m_max":[28.4,27.8,27.4,28.6,29.6,29.6],"temperature_2m_min":[25.0,24.7,22.0,23.0,24.3,23.5]}},{"cur":{"time":"2026-11-28T04:00","temperature_2m":24.2,"weather_code":3,"is_day":0,"relative_humidity_2m":99,"wind_speed_10m":4.6},"daily":{"time":["2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01"],"weather_code":[53,81,80,80,95,81],"temperature_2m_max":[31.2,31.9,30.5,29.6,30.6,32.0],"temperature_2m_min":[23.7,24.2,23.6,23.5,23.4,22.7]}},{"cur":{"time":"2026-11-28T05:00","temperature_2m":9.4,"weather_code":63,"is_day":0,"relative_humidity_2m":98,"wind_speed_10m":3.7},"daily":{"time":["2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01"],"weather_code":[2,3,63,2,0,0],"temperature_2m_max":[13.9,16.3,19.8,13.0,14.5,18.0],"temperature_2m_min":[4.3,6.3,8.3,6.4,4.6,3.4]}},{"cur":{"time":"2026-11-28T07:00","temperature_2m":21.4,"weather_code":3,"is_day":1,"relative_humidity_2m":86,"wind_speed_10m":16.2},"daily":{"time":["2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01"],"weather_code":[51,51,96,51,51,3],"temperature_2m_max":[23.8,24.8,27.4,24.8,20.4,22.0],"temperature_2m_min":[16.5,19.4,21.2,19.2,16.9,16.2]}}]};
 function clima(c){if(c<=1)return'sol';if(c<=3)return'nublado';if(c===45||c===48)return'neblina';if(c>=95)return'tempestade';if((c>=71&&c<=77)||c===85||c===86)return'neve';return'chuva'}
 let fonte='';
-function aplica(arr,live,quando){arr.forEach((c,i)=>{const f=FIL[i];f.t=Math.round(c.cur?c.cur.temperature_2m:c.current.temperature_2m);const cu=c.cur||c.current;f.code=cu.weather_code;f.clima=clima(cu.weather_code);f.hum=cu.relative_humidity_2m;f.vento=Math.round(cu.wind_speed_10m);
-  const d=c.daily;f.hist=d.time.map((t,k)=>({data:t,clima:clima(d.weather_code[k]),max:Math.round(d.temperature_2m_max[k]),min:Math.round(d.temperature_2m_min[k])}))});
+// Versões corrigidas (Playwright Nível 2): sem parâmetro, o /lab fica com os bugs do curso.
+// Depois que o aluno reporta um bug na missão, o FlowDesk libera o endereço com ?corrigido=<id> (vários separados por vírgula, ou "tudo").
+// ids: arredonda (−2,5 vira −3), sem-conexao (aviso grande quando a API cai), carregando (não mostra dado velho enquanto carrega), hoje (datas reais quando o dado é salvo)
+const CORR=new Set((new URLSearchParams(location.search).get('corrigido')||'').split(',').map(s=>s.trim()).filter(Boolean));
+const corr=id=>CORR.has(id)||CORR.has('tudo');
+// regra do produto: empate arredonda pra longe do zero. O Math.round leva o empate pra cima (−2,5 vira −2): é o bug do curso
+const arred=v=>corr('arredonda')?Math.sign(v)*Math.round(Math.abs(v)):Math.round(v);
+let estado='salvo', falhou=false, dataDoDado=null; // estado: 'carregando' | 'ao-vivo' | 'salvo'
+const fmt=(d,o)=>new Intl.DateTimeFormat('pt-BR',Object.assign({timeZone:'America/Sao_Paulo'},o)).format(d);
+function aplica(arr,live,quando){arr.forEach((c,i)=>{const f=FIL[i];f.t=arred(c.cur?c.cur.temperature_2m:c.current.temperature_2m);const cu=c.cur||c.current;f.code=cu.weather_code;f.clima=clima(cu.weather_code);f.hum=cu.relative_humidity_2m;f.vento=Math.round(cu.wind_speed_10m);
+  const d=c.daily;f.hist=d.time.map((t,k)=>({data:t,clima:clima(d.weather_code[k]),max:arred(d.temperature_2m_max[k]),min:arred(d.temperature_2m_min[k])}))});
   const hh=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(quando);
-  fonte=live?`Dados reais da Open-Meteo, atualizados agora (${hh})`:`Dados reais da Open-Meteo de ${hh} (sem conexão com a API agora, mostrando o último dado salvo)`}
+  fonte=live?`Dados reais da Open-Meteo, atualizados agora (${hh})`:`Dados reais da Open-Meteo de ${hh} (sem conexão com a API agora, mostrando o último dado salvo)`;
+  estado=live?'ao-vivo':'salvo';dataDoDado=quando}
 aplica(SNAP.dados,false,new Date(SNAP.em));
+if(corr('carregando'))estado='carregando';
 async function buscaAoVivo(){try{const lat=FIL.map(f=>f.lat).join(','),lon=FIL.map(f=>f.lon).join(',');const base=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto`;
   const [a,b]=await Promise.all([fetch(base+'&current=temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m').then(r=>r.json()),fetch(base+'&daily=weather_code,temperature_2m_max,temperature_2m_min&past_days=2&forecast_days=4').then(r=>r.json())]);
-  aplica(a.map((c,i)=>({current:c.current,daily:b[i].daily})),true,new Date());desenhaMapa()}catch(e){}}
+  aplica(a.map((c,i)=>({current:c.current,daily:b[i].daily})),true,new Date());falhou=false;desenhaMapa()}
+  catch(e){falhou=true;if(estado==='carregando')estado='salvo';if(corr('sem-conexao')||corr('carregando'))desenhaMapa()}}
 const NOME_CLIMA={sol:'Céu limpo',nublado:'Nublado',chuva:'Chuva',tempestade:'Tempestade',neve:'Neve',neblina:'Neblina'};
 const CLIMAS=Object.entries(NOME_CLIMA), PERIODOS=[['dia','Dia'],['noite','Noite']];
 const hora=tz=>new Intl.DateTimeFormat('pt-BR',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
@@ -274,19 +299,31 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 // ---------- mapa ----------
 function desenhaMapa(){
-  document.getElementById('pins').innerHTML=FIL.map(f=>{const n=ehNoite(f.tz);return `<button data-test="filial-${f.id}" class="pin${f.esq?' esq':''}${f.cima?' cima':''}" style="left:${f.x}%;top:${f.y}%" data-id="${f.id}" aria-label="${esc(f.nome)}, ${f.t} graus, ${esc(NOME_CLIMA[f.clima])}"><span class="ponto"></span><span class="chip"><span class="ic">${icone(f.clima,n)}</span><span class="tx">${esc(f.nome)}<small>${hora(f.tz)} · ${n?'noite':'dia'}</small></span><span class="tp" data-test="temperatura-${f.id}">${f.t}°</span></span></button>`}).join('');
-  const dias=['anteontem','ontem','Hoje','amanhã',...[4,5].map(k=>{const d=new Date(Date.now()+(k-2)*864e5);return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long'}).format(d).split('-')[0]})];
+  const carregando=estado==='carregando';
+  document.getElementById('vmapa').classList.toggle('carregando',carregando);
+  document.getElementById('pins').innerHTML=FIL.map(f=>{const n=ehNoite(f.tz);return `<button data-test="filial-${f.id}" class="pin${f.esq?' esq':''}${f.cima?' cima':''}" style="left:${f.x}%;top:${f.y}%" data-id="${f.id}" aria-label="${esc(f.nome)}, ${carregando?'carregando o clima':`${f.t} graus, ${esc(NOME_CLIMA[f.clima])}`}"><span class="ponto"></span><span class="chip"><span class="ic">${icone(f.clima,n)}</span><span class="tx">${esc(f.nome)}<small>${hora(f.tz)} · ${n?'noite':'dia'}</small></span><span class="tp" data-test="temperatura-${f.id}">${carregando?'':`${f.t}°`}</span></span></button>`}).join('');
+  // com o dado salvo, "Hoje" mentiria: a versão corrigida mostra a data real de cada coluna
+  const datasReais=corr('hoje')&&estado==='salvo';
+  const ddmm=s=>s.slice(8,10)+'/'+s.slice(5,7);
+  const dias=datasReais?FIL[0].hist.map((h,i)=>i===2?`${ddmm(h.data)} · último dado`:ddmm(h.data)):['anteontem','ontem','Hoje','amanhã',...[4,5].map(k=>{const d=new Date(Date.now()+(k-2)*864e5);return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long'}).format(d).split('-')[0]})];
   const linhas=FIL.map(f=>{const n=ehNoite(f.tz);
     return `<div class="lin"><button class="cid" data-test="linha-${f.id}" data-id="${f.id}">${icone(f.clima,n)}<b>${esc(f.nome)}</b><small>${f.t}°</small></button>${f.hist.map((h,i)=>`<button data-test="dia-${f.id}-${i}" data-clima="${h.clima}" class="q c-${h.clima}${i===2?' hj':''}${i>2?' fut':''}" data-id="${f.id}" data-dia="${i}" title="${esc(h.data)}: ${esc(NOME_CLIMA[h.clima])}, ${h.min}° a ${h.max}°" aria-label="${esc(f.nome)}, ${dias[i]}: ${esc(NOME_CLIMA[h.clima])}, máxima ${h.max} graus">${icone(h.clima,false)}<span class="mm"><b>${h.max}°</b><small>${h.min}°</small></span></button>`).join('')}</div>`}).join('');
   const leg=Object.entries(NOME_CLIMA).map(([k,v])=>`<span class="lg c-${k}">${icone(k,false)}${v}</span>`).join('')+'<span class="lg lg-prev">Previsão</span>';
   document.getElementById('lista').innerHTML=`<div class="hist"><div class="hcab"><div><h2>Clima · 2 dias atrás e 3 dias à frente</h2><p>Máxima de cada dia. Clique num dia pra ver a sala naquele dia</p></div><div class="leg">${leg}</div></div><div class="lin cab"><span class="cid">Filial</span>${dias.map(d=>`<span class="dd">${d}</span>`).join('')}</div>${linhas}</div>`;
-  document.getElementById('fonte').textContent=fonte;
+  const quandoTx=dataDoDado?`${fmt(dataDoDado,{day:'2-digit',month:'2-digit'})} às ${fmt(dataDoDado,{hour:'2-digit',minute:'2-digit'})}`:'';
+  document.getElementById('fonte').textContent=carregando?'Buscando dados ao vivo da Open-Meteo…':(corr('sem-conexao')&&falhou)?`Dados reais da Open-Meteo de ${quandoTx} (sem conexão com a API agora, mostrando o último dado salvo)`:fonte;
+  // aviso grande: só nas versões corrigidas
+  const av=document.getElementById('avApi');
+  if(carregando){av.hidden=false;av.className='av-api av-load';av.dataset.estado='carregando';av.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg><div><b>Buscando o clima ao vivo</b><span>Os números aparecem assim que a Open-Meteo responder.</span></div>'}
+  else if(corr('sem-conexao')&&falhou){av.hidden=false;av.className='av-api av-off';av.dataset.estado='sem-conexao';av.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#FFB547" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Sem conexão com a fonte do clima</b><span>Mostrando os dados salvos de ${quandoTx}. Eles podem não ser o clima de agora. O painel tenta de novo a cada 15 minutos.</span></div>`}
+  else{av.hidden=true;av.innerHTML='';delete av.dataset.estado}
 
   const chuvosas=FIL.filter(f=>f.clima==='chuva'||f.clima==='tempestade').length;
   const q=FIL.reduce((a,b)=>b.t>a.t?b:a),fr=FIL.reduce((a,b)=>b.t<a.t?b:a);
-  document.getElementById('rChuva').textContent=chuvosas?`${chuvosas} ${chuvosas>1?'filiais':'filial'}`:'Nenhuma';
-  document.getElementById('rQuente').textContent=`${q.nome} ${q.t}°`;
-  document.getElementById('rFrio').textContent=`${fr.nome} ${fr.t}°`;
+  document.getElementById('rChuvaRot').textContent=datasReais&&dataDoDado?`Chuva em ${fmt(dataDoDado,{day:'2-digit',month:'2-digit'})}`:'Chuva agora';
+  document.getElementById('rChuva').textContent=carregando?'':chuvosas?`${chuvosas} ${chuvosas>1?'filiais':'filial'}`:'Nenhuma';
+  document.getElementById('rQuente').textContent=carregando?'':`${q.nome} ${q.t}°`;
+  document.getElementById('rFrio').textContent=carregando?'':`${fr.nome} ${fr.t}°`;
   document.getElementById('relogio').textContent=hora('America/Sao_Paulo');
   const dh=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'numeric',month:'long'}).format(new Date());document.getElementById('dataHoje').textContent=dh.charAt(0).toUpperCase()+dh.slice(1);
 }
