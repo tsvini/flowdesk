@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartão de caçador · Playwright Nível 2 · FlowDesk</title><link rel="icon" href="../img/icon.png"><link rel="stylesheet" href="n2.css">
+<style>
+.ct-ed{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.ct-prev{position:relative;width:100%;aspect-ratio:1600/836;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.ct-bloq{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.ct-bloq img{display:block;width:100%;filter:saturate(.6) brightness(.55)}
+.ct-bloq>.cobre{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(closest-side,rgba(7,7,12,.82),rgba(7,7,12,.35))}
+@media (max-width:600px){.ct-bloq>.cobre{position:static;background:var(--card);padding:18px 16px}.ct-bloq b{font-size:22px}}
+.ct-bloq b{display:block;font-family:var(--tit);font-size:26px;margin-bottom:6px}
+.ct-gen{display:flex;gap:8px}.ct-gen button{flex:1;font:inherit;font-weight:600;color:var(--txt);background:#0b0b14;border:1px solid var(--line);border-radius:10px;padding:9px;cursor:pointer}
+.ct-gen button.on{background:var(--roxo);border-color:var(--roxo);color:#fff}
+@media (max-width:900px){.ct-ed{grid-template-columns:1fr}}
+/* o cartão (1600x836), reduzido pra caber na tela */
+#cc{position:absolute;left:0;top:0;width:1600px;height:836px;transform-origin:0 0;transform:scale(var(--k,.5));overflow:hidden;color:#fff;font-family:Inter,sans-serif;
+  background:radial-gradient(900px 700px at 18% 40%,rgba(124,58,237,.42),transparent 62%),radial-gradient(700px 500px at 100% 100%,rgba(16,185,129,.16),transparent 60%),radial-gradient(600px 400px at 70% 0%,rgba(139,92,246,.14),transparent 60%),#07070c}
+#cc .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.35) 60%,transparent 100%);mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.35) 60%,transparent 100%)}
+#cc .sp{position:absolute;width:18px;height:18px}
+#cc .sp:before,#cc .sp:after{content:"";position:absolute;left:50%;top:50%;background:#e9e3ff;border-radius:2px;transform:translate(-50%,-50%)}
+#cc .sp:before{width:2px;height:18px}#cc .sp:after{width:18px;height:2px}
+#cc .med{position:absolute;left:110px;top:92px;width:370px;height:370px}
+#cc .rim{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 210deg,#c4b5fd,#8b5cf6,#34d399,#a7f3d0,#8b5cf6,#f0abfc,#c4b5fd);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 90px rgba(139,92,246,.45)}
+#cc .ring{position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a2050,#120d26 70%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),inset 0 -20px 40px rgba(0,0,0,.5)}
+#cc .face{position:absolute;inset:58px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#1d1640,#0b0818 75%);box-shadow:inset 0 0 0 2px rgba(196,181,253,.35),0 0 0 6px rgba(0,0,0,.25)}
+#cc .med svg.txt{position:absolute;inset:0}
+#cc .med svg.ico{position:absolute;left:50%;top:50%;width:200px;height:200px;transform:translate(-50%,-50%)}
+#cc .shine{position:absolute;inset:14px;border-radius:50%;background:linear-gradient(130deg,rgba(255,255,255,.18),transparent 38%,transparent 62%,rgba(255,255,255,.06))}
+#cc .nome{position:absolute;left:0;width:590px;top:592px;text-align:center;font-family:'Space Grotesk';font-weight:700;font-size:46px;letter-spacing:-.5px;white-space:nowrap}
+#cc .cargo{position:absolute;top:660px;left:295px;transform:translateX(-50%);padding:12px 30px;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#8b5cf6);font-weight:800;letter-spacing:4px;font-size:20px;box-shadow:0 10px 30px rgba(124,58,237,.5);white-space:nowrap}
+#cc .meta{position:absolute;left:0;width:590px;top:738px;text-align:center;color:#a9acc2;font-weight:600;font-size:17px;letter-spacing:2px}
+#cc .meta b{color:#fff}
+#cc .r{position:absolute;left:640px;top:70px;width:890px}
+#cc .k{display:inline-flex;align-items:center;gap:14px;padding:12px 24px;border-radius:999px;border:1.5px solid rgba(52,211,153,.45);background:rgba(6,78,59,.28);color:#6ee7b7;font-weight:800;letter-spacing:5px;font-size:20px}
+#cc .k i{width:12px;height:12px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399}
+#cc h1{font-family:'Space Grotesk';font-weight:700;font-size:76px;line-height:1.04;letter-spacing:-2px;margin:24px 0 0;white-space:nowrap}
+#cc h1 em{font-style:normal;background:linear-gradient(90deg,#c4b5fd 0%,#a78bfa 35%,#34d399 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cc .term{margin-top:30px;border-radius:18px;background:linear-gradient(180deg,rgba(22,20,42,.92),rgba(12,11,24,.92));border:1.5px solid rgba(139,92,246,.35);box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden}
+#cc .tb{display:flex;align-items:center;gap:9px;padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}
+#cc .tb i{width:12px;height:12px;border-radius:50%}#cc .tb i:nth-child(1){background:#f87171}#cc .tb i:nth-child(2){background:#fbbf24}#cc .tb i:nth-child(3){background:#34d399}
+#cc .tb span{margin-left:12px;color:#a9acc2;font:600 16px/1 ui-monospace,Menlo,Consolas,monospace}
+#cc .tl{padding:16px 26px 20px;font:600 22px/1.75 ui-monospace,Menlo,Consolas,monospace;color:#d6d3f0}
+#cc .tl .cmd{color:#a9acc2}#cc .tl .cmd b{color:#c4b5fd;font-weight:600}
+#cc .row{display:flex;justify-content:space-between}
+#cc .no{color:#f87171}#cc .ok{color:#34d399}#cc .tl small{font-size:20px}
+#cc .st{display:flex;gap:18px;margin-top:22px}
+#cc .st div{flex:1;padding:18px 22px;border-radius:16px;border:1.5px solid rgba(139,92,246,.28);background:linear-gradient(180deg,rgba(30,24,60,.7),rgba(15,12,30,.7))}
+#cc .st b{display:block;font-family:'Space Grotesk';font-size:44px;line-height:1}
+#cc .st span{display:block;margin-top:8px;color:#bfc2d8;font-weight:600;font-size:17px}
+#cc .foot{position:absolute;left:640px;right:70px;top:744px;display:flex;align-items:center;justify-content:space-between}
+#cc .bugs{display:flex;align-items:center}
+#cc .bg{display:flex;flex-direction:column;align-items:center;gap:8px;color:#8b8fa8;font-weight:700;font-size:16px;width:76px}
+#cc .bg i{width:30px;height:30px;border-radius:50%;border:2px solid #3a3360;display:grid;place-items:center;font-style:normal;font-size:16px}
+#cc .bg.on{color:#6ee7b7}#cc .bg.on i{border-color:#34d399;background:#10b981;color:#06281d;box-shadow:0 0 18px rgba(52,211,153,.7)}
+#cc .ln{width:40px;height:2px;background:#2a2547;margin-top:-26px}
+#cc .sig{display:flex;align-items:center;gap:14px;color:#a9acc2;font-weight:600;font-size:17px;white-space:nowrap}
+#cc .sig b{color:#c4b5fd}
+#cc .av{display:flex}#cc .av img{width:44px;height:44px;border-radius:50%;border:2px solid #1f1d33;margin-left:-12px;background:#16142a}
+</style></head>
+<body>
+<main class="n2-wrap">
+  <span class="n2-k verde"><i></i>Caça aos bugs · Temporada 1</span>
+  <h1 class="n2-h">Seu cartão de caçador</h1>
+  <p class="n2-sub">O cartão de quem achou um bug escondido e provou com teste. Sai com o seu nome, o bug que você pegou e a sua posição no mural.</p>
+  <div id="area"></div>
+</main>
+<script src="n2.js"></script>
+<script src="../js/vendor/html-to-image.js"></script>
+<script>
+const { $, esc, LS, perfil, cacaEstado, mural, brasilia } = N2;
+N2.topo('cartao');
+const st = cacaEstado(), provados = [1, 2, 3].filter((n) => st[n] && st[n].prova);
+if (!provados.length) {
+  $('#area').innerHTML = `<div class="ct-bloq" data-test="ct-bloqueado"><img src="img/exemplo-cartao-cacador.jpg" alt="Exemplo do cartão de caçador"><div class="cobre"><div><b>Bloqueado</b><p class="n2-dica" style="color:#e8e6f5">O cartão sai depois que a sua prova é conferida na página da caça.</p><p style="margin-top:14px"><a class="n2-btn" href="caca.html">Ir pra caça aos bugs</a></p></div></div></div>`;
+} else {
+  const cfg = LS.get('n2:cartao', { gen: 'o' });
+  let n = provados.includes(cfg.n) ? cfg.n : provados[0], pos = null, quando = st[n].prova.quando;
+  const AV = ['rafael', 'gabriela', 'lucas', 'beatriz'].map((x) => `<img src="../img/av_${x}.png" alt="">`).join('');
+  $('#area').innerHTML = `<div class="ct-ed"><div><div class="ct-prev" id="prev"><div id="cc" data-test="ct-cartao">
+      <div class="dots"></div><i class="sp" style="left:70px;top:120px"></i><i class="sp" style="left:520px;top:190px;transform:scale(.7)"></i><i class="sp" style="left:64px;top:560px;transform:scale(.55)"></i><i class="sp" style="left:540px;top:520px;transform:scale(.9)"></i><i class="sp" style="left:1520px;top:60px;transform:scale(.6)"></i>
+      <svg viewBox="0 0 370 480" style="position:absolute;left:110px;top:92px;width:370px;height:480px" aria-hidden="true"><defs><linearGradient id="tp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c1d95"/></linearGradient><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#065f46"/></linearGradient></defs>
+        <polygon points="112,290 184,304 156,468 130,440 96,462" fill="url(#tp)"/><polygon points="186,304 258,290 274,462 240,440 214,468" fill="url(#tg)"/><polygon points="140,296 160,300 138,452 130,440 122,447" fill="rgba(255,255,255,.12)"/><polygon points="210,300 230,296 248,447 240,440 232,452" fill="rgba(255,255,255,.12)"/></svg>
+      <div class="med"><div class="rim"></div><div class="ring"></div><div class="face"></div>
+        <svg class="txt" viewBox="0 0 370 370" text-rendering="geometricPrecision" aria-hidden="true"><defs><path id="top" d="M 40,185 A 145,145 0 0 1 330,185"/><path id="bot" d="M 28,185 A 157,157 0 0 0 342,185"/></defs>
+          <text font-family="Inter" font-weight="800" font-size="18" letter-spacing="5" fill="#ddd6fe" text-anchor="middle"><textPath href="#top" startOffset="50%">CAÇA AOS BUGS · TEMPORADA 1</textPath></text>
+          <text font-family="Inter" font-weight="800" font-size="18" letter-spacing="5" fill="#a7f3d0" text-anchor="middle"><textPath href="#bot" startOffset="50%">PLAYWRIGHT NÍVEL 2</textPath></text>
+          <circle cx="36" cy="196" r="4" fill="#c4b5fd"/><circle cx="334" cy="196" r="4" fill="#c4b5fd"/></svg>
+        <svg class="ico" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="corpo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>
+          <g stroke="#34d399" stroke-width="3" fill="none" opacity=".9"><circle cx="100" cy="100" r="84" stroke-dasharray="6 10"/><circle cx="100" cy="100" r="62"/><path d="M100 4v34M100 162v34M4 100h34M162 100h34" stroke-width="4" stroke-linecap="round"/></g>
+          <g transform="translate(100 104)"><g stroke="#c4b5fd" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-20 -10 L-40 -22 M-22 6 L-44 6 M-20 20 L-38 36 M20 -10 L40 -22 M22 6 L44 6 M20 20 L38 36"/><path d="M-9 -38 L-18 -54 M9 -38 L18 -54"/></g>
+            <ellipse cx="0" cy="8" rx="27" ry="35" fill="url(#corpo)" stroke="#ede9fe" stroke-width="3"/><circle cx="0" cy="-30" r="13" fill="#8b5cf6" stroke="#ede9fe" stroke-width="3"/><path d="M0 -24 V42" stroke="#ede9fe" stroke-width="3"/>
+            <circle cx="-11" cy="2" r="4.5" fill="#ede9fe" opacity=".85"/><circle cx="11" cy="16" r="4.5" fill="#ede9fe" opacity=".85"/></g></svg>
+        <div class="shine"></div></div>
+      <div class="nome" id="ccNome" data-test="ct-nome"></div><div class="cargo" id="ccCargo"></div><div class="meta">ENCONTRADO EM <b id="ccData"></b></div>
+      <div class="r"><div class="k"><i></i>CAÇA AOS BUGS</div><h1>Achei um bug escondido<br><em>e provei com teste</em></h1>
+        <div class="term"><div class="tb"><i></i><i></i><i></i><span id="ccArq1"></span></div><div class="tl"><div class="cmd">$ npx playwright test <b id="ccArq2"></b></div>
+          <div class="row"><span><span class="no">✘</span> versão com bug</span><small class="no">vermelho · pegou o bug</small></div><div class="row"><span><span class="ok">✔</span> versão corrigida</span><small class="ok">verde · bug corrigido</small></div></div></div>
+        <div class="st"><div><b id="ccBug" data-test="ct-bug"></b><span>bug da temporada</span></div><div><b id="ccPos" data-test="ct-posicao"></b><span id="ccPosTx"></span></div><div><b>TS</b><span>teste em TypeScript</span></div></div></div>
+      <div class="foot"><div class="bugs" id="ccBugs"></div><div class="sig"><div class="av">${AV}</div><span>assinado pelo time · curso <b>Playwright Nível 2</b></span></div></div>
+    </div></div><p class="n2-dica" id="avisoPos"></p></div>
+    <aside class="n2-card">${provados.length > 1 ? `<label class="n2-campo"><span>Qual bug</span><div class="ct-gen" id="abas">${provados.map((x) => `<button data-n="${x}">Bug #${x}</button>`).join('')}</div></label>` : ''}
+      <label class="n2-campo"><span>Nome no cartão</span><input class="n2-in" id="inNome" maxlength="26" data-test="ct-input-nome"></label>
+      <div class="n2-campo"><span>Como você quer aparecer</span><div class="ct-gen"><button data-g="o" data-test="ct-cacador">Caçador</button><button data-g="a" data-test="ct-cacadora">Caçadora</button></div></div>
+      <button class="n2-btn" id="baixar" data-test="ct-baixar" style="width:100%;justify-content:center">Baixar cartão (PNG)</button>
+      <label class="n2-campo" style="margin-top:16px"><span>Poste no LinkedIn também</span><textarea class="n2-in" id="post" rows="8" data-test="ct-post"></textarea></label>
+      <button class="n2-btn sec" id="copiar">Copiar texto</button> <a class="n2-btn sec" id="linkedin" target="_blank" rel="noopener">Abrir o LinkedIn</a>
+      <p class="n2-dica">No LinkedIn, cole o texto e anexe a imagem que você baixou.</p></aside></div>`;
+  const ajusta = () => { const w = $('#prev').clientWidth; $('#cc').style.setProperty('--k', w / 1600); };
+  addEventListener('resize', ajusta); ajusta();
+  const nomeDe = () => ($('#inNome').value.trim() || perfil().nome || 'Seu nome');
+  $('#inNome').value = perfil().nome || '';
+  const pinta = () => {
+    const a = cfg.gen === 'a';
+    $('#ccNome').textContent = nomeDe(); $('#ccCargo').textContent = a ? 'CAÇADORA DE BUGS' : 'CAÇADOR DE BUGS';
+    $('#ccData').textContent = brasilia(quando, { day: '2-digit', month: '2-digit', year: 'numeric' });
+    $('#ccArq1').textContent = $('#ccArq2').textContent = `caca/bug-${n}.spec.ts`;
+    $('#ccBug').textContent = `${n}/3`; $('#ccPos').textContent = pos ? `${pos}${a ? 'ª' : 'º'}` : '–'; $('#ccPosTx').textContent = a ? 'caçadora desse bug' : 'caçador desse bug';
+    $('#ccBugs').innerHTML = [1, 2, 3].map((x) => `<div class="bg ${x === n ? 'on' : ''}"><i>${x === n ? '✓' : ''}</i>Bug ${x}</div>`).join('<div class="ln"></div>');
+    document.querySelectorAll('[data-g]').forEach((b) => b.classList.toggle('on', b.dataset.g === cfg.gen));
+    document.querySelectorAll('[data-n]').forEach((b) => b.classList.toggle('on', +b.dataset.n === n));
+    $('#avisoPos').textContent = pos ? '' : 'A posição aparece depois que você registra a prova no mural (página da caça).';
+    const abre = pos ? `${a ? 'Fui a' : 'Fui o'} ${pos}${a ? 'ª' : 'º'} a achar o bug #${n} escondido no FlowDesk e provei com teste 🐞` : `Achei o bug #${n} escondido no FlowDesk e provei com teste 🐞`;
+    if (!cfg.postEditado) $('#post').value = `${abre}\n\nEscrevi um teste Playwright em TypeScript que fica vermelho na versão com bug e verde na versão corrigida, rodando no GitHub Actions\n\nFoi na caça aos bugs do curso Playwright Nível 2, do Vinícius Torales\n\n#QA #Playwright #TypeScript #testedesoftware`;
+    $('#linkedin').href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent($('#post').value);
+  };
+  $('#inNome').oninput = () => { LS.set('n2:perfil', Object.assign(perfil(), { nome: $('#inNome').value.trim() })); pinta(); };
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-g]'); if (g) { cfg.gen = g.dataset.g; LS.set('n2:cartao', cfg); pinta(); }
+    const b = e.target.closest('[data-n]'); if (b) { n = +b.dataset.n; cfg.n = n; LS.set('n2:cartao', cfg); quando = st[n].prova.quando; posDe(); }
+  });
+  $('#post').oninput = () => { cfg.postEditado = true; LS.set('n2:cartao', cfg); $('#linkedin').href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent($('#post').value); };
+  $('#copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#post').value); $('#copiar').textContent = 'Copiado'; } catch (e) { $('#post').select(); } setTimeout(() => { $('#copiar').textContent = 'Copiar texto'; }, 1600); };
+  $('#baixar').onclick = async () => {
+    const bt = $('#baixar'); bt.disabled = true; bt.textContent = 'Gerando…';
+    try { await document.fonts.ready; const el = $('#cc'), k = el.style.getPropertyValue('--k'); el.style.setProperty('--k', 1);
+      const url = await window.htmlToImage.toPng(el, { pixelRatio: 1.5, width: 1600, height: 836, cacheBust: true }); el.style.setProperty('--k', k);
+      const a = document.createElement('a'); a.href = url; a.download = `cacador-de-bugs-${n}-flowdesk.png`; a.click(); bt.textContent = 'Baixado';
+    } catch (e) { bt.textContent = 'Não deu pra gerar. Tenta de novo'; }
+    setTimeout(() => { bt.disabled = false; bt.textContent = 'Baixar cartão (PNG)'; }, 1800);
+  };
+  // posição no mural: ordem das provas conferidas desse bug
+  let itensMural = null;
+  async function posDe() {
+    pinta();
+    try { itensMural = itensMural || await mural(); } catch (e) { itensMural = LS.get('n2:mural', []); }
+    const repo = (st[n].prova.repo || '').toLowerCase(), doBug = itensMural.filter((x) => x.n === n).sort((x, y) => new Date(x.quando) - new Date(y.quando));
+    const i = doBug.findIndex((x) => (x.repo || '').toLowerCase() === repo);
+    pos = i >= 0 ? i + 1 : null; if (i >= 0) quando = doBug[i].quando; pinta();
+  }
+  posDe();
+}
+</script>
+</body></html>

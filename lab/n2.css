@@ -1,0 +1,71 @@
+/* Páginas do Playwright Nível 2 no /lab (missões, caça aos bugs e cartão) */
+@font-face{font-family:Inter;font-weight:400;src:url(../fontes/inter-regular.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:500;src:url(../fontes/inter-medium.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;src:url(../fontes/inter-semibold.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:700;src:url(../fontes/inter-bold.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:800 900;src:url(../fontes/inter-extrabold.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:600;src:url(../fontes/sg-600.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:700;src:url(../fontes/sg-700.woff2) format('woff2')}
+:root{--bg:#07070c;--card:#10101b;--card2:#151427;--line:#25233d;--txt:#ECEBF7;--mut:#a3a6bd;--roxo:#7c3aed;--roxo2:#a78bfa;--lil:#c4b5fd;--verde:#34d399;--ambar:#FFB547;--erro:#f87171;--tit:'Space Grotesk',Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 Inter,system-ui,sans-serif}
+a{color:var(--lil)}
+.n2-top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:22px;padding:14px 28px;background:rgba(7,7,12,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.n2-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:#fff;text-decoration:none}
+.n2-logo img{width:26px;height:26px}
+.n2-logo small{font-weight:600;font-size:12px;letter-spacing:.12em;color:var(--lil);text-transform:uppercase;margin-left:4px}
+.n2-nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.n2-nav a{color:var(--mut);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid transparent}
+.n2-nav a:hover{color:#fff;border-color:var(--line)}
+.n2-nav a.on{color:#fff;background:var(--roxo);border-color:var(--roxo)}
+.n2-wrap{max-width:1120px;margin:0 auto;padding:34px 28px 80px}
+.n2-k{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;border:1px solid rgba(167,139,250,.45);background:rgba(124,58,237,.14);color:var(--lil);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.n2-k.verde{border-color:rgba(52,211,153,.45);background:rgba(6,78,59,.28);color:#6ee7b7}
+.n2-k i{width:8px;height:8px;border-radius:50%;background:currentColor}
+h1.n2-h{font-family:var(--tit);font-size:40px;line-height:1.1;margin:14px 0 8px;letter-spacing:-.5px}
+.n2-sub{color:var(--mut);margin:0 0 26px;max-width:720px}
+.n2-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:22px}
+.n2-card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.n2-card h2{font-family:var(--tit);font-size:19px;margin:0 0 6px}
+.n2-card h3{font-size:15px;margin:0 0 4px}
+.n2-card p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.n2-campo{display:block;margin-bottom:12px}
+.n2-campo span{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.n2-in{width:100%;font:inherit;color:var(--txt);background:#0b0b14;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.n2-in:focus{outline:2px solid var(--roxo2);outline-offset:1px}
+textarea.n2-in{min-height:72px;resize:vertical}
+.n2-btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:14px;color:#fff;background:var(--roxo);border:1px solid var(--roxo);border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none}
+.n2-btn:hover{background:#6d28d9}
+.n2-btn.sec{background:transparent;border-color:var(--line);color:var(--txt)}
+.n2-btn.sec:hover{border-color:var(--roxo2)}
+.n2-btn[disabled]{opacity:.5;cursor:not-allowed}
+.n2-dica{color:var(--mut);font-size:13px;margin:6px 0 0}
+.n2-msg{margin-top:10px;font-size:14px;font-weight:600}
+.n2-msg.erro{color:var(--erro)}.n2-msg.ok{color:var(--verde)}
+.n2-mod{margin:30px 0 12px;display:flex;align-items:baseline;gap:12px}
+.n2-mod h2{font-family:var(--tit);font-size:22px;margin:0}
+.n2-mod span{color:var(--mut);font-size:13px;font-weight:600}
+.n2-item{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.n2-item:first-of-type{border-top:0}
+.n2-item b.c{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:2px solid #3a3360;color:transparent}
+.n2-item.ok b.c{background:var(--verde);border-color:var(--verde);color:#06281d}
+.n2-item div{flex:1}
+.n2-item strong{display:block;font-size:14.5px}
+.n2-item small{display:block;color:var(--mut);font-size:13px}
+.n2-robo{display:flex;gap:16px;align-items:center}
+.n2-robo .ic{flex:0 0 56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:#1b1930;border:1px solid var(--line)}
+.n2-robo.verde .ic{background:rgba(16,185,129,.16);border-color:rgba(52,211,153,.5)}
+.n2-robo.vermelho .ic{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.55)}
+.n2-robo.vermelho h3{color:#fecaca}
+.n2-url{display:flex;gap:8px;align-items:center;margin-top:10px}
+.n2-url code{flex:1;min-width:0;overflow:auto;white-space:nowrap;background:#0b0b14;border:1px solid rgba(52,211,153,.45);border-radius:10px;padding:10px 12px;color:#a7f3d0;font:600 13px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.n2-bug{border-top:1px solid var(--line);padding:16px 0}
+.n2-bug:first-of-type{border-top:0;padding-top:4px}
+.n2-bug summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:700}
+.n2-bug summary::-webkit-details-marker{display:none}
+.n2-bug summary .ep{font-size:12px;color:var(--lil);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-weight:700}
+.n2-bug summary .st{margin-left:auto;font-size:12px;font-weight:700;color:var(--mut)}
+.n2-bug.feito summary .st{color:var(--verde)}
+.n2-bug form{margin-top:12px}
+.n2-duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:700px){.n2-duas{grid-template-columns:1fr}.n2-top{flex-wrap:wrap;padding:12px 16px}.n2-nav{margin-left:0}.n2-wrap{padding:24px 16px 60px}h1.n2-h{font-size:30px}}

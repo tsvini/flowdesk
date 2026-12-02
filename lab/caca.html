@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caça aos bugs · Playwright Nível 2 · FlowDesk</title><link rel="icon" href="../img/icon.png"><link rel="stylesheet" href="n2.css">
+<style>
+.cz-bugs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 22px}
+.cz-bug{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:linear-gradient(180deg,var(--card2),var(--card))}
+.cz-bug .h{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.cz-bug .h b{font-size:12px;letter-spacing:.12em;color:var(--mut)}
+.cz-bug.pego .h b{color:#6ee7b7}
+.cz-bug .v{margin-top:8px;color:var(--mut);font-size:14px}
+.cz-bug .v strong{color:#fff}
+.cz-passos{margin:0;padding-left:20px;color:var(--mut);font-size:14px}
+.cz-passos li{margin-bottom:6px}
+.cz-passos b{color:#fff}
+pre.cz-yml{margin:10px 0 0;max-height:320px;overflow:auto;background:#0b0b14;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:500 12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#d6d3f0}
+.cz-mural{width:100%;border-collapse:collapse;font-size:14px}
+.cz-mural th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line)}
+.cz-mural td{padding:10px;border-bottom:1px solid var(--line)}
+.cz-mural .ok{color:var(--verde);font-weight:700}.cz-mural .nao{color:var(--mut)}
+@media (max-width:600px){.cz-mural th:nth-child(4),.cz-mural td:nth-child(4){display:none}.cz-mural th,.cz-mural td{padding:8px 6px}.cz-mural td{overflow-wrap:anywhere}.cz-mural th{letter-spacing:.04em}}
+.cz-fechada{border:1.5px solid rgba(255,181,71,.55);background:rgba(255,181,71,.08);color:#f3dcb3;border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:14px}
+.cz-fechada b{color:#fff}
+@media (max-width:760px){.cz-bugs{grid-template-columns:1fr}}
+</style></head>
+<body>
+<main class="n2-wrap">
+  <span class="n2-k verde" id="kTemp"><i></i>Caça aos bugs · Temporada 1</span>
+  <h1 class="n2-h">3 bugs escondidos no Clima das Filiais</h1>
+  <p class="n2-sub">Pra valer, não basta achar. Você prova com um teste Playwright que fica vermelho na versão com bug e verde na versão corrigida, rodando no seu GitHub. Quem prova ganha o cartão de caçador e o nome no mural.</p>
+  <div class="cz-fechada" id="fechada" data-test="cz-fechada" hidden><b>A temporada ainda não abriu.</b> Os bugs aparecem no /lab quando ela começar. As pistas estão nas aulas, pra quem presta atenção.</div>
+
+  <div class="cz-bugs" id="placar" data-test="cz-placar"></div>
+
+  <div class="n2-grade">
+    <section class="n2-card"><h2>Como funciona</h2>
+      <ol class="cz-passos"><li><b>Ache o bug</b> no /lab. As pistas estão espalhadas pelo curso.</li>
+        <li><b>Descreva o bug aqui.</b> Se bater, o FlowDesk libera o endereço da versão corrigida.</li>
+        <li><b>Escreva o teste</b> e o workflow do modelo, e rode no seu GitHub.</li>
+        <li><b>Confira a prova.</b> Com tudo verde, registre no mural.</li>
+        <li><b>Pegue o seu cartão</b> e poste no LinkedIn.</li></ol></section>
+    <section class="n2-card" data-test="cz-achei"><h2>Achei um bug</h2>
+      <form id="fAchei" novalidate>
+        <label class="n2-campo"><span>Qual bug?</span><select class="n2-in" name="n" data-test="cz-qual"><option value="1">Bug #1</option><option value="2">Bug #2</option><option value="3">Bug #3</option></select></label>
+        <label class="n2-campo"><span>Título</span><input class="n2-in" name="titulo" data-test="cz-titulo"></label>
+        <label class="n2-campo"><span>Passos para reproduzir</span><textarea class="n2-in" name="passos" data-test="cz-passos" placeholder="1. Abrir…&#10;2. …"></textarea></label>
+        <div class="n2-duas"><label class="n2-campo"><span>Resultado esperado</span><textarea class="n2-in" name="esperado" data-test="cz-esperado"></textarea></label>
+          <label class="n2-campo"><span>Resultado obtido</span><textarea class="n2-in" name="obtido" data-test="cz-obtido"></textarea></label></div>
+        <button class="n2-btn" data-test="cz-enviar">Conferir o bug</button><p class="n2-msg" id="mAchei" role="status" data-test="cz-msg"></p>
+      </form></section>
+  </div>
+
+  <section class="n2-card" id="secProva" data-test="cz-prova" hidden>
+    <h2 id="tProva">Prove o bug #1</h2>
+    <p>Versão com bug e versão corrigida, pra usar no teste:</p>
+    <div class="n2-url"><code id="uBug"></code><button class="n2-btn sec" data-copia-de="uBug">Copiar</button></div>
+    <div class="n2-url"><code id="uCor" data-test="cz-url-corrigida"></code><button class="n2-btn sec" data-copia-de="uCor">Copiar</button></div>
+    <p class="n2-dica">Modelo do workflow: o primeiro passo só fica verde se o teste falhar na versão com bug, e o segundo exige verde na corrigida.</p>
+    <pre class="cz-yml" id="yml" data-test="cz-yml"></pre>
+    <div style="margin-top:16px"><label class="n2-campo"><span>Seu nome no cartão e no mural</span><input class="n2-in" id="nome" maxlength="26" data-test="cz-nome" autocomplete="name"></label><label class="n2-campo"><span>Seu repositório no GitHub</span><input class="n2-in" id="repo" placeholder="usuario/monitor-filiais" data-test="cz-repo"></label>
+      <button class="n2-btn" id="bProva" data-test="cz-conferir-prova">Conferir a prova</button><p class="n2-msg" id="mProva" role="status" data-test="cz-msg-prova"></p>
+      <div id="registro" hidden><a class="n2-btn" id="aIssue" target="_blank" rel="noopener" data-test="cz-registrar">Registrar no mural</a> <a class="n2-btn sec" href="cartao.html" data-test="cz-ir-cartao">Pegar meu cartão</a>
+        <p class="n2-dica">O mural lê as issues da caça no repositório do FlowDesk. A issue já vai pronta, sem o caminho do bug.</p></div></div>
+  </section>
+
+  <div class="n2-mod"><h2>Mural de caçadores</h2><span id="sMural">conferido direto no GitHub</span></div>
+  <section class="n2-card"><table class="cz-mural" data-test="cz-mural"><thead><tr><th>#</th><th>Caçador</th><th>Bug</th><th>Quando</th><th>Prova</th></tr></thead><tbody id="tbMural"><tr><td colspan="5" class="nao">Carregando o mural…</td></tr></tbody></table></section>
+</main>
+<script src="n2.js"></script>
+<script>
+const { $, esc, LS, perfil, CACA, cacaEstado, confereAchado, urlBug, urlCorrigido, confereProva, linkIssue, mural, brasilia, b64 } = N2;
+N2.topo('caca');
+$('#fechada').hidden = CACA.aberta;
+$('#fAchei').querySelectorAll('input,textarea,select,button').forEach((x) => { x.disabled = !CACA.aberta; });
+$('#repo').value = perfil().repo || ''; $('#nome').value = perfil().nome || '';
+$('#nome').oninput = () => { LS.set('n2:perfil', Object.assign(perfil(), { nome: $('#nome').value.trim() })); if (atual && (cacaEstado()[atual.n] || {}).prova) mostraRegistro(atual.n, cacaEstado()[atual.n].prova); };
+let atual = null;
+
+const modelo = (n, tk) => `name: caca-bug-${n}
+on: workflow_dispatch
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - name: Vermelho na versão com bug
+        run: "! npx playwright test caca/bug-${n}.spec.ts"
+        env:
+          BASE_URL: "${urlBug()}"
+      - name: Verde na versão corrigida
+        run: npx playwright test caca/bug-${n}.spec.ts
+        env:
+          BASE_URL: "${urlCorrigido(tk)}"
+# no teste, abra o endereço inteiro: await page.goto(process.env.BASE_URL!)`;
+
+function mostraProva(n, tk) {
+  atual = { n, tk };
+  $('#secProva').hidden = false; $('#tProva').textContent = `Prove o bug #${n}`;
+  $('#uBug').textContent = urlBug(); $('#uCor').textContent = urlCorrigido(tk); $('#yml').textContent = modelo(n, tk);
+  const pr = (cacaEstado()[n] || {}).prova; if (pr) mostraRegistro(n, pr);
+}
+function mostraRegistro(n, pr) {
+  $('#registro').hidden = false; $('#aIssue').href = linkIssue(perfil().nome || 'Seu nome', n, pr);
+  $('#mProva').className = 'n2-msg ok'; $('#mProva').textContent = `Prova conferida: vermelho na versão com bug e verde na corrigida (${pr.repo}).`;
+}
+$('#fAchei').onsubmit = (e) => {
+  e.preventDefault(); const f = e.target, n = +f.n.value;
+  const r = confereAchado(n, { titulo: f.titulo.value, passos: f.passos.value, esperado: f.esperado.value, obtido: f.obtido.value });
+  if (r.erro) { $('#mAchei').className = 'n2-msg erro'; $('#mAchei').textContent = r.erro; return; }
+  const st = cacaEstado(); st[n] = Object.assign(st[n] || {}, { token: r.token, achadoEm: new Date().toISOString() }); LS.set('n2:caca', st);
+  $('#mAchei').className = 'n2-msg ok'; $('#mAchei').textContent = `É o bug #${n}. A versão corrigida foi liberada logo abaixo.`;
+  mostraProva(n, r.token); $('#secProva').scrollIntoView({ behavior: 'smooth' });
+};
+$('#bProva').onclick = async () => {
+  if (!atual) return; const bt = $('#bProva'), m = $('#mProva');
+  if (!$('#nome').value.trim()) { m.className = 'n2-msg erro'; m.textContent = 'Escreva o seu nome: é ele que vai no cartão e no mural.'; $('#nome').focus(); return; }
+  LS.set('n2:perfil', Object.assign(perfil(), { nome: $('#nome').value.trim(), repo: $('#repo').value.trim() }));
+  bt.disabled = true; bt.textContent = 'Conferindo…'; m.className = 'n2-msg'; m.textContent = '';
+  const r = await confereProva($('#repo').value, atual.n, atual.tk);
+  bt.disabled = false; bt.textContent = 'Conferir a prova';
+  if (r.erro) { m.className = 'n2-msg erro'; m.textContent = r.erro; return; }
+  const st = cacaEstado(); st[atual.n] = Object.assign(st[atual.n] || {}, { prova: r }); LS.set('n2:caca', st);
+  mostraRegistro(atual.n, r);
+};
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copia-de]'); if (!b) return;
+  try { await navigator.clipboard.writeText($('#' + b.dataset.copiaDe).textContent); b.textContent = 'Copiado'; } catch (er) { b.textContent = 'Copie à mão'; }
+  setTimeout(() => { b.textContent = 'Copiar'; }, 1600);
+});
+// volta pro bug que o aluno já achou neste navegador
+const st0 = cacaEstado(), ja = Object.keys(st0).map(Number).filter((n) => st0[n].token);
+if (ja.length) mostraProva(ja[0], st0[ja[0]].token);
+
+// placar e mural
+const tokenDe = (n) => b64(CACA.bugs.find((x) => x.n === n).t);
+async function confereLeve(repo, n) {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=40&status=success`, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) return null; const runs = (await r.json()).workflow_runs || [];
+    for (const run of runs) { const t = await fetch(`https://raw.githubusercontent.com/${repo}/${encodeURIComponent(run.head_branch)}/${run.path}`).then((x) => (x.ok ? x.text() : '')).catch(() => '');
+      if (t.includes(`corrigido=${tokenDe(n)}`) && /!\s*npx playwright test/.test(t)) return true; }
+    return false;
+  } catch (e) { return null; }
+}
+function placar(itens) {
+  $('#placar').innerHTML = [1, 2, 3].map((n) => { const d = itens.filter((x) => x.n === n && x.ok !== false);
+    return `<article class="cz-bug ${d.length ? 'pego' : ''}" data-test="cz-bug-${n}"><div class="h"><span>Bug #${n}</span><b>${d.length ? `${d.length} ${d.length > 1 ? 'CAÇADORES' : 'CAÇADOR'}` : 'LIVRE'}</b></div><div class="v">${d.length ? `Primeiro a provar: <strong>${esc(d[0].nome)}</strong>` : 'Ninguém provou ainda.'}</div></article>`; }).join('');
+}
+placar([]);
+mural().then(async (itens) => {
+  const tb = $('#tbMural');
+  if (!itens.length) { tb.innerHTML = '<tr><td colspan="5" class="nao">Ninguém no mural ainda. O primeiro nome pode ser o seu.</td></tr>'; return; }
+  const linha = (x, i) => `<tr data-test="cz-mural-linha"><td>${i + 1}</td><td><b>${esc(x.nome)}</b><br><span class="nao">@${esc(x.usuario)}</span></td><td>#${x.n}</td><td>${brasilia(x.quando, { day: '2-digit', month: '2-digit', year: 'numeric' })}</td><td class="${x.ok ? 'ok' : 'nao'}">${x.ok === true ? '✓ conferida' : x.ok === false ? 'não confere' : 'conferindo…'}</td></tr>`;
+  const desenha = () => { tb.innerHTML = itens.map(linha).join(''); placar(itens); };
+  desenha();
+  for (const x of itens.slice(0, 30)) { x.ok = await confereLeve(x.repo, x.n); desenha(); }
+  LS.set('n2:mural', itens.filter((x) => x.ok).map(({ n, nome, repo, quando }) => ({ n, nome, repo, quando })));
+}).catch((e) => { $('#tbMural').innerHTML = `<tr><td colspan="5" class="nao">${e.message === 'limite' ? 'O GitHub limitou as consultas agora. Recarregue daqui a um minuto.' : 'Não deu pra carregar o mural agora.'}</td></tr>`; });
+</script>
+</body></html>
