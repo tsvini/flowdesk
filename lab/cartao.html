@@ -64,6 +64,7 @@
   <p class="n2-sub">O cartão de quem achou um bug escondido e provou com teste. Sai com o seu nome, o bug que você pegou e a sua posição no mural.</p>
   <div id="area"></div>
 </main>
+<script src="caca-prova.js"></script>
 <script src="n2.js"></script>
 <script src="../js/vendor/html-to-image.js"></script>
 <script>
@@ -118,7 +119,7 @@ if (!provados.length) {
     $('#ccBugs').innerHTML = [1, 2, 3].map((x) => `<div class="bg ${x === n ? 'on' : ''}"><i>${x === n ? '✓' : ''}</i>Bug ${x}</div>`).join('<div class="ln"></div>');
     document.querySelectorAll('[data-g]').forEach((b) => b.classList.toggle('on', b.dataset.g === cfg.gen));
     document.querySelectorAll('[data-n]').forEach((b) => b.classList.toggle('on', +b.dataset.n === n));
-    $('#avisoPos').textContent = pos ? '' : 'A posição aparece depois que você registra a prova no mural (página da caça).';
+    $('#avisoPos').textContent = pos ? '' : aviso || 'A posição aparece depois que você registra a prova no mural (página da caça).';
     const abre = pos ? `${a ? 'Fui a' : 'Fui o'} ${pos}${a ? 'ª' : 'º'} a achar o bug #${n} escondido no FlowDesk e provei com teste 🐞` : `Achei o bug #${n} escondido no FlowDesk e provei com teste 🐞`;
     if (!cfg.postEditado) $('#post').value = `${abre}\n\nEscrevi um teste Playwright em TypeScript que fica vermelho na versão com bug e verde na versão corrigida, rodando no GitHub Actions\n\nFoi na caça aos bugs do curso Playwright Nível 2, do Vinícius Torales\n\n#QA #Playwright #TypeScript #testedesoftware`;
     $('#linkedin').href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent($('#post').value);
@@ -139,13 +140,16 @@ if (!provados.length) {
     setTimeout(() => { bt.disabled = false; bt.textContent = 'Baixar cartão (PNG)'; }, 1800);
   };
   // posição no mural: ordem das provas conferidas desse bug
-  let itensMural = null;
+  let itensMural = null, aviso = '';
   async function posDe() {
     pinta();
-    try { itensMural = itensMural || await mural(); } catch (e) { itensMural = LS.get('n2:mural', []); }
-    const repo = (st[n].prova.repo || '').toLowerCase(), doBug = itensMural.filter((x) => x.n === n).sort((x, y) => new Date(x.quando) - new Date(y.quando));
-    const i = doBug.findIndex((x) => (x.repo || '').toLowerCase() === repo);
-    pos = i >= 0 ? i + 1 : null; if (i >= 0) quando = doBug[i].quando; pinta();
+    try { itensMural = itensMural || (await mural()).itens; } catch (e) { itensMural = (LS.get('n2:mural', []) || []).map((x) => Object.assign({ status: 'conferida' }, x)); }
+    const repo = (st[n].prova.repo || '').toLowerCase(), meu = (x) => (x.repo || '').toLowerCase() === repo;
+    const doBug = itensMural.filter((x) => x.n === n && x.status === 'conferida').sort((x, y) => new Date(x.quando) - new Date(y.quando));
+    const i = doBug.findIndex(meu), outro = itensMural.find((x) => x.n === n && x.status !== 'conferida' && meu(x));
+    pos = i >= 0 ? i + 1 : null; if (i >= 0) quando = doBug[i].quando;
+    aviso = pos ? '' : outro && outro.status === 'aguardando' ? 'Sua issue está no mural esperando o robô do FlowDesk, que confere de hora em hora. A posição aparece depois disso.' : outro && outro.status === 'nao-confere' ? `O robô do FlowDesk não conseguiu conferir sua prova: ${outro.motivo}` : '';
+    pinta();
   }
   posDe();
 }
