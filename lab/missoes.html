@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missões · Playwright Nível 2 · FlowDesk</title><link rel="icon" href="../img/icon.png"><link rel="stylesheet" href="n2.css"></head>
+<body>
+<main class="n2-wrap">
+  <span class="n2-k"><i></i>QA Automação · Filiais</span>
+  <h1 class="n2-h">Suas missões</h1>
+  <p class="n2-sub">O FlowDesk confere o seu repositório público no GitHub: o código, os workflows e as execuções. Nada sai do seu navegador além das consultas ao GitHub.</p>
+
+  <div class="n2-grade">
+    <section class="n2-card" data-test="n2-perfil">
+      <h2>Seu crachá</h2>
+      <label class="n2-campo"><span>Seu nome no cartão</span><input class="n2-in" id="nome" maxlength="30" data-test="n2-nome" autocomplete="name"></label>
+      <label class="n2-campo"><span>Seu repositório no GitHub</span><input class="n2-in" id="repo" placeholder="usuario/monitor-filiais" data-test="n2-repo" autocomplete="off"></label>
+      <button class="n2-btn" id="conferir" data-test="n2-conferir">Conferir no GitHub</button>
+      <p class="n2-msg" id="msg" data-test="n2-msg" role="status"></p>
+      <p class="n2-dica" id="quando"></p>
+    </section>
+    <section class="n2-card" data-test="n2-robo">
+      <h2>O robô das 7h</h2>
+      <div class="n2-robo" id="robo"><div class="ic" aria-hidden="true"></div><div><h3>Confira o repositório pra ver o robô</h3><p class="n2-dica">Aqui aparece a última execução agendada do seu monitor, e o alarme se ele parar de rodar.</p></div></div>
+    </section>
+  </div>
+
+  <section class="n2-card" data-test="n2-versoes">
+    <h2>Bugs reportados e versões corrigidas</h2>
+    <p>Reporte aqui os bugs que o curso pede. Quando a Gabriela entende o card, ela corrige e o FlowDesk libera o endereço da versão corrigida pra você colocar no seu config.</p>
+    <div id="urls"></div>
+    <div id="bugs"></div>
+  </section>
+
+  <div id="missoes"></div>
+</main>
+<script src="n2.js"></script>
+<script>
+const { $, esc, LS, perfil, lerRepo, REPORTS, reports, confereReport, urlsCorrigidas, MISSOES, robo, brasilia } = N2;
+N2.topo('missoes');
+const ICO = { robo: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M10 16h4M3 12v3M21 12v3"/></svg>',
+  verde: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  vermelho: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>' };
+const icoRobo = (cor) => ICO[cor] || ICO.robo;
+
+const p = perfil(); $('#nome').value = p.nome || ''; $('#repo').value = p.repo || '';
+const salvaPerfil = () => LS.set('n2:perfil', { nome: $('#nome').value.trim(), repo: $('#repo').value.trim() });
+$('#nome').oninput = salvaPerfil; $('#repo').oninput = salvaPerfil;
+
+function desenhaUrls() {
+  const us = urlsCorrigidas();
+  $('#urls').innerHTML = us.map((u, i) => `<div class="n2-url" data-test="n2-url-${i}"><code>${esc(u.url)}</code><button class="n2-btn sec" data-copia="${esc(u.url)}">Copiar</button></div><p class="n2-dica">${esc(u.rot)}: use esse endereço no BASE_URL dos testes que confirmam a correção.</p>`).join('');
+}
+function desenhaBugs() {
+  const rs = reports();
+  $('#bugs').innerHTML = REPORTS.map((b) => {
+    const feito = !!rs[b.id];
+    return `<details class="n2-bug ${feito ? 'feito' : ''}" data-test="n2-bug-${b.id}"><summary><span class="ep">${b.ep}</span>${esc(b.titulo)}<span class="st">${feito ? '✓ corrigido pela Gabriela' : 'aberto'}</span></summary>
+      ${feito ? `<p class="n2-dica">Reportado em ${brasilia(rs[b.id].quando, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}: “${esc(rs[b.id].titulo)}”</p>` : `<form data-bug="${b.id}" novalidate>
+        <label class="n2-campo"><span>Título</span><input class="n2-in" name="titulo" data-test="n2-bug-titulo"></label>
+        <label class="n2-campo"><span>Passos para reproduzir</span><textarea class="n2-in" name="passos" data-test="n2-bug-passos" placeholder="1. Abrir…&#10;2. …"></textarea></label>
+        <div class="n2-duas"><label class="n2-campo"><span>Resultado esperado</span><textarea class="n2-in" name="esperado" data-test="n2-bug-esperado"></textarea></label>
+        <label class="n2-campo"><span>Resultado obtido</span><textarea class="n2-in" name="obtido" data-test="n2-bug-obtido"></textarea></label></div>
+        <button class="n2-btn" data-test="n2-bug-enviar">Enviar card pra Gabriela</button><p class="n2-msg" data-test="n2-bug-msg" role="status"></p></form>`}</details>`;
+  }).join('');
+}
+document.addEventListener('submit', (e) => {
+  const f = e.target.closest('form[data-bug]'); if (!f) return; e.preventDefault();
+  const r = { titulo: f.titulo.value, passos: f.passos.value, esperado: f.esperado.value, obtido: f.obtido.value };
+  const erro = confereReport(f.dataset.bug, r), msg = f.querySelector('.n2-msg');
+  if (erro) { msg.className = 'n2-msg erro'; msg.textContent = erro; return; }
+  const rs = reports(); rs[f.dataset.bug] = Object.assign(r, { quando: new Date().toISOString() }); LS.set('n2:reports', rs);
+  desenhaBugs(); desenhaUrls(); desenhaMissoes();
+});
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copia]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copia); b.textContent = 'Copiado'; } catch (er) { b.textContent = 'Copie à mão'; }
+  setTimeout(() => { b.textContent = 'Copiar'; }, 1600);
+});
+
+function desenhaMissoes(s) {
+  s = s || LS.get('n2:ultimaLeitura', null);
+  const ok = LS.get('n2:ok', {});
+  $('#missoes').innerHTML = MISSOES.map((m) => {
+    const res = m.itens.map(([t, d, f], i) => { const k = `${m.ep}-${i}`; const v = s ? !!f(s) : !!ok[k] || (m.ep === 'EP42' && i === 0 && !!reports().sexta); if (v) ok[k] = true; return [t, d, v || !!ok[k]]; });
+    const todas = res.every((x) => x[2]);
+    return `<div class="n2-mod"><h2>Módulo ${m.mod} · ${esc(m.titulo)}</h2><span>Missão do ${m.ep}${todas ? ' · concluída' : ''}</span></div>
+      <section class="n2-card" data-test="n2-missao-${m.ep}">${res.map(([t, d, v], i) => `<div class="n2-item ${v ? 'ok' : ''}" data-test="n2-item-${m.ep}-${i}"><b class="c">✓</b><div><strong>${esc(t)}</strong><small>${esc(d)}</small></div></div>`).join('')}</section>`;
+  }).join('');
+  LS.set('n2:ok', ok);
+}
+function desenhaRobo(s) {
+  const r = robo(s);
+  $('#robo').className = 'n2-robo ' + r.cor;
+  $('#robo').innerHTML = `<div class="ic" aria-hidden="true">${icoRobo(r.cor)}</div><div><h3 data-test="n2-robo-titulo">${esc(r.titulo)}</h3><p class="n2-dica">${esc(r.tx)}</p></div>`;
+}
+$('#conferir').onclick = async () => {
+  salvaPerfil(); const bt = $('#conferir'), msg = $('#msg');
+  bt.disabled = true; bt.textContent = 'Conferindo…'; msg.className = 'n2-msg'; msg.textContent = '';
+  const s = await lerRepo($('#repo').value);
+  bt.disabled = false; bt.textContent = 'Conferir no GitHub';
+  if (s.erro) { msg.className = 'n2-msg erro'; msg.textContent = s.erro; return; }
+  // guarda só o resultado de cada item, não o código do aluno
+  const ok = LS.get('n2:ok', {}); MISSOES.forEach((m) => m.itens.forEach(([, , f], i) => { if (f(s)) ok[`${m.ep}-${i}`] = true; })); LS.set('n2:ok', ok);
+  LS.set('n2:robo', robo(s)); LS.set('n2:conferidoEm', new Date().toISOString());
+  msg.className = 'n2-msg ok'; msg.textContent = `Conferido: ${s.repo} (${s.paths.length} arquivos, ${s.runs.length} execuções no Actions).`;
+  $('#quando').textContent = '';
+  desenhaMissoes(s); desenhaRobo(s);
+};
+const em = LS.get('n2:conferidoEm', null); if (em) $('#quando').textContent = `Última conferência: ${brasilia(em, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.`;
+const rb = LS.get('n2:robo', null); if (rb) { $('#robo').className = 'n2-robo ' + rb.cor; $('#robo').innerHTML = `<div class="ic" aria-hidden="true">${icoRobo(rb.cor)}</div><div><h3 data-test="n2-robo-titulo">${esc(rb.titulo)}</h3><p class="n2-dica">${esc(rb.tx)}</p></div>`; }
+if (!rb) $('#robo .ic').innerHTML = ICO.robo;
+desenhaUrls(); desenhaBugs(); desenhaMissoes();
+</script>
+</body></html>

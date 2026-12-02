@@ -1,0 +1,170 @@
+// Playwright Nível 2: coisas em comum das páginas de missões, caça aos bugs e cartão.
+// Tudo roda no navegador do aluno: o progresso fica no localStorage e as provas vêm da API pública do GitHub.
+const N2 = (() => {
+  const LAB = 'https://tsvini.github.io/flowdesk/lab/';
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const LS = {
+    get: (k, padrao) => { try { const v = localStorage.getItem(k); return v == null ? padrao : JSON.parse(v); } catch (e) { return padrao; } },
+    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* navegador sem armazenamento */ } },
+  };
+  const perfil = () => LS.get('n2:perfil', { nome: '', repo: '' });
+  const b64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)));
+  const brasilia = (d, o) => new Intl.DateTimeFormat('pt-BR', Object.assign({ timeZone: 'America/Sao_Paulo' }, o)).format(new Date(d));
+
+  function topo(pagina) {
+    const it = (href, id, tx) => `<a href="${href}" class="${pagina === id ? 'on' : ''}" data-test="n2-nav-${id}">${tx}</a>`;
+    document.body.insertAdjacentHTML('afterbegin', `<header class="n2-top"><a class="n2-logo" href="index.html"><img src="../img/icon.png" alt="">FlowDesk<small>Playwright Nível 2</small></a>
+      <nav class="n2-nav" aria-label="Playwright Nível 2">${it('index.html', 'clima', 'Clima das filiais')}${it('missoes.html', 'missoes', 'Missões')}${it('caca.html', 'caca', 'Caça aos bugs')}${it('cartao.html', 'cartao', 'Cartão')}</nav></header>`);
+  }
+
+  // Lê o repositório público do aluno: árvore de arquivos, o texto do código e as execuções do GitHub Actions
+  async function lerRepo(repo) {
+    repo = String(repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$|\/$/g, '');
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return { erro: 'Escreve no formato usuario/repositorio.' };
+    const api = async (p) => { const r = await fetch(`https://api.github.com/repos/${repo}${p}`, { headers: { Accept: 'application/vnd.github+json' } }); if (r.status === 403 || r.status === 429) throw new Error('limite'); if (!r.ok) return null; return r.json(); };
+    try {
+      const info = await api(''); if (!info) return { erro: 'Não achei esse repositório no GitHub. Confere o nome e se ele é público.' };
+      const br = info.default_branch;
+      const arvore = await api(`/git/trees/${encodeURIComponent(br)}?recursive=1`);
+      const paths = ((arvore && arvore.tree) || []).filter((x) => x.type === 'blob' && !/(^|\/)node_modules\//.test(x.path)).map((x) => x.path);
+      const raw = async (p) => { try { const r = await fetch(`https://raw.githubusercontent.com/${repo}/${encodeURIComponent(br)}/${p.split('/').map(encodeURIComponent).join('/')}`); return r.ok ? await r.text() : ''; } catch (e) { return ''; } };
+      const cfgPath = paths.find((p) => /(^|\/)playwright\.config\.(ts|js|mjs|cjs)$/.test(p)) || '';
+      const ler = [...new Set([cfgPath, ...paths.filter((p) => /(^|\/)(package\.json|tsconfig\.json)$/.test(p)), ...paths.filter((p) => /^\.github\/workflows\/.+\.ya?ml$/.test(p)).slice(0, 12),
+        ...paths.filter((p) => /\.(ts|js|mjs)$/.test(p) && !/\.d\.ts$/.test(p) && !/(^|\/)(playwright-report|test-results|dist)\//.test(p)).slice(0, 60)])].filter(Boolean);
+      const arquivos = {}; await Promise.all(ler.map(async (p) => { arquivos[p] = await raw(p); }));
+      const runs = ((await api('/actions/runs?per_page=60')) || {}).workflow_runs || [];
+      return { repo, branch: br, paths, arquivos, cfgPath, runs, url: info.html_url };
+    } catch (e) {
+      return { erro: e.message === 'limite' ? 'O GitHub limita as consultas sem login a 60 por hora. Espera um pouco e tenta de novo.' : 'Não deu pra falar com o GitHub agora. Tenta de novo daqui a pouco.' };
+    }
+  }
+  const texto = (s, re) => Object.entries(s.arquivos).filter(([p]) => re.test(p)).map(([, t]) => t).join('\n');
+  const cfg = (s) => (s.cfgPath ? s.arquivos[s.cfgPath] || '' : '');
+  const codigo = (s) => texto(s, /\.(ts|js|mjs)$/);
+  const workflows = (s) => texto(s, /^\.github\/workflows\//);
+  const horas = (d) => (Date.now() - new Date(d).getTime()) / 36e5;
+
+  // ---------- reports que liberam as versões corrigidas ----------
+  const REPORTS = [
+    { id: 'arredonda', ep: 'EP15', titulo: 'O −2,5 de Reykjavik', re: [/2[,.]5/, /([-−]\s*3|arredond)/i] },
+    { id: 'sem-conexao', ep: 'EP16', titulo: 'A API caiu e a tela não avisou', re: [/(api|conex|fora do ar)/i, /(aviso|nota|pequen|salvo|antig|velh)/i] },
+    { id: 'carregando', ep: 'EP17', titulo: '"Sem conexão" enquanto carrega', re: [/(carreg|lent|demor)/i, /(sem conex|salvo|velh|antig)/i] },
+    { id: 'hoje', ep: 'EP23', titulo: 'O "Hoje" que era 27 de novembro', re: [/hoje/i, /(27\/11|27 de novembro|data|salvo|antig|velh)/i] },
+    { id: 'sexta', ep: 'EP40', titulo: 'Sexta, 23h: Dubai sem temperatura', re: [/dubai/i, /(nan|sem temperatura|temperatura)/i, /(campo|temperature_2m|2M|nome)/i] },
+  ];
+  const reports = () => LS.get('n2:reports', {});
+  function confereReport(id, r) {
+    const def = REPORTS.find((x) => x.id === id), tudo = `${r.titulo} ${r.passos} ${r.esperado} ${r.obtido}`;
+    if (!r.titulo.trim() || !r.esperado.trim() || !r.obtido.trim() || r.passos.trim().length < 15) return 'Preenche título, passos, esperado e obtido, como num card de bug de verdade.';
+    if (!def.re.every((re) => re.test(tudo))) return 'A Gabriela leu e não conseguiu entender o bug. Descreve o que você viu na tela e o que deveria ter aparecido.';
+    return '';
+  }
+  function urlsCorrigidas() {
+    const ok = Object.keys(reports());
+    const normais = REPORTS.map((x) => x.id).filter((id) => id !== 'sexta' && ok.includes(id));
+    const urls = [];
+    if (normais.length) urls.push({ rot: 'Versão corrigida', url: `${LAB}?corrigido=${normais.join(',')}` });
+    if (ok.includes('sexta')) urls.push({ rot: 'Versão de sexta, corrigida', url: `${LAB}?versao=sexta&corrigido=${['sexta', ...normais].join(',')}` });
+    return urls;
+  }
+
+  // ---------- missões ----------
+  const MISSOES = [
+    { mod: 0, ep: 'EP05', titulo: 'De volta ao FlowDesk', itens: [
+      ['Projeto Playwright em TypeScript', 'playwright.config.ts e tsconfig.json no repositório', (s) => /\.ts$/.test(s.cfgPath) && s.paths.some((p) => /(^|\/)tsconfig\.json$/.test(p))],
+      ["testIdAttribute: 'data-test' no config", 'O getByTestId procura o data-test do /lab', (s) => /testIdAttribute\s*:\s*['"]data-test['"]/.test(cfg(s))],
+      ['Script typecheck com tsc --noEmit', 'O Playwright não confere tipos sozinho (EP02)', (s) => /"typecheck"\s*:\s*"[^"]*tsc[^"]*--noEmit/.test(texto(s, /(^|\/)package\.json$/))],
+      ['Teste que confere as 8 filiais', 'Seletor pelo começo filial- e toHaveCount(8)', (s) => /filial-/.test(codigo(s)) && /toHaveCount\(\s*8\s*\)/.test(codigo(s))],
+    ] },
+    { mod: 1, ep: 'EP13', titulo: 'A tela mente', itens: [
+      ['Tela conferida contra a API', 'waitForResponse ouvindo a Open-Meteo', (s) => /waitForResponse/.test(codigo(s)) && /open-meteo/i.test(codigo(s))],
+      ['Resposta tratada como unknown', 'E uma função que confere o tipo de verdade (x is T)', (s) => /\bunknown\b/.test(codigo(s)) && /\)\s*:\s*\w+\s+is\s+[A-Z]\w*/.test(codigo(s))],
+      ['Teste de contrato', 'toMatchObject com expect.any(Number)', (s) => /toMatchObject/.test(codigo(s)) && /expect\.any\(\s*Number\s*\)/.test(codigo(s))],
+    ] },
+    { mod: 2, ep: 'EP19', titulo: 'A rede na sua mão', itens: [
+      ['Mock que mexe na resposta real', 'route.fetch() e fulfill com o JSON alterado', (s) => /route\.fetch\(/.test(codigo(s)) && /fulfill\(/.test(codigo(s))],
+      ['Dia de tempestade e neve', 'Códigos de tempestade (95 a 99) e de neve no mock', (s) => /weather_code/.test(codigo(s)) && /\b9[5-9]\b/.test(codigo(s)) && /\b(7[1-7]|8[56])\b/.test(codigo(s))],
+      ['Dia gravado com routeFromHAR', 'Um arquivo .har no repositório', (s) => /routeFromHAR/.test(codigo(s)) && s.paths.some((p) => /\.har$/.test(p))],
+    ] },
+    { mod: 3, ep: 'EP24', titulo: 'O relógio na sua mão', itens: [
+      ['Relógio controlado com page.clock', 'setFixedTime ou install', (s) => /clock\.(setFixedTime|install)\(/.test(codigo(s))],
+      ['Fuso fixo no config', 'timezoneId pro navegador ficar em Brasília', (s) => /timezoneId/.test(cfg(s))],
+    ] },
+    { mod: 4, ep: 'EP31', titulo: 'Ver e usar', itens: [
+      ['Foto da tela com partes escondidas', 'toHaveScreenshot com mask', (s) => /toHaveScreenshot\(/.test(codigo(s)) && /mask\s*:/.test(codigo(s))],
+      ['Fotos de referência no repositório', 'Os .png da pasta -snapshots', (s) => s.paths.some((p) => /-snapshots\/.+\.png$/.test(p))],
+      ['Acessibilidade com axe', '@axe-core/playwright no projeto', (s) => /@axe-core\/playwright/.test(texto(s, /(^|\/)package\.json$/) + codigo(s))],
+      ['Teclado e movimento reduzido', 'keyboard.press e emulateMedia', (s) => /keyboard\.press\(/.test(codigo(s)) && /reducedMotion/.test(codigo(s))],
+    ] },
+    { mod: 5, ep: 'EP39', titulo: 'O robô das 7h', itens: [
+      ['Agendado pras 7h de Brasília', "cron: '0 10 * * *' (o cron do GitHub é em UTC)", (s) => /cron:\s*['"]0 10 \* \* \*['"]/.test(workflows(s))],
+      ['Botão de rodar agora', 'workflow_dispatch no workflow', (s) => /workflow_dispatch/.test(workflows(s))],
+      ['Testes divididos em máquinas', '--shard e merge-reports', (s) => /--shard/.test(workflows(s)) && /merge-reports/.test(workflows(s))],
+      ['Teste instável conta como falha', 'failOnFlakyTests no config', (s) => /failOnFlakyTests\s*:/.test(cfg(s))],
+      ['Rodou agendado nas últimas 26 horas', 'Uma execução agendada que terminou verde', (s) => s.runs.some((r) => r.event === 'schedule' && r.conclusion === 'success' && horas(r.created_at) <= 26)],
+    ] },
+    { mod: 6, ep: 'EP42', titulo: 'Desafio final', itens: [
+      ['Card do bug de sexta', 'Reportado aqui nesta página', () => !!reports().sexta],
+      ['Teste que pega o bug de sexta', 'Um teste que abre ?versao=sexta e confere Dubai', (s) => /dubai/i.test(codigo(s)) && /versao=sexta/.test(codigo(s))],
+    ] },
+  ];
+  // situação do robô (EP38): quem vigia o vigia
+  function robo(s) {
+    const ag = s.runs.filter((r) => r.event === 'schedule').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    if (!ag.length) return { cor: '', titulo: 'O robô ainda não rodou agendado', tx: 'Quando o workflow com schedule rodar pela primeira vez, ele aparece aqui.' };
+    const u = ag[0], h = horas(u.created_at), quando = brasilia(u.created_at, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    if (h > 26) return { cor: 'vermelho', titulo: `Alarme: o robô não roda há ${Math.floor(h)} horas`, tx: `A última execução agendada foi em ${quando}. Num repositório público, o GitHub desliga o agendamento depois de 60 dias sem atividade. Confere a aba Actions.` };
+    return { cor: u.conclusion === 'success' ? 'verde' : 'vermelho', titulo: u.conclusion === 'success' ? `O robô rodou em ${quando} e ficou verde` : `O robô rodou em ${quando} e ficou vermelho`, tx: u.conclusion === 'success' ? 'Tudo certo nas filiais.' : 'Abre a issue que o workflow criou e o relatório publicado.' };
+  }
+
+  // ---------- caça aos bugs (temporada 1) ----------
+  const CACA = {
+    aberta: false || new URLSearchParams(location.search).has('temporada'),
+    temporada: 1,
+    repoMural: 'tsvini/flowdesk',
+    prefixo: '[Caça N2]',
+    bugs: [{ n: 1, t: 'cTdrMg==', r: ['KGNlbHVsYXJ8bW9iaWxlfGlwaG9uZXxhbmRyb2lkfHRlbGEgcGVxdWVuYXx2aWV3cG9ydHxzbWFydHBob25lKQ==', 'c3lkbmV5', 'KGNsaShjfHEpfHRvcXVlfHRvY2FyfGFicmV8YWJyaXIp'] },
+      { n: 2, t: 'bTN4OA==', r: ['KG5vdmEgeW9ya3xcYm55XGIp', 'KGhvcmF8aG9yw6FyaW98ZnVzbyk=', 'KHZlcsOjb3xkc3R8anVsaG98anVuaG98YWdvc3RvfG1hcsOnb3xvdXR1YnJvfDEgP2h8dW1hIGhvcmF8YWRpYW50YWR8YXRyYXNhZCk='] },
+      { n: 3, t: 'cjV0MQ==', r: ['KFxiOFs1Nl1cYnxwYW5jYWRhKQ==', 'bmV2ZQ==', 'Y2h1dmE='] }],
+  };
+  const cacaEstado = () => LS.get('n2:caca', {});
+  function confereAchado(n, r) {
+    const b = CACA.bugs.find((x) => x.n === n), tudo = `${r.titulo} ${r.passos} ${r.esperado} ${r.obtido}`;
+    if (!r.titulo.trim() || !r.esperado.trim() || !r.obtido.trim() || r.passos.trim().length < 15) return { erro: 'Preenche título, passos, esperado e obtido.' };
+    if (!b.r.every((x) => new RegExp(b64(x), 'i').test(tudo))) return { erro: `Isso não bate com o bug #${n}. Confere se é esse mesmo e descreve onde e como ele aparece.` };
+    return { token: b64(b.t) };
+  }
+  const urlBug = () => `${LAB}${CACA_LAB_ABERTA() ? '' : '?temporada'}`;
+  const urlCorrigido = (token) => `${LAB}?${CACA_LAB_ABERTA() ? '' : 'temporada&'}corrigido=${token}`;
+  const CACA_LAB_ABERTA = () => false; // espelha o CACA_N2_ABERTA do index.html: troque os dois juntos ao abrir a temporada
+  // prova: um workflow do aluno que fica vermelho na versão com bug e verde na corrigida
+  async function confereProva(repo, n, token) {
+    const s = await lerRepo(repo); if (s.erro) return s;
+    const wf = Object.entries(s.arquivos).filter(([p, t]) => /^\.github\/workflows\//.test(p) && t.includes(`corrigido=${token}`));
+    if (!wf.length) return { erro: `Não achei no ${s.repo} um workflow que rode o teste na versão corrigida (corrigido=${token}).` };
+    const [path, yml] = wf[0];
+    if (!/!\s*npx playwright test/.test(yml)) return { erro: 'O workflow precisa rodar o teste uma vez esperando vermelho na versão com bug (o passo com "! npx playwright test").' };
+    const run = s.runs.find((r) => r.path === path && r.conclusion === 'success');
+    if (!run) return { erro: 'O workflow ainda não terminou verde no GitHub. Roda ele pela aba Actions e confere de novo.' };
+    return { ok: true, repo: s.repo, run: run.html_url, quando: run.created_at, path };
+  }
+  function linkIssue(nome, n, prova) {
+    const titulo = `${CACA.prefixo} Bug #${n} · ${nome}`;
+    const corpo = `Bug #${n} da caça aos bugs do Playwright Nível 2 (temporada ${CACA.temporada}).\n\nNome no cartão: ${nome}\nRepositório: ${prova.repo}\nExecução verde: ${prova.run}\nWorkflow: ${prova.path}\n\nNão coloque aqui como achou o bug: o mural é público.`;
+    return `https://github.com/${CACA.repoMural}/issues/new?title=${encodeURIComponent(titulo)}&body=${encodeURIComponent(corpo)}`;
+  }
+  // mural: as issues da caça no repositório do FlowDesk, conferidas uma a uma pela prova
+  async function mural() {
+    const q = encodeURIComponent(`repo:${CACA.repoMural} is:issue in:title "${CACA.prefixo}"`);
+    const r = await fetch(`https://api.github.com/search/issues?q=${q}&sort=created&order=asc&per_page=100`, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(r.status === 403 || r.status === 429 ? 'limite' : 'erro');
+    const itens = ((await r.json()).items || []).map((i) => {
+      const m = /Bug #(\d)/.exec(i.title), nome = (/Nome no cartão:\s*(.+)/.exec(i.body || '') || [])[1], repo = (/Repositório:\s*([\w.-]+\/[\w.-]+)/.exec(i.body || '') || [])[1];
+      return { n: m ? +m[1] : 0, nome: (nome || i.user.login).trim().slice(0, 40), repo, quando: i.created_at, issue: i.html_url, usuario: i.user.login };
+    }).filter((x) => x.n >= 1 && x.n <= 3 && x.repo);
+    return itens;
+  }
+
+  return { LAB, $, esc, LS, perfil, b64, brasilia, topo, lerRepo, REPORTS, reports, confereReport, urlsCorrigidas, MISSOES, robo, CACA, cacaEstado, confereAchado, urlBug, urlCorrigido, confereProva, linkIssue, mural };
+})();
