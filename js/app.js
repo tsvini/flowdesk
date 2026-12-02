@@ -46,7 +46,7 @@ const BUG = {
   layout: REGR.has('layout'),    // no celular, o botão "+ Novo chamado" some da lista de chamados
 };
 // caça aos bugs: endereço do Worker (vazio = temporada ainda não aberta)
-const CACA_API = '';  // fechada até terminar os episódios de código (era https://flowdesk-caca-bugs.tsvini111.workers.dev)
+const CACA_API = 'https://flowdesk-caca-bugs.tsvini111.workers.dev';  // caça aos bugs aberta (temporada 1)
 // ajuste fino por contexto (compatibilidade entre telas)
 const _K = [[2521, 2396, 2958], [3223, 3349, 3525], [2641, 3778, 1525]];
 const _hk = (k) => { let h = 7; for (const ch of k) h = (h * 33 + ch.charCodeAt(0)) >>> 0; return h % 4093; };
