@@ -1959,7 +1959,7 @@ PAGINAS.caca = () => {
     ev.preventDefault(); limpaErros(); if (!aberta) return;
     const v = (i) => $('#' + i).value.trim(); let ok = true;
     if (!v('cNomeU')) { erroCampo('cNomeU', 'Escreva seu nome na Udemy'); ok = false; }
-    if (!v('cTurma')) { erroCampo('cTurma', 'Escreva o código da turma. Ele aparece dentro do curso.'); ok = false; }
+    if (!v('cTurma')) { erroCampo('cTurma', 'Escreva o código da turma. Ele aparece dentro do curso.'); ok = false; } else if (v('cTurma').toUpperCase().replace(/\s+/g, '') !== 'SOL-18') { erroCampo('cTurma', 'Código da turma inválido. Ele aparece dentro do curso.'); ok = false; }
     if (!qual) { toast('Primeiro reproduza um bug da caça aqui no FlowDesk', true); ok = false; }
     if (v('cPas').length < 15) { erroCampo('cPas', 'Escreva os passos pra reproduzir'); ok = false; }
     if (!v('cEspC')) { erroCampo('cEspC', 'Escreva o resultado esperado'); ok = false; }
