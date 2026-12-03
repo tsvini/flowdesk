@@ -36,7 +36,7 @@
 
   // Lê a issue do mural (o texto que a página da caça monta)
   function leIssue(titulo, corpo) {
-    const n = +((/Bug #([1-3])\b/.exec(titulo || '') || [])[1] || 0);
+    const n = +((/Bug #?([1-3])\b/.exec(titulo || '') || [])[1] || 0); // "Bug 2" (e o formato antigo, "Bug #2")
     const nome = ((/Nome no cartão:\s*(.+)/.exec(corpo || '') || [])[1] || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
     const repo = (/Repositório:\s*([\w.-]+\/[\w.-]+)/.exec(corpo || '') || [])[1] || '';
     const run = /github\.com\/([\w.-]+\/[\w.-]+)\/actions\/runs\/(\d+)/.exec(corpo || '');
