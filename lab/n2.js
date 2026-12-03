@@ -202,7 +202,8 @@ const N2 = (() => {
   // mural: o robô do FlowDesk confere as issues de hora em hora e publica lab/mural.json (.github/workflows/mural-caca.yml)
   async function mural() {
     let pub = null;
-    for (const u of [`https://raw.githubusercontent.com/${CACA.repoMural}/main/lab/mural.json?t=${Math.floor(Date.now() / 6e4)}`, 'mural.json']) {
+    // primeiro a cópia do próprio site (o Pages publica de novo a cada mudança); o raw do GitHub fica de reserva, porque o cache dele demora a soltar
+    for (const u of [`mural.json?t=${Math.floor(Date.now() / 6e4)}`, `https://raw.githubusercontent.com/${CACA.repoMural}/main/lab/mural.json`]) {
       try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { pub = await r.json(); break; } } catch (e) { /* tenta o próximo */ }
     }
     if (!pub) throw new Error('erro');
