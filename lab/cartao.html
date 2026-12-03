@@ -122,7 +122,7 @@ if (!provados.length) {
     document.querySelectorAll('[data-n]').forEach((b) => b.classList.toggle('on', +b.dataset.n === n));
     $('#avisoPos').textContent = pos ? '' : aviso || 'A posição aparece depois que você registra a prova no mural (página da caça).';
     const abre = pos ? `${a ? 'Fui a' : 'Fui o'} ${pos}${a ? 'ª' : 'º'} a achar o bug #${n} escondido no FlowDesk e provei com teste 🐞` : `Achei o bug #${n} escondido no FlowDesk e provei com teste 🐞`;
-    if (!cfg.postEditado) $('#post').value = `${abre}\n\nEscrevi um teste Playwright em TypeScript que fica vermelho na versão com bug e verde na versão corrigida, rodando no GitHub Actions\n\nFoi na caça aos bugs do curso Playwright Nível 2, do Vinícius Torales\n\n#QA #Playwright #TypeScript #testedesoftware`;
+    if (!cfg.postEditado) $('#post').value = `${abre}\n\nEscrevi um teste Playwright em TypeScript que fica vermelho na versão com bug e verde na versão corrigida, rodando no GitHub Actions\n\n#QA #Playwright #TypeScript #testedesoftware`;
     $('#linkedin').href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent($('#post').value);
   };
   $('#inNome').oninput = () => { LS.set('n2:perfil', Object.assign(perfil(), { nome: $('#inNome').value.trim() })); pinta(); };
