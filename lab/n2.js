@@ -195,14 +195,14 @@ const N2 = (() => {
     return { erro };
   }
   function linkIssue(nome, n, prova) {
-    const titulo = `${CACA.prefixo} Bug #${n} · ${nome}`;
-    const corpo = `Bug #${n} da caça aos bugs do Playwright Nível 2 (temporada ${CACA.temporada}).\n\nNome no cartão: ${nome}\nRepositório: ${prova.repo}\nExecução verde: ${prova.run}\nWorkflow: ${prova.path}\n\nNão coloque aqui como achou o bug: o mural é público.`;
+    const titulo = `${CACA.prefixo} Bug ${n} · ${nome}`; // sem "#": no GitHub, "#2" vira link e menciona a issue 2
+    const corpo = `Bug ${n} da caça aos bugs do Playwright Nível 2 (temporada ${CACA.temporada}).\n\nNome no cartão: ${nome}\nRepositório: ${prova.repo}\nExecução verde: ${prova.run}\nWorkflow: ${prova.path}\n\nNão coloque aqui como achou o bug: o mural é público.`;
     return `https://github.com/${CACA.repoMural}/issues/new?title=${encodeURIComponent(titulo)}&body=${encodeURIComponent(corpo)}`;
   }
   // mural: o robô do FlowDesk confere as issues de hora em hora e publica lab/mural.json (.github/workflows/mural-caca.yml)
   async function mural() {
     let pub = null;
-    for (const u of [`https://raw.githubusercontent.com/${CACA.repoMural}/main/lab/mural.json?t=${Math.floor(Date.now() / 3e5)}`, 'mural.json']) {
+    for (const u of [`https://raw.githubusercontent.com/${CACA.repoMural}/main/lab/mural.json?t=${Math.floor(Date.now() / 6e4)}`, 'mural.json']) {
       try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { pub = await r.json(); break; } } catch (e) { /* tenta o próximo */ }
     }
     if (!pub) throw new Error('erro');
