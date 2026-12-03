@@ -33,7 +33,7 @@ export async function atualizaMural({ repoMural, token, fetchFn = fetch, anterio
 
   async function confere(i, d) {
     const nao = (motivo) => ({ status: 'nao-confere', motivo });
-    if (!d.n) return nao('O título precisa ter "Bug #1", "Bug #2" ou "Bug #3".');
+    if (!d.n) return nao('O título precisa ter "Bug 1", "Bug 2" ou "Bug 3".');
     if (!d.repo) return nao('Faltou a linha "Repositório: usuario/repositorio".');
     if (d.repo.split('/')[0].toLowerCase() !== String(i.user.login).toLowerCase()) return nao('O repositório precisa ser de quem abriu a issue.');
     if (!d.runId || d.runRepo.toLowerCase() !== d.repo.toLowerCase()) return nao('Faltou o link da execução verde, do mesmo repositório.');
