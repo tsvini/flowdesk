@@ -1,0 +1,8 @@
+# API de clima do FlowDesk (Cloudflare Workers, plano grátis)
+name = "flowdesk-clima"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# de hora em hora o Worker guarda o resumo do dia de cada filial (os dias que já passaram vêm daqui)
+[triggers]
+crons = ["0 * * * *"]
