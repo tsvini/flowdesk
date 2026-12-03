@@ -1,5 +1,20 @@
 {
   "temporada": 1,
-  "itens": [],
-  "atualizadoEm": "2026-12-02T18:46:11.472Z"
+  "itens": [
+    {
+      "issueN": 4,
+      "issue": "https://github.com/tsvini/flowdesk/issues/4",
+      "usuario": "tsvini",
+      "n": 2,
+      "nome": "Vinícius Torales",
+      "repo": "tsvini/monitor-filiais-teste",
+      "aberta": "2026-12-03T02:18:42Z",
+      "status": "conferida",
+      "quando": "2026-12-03T02:08:19Z",
+      "run": "https://github.com/tsvini/monitor-filiais-teste/actions/runs/47017280546",
+      "workflow": ".github/workflows/caca-bug-2.yml",
+      "conferidoEm": "2026-12-03T02:18:52.207Z"
+    }
+  ],
+  "atualizadoEm": "2026-12-03T02:18:52.992Z"
 }
