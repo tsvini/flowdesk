@@ -34,7 +34,7 @@ const N2 = (() => {
       const eTeste = (p) => (/\.(spec|test)\.|(^|\/)(tests?|e2e|caca)\//.test(p) ? 0 : 1); // os testes primeiro
       const codigos = paths.filter((p) => /\.(ts|js|mjs|cjs)$/.test(p) && !/\.d\.ts$/.test(p) && !ignora.test(p)).sort((a, b) => eTeste(a) - eTeste(b));
       const ler = [...new Set([cfgPath, ...paths.filter((p) => /(^|\/)(package\.json|tsconfig\.json)$/.test(p) && !ignora.test(p)), ...paths.filter((p) => /^\.github\/workflows\/.+\.ya?ml$/.test(p)).slice(0, 12),
-        ...codigos.slice(0, 80)])].filter(Boolean);
+        ...codigos.slice(0, 80), ...paths.filter((p) => /\.feature$/.test(p) && !ignora.test(p)).slice(0, 40)])].filter(Boolean);
       const arquivos = {}; await Promise.all(ler.map(async (p) => { arquivos[p] = await raw(p); }));
       const ag = (await api('/actions/runs?event=schedule&per_page=20')) || {}, runs = ag.workflow_runs || []; // só as agendadas: é o robô
       return { repo, branch: br, paths, arquivos, cfgPath, runs, runsTotal: ag.total_count || runs.length, url: info.html_url, api, raw };
@@ -128,7 +128,9 @@ const N2 = (() => {
 
   // números do cartão de conclusão (EP43): só contagens, nada do código do aluno
   function resumo(s) {
-    const testes = (codigo(s).match(/\btest(?:\.only)?\s*\(\s*['"`]/g) || []).length;
+    // test('…') do Playwright e, pra quem usa Gherkin, os cenários dos .feature
+    const testes = (codigo(s).match(/\btest(?:\.only)?\s*\(\s*['"`]/g) || []).length
+      + (texto(s, /\.feature$/).match(/^[ \t]*(Scenario|Scenario Outline|Cenário|Cenario|Esquema do Cenário|Esquema do Cenario|Exemplo)\s*:/gim) || []).length;
     let cron = '', cronArq = '';
     for (const [p, t] of Object.entries(s.arquivos)) {
       if (!/^\.github\/workflows\//.test(p) || !/\bschedule\s*:/.test(t)) continue;
