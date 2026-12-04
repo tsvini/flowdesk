@@ -224,13 +224,25 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 @keyframes fxBrilho{0%{opacity:0;transform:translate(calc(-50% + var(--dx)*.5),calc(-50% + var(--dy)*.5)) scale(.2) rotate(0)}40%{opacity:1;transform:translate(calc(-50% + var(--dx)*.6),calc(-50% + var(--dy)*.6)) scale(1.2) rotate(45deg)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)*.6),calc(-50% + var(--dy)*.6)) scale(.6) rotate(90deg)}}
 .pw2-form{background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:24px 26px}
 .pw2-form h3{font-size:22px}
-.pw2-form .txt p{color:var(--mut);font-size:16px;margin:4px 0 14px}
+.pw2-cupom{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:12px 0 16px;padding:11px 18px 11px 12px;border-radius:12px;border:1.5px dashed #7c5ae6;background:linear-gradient(135deg,rgba(124,58,237,.24),rgba(124,58,237,.07) 70%)}
+.pw2-cupom::before,.pw2-cupom::after{content:"";position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--p1);border:1.5px dashed #7c5ae6}
+.pw2-cupom::before{left:-9px}.pw2-cupom::after{right:-9px}
+.pw2-cupom .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;color:#fff;background:linear-gradient(135deg,#a78bfa,#6d28d9);box-shadow:0 0 18px rgba(139,92,246,.55);animation:pw2Cupom 3.2s ease-in-out infinite}
+.pw2-cupom .ic svg{width:24px;height:24px}
+.pw2-cupom b{display:block;color:#fff;font-size:16px;line-height:1.3}
+.pw2-cupom small{display:block;color:var(--lil);font-size:13px;margin-top:2px}
+.pw2-cupom .tx{position:relative}
+.pw2-cupom .tx::after{content:"";position:absolute;inset:-12px -200px -12px -60px;background:linear-gradient(110deg,transparent 42%,rgba(196,181,253,.16) 50%,transparent 58%);transform:translateX(-100%);animation:pw2Reluz 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes pw2Cupom{0%,100%{transform:rotate(0)}8%{transform:rotate(-10deg) scale(1.06)}16%{transform:rotate(8deg) scale(1.06)}24%{transform:rotate(0) scale(1)}}
+@keyframes pw2Reluz{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.pw2-cupom .ic,.pw2-cupom .tx::after{animation:none}}
 .pw2-campo{display:flex;gap:10px}
 .pw2-campo input{flex:1 1 auto;min-width:0;height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--tx);padding:0 16px;font:16px Inter,sans-serif;transition:border-color .2s}
 .pw2-campo input:focus{border-color:#7c5ae6}
 .pw2-campo input:disabled,.pw2-campo .btn:disabled{opacity:.7;cursor:default}
 .pw2-campo .btn:disabled{transform:none;filter:none}
 .pw2-msg{min-height:24px;font-size:15px;margin-top:8px;color:var(--lil)}
+.pw2-msg:empty{min-height:0;margin:0}
 .pw2-msg.erro{color:var(--err)}.pw2-msg.ok{color:var(--ok)}
 .pw2-form small{display:block;color:var(--mut);font-size:13px}
 .pw2-form [hidden]{display:none!important}
@@ -385,12 +397,12 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
     </ul>
   </div>
   <form class="pw2-form" id="pw2Form" novalidate>
-      <div class="txt"><h3>Quer ser avisado?</h3><p>Deixa seu email. Quando o curso lançar, você recebe um email com cupom de desconto.</p></div>
+      <div class="txt"><h3>Quer ser avisado?</h3></div>
+      <div class="pw2-cupom"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 14.5l5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9.7" cy="9.7" r="1.2" fill="currentColor"/><circle cx="14.3" cy="14.3" r="1.2" fill="currentColor"/></svg></span><span class="tx"><b>Cupom de desconto no dia do lançamento</b><small>Só 1 email. Nada de spam.</small></span></div>
       <label class="sr" for="pw2Email">Seu email</label>
       <div class="pw2-campo"><input id="pw2Email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="seu@email.com" maxlength="254" required><button class="btn" id="pw2Btn" type="submit">Me avisa</button></div>
       <input class="pw2-hp" type="text" name="site" id="pw2Site" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="pw2-msg" id="pw2Msg" role="status" aria-live="polite"></p>
-      <small id="pw2Nota">Só um email, no dia do lançamento, com o cupom. Nada de spam.</small>
       <div class="pw2-ok" id="pw2Ok" hidden aria-hidden="true">
         <svg viewBox="0 0 320 56">
           <defs><clipPath id="pw2Rastro"><rect x="0" y="0" width="0" height="56"><animate attributeName="width" from="0" to="270" dur="1s" begin="indefinite" fill="freeze"/></rect></clipPath></defs>
@@ -531,7 +543,7 @@ em.addEventListener('focus',()=>{if(naLista||pose==='erro')return;reage('email')
 em.addEventListener('blur',()=>{if(naLista||enviando||pose==='erro')return;tv=setTimeout(()=>{if(!naLista&&!enviando)reage('parado')},220)});
 bt.addEventListener('pointerdown',()=>{if(!naLista)clearTimeout(tv)});
 // depois de entrar na lista: aviãozinho voa deixando o rastro e vira o selo de ok
-function animaOk(t){const ok=document.getElementById('pw2Ok');document.getElementById('pw2Nota').hidden=true;document.getElementById('pw2OkTx').textContent=t;ok.hidden=false;
+function animaOk(t){const ok=document.getElementById('pw2Ok');document.getElementById('pw2OkTx').textContent=t;ok.hidden=false;
   if(calmo()){ok.querySelector('rect').setAttribute('width','270')}else{ok.querySelectorAll('animate,animateMotion').forEach(a=>{try{a.beginElement()}catch(_){}})}
   ok.classList.add('on')}
 function diz(t,c){ms.textContent=t;ms.className='pw2-msg'+(c?' '+c:'')}
