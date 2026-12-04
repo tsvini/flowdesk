@@ -203,7 +203,9 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 .pw2-cena{position:relative;height:446px;border-radius:22px;overflow:hidden;border:1px solid #2e2656;background:radial-gradient(75% 60% at 55% 78%,#3b2484 0%,#1f1545 45%,#12131c 82%);display:flex;justify-content:center;align-items:flex-end}
 .pw2-cena::before{content:"";position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 18% 22%,#c4b5fd 50%,transparent 51%),radial-gradient(1.5px 1.5px at 82% 16%,#c4b5fd 50%,transparent 51%),radial-gradient(1px 1px at 12% 60%,#a78bfa 50%,transparent 51%),radial-gradient(1px 1px at 90% 52%,#a78bfa 50%,transparent 51%);opacity:.7}
 .pw2-vin{position:relative;z-index:1;display:block;width:300px;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
-.pw2-vin[data-pose=email],.pw2-vin[data-pose=envia]{width:262px}
+/* as reações são close de anime: preenchem a moldura inteira */
+.pw2-cena .pw2-vin[data-pose=email],.pw2-cena .pw2-vin[data-pose=envia],.pw2-cena .pw2-vin[data-pose=assiste]{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none;transform-origin:50% 50%}
+.pw2-cena .pw2-vin[data-pose=assiste]{object-position:38% 50%}.pw2-cena .pw2-vin[data-pose=email]{object-position:62% 40%}.pw2-cena .pw2-vin[data-pose=envia]{object-position:56% 40%}
 .pw2-vin.pula{animation:viniPula .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes viniPula{0%{transform:none}25%{transform:scale(1.03,.95) translateY(4px)}60%{transform:scale(.98,1.03) translateY(-10px)}100%{transform:none}}
 .pw2-balao{position:relative;z-index:3;align-self:flex-start;margin-bottom:-24px;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;background:var(--p2);border:1.5px solid #4b3596;border-radius:16px;color:var(--tx);font:inherit;text-align:left;cursor:pointer;box-shadow:0 16px 36px rgba(0,0,0,.5);transition:transform .2s,border-color .2s;animation:balaoBoia 3.2s ease-in-out infinite}
@@ -239,8 +241,8 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 .pw2-caixa video{display:block;width:100%;max-height:calc(100vh - 110px);aspect-ratio:16/9;background:#000;border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.7)}
 .pw2-fecha{position:absolute;right:0;top:-52px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--p2);color:var(--tx);font-size:24px;line-height:1;cursor:pointer}
 .pw2-fecha:hover{border-color:#8b6cf0}
-@media(max-width:860px){.pw2-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'cab' 'palco' 'form';row-gap:0}.pw2-texto{margin-bottom:26px}.pw2-palco{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.pw2-balao{align-self:center;margin:0;animation:none}.pw2-cena{flex:none;width:150px;height:196px;border-radius:18px}.pw2-balao::after{right:-11px;bottom:auto;top:50%;margin-top:-9px;transform:rotate(-45deg) skew(8deg,8deg)}.pw2-vin,.pw2-vin[data-pose=email],.pw2-vin[data-pose=envia]{width:132px;flex:none}}
-@media(max-width:420px){.pw2-cena{width:128px;height:168px}.pw2-thumb{width:78px}.pw2-btxt b{font-size:15px}.pw2-balao{gap:9px;padding:8px 12px 8px 8px}.pw2-vin,.pw2-vin[data-pose=email],.pw2-vin[data-pose=envia]{width:112px}}
+@media(max-width:860px){.pw2-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'cab' 'palco' 'form';row-gap:0}.pw2-texto{margin-bottom:26px}.pw2-palco{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.pw2-balao{align-self:center;margin:0;animation:none}.pw2-cena{flex:none;width:150px;height:196px;border-radius:18px}.pw2-balao::after{right:-11px;bottom:auto;top:50%;margin-top:-9px;transform:rotate(-45deg) skew(8deg,8deg)}.pw2-vin{width:132px;flex:none}}
+@media(max-width:420px){.pw2-cena{width:128px;height:168px}.pw2-thumb{width:78px}.pw2-btxt b{font-size:15px}.pw2-balao{gap:9px;padding:8px 12px 8px 8px}.pw2-vin{width:112px}}
 @media(max-width:600px){.pw2-campo{flex-direction:column}.pw2-campo .btn{justify-content:center}.pw2-form{padding:20px}}
 @media(max-width:1000px){.time-grid{grid-template-columns:repeat(3,minmax(0,1fr))}nav .links{display:none}nav .btn{margin-left:auto}}
 @media(max-width:860px){.rodape{grid-template-columns:repeat(2,minmax(0,1fr))}.r-marca{grid-column:1/-1}.hero .wrap,.fd,.cartao,.caca .wrap,.vq2 .wrap{grid-template-columns:minmax(0,1fr)}.vq2 .wrap{gap:30px}.hero .cordao{display:none}.carreira .wrap{grid-template-columns:minmax(0,1fr);gap:0}.fixo{display:none}.caca video{max-width:260px;margin:0 auto;display:block}.fatos{padding-bottom:10px}}
@@ -484,7 +486,7 @@ pilha.addEventListener('click',()=>mostra(pilha.classList.contains('pleno')?'jun
 // Playwright Nível 2: balão que abre o episódio 0 num popup, e lista de aviso com o Vinícius reagindo
 // ao clique no campo de email e ao clique no botão
 const AVISOS_URL='https://flowdesk-avisos.tsvini111.workers.dev';
-const POSES={parado:'vini_pensando',email:'vini_caderno',envia:'vini_envelope',assiste:'vini_pipoca'};
+const POSES={parado:'vini_pensando',email:'vini_caderno2',envia:'vini_envelope2',assiste:'vini_assiste'};
 const pv=document.getElementById('pw2Vin'),pp=document.getElementById('pw2Palco'),fm=document.getElementById('pw2Form'),em=document.getElementById('pw2Email'),bt=document.getElementById('pw2Btn'),ms=document.getElementById('pw2Msg');
 Object.values(POSES).forEach(f=>{const i=new Image();i.src=`img/${f}.webp`});
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
