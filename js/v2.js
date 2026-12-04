@@ -420,21 +420,22 @@ function rodaProva(p, v) { const b = BANCO_PROVAS.find((k) => k.id === p.id), r 
   return { r, ok: !falhas.length, falhas, vazia: !p.crit.length }; }
 PAGINAS.provas = () => {
   const x = v2(); if (!x.modo) return escolheModo('provas.html');
-  let lista = provasDe(), versao = iaVersao(), res = null; const abertas = new Set();
+  let lista = provasDe(), versao = iaVersao(), res = null; const fechadas = new Set(v2().provasFechadas || []);
+  const guardaFechadas = () => { const y = v2(); y.provasFechadas = [...fechadas]; salvaV2(y); };
   cascaV2('provas', topo('Perguntas-prova', 'O regressivo do FlowDesk IA. Cada pergunta diz o que a resposta precisa cumprir. Rode sempre que a IA mudar.') + `
     <div class="pv-barra" data-test="barra-provas"><div class="pv-prog"><b id="pvN" data-test="contagem-provas"></b><span>perguntas no seu conjunto</span><i><em id="pvBar"></em></i></div>
       <label class="pv-ver">Rodar na <select id="pvVer" class="in" data-test="versao-rodar">${VERSOES_IA.map((v) => `<option ${v === versao ? 'selected' : ''} value="${v}">versão ${v}</option>`).join('')}</select></label>
       <button class="btn" id="pvRoda" data-test="rodar-provas">Rodar perguntas-prova</button><button class="btn sec" id="pvCy" data-test="levar-cypress">Levar pro Cypress</button></div>
     <div class="pv-res" id="pvRes" data-test="resultado-geral" hidden></div>
-    <div class="pv-grade"><section><div class="pv-k">Seu conjunto</div><div id="pvLista" class="pv-lista" data-test="conjunto"></div></section>
+    <div class="pv-grade"><section><div class="pv-lh"><div class="pv-k">Seu conjunto</div><div class="pv-ctl"><button type="button" id="pvAbre" data-test="expandir-todas">Expandir todas</button><button type="button" id="pvFecha" data-test="recolher-todas">Recolher todas</button></div></div><div id="pvLista" class="pv-lista" data-test="conjunto"></div></section>
       <aside><div class="pv-k">Banco de perguntas</div><p class="pv-dica" id="pvDica"></p><div id="pvBanco" class="pv-banco" data-test="banco"></div></aside></div>`);
   const critHtml = (i) => `<div class="pv-crits">${lista[i].crit.map((c, j) => `<span class="pv-chip ${TIPOS_CRIT[c.tipo].cls}" data-test="criterio">${esc(textoCrit(c))}<button type="button" data-i="${i}" data-rm="${j}" aria-label="Tirar critério">×</button></span>`).join('') || '<span class="pv-sem">Nenhum critério ainda</span>'}</div>
     <div class="pv-add" data-i="${i}"><select class="in pv-tipo" aria-label="Tipo de critério" data-test="tipo-criterio">${Object.entries(TIPOS_CRIT).map(([k, v]) => `<option value="${k}">${v.nome}</option>`).join('')}</select><input class="in pv-val" placeholder="ex.: 7 dias" aria-label="Valor do critério" data-test="valor-criterio"><button type="button" class="btn sec pv-ok" data-test="adicionar-criterio">Adicionar</button></div>`;
   const pinta = () => {
     $('#pvN').textContent = `${lista.length} de 10`; $('#pvBar').style.width = Math.min(100, lista.length * 10) + '%';
     $('#pvCy').disabled = lista.length < 10; $('#pvCy').title = lista.length < 10 ? 'Monte as 10 perguntas primeiro' : '';
-    $('#pvLista').innerHTML = lista.length ? lista.map((p, i) => { const b = BANCO_PROVAS.find((k) => k.id === p.id), rr = res && res[i], estado = rr ? (rr.vazia ? 'vazia' : rr.ok ? 'ok' : 'falha') : '', fecha = estado === 'ok' && !abertas.has(i);
-      return `<article class="pv-it ${estado} ${fecha ? 'recolhido' : ''}" id="prova-${i + 1}" data-test="prova-${p.id}"><div class="pv-q" data-abre="${i}"><span class="pv-n">${i + 1}</span><span class="pv-tag">${b.tag}</span><b>${esc(b.q)}</b>${fecha ? '<span class="pv-pass">Passou</span>' : ''}<button type="button" class="pv-x" data-tira="${i}" aria-label="Tirar a pergunta" data-test="tirar-prova">×</button></div>
+    $('#pvLista').innerHTML = lista.length ? lista.map((p, i) => { const b = BANCO_PROVAS.find((k) => k.id === p.id), rr = res && res[i], estado = rr ? (rr.vazia ? 'vazia' : rr.ok ? 'ok' : 'falha') : '', fecha = fechadas.has(p.id), selo = rr ? `<span class="pv-selo ${estado}">${rr.vazia ? 'Sem critério' : rr.ok ? 'Passou' : 'Falhou'}</span>` : '';
+      return `<article class="pv-it ${estado} ${fecha ? 'recolhido' : ''}" id="prova-${i + 1}" data-test="prova-${p.id}"><div class="pv-q" data-abre="${p.id}"><button type="button" class="pv-chev" aria-expanded="${!fecha}" aria-label="${fecha ? 'Expandir' : 'Recolher'} a pergunta ${i + 1}" data-test="alternar-prova"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg></button><span class="pv-n">${i + 1}</span><span class="pv-tag">${b.tag}</span><b>${esc(b.q)}</b>${fecha ? `<span class="pv-nc">${p.crit.length} ${p.crit.length === 1 ? 'critério' : 'critérios'}</span>` : ''}${selo}<button type="button" class="pv-x" data-tira="${i}" aria-label="Tirar a pergunta" data-test="tirar-prova">×</button></div>
         <div class="pv-corpo">${critHtml(i)}
         ${rr ? `<div class="pv-r" data-test="resultado-prova"><div class="pv-st">${rr.vazia ? 'Sem critério: adicione o que a resposta precisa cumprir' : rr.ok ? 'Passou' : 'Falhou · ' + esc(rr.falhas.join(' · '))}</div><p>Resposta da versão ${versao}: ${esc(rr.r)}</p></div>` : ''}</div></article>`; }).join('')
       : '<div class="v2-vazio">Seu conjunto está vazio. Adicione perguntas do banco ao lado.</div>';
@@ -448,11 +449,11 @@ PAGINAS.provas = () => {
     el.hidden = false; el.className = 'pv-res ' + (fal ? 'mal' : 'bem');
     el.innerHTML = `<div class="pv-rt"><b>${ok} de ${lista.length} passaram na versão ${versao}</b><span>${fal ? `${fal} ${fal === 1 ? 'pergunta pegou' : 'perguntas pegaram'} problema na IA.` : 'Nenhuma pergunta pegou problema nesta versão.'}${vaz ? ` ${vaz} sem critério.` : ''}</span></div>
       <div class="pv-dots" data-test="bolinhas">${res.map((r, i) => `<a href="#prova-${i + 1}" class="pv-dot ${r.vazia ? 'vazia' : r.ok ? 'ok' : 'falha'}" data-ir="${i}" title="Pergunta ${i + 1}: ${r.vazia ? 'sem critério' : r.ok ? 'passou' : 'falhou'}" data-test="bolinha">${i + 1}</a>`).join('')}</div>`;
-    $$('[data-ir]').forEach((d) => { d.onclick = (e) => { e.preventDefault(); const i = +d.dataset.ir; abertas.add(i); pinta(); const a = $('#prova-' + (i + 1)); a.scrollIntoView({ behavior: 'smooth', block: 'center' }); a.classList.add('foco'); setTimeout(() => a.classList.remove('foco'), 1200); }; }); };
+    $$('[data-ir]').forEach((d) => { d.onclick = (e) => { e.preventDefault(); const i = +d.dataset.ir; fechadas.delete(lista[i].id); guardaFechadas(); pinta(); const a = $('#prova-' + (i + 1)); a.scrollIntoView({ behavior: 'smooth', block: 'center' }); a.classList.add('foco'); setTimeout(() => a.classList.remove('foco'), 1200); }; }); };
   const liga = () => {
-    $$('[data-add]').forEach((b) => { b.onclick = () => { lista = [...lista, { id: b.dataset.add, crit: [] }]; mudou(); const el = $(`[data-test="prova-${b.dataset.add}"]`); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('.pv-val', el).focus(), 300); }; });
-    $$('[data-tira]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); lista = lista.filter((_, i) => i !== +b.dataset.tira); abertas.clear(); mudou(); }; });
-    $$('[data-abre]').forEach((h) => { h.onclick = (e) => { if (e.target.closest('button')) return; const i = +h.dataset.abre, art = h.parentElement; if (!art.classList.contains('ok')) return; abertas.has(i) ? abertas.delete(i) : abertas.add(i); pinta(); }; });
+    $$('[data-add]').forEach((b) => { b.onclick = () => { lista = [...lista, { id: b.dataset.add, crit: [] }]; fechadas.delete(b.dataset.add); guardaFechadas(); mudou(); const el = $(`[data-test="prova-${b.dataset.add}"]`); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('.pv-val', el).focus(), 300); }; });
+    $$('[data-tira]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const id = lista[+b.dataset.tira].id; lista = lista.filter((_, i) => i !== +b.dataset.tira); fechadas.delete(id); guardaFechadas(); mudou(); }; });
+    $$('[data-abre]').forEach((h) => { h.onclick = (e) => { if (e.target.closest('.pv-x')) return; const id = h.dataset.abre; fechadas.has(id) ? fechadas.delete(id) : fechadas.add(id); guardaFechadas(); pinta(); }; });
     $$('[data-rm]').forEach((b) => { b.onclick = () => { const i = +b.dataset.i; lista[i] = { ...lista[i], crit: lista[i].crit.filter((_, j) => j !== +b.dataset.rm) }; mudou(); }; });
     $$('.pv-add').forEach((box) => { const i = +box.dataset.i, sel = $('.pv-tipo', box), inp = $('.pv-val', box);
       const ajusta = () => { const tp = TIPOS_CRIT[sel.value]; inp.hidden = !tp.valor; inp.type = tp.valor === 'numero' ? 'number' : 'text'; inp.placeholder = tp.ph || ''; inp.min = 1; };
@@ -465,9 +466,11 @@ PAGINAS.provas = () => {
         lista[i] = { ...lista[i], crit: [...lista[i].crit, c] }; mudou(); const n = $(`.pv-add[data-i="${i}"]`); $('.pv-tipo', n).value = tipo; $('.pv-tipo', n).dispatchEvent(new Event('change')); };
       $('.pv-ok', box).onclick = add; inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }; });
   };
+  $('#pvAbre').onclick = () => { fechadas.clear(); guardaFechadas(); pinta(); };
+  $('#pvFecha').onclick = () => { lista.forEach((p) => fechadas.add(p.id)); guardaFechadas(); pinta(); };
   $('#pvVer').onchange = () => { versao = $('#pvVer').value; if (res) $('#pvRoda').click(); };
   $('#pvRoda').onclick = () => { if (!lista.length) return toast('Adicione pelo menos uma pergunta', true);
-    res = lista.map((p) => rodaProva(p, versao)); abertas.clear(); resumo(); pinta();
+    res = lista.map((p) => rodaProva(p, versao)); res.forEach((r, i) => { if (r.ok && !r.vazia) fechadas.add(lista[i].id); else fechadas.delete(lista[i].id); }); guardaFechadas(); resumo(); pinta();
     $$('.pv-it.ok,.pv-it.falha,.pv-it.vazia').forEach((a, k) => { a.style.animationDelay = k * 60 + 'ms'; a.classList.add('roda'); }); };
   $('#pvCy').onclick = () => { if (lista.length < 10) return;
     const json = JSON.stringify(lista.map((p) => ({ pergunta: BANCO_PROVAS.find((b) => b.id === p.id).q, criterios: p.crit.map((c) => (c.valor !== undefined ? { tipo: c.tipo, valor: c.tipo === 'max' ? +c.valor : c.valor } : { tipo: c.tipo })) })), null, 2);
