@@ -270,10 +270,14 @@ let fonte='';
 const CORR=new Set((new URLSearchParams(location.search).get('corrigido')||'').split(',').map(s=>s.trim()).filter(Boolean));
 const corr=id=>CORR.has(id)||CORR.has('tudo');
 // regra do produto: empate arredonda pra longe do zero. O Math.round leva o empate pra cima (−2,5 vira −2): é o bug do curso
-const arred=v=>corr('arredonda')?Math.sign(v)*Math.round(Math.abs(v)):Math.round(v);
+const arred=v=>(corr('arredonda')&&!(VERSAO==='refatoracao'&&!corr('refatoracao')))?Math.sign(v)*Math.round(Math.abs(v)):Math.round(v);
 // Desafio final do Nível 2 (?versao=sexta): a versão 2.4 do painel, que a Gabriela subiu na sexta à noite.
 // Cada filial passou a ter o seu campo de temperatura, e o de Dubai foi digitado errado. ?corrigido=sexta é a correção
 const VERSAO=new URLSearchParams(location.search).get('versao')||'';
+// Versão 2.5 do painel (?versao=refatoracao): a Gabriela renomeou alguns data-test numa refatoração e, no caminho, o arredondamento voltou a ser o Math.round. ?corrigido=refatoracao devolve o arredondamento certo
+const REN=VERSAO==='refatoracao'?{temperatura:'temp',linha:'tabela'}:{};
+const dt=(base,id)=>(REN[base]||base)+'-'+id;
+if(VERSAO==='refatoracao'){document.getElementById('avApi').dataset.test='aviso-conexao';document.getElementById('infoClima').dataset.test='sala-condicao'}
 const CAMPO_TEMP=VERSAO==='sexta'?{floripa:'temperature_2m','nova-york':'temperature_2m',londres:'temperature_2m',reykjavik:'temperature_2m',dubai:corr('sexta')?'temperature_2m':'temperature_2M',cingapura:'temperature_2m',toquio:'temperature_2m',sydney:'temperature_2m'}:null;
 // Caça aos bugs do Nível 2, temporada 1: fica desligada até abrir. A correção de cada bug vem por um código que a página da caça libera
 const CACA_N2_ABERTA=false;
@@ -290,6 +294,7 @@ function aplica(arr,live,quando){arr.forEach((c,i)=>{const f=FIL[i];const cu=c.c
   const hh=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(quando);
   fonte=live?`Dados reais da Open-Meteo, atualizados agora (${hh})`:`Dados reais da Open-Meteo de ${hh} (sem conexão com a API agora, mostrando o último dado salvo)`;
   if(VERSAO==='sexta')fonte+=' · painel v2.4';
+  if(VERSAO==='refatoracao')fonte+=' · painel v2.5';
   estado=live?'ao-vivo':'salvo';dataDoDado=quando}
 aplica(SNAP.dados,false,new Date(SNAP.em));
 if(corr('carregando'))estado='carregando';
@@ -320,13 +325,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function desenhaMapa(){
   const carregando=estado==='carregando';
   document.getElementById('vmapa').classList.toggle('carregando',carregando);
-  document.getElementById('pins').innerHTML=FIL.map(f=>{const n=ehNoite(f.tz);return `<button data-test="filial-${f.id}" class="pin${f.esq?' esq':''}${f.cima?' cima':''}" style="left:${f.x}%;top:${f.y}%" data-id="${f.id}" aria-label="${esc(f.nome)}, ${carregando?'carregando o clima':`${f.t} graus, ${esc(NOME_CLIMA[f.clima])}`}"><span class="ponto"></span><span class="chip"><span class="ic">${icone(f.clima,n)}</span><span class="tx">${esc(f.nome)}<small>${hora(f.tz)} · ${n?'noite':'dia'}</small></span><span class="tp" data-test="temperatura-${f.id}">${carregando?'':`${f.t}°`}</span></span></button>`}).join('');
+  document.getElementById('pins').innerHTML=FIL.map(f=>{const n=ehNoite(f.tz);return `<button data-test="filial-${f.id}" class="pin${f.esq?' esq':''}${f.cima?' cima':''}" style="left:${f.x}%;top:${f.y}%" data-id="${f.id}" aria-label="${esc(f.nome)}, ${carregando?'carregando o clima':`${f.t} graus, ${esc(NOME_CLIMA[f.clima])}`}"><span class="ponto"></span><span class="chip"><span class="ic">${icone(f.clima,n)}</span><span class="tx">${esc(f.nome)}<small>${hora(f.tz)} · ${n?'noite':'dia'}</small></span><span class="tp" data-test="${dt('temperatura',f.id)}">${carregando?'':`${f.t}°`}</span></span></button>`}).join('');
   // com o dado salvo, "Hoje" mentiria: a versão corrigida mostra a data real de cada coluna
   const datasReais=corr('hoje')&&estado==='salvo';
   const ddmm=s=>s.slice(8,10)+'/'+s.slice(5,7);
   const dias=datasReais?FIL[0].hist.map((h,i)=>i===2?`${ddmm(h.data)} · último dado`:ddmm(h.data)):['anteontem','ontem','Hoje','amanhã',...[4,5].map(k=>{const d=new Date(Date.now()+(k-2)*864e5);return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long'}).format(d).split('-')[0]})];
   const linhas=FIL.map(f=>{const n=ehNoite(f.tz);
-    return `<div class="lin"><button class="cid" data-test="linha-${f.id}" data-id="${f.id}">${icone(f.clima,n)}<b>${esc(f.nome)}</b><small>${f.t}°</small></button>${f.hist.map((h,i)=>`<button data-test="dia-${f.id}-${i}" data-clima="${h.clima}" class="q c-${h.clima}${i===2?' hj':''}${i>2?' fut':''}" data-id="${f.id}" data-dia="${i}" title="${esc(h.data)}: ${esc(NOME_CLIMA[h.clima])}, ${h.min}° a ${h.max}°" aria-label="${esc(f.nome)}, ${dias[i]}: ${esc(NOME_CLIMA[h.clima])}, máxima ${h.max} graus">${icone(h.clima,false)}<span class="mm"><b>${h.max}°</b><small>${h.min}°</small></span></button>`).join('')}</div>`}).join('');
+    return `<div class="lin"><button class="cid" data-test="${dt('linha',f.id)}" data-id="${f.id}">${icone(f.clima,n)}<b>${esc(f.nome)}</b><small>${f.t}°</small></button>${f.hist.map((h,i)=>`<button data-test="dia-${f.id}-${i}" data-clima="${h.clima}" class="q c-${h.clima}${i===2?' hj':''}${i>2?' fut':''}" data-id="${f.id}" data-dia="${i}" title="${esc(h.data)}: ${esc(NOME_CLIMA[h.clima])}, ${h.min}° a ${h.max}°" aria-label="${esc(f.nome)}, ${dias[i]}: ${esc(NOME_CLIMA[h.clima])}, máxima ${h.max} graus">${icone(h.clima,false)}<span class="mm"><b>${h.max}°</b><small>${h.min}°</small></span></button>`).join('')}</div>`}).join('');
   const leg=Object.entries(NOME_CLIMA).map(([k,v])=>`<span class="lg c-${k}">${icone(k,false)}${v}</span>`).join('')+'<span class="lg lg-prev">Previsão</span>';
   document.getElementById('lista').innerHTML=`<div class="hist"><div class="hcab"><div><h2>Clima · 2 dias atrás e 3 dias à frente</h2><p>Máxima de cada dia. Clique num dia pra ver a sala naquele dia</p></div><div class="leg">${leg}</div></div><div class="lin cab"><span class="cid">Filial</span>${dias.map(d=>`<span class="dd">${d}</span>`).join('')}</div>${linhas}</div>`;
   const quandoTx=dataDoDado?`${fmt(dataDoDado,{day:'2-digit',month:'2-digit'})} às ${fmt(dataDoDado,{hour:'2-digit',minute:'2-digit'})}`:'';
