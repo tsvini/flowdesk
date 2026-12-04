@@ -178,7 +178,8 @@ function cascaV2(pg, conteudo) {
   document.body.innerHTML = `<div class="app"><aside class="side">${MARCA}<nav aria-label="Menu">
     ${it('index.html', 'Início', 'inicio')}${it('decisoes.html', 'Decisões', 'decisoes', pend ? `<span class="menu-dec" data-test="decisoes-pendentes">${pend}</span>` : '')}${it('chat.html', 'FlowChat', 'chat')}${it('chamados.html', 'Chamados', 'chamados')}${it('provas.html', 'Perguntas-prova', 'provas')}</nav>
     <div class="side-fim">${x.modo ? `<a class="v2-modo-side" href="decisoes.html?modo" data-test="modo-side"><small>Seu modo</small><b>${MODOS_V2[x.modo].nome}</b><span>Trocar</span></a>` : ''}</div></aside>
-    <main class="main"><header class="barra"><div class="barra-c"><span class="barra-k">VIDA DE QA 2</span><span class="v2-curso">de Pleno a Sênior na Era da IA</span></div></header><div class="conteudo">${conteudo}</div></main></div>`;
+    <main class="main"><header class="barra"><div class="barra-c"><span class="barra-k">VIDA DE QA 2</span><span class="v2-curso">de Pleno a Sênior na Era da IA</span>${x.modo ? `<a class="v2-modo-barra" href="decisoes.html?modo" data-test="modo-barra">Modo <b>${MODOS_V2[x.modo].nome}</b><span>Trocar</span></a>` : ''}</div></header><div class="conteudo">${conteudo}</div></main></div>`;
+  document.body.classList.add('v2');
   mostraRecado();
 }
 
@@ -426,6 +427,7 @@ PAGINAS.provas = () => {
     <div class="pv-barra" data-test="barra-provas"><div class="pv-prog"><b id="pvN" data-test="contagem-provas"></b><span>perguntas no seu conjunto</span><i><em id="pvBar"></em></i></div>
       <label class="pv-ver">Rodar na <select id="pvVer" class="in" data-test="versao-rodar">${VERSOES_IA.map((v) => `<option ${v === versao ? 'selected' : ''} value="${v}">versão ${v}</option>`).join('')}</select></label>
       <button class="btn" id="pvRoda" data-test="rodar-provas">Rodar perguntas-prova</button><button class="btn sec" id="pvCy" data-test="levar-cypress">Levar pro Cypress</button></div>
+    ${v2().provasRodou ? '' : `<div class="pv-passos" id="pvPassos" data-test="como-funciona"><span class="pv-pk">Como funciona</span><ol><li><b>1</b>Escolha perguntas no banco</li><li><b>2</b>Escreva o que a resposta precisa cumprir</li><li><b>3</b>Rode e veja onde a IA erra</li></ol><button type="button" class="pv-px" aria-label="Fechar como funciona" data-test="fechar-como-funciona">×</button></div>`}
     <div class="pv-res" id="pvRes" data-test="resultado-geral" hidden></div>
     <div class="pv-grade"><section><div class="pv-lh"><div class="pv-k">Seu conjunto</div><div class="pv-ctl"><button type="button" id="pvAbre" data-test="expandir-todas">Expandir todas</button><button type="button" id="pvFecha" data-test="recolher-todas">Recolher todas</button></div></div><div id="pvLista" class="pv-lista" data-test="conjunto"></div></section>
       <aside><div class="pv-k">Banco de perguntas</div><p class="pv-dica" id="pvDica"></p><div id="pvBanco" class="pv-banco" data-test="banco"></div></aside></div>`);
@@ -466,11 +468,13 @@ PAGINAS.provas = () => {
         lista[i] = { ...lista[i], crit: [...lista[i].crit, c] }; mudou(); const n = $(`.pv-add[data-i="${i}"]`); $('.pv-tipo', n).value = tipo; $('.pv-tipo', n).dispatchEvent(new Event('change')); };
       $('.pv-ok', box).onclick = add; inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }; });
   };
+  const somePassos = () => { const y = v2(); if (!y.provasRodou) { y.provasRodou = true; salvaV2(y); } const el = $('#pvPassos'); if (el) el.remove(); };
+  if ($('#pvPassos')) $('.pv-px').onclick = somePassos;
   $('#pvAbre').onclick = () => { fechadas.clear(); guardaFechadas(); pinta(); };
   $('#pvFecha').onclick = () => { lista.forEach((p) => fechadas.add(p.id)); guardaFechadas(); pinta(); };
   $('#pvVer').onchange = () => { versao = $('#pvVer').value; if (res) $('#pvRoda').click(); };
   $('#pvRoda').onclick = () => { if (!lista.length) return toast('Adicione pelo menos uma pergunta', true);
-    res = lista.map((p) => rodaProva(p, versao)); res.forEach((r, i) => { if (r.ok && !r.vazia) fechadas.add(lista[i].id); else fechadas.delete(lista[i].id); }); guardaFechadas(); resumo(); pinta();
+    somePassos(); res = lista.map((p) => rodaProva(p, versao)); res.forEach((r, i) => { if (r.ok && !r.vazia) fechadas.add(lista[i].id); else fechadas.delete(lista[i].id); }); guardaFechadas(); resumo(); pinta();
     $$('.pv-it.ok,.pv-it.falha,.pv-it.vazia').forEach((a, k) => { a.style.animationDelay = k * 60 + 'ms'; a.classList.add('roda'); }); };
   $('#pvCy').onclick = () => { if (lista.length < 10) return;
     const json = JSON.stringify(lista.map((p) => ({ pergunta: BANCO_PROVAS.find((b) => b.id === p.id).q, criterios: p.crit.map((c) => (c.valor !== undefined ? { tipo: c.tipo, valor: c.tipo === 'max' ? +c.valor : c.valor } : { tipo: c.tipo })) })), null, 2);
