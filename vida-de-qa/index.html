@@ -486,7 +486,7 @@ pilha.addEventListener('click',()=>mostra(pilha.classList.contains('pleno')?'jun
 // Playwright Nível 2: balão que abre o episódio 0 num popup, e lista de aviso com o Vinícius reagindo
 // ao clique no campo de email e ao clique no botão
 const AVISOS_URL='https://flowdesk-avisos.tsvini111.workers.dev';
-const POSES={parado:'vini_pensando',email:'vini_caderno2',envia:'vini_envelope2',assiste:'vini_assiste'};
+const POSES={parado:'vini_pensando',email:'vini_caderno2',envia:'vini_envelope2',assiste:'vini_assiste',erro:'vini_pensando'}; // erro ganha imagem própria
 const pv=document.getElementById('pw2Vin'),pp=document.getElementById('pw2Palco'),fm=document.getElementById('pw2Form'),em=document.getElementById('pw2Email'),bt=document.getElementById('pw2Btn'),ms=document.getElementById('pw2Msg');
 Object.values(POSES).forEach(f=>{const i=new Image();i.src=`img/${f}.webp`});
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -499,14 +499,14 @@ function reage(p){clearTimeout(tv);if(p===pose)return;pose=p;pv.src=`img/${POSES
   if(!calmo()){pv.classList.remove('pula');void pv.offsetWidth;pv.classList.add('pula')}
   if(p==='email')solta(3,'bri','✦')}
 const celular=matchMedia('(max-width:860px)');
-em.addEventListener('focus',()=>{if(naLista)return;reage('email');if(celular.matches){const y=pp.getBoundingClientRect().top+scrollY-76;if(Math.abs(scrollY-y)>8)scrollTo(0,y)}});
-em.addEventListener('blur',()=>{if(naLista||enviando)return;tv=setTimeout(()=>{if(!naLista&&!enviando)reage('parado')},220)});
+em.addEventListener('focus',()=>{if(naLista||pose==='erro')return;reage('email');if(celular.matches){const y=pp.getBoundingClientRect().top+scrollY-76;if(Math.abs(scrollY-y)>8)scrollTo(0,y)}});
+em.addEventListener('blur',()=>{if(naLista||enviando||pose==='erro')return;tv=setTimeout(()=>{if(!naLista&&!enviando)reage('parado')},220)});
 bt.addEventListener('pointerdown',()=>{if(!naLista)clearTimeout(tv)});
 function diz(t,c){ms.textContent=t;ms.className='pw2-msg'+(c?' '+c:'')}
-em.addEventListener('input',()=>{if(ms.classList.contains('erro'))diz('')});
+em.addEventListener('input',()=>{if(ms.classList.contains('erro'))diz('');if(!naLista&&pose==='erro')reage('email')});
 fm.addEventListener('submit',async e=>{e.preventDefault();if(naLista||enviando)return;
   reage('envia');const email=em.value.trim();
-  if(!/^[^\s@<>"']{1,64}@[a-z0-9.-]{1,253}\.[a-z]{2,24}$/i.test(email)){diz('Esse email parece incompleto. Confere pra mim?','erro');setTimeout(()=>{em.focus();reage('email')},700);return}
+  if(!/^[^\s@<>"']{1,64}@[a-z0-9.-]{1,253}\.[a-z]{2,24}$/i.test(email)){diz('Esse email parece incompleto. Confere pra mim?','erro');reage('erro');return}
   enviando=true;bt.disabled=true;bt.textContent='Salvando...';diz('');
   try{const r=await fetch(AVISOS_URL+'/inscrever',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,curso:'playwright-2',site:document.getElementById('pw2Site').value})});
     const j=await r.json().catch(()=>({}));
@@ -514,7 +514,7 @@ fm.addEventListener('submit',async e=>{e.preventDefault();if(naLista||enviando)r
       diz(j.ja?'Esse email já estava na lista. Quando lançar, o cupom chega nele.':'Pronto, você está na lista! Quando lançar, o cupom chega no seu email.','ok');return}
     diz(j.erro==='email'?'Esse email parece incompleto. Confere pra mim?':j.erro==='muitas'?'Muitas tentativas seguidas. Tenta de novo daqui a pouco.':'Não deu pra salvar agora. Tenta de novo em alguns minutos.','erro')
   }catch(_){diz('Não deu pra salvar agora. Tenta de novo em alguns minutos.','erro')}
-  enviando=false;bt.disabled=false;bt.textContent='Me avisa';reage('parado')});
+  enviando=false;bt.disabled=false;bt.textContent='Me avisa';reage('erro')});
 
 // popup do vídeo
 const md=document.getElementById('pw2Modal'),vd=document.getElementById('pw2Video'),abre=document.getElementById('pw2Play'),fecha=document.getElementById('pw2Fecha');
