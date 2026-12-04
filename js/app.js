@@ -2639,7 +2639,7 @@ function mexeMedidores(antes, depois, ef) {
   }, 60));
 }
 // texto aparecendo como fala de jogo
-function digita(el, tx, ms = 22) { el.textContent = ''; let i = 0; const t = setInterval(() => { el.textContent = tx.slice(0, ++i); if (i >= tx.length) clearInterval(t); }, ms); }
+function digita(el, tx, ms = 22) { clearInterval(el._dig); el.textContent = ''; let i = 0; el._dig = setInterval(() => { el.textContent = tx.slice(0, ++i); if (i >= tx.length) clearInterval(el._dig); }, ms); }
 // o Vinícius reage ao modo: muda a pose e a fala quando o mouse passa ou o aluno clica
 const VINI_MODO = {
   inicio: ['explicando', 'Antes da gente começar: os vídeos são iguais pra todo mundo, mas aqui no FlowDesk você escolhe o quanto quer decidir. Dá pra trocar quando quiser.'],
@@ -2657,17 +2657,28 @@ function escolheModo(volta) {
     <div class="md-dlg"><div class="v2-nome">Vinícius<i>QA sênior · seu mentor</i></div><p id="mdFala" data-test="fala-vinicius">${VINI_MODO.inicio[1]}</p></div>
     <div class="md-lado"><div class="md-k">ESCOLHA SEU MODO</div>${Object.keys(MODOS_V2).map(card).join('')}
       <div class="md-b"><button class="btn" id="mdOk" data-test="modo-confirmar">Começar no ${MODOS_V2[atual].nome}</button><span>Dá pra mudar depois aqui em Decisões</span></div></div></div>`);
-  let esc = atual, mostra = 'inicio', tFala, escolheu = !!x.modo;
-  const reage = (k) => { if (k === mostra) return; mostra = k; const [pose, fala] = VINI_MODO[k], v = $('#mdVin');
-    v.classList.remove('pula'); void v.offsetWidth; v.classList.add('pula');
-    setTimeout(() => { v.src = `img/v2/vinicius_${pose}.webp`; v.dataset.pose = pose; }, 90);
-    clearTimeout(tFala); tFala = setTimeout(() => digita($('#mdFala'), fala, 16), 120); };
+  let esc = atual, mostra = 'inicio', tFala, tEspera, ultimo = 0, escolheu = !!x.modo;
+  // efeitinhos em volta da cabeça dele (estrelas, brilho, zzz, confete)
+  const efeito = (k) => { const v = $('#mdVin'), pal = $('.md-palco'); if (!v || !pal) return;
+    const r = v.getBoundingClientRect(), P = pal.getBoundingClientRect(), cx = r.left - P.left + r.width * .5, cy = r.top - P.top + r.height * .17;
+    const tipo = { imersivo: ['★', 6, 'est'], essencial: ['✦', 3, 'bri'], assistir: ['z', 3, 'zz'], tchau: ['', 14, 'conf'] }[k]; if (!tipo) return;
+    for (let i = 0; i < tipo[1]; i++) { const s = document.createElement('span'); s.className = 'md-fx ' + tipo[2]; s.textContent = tipo[0];
+      const ang = (i / tipo[1]) * Math.PI * 2 - Math.PI / 2, d = 90 + Math.random() * 40;
+      s.style.left = cx + 'px'; s.style.top = cy + 'px'; s.style.setProperty('--dx', Math.cos(ang) * d + 'px'); s.style.setProperty('--dy', Math.sin(ang) * d + 'px'); s.style.animationDelay = (tipo[2] === 'zz' ? i * .25 : i * .02) + 's';
+      if (tipo[2] === 'conf') s.style.background = ['#a78bfa', '#fbbf24', '#4ade80', '#7c3aed'][i % 4];
+      pal.appendChild(s); setTimeout(() => s.remove(), 1800); } };
+  const reage = (k) => { if (k === mostra) return; mostra = k; const [pose, fala] = VINI_MODO[k], v = $('#mdVin'), agoraMs = Date.now();
+    if (agoraMs - ultimo > 350) { v.classList.remove('pula'); void v.offsetWidth; v.classList.add('pula'); } ultimo = agoraMs;
+    v.src = `img/v2/vinicius_${pose}.webp`; v.dataset.pose = pose; efeito(k);
+    clearTimeout(tFala); tFala = setTimeout(() => digita($('#mdFala'), fala, 16), 60); };
+  // passar o mouse rápido não faz ele ficar trocando: só reage se o mouse parar um pouquinho no card
+  const quer = (k, ms = 170) => { clearTimeout(tEspera); tEspera = setTimeout(() => reage(k), ms); };
   $$('[data-modo]').forEach((b) => {
-    b.onmouseenter = () => reage(b.dataset.modo);
-    b.onmouseleave = () => reage(escolheu ? esc : 'inicio');
-    b.onclick = () => { esc = b.dataset.modo; $$('[data-modo]').forEach((z) => z.classList.toggle('on', z === b)); $('#mdOk').textContent = 'Começar no ' + MODOS_V2[esc].nome; escolheu = true; mostra = ''; reage(esc); };
+    b.onmouseenter = () => quer(b.dataset.modo);
+    b.onmouseleave = () => quer(escolheu ? esc : 'inicio', 260);
+    b.onclick = () => { esc = b.dataset.modo; $$('[data-modo]').forEach((z) => z.classList.toggle('on', z === b)); $('#mdOk').textContent = 'Começar no ' + MODOS_V2[esc].nome; escolheu = true; clearTimeout(tEspera); if (mostra === esc) efeito(esc); else reage(esc); };
   });
-  $('#mdOk').onclick = () => { const y = v2(); y.ativo = true; y.modo = esc; y.ate = y.ate || 1; salvaV2(y); $('#mdOk').disabled = true; reage('tchau');
+  $('#mdOk').onclick = () => { const y = v2(); y.ativo = true; y.modo = esc; y.ate = y.ate || 1; salvaV2(y); $('#mdOk').disabled = true; clearTimeout(tEspera); reage('tchau');
     setTimeout(() => { recado(`Modo ${MODOS_V2[esc].nome} escolhido.`); location.href = volta || 'dashboard.html'; }, 1500); };
 }
 PAGINAS.decisoes = () => {
