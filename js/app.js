@@ -2640,17 +2640,35 @@ function mexeMedidores(antes, depois, ef) {
 }
 // texto aparecendo como fala de jogo
 function digita(el, tx, ms = 22) { el.textContent = ''; let i = 0; const t = setInterval(() => { el.textContent = tx.slice(0, ++i); if (i >= tx.length) clearInterval(t); }, ms); }
+// o Vinícius reage ao modo: muda a pose e a fala quando o mouse passa ou o aluno clica
+const VINI_MODO = {
+  inicio: ['explicando', 'Antes da gente começar: os vídeos são iguais pra todo mundo, mas aqui no FlowDesk você escolhe o quanto quer decidir. Dá pra trocar quando quiser.'],
+  imersivo: ['animado', 'Aí sim! Vai decidir tudo comigo, do começo ao fim.'],
+  essencial: ['apontando', 'Esse é o que eu recomendo. Você decide o que importa e eu conto o resto.'],
+  assistir: ['parou', 'Pode ser... mas aí você perde a cara do Otávio reagindo às suas escolhas.'],
+  tchau: ['tchau', 'Bora! Te vejo na reunião.'],
+};
 function escolheModo(volta) {
   const x = v2(), atual = x.modo || 'essencial';
+  Object.values(VINI_MODO).forEach(([a]) => { const i = new Image(); i.src = `img/v2/vinicius_${a}.webp`; });
   const card = (k) => { const m = MODOS_V2[k]; return `<button type="button" class="md-c ${k === atual ? 'on' : ''}" data-modo="${k}" data-test="modo-${k}">${k === 'essencial' ? '<span class="md-rec">RECOMENDADO</span>' : ''}<span class="md-t"><b>${m.nome}</b><span>${m.sub}</span></span><span class="md-pips">${[0, 1, 2].map((i) => `<i class="${i < m.pips ? 'on' : ''}"></i>`).join('')}</span><span class="md-tx">${m.tx}</span><span class="go" aria-hidden="true"></span></button>`; };
   casca('decisoes', `<div class="md-palco" data-test="escolher-modo">
-    <img class="md-vin" src="img/v2/vinicius_explicando.webp" alt="Vinícius">
-    <div class="md-dlg"><div class="v2-nome">Vinícius<i>QA sênior · seu mentor</i></div><p>Antes da gente começar: os vídeos são iguais pra todo mundo, mas aqui no FlowDesk você escolhe o quanto quer decidir. Dá pra trocar quando quiser.</p></div>
+    <img class="md-vin" id="mdVin" src="img/v2/vinicius_explicando.webp" alt="Vinícius" data-test="vinicius" data-pose="explicando">
+    <div class="md-dlg"><div class="v2-nome">Vinícius<i>QA sênior · seu mentor</i></div><p id="mdFala" data-test="fala-vinicius">${VINI_MODO.inicio[1]}</p></div>
     <div class="md-lado"><div class="md-k">ESCOLHA SEU MODO</div>${Object.keys(MODOS_V2).map(card).join('')}
       <div class="md-b"><button class="btn" id="mdOk" data-test="modo-confirmar">Começar no ${MODOS_V2[atual].nome}</button><span>Dá pra mudar depois aqui em Decisões</span></div></div></div>`);
-  let esc = atual;
-  $$('[data-modo]').forEach((b) => { b.onclick = () => { esc = b.dataset.modo; $$('[data-modo]').forEach((z) => z.classList.toggle('on', z === b)); $('#mdOk').textContent = 'Começar no ' + MODOS_V2[esc].nome; }; });
-  $('#mdOk').onclick = () => { const y = v2(); y.ativo = true; y.modo = esc; y.ate = y.ate || 1; salvaV2(y); recado(`Modo ${MODOS_V2[esc].nome} escolhido.`); location.href = volta || 'dashboard.html'; };
+  let esc = atual, mostra = 'inicio', tFala, escolheu = !!x.modo;
+  const reage = (k) => { if (k === mostra) return; mostra = k; const [pose, fala] = VINI_MODO[k], v = $('#mdVin');
+    v.classList.remove('pula'); void v.offsetWidth; v.classList.add('pula');
+    setTimeout(() => { v.src = `img/v2/vinicius_${pose}.webp`; v.dataset.pose = pose; }, 90);
+    clearTimeout(tFala); tFala = setTimeout(() => digita($('#mdFala'), fala, 16), 120); };
+  $$('[data-modo]').forEach((b) => {
+    b.onmouseenter = () => reage(b.dataset.modo);
+    b.onmouseleave = () => reage(escolheu ? esc : 'inicio');
+    b.onclick = () => { esc = b.dataset.modo; $$('[data-modo]').forEach((z) => z.classList.toggle('on', z === b)); $('#mdOk').textContent = 'Começar no ' + MODOS_V2[esc].nome; escolheu = true; mostra = ''; reage(esc); };
+  });
+  $('#mdOk').onclick = () => { const y = v2(); y.ativo = true; y.modo = esc; y.ate = y.ate || 1; salvaV2(y); $('#mdOk').disabled = true; reage('tchau');
+    setTimeout(() => { recado(`Modo ${MODOS_V2[esc].nome} escolhido.`); location.href = volta || 'dashboard.html'; }, 1500); };
 }
 PAGINAS.decisoes = () => {
   { // entrar por um link do curso 2 liga o modo Vida de QA 2 e marca até onde o aluno chegou
