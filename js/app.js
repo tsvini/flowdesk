@@ -2641,23 +2641,16 @@ function mexeMedidores(antes, depois, ef) {
 // texto aparecendo como fala de jogo
 function digita(el, tx, ms = 22) { clearInterval(el._dig); el.textContent = ''; let i = 0; el._dig = setInterval(() => { el.textContent = tx.slice(0, ++i); if (i >= tx.length) clearInterval(el._dig); }, ms); }
 // o Vinícius reage ao modo: muda a pose e a fala quando o mouse passa ou o aluno clica
-const VINI_MODO = {
-  inicio: ['explicando', 'Antes da gente começar: os vídeos são iguais pra todo mundo, mas aqui no FlowDesk você escolhe o quanto quer decidir. Dá pra trocar quando quiser.'],
-  imersivo: ['animado', 'Aí sim! Vai decidir tudo comigo, do começo ao fim.'],
-  essencial: ['apontando', 'Esse é o que eu recomendo. Você decide o que importa e eu conto o resto.'],
-  assistir: ['parou', 'Pode ser... mas aí você perde a cara do Otávio reagindo às suas escolhas.'],
-  tchau: ['tchau', 'Bora! Te vejo na reunião.'],
-};
+const VINI_MODO = { inicio: 'explicando', imersivo: 'estrela', essencial: 'joinha', assistir: 'pipoca', tchau: 'tchau' };
 function escolheModo(volta) {
   const x = v2(), atual = x.modo || 'essencial';
-  Object.values(VINI_MODO).forEach(([a]) => { const i = new Image(); i.src = `img/v2/vinicius_${a}.webp`; });
+  Object.values(VINI_MODO).forEach((a) => { const i = new Image(); i.src = `img/v2/vinicius_${a}.webp`; });
   const card = (k) => { const m = MODOS_V2[k]; return `<button type="button" class="md-c ${k === atual ? 'on' : ''}" data-modo="${k}" data-test="modo-${k}">${k === 'essencial' ? '<span class="md-rec">RECOMENDADO</span>' : ''}<span class="md-t"><b>${m.nome}</b><span>${m.sub}</span></span><span class="md-pips">${[0, 1, 2].map((i) => `<i class="${i < m.pips ? 'on' : ''}"></i>`).join('')}</span><span class="md-tx">${m.tx}</span><span class="go" aria-hidden="true"></span></button>`; };
   casca('decisoes', `<div class="md-palco" data-test="escolher-modo">
     <img class="md-vin" id="mdVin" src="img/v2/vinicius_explicando.webp" alt="Vinícius" data-test="vinicius" data-pose="explicando">
-    <div class="md-dlg"><div class="v2-nome">Vinícius<i>QA sênior · seu mentor</i></div><p id="mdFala" data-test="fala-vinicius">${VINI_MODO.inicio[1]}</p></div>
-    <div class="md-lado"><div class="md-k">ESCOLHA SEU MODO</div>${Object.keys(MODOS_V2).map(card).join('')}
+    <div class="md-lado"><div class="md-k">ESCOLHA SEU MODO</div><p class="md-sub">Os vídeos são iguais pra todo mundo. Aqui no FlowDesk você escolhe o quanto quer decidir.</p>${Object.keys(MODOS_V2).map(card).join('')}
       <div class="md-b"><button class="btn" id="mdOk" data-test="modo-confirmar">Começar no ${MODOS_V2[atual].nome}</button><span>Dá pra mudar depois aqui em Decisões</span></div></div></div>`);
-  let esc = atual, mostra = 'inicio', tFala, tEspera, ultimo = 0, escolheu = !!x.modo;
+  let esc = atual, mostra = 'inicio', tEspera, ultimo = 0, escolheu = !!x.modo;
   // efeitinhos em volta da cabeça dele (estrelas, brilho, zzz, confete)
   const efeito = (k) => { const v = $('#mdVin'), pal = $('.md-palco'); if (!v || !pal) return;
     const r = v.getBoundingClientRect(), P = pal.getBoundingClientRect(), cx = r.left - P.left + r.width * .5, cy = r.top - P.top + r.height * .17;
@@ -2667,10 +2660,9 @@ function escolheModo(volta) {
       s.style.left = cx + 'px'; s.style.top = cy + 'px'; s.style.setProperty('--dx', Math.cos(ang) * d + 'px'); s.style.setProperty('--dy', Math.sin(ang) * d + 'px'); s.style.animationDelay = (tipo[2] === 'zz' ? i * .25 : i * .02) + 's';
       if (tipo[2] === 'conf') s.style.background = ['#a78bfa', '#fbbf24', '#4ade80', '#7c3aed'][i % 4];
       pal.appendChild(s); setTimeout(() => s.remove(), 1800); } };
-  const reage = (k) => { if (k === mostra) return; mostra = k; const [pose, fala] = VINI_MODO[k], v = $('#mdVin'), agoraMs = Date.now();
+  const reage = (k) => { if (k === mostra) return; mostra = k; const pose = VINI_MODO[k], v = $('#mdVin'), agoraMs = Date.now();
     if (agoraMs - ultimo > 350) { v.classList.remove('pula'); void v.offsetWidth; v.classList.add('pula'); } ultimo = agoraMs;
-    v.src = `img/v2/vinicius_${pose}.webp`; v.dataset.pose = pose; efeito(k);
-    clearTimeout(tFala); tFala = setTimeout(() => digita($('#mdFala'), fala, 16), 60); };
+    v.src = `img/v2/vinicius_${pose}.webp`; v.dataset.pose = pose; efeito(k); };
   // passar o mouse rápido não faz ele ficar trocando: só reage se o mouse parar um pouquinho no card
   const quer = (k, ms = 170) => { clearTimeout(tEspera); tEspera = setTimeout(() => reage(k), ms); };
   $$('[data-modo]').forEach((b) => {

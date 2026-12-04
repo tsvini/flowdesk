@@ -1373,7 +1373,7 @@ body[data-page="quadro"] .main{padding-bottom:0}
 /* Vida de QA 2: escolha do modo */
 .md-palco{position:relative;height:720px;border-radius:20px;overflow:hidden;border:1px solid var(--selb);background:url(../img/v2/fundo_reuniao.webp) left center/cover}
 .md-palco:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,7,16,.1) 0%,rgba(8,7,16,.35) 38%,rgba(8,7,16,.9) 52%,rgba(8,7,16,.95) 100%),linear-gradient(0deg,rgba(8,7,16,.8),transparent 40%)}
-.md-vin{position:absolute;left:150px;bottom:0;height:690px;z-index:1;transform-origin:50% 100%}
+.md-vin{position:absolute;left:110px;bottom:0;height:700px;z-index:1;transform-origin:50% 100%}
 .md-vin.pula{animation:viniPula .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes viniPula{0%{transform:none}25%{transform:scale(1.03,.95) translateY(4px)}60%{transform:scale(.98,1.03) translateY(-10px)}100%{transform:none}}
 .md-fx{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);font-weight:900;line-height:1}
@@ -1390,7 +1390,8 @@ body[data-page="quadro"] .main{padding-bottom:0}
 .md-dlg .v2-nome{position:absolute;top:-15px;left:20px}
 .md-dlg p{font-size:16px;line-height:1.5;color:#f1f2f6;min-height:4.5em}
 .md-lado{position:absolute;right:28px;top:26px;width:480px;z-index:2}
-.md-k{font-size:12px;letter-spacing:2px;font-weight:800;color:var(--acc2);margin-bottom:14px}
+.md-k{font-size:12px;letter-spacing:2px;font-weight:800;color:var(--acc2);margin-bottom:6px}
+.md-sub{color:#c9cbd8;font-size:14.5px;line-height:1.5;margin-bottom:16px}
 .md-c{position:relative;display:block;width:100%;text-align:left;color:var(--txt);font:inherit;cursor:pointer;margin-bottom:12px;padding:15px 56px 15px 18px;border:0;border-left:3px solid #3b2a6e;background:linear-gradient(90deg,rgba(40,28,84,.6),rgba(22,18,42,.88) 55%,rgba(18,15,34,.8));clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%);transition:transform .2s,background .25s,border-color .2s}
 .md-c:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 45%);pointer-events:none}
 .md-c.on{border-left-color:var(--acc2);background:linear-gradient(90deg,rgba(91,58,190,.75),rgba(40,28,84,.92) 55%,rgba(26,20,52,.9))}
