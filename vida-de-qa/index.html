@@ -55,16 +55,16 @@ nav .wrap{display:flex;align-items:center;gap:24px;height:72px}
 .marca small{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-top:4px}
 .marca,nav .btn{white-space:nowrap}
 .links a{white-space:nowrap}
-nav .links a.pw2-link{color:#6ee7b7;border-color:rgba(52,211,153,.5);background:rgba(16,185,129,.08);animation:pw2Brilho 2.4s ease-in-out infinite}
-nav .links a.pw2-link{overflow:hidden;display:inline-flex;align-items:center;gap:6px;transition:color .25s,background .25s,border-color .25s,box-shadow .25s,transform .25s}
-nav .links a.pw2-link i{font-style:normal;font-size:12px;color:#34d399;display:inline-block;transition:transform .5s cubic-bezier(.3,1.6,.5,1),color .25s;text-shadow:0 0 8px rgba(52,211,153,.8)}
-nav .links a.pw2-link::after{content:"";position:absolute;inset:-2px;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-130%);pointer-events:none}
-nav .links a.pw2-link:hover{color:#fff;background:linear-gradient(135deg,#34d399,#10b981 45%,#047857);border-color:#6ee7b7;box-shadow:0 0 24px rgba(52,211,153,.75),0 8px 20px rgba(16,185,129,.45),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-1px);animation:none}
+@property --pw2a{syntax:'<angle>';inherits:false;initial-value:0deg}
+nav .links a.pw2-link{--pw2borda:conic-gradient(from var(--pw2a),rgba(124,58,237,.18) 0deg,rgba(124,58,237,.18) 200deg,#7c3aed 280deg,#c4b5fd 320deg,#fff 334deg,#a78bfa 346deg,rgba(124,58,237,.18) 360deg);color:#ede9fe;border:1.5px solid transparent;background:linear-gradient(#17122b,#17122b) padding-box,var(--pw2borda) border-box;box-shadow:0 0 16px rgba(124,58,237,.4);animation:pw2Corre 2.4s linear infinite;overflow:hidden;display:inline-flex;align-items:center;gap:6px;transition:color .25s,box-shadow .25s,transform .25s}
+nav .links a.pw2-link i{font-style:normal;font-size:12px;color:#c4b5fd;display:inline-block;transition:transform .5s cubic-bezier(.3,1.6,.5,1),color .25s;text-shadow:0 0 8px rgba(167,139,250,.9)}
+nav .links a.pw2-link::after{content:"";position:absolute;inset:-2px;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-130%);pointer-events:none}
+nav .links a.pw2-link:hover,nav .links a.pw2-link.on{color:#fff;background:linear-gradient(135deg,#8B5CF6,#6D28D9 60%,#5B21B6) padding-box,var(--pw2borda) border-box;box-shadow:0 0 26px rgba(139,92,246,.75),0 8px 20px rgba(109,40,217,.45)}
+nav .links a.pw2-link:hover{transform:translateY(-1px)}
 nav .links a.pw2-link:hover i{color:#fff;transform:rotate(180deg) scale(1.35)}
 nav .links a.pw2-link:hover::after{animation:pw2Passa .75s ease forwards}
+@keyframes pw2Corre{to{--pw2a:360deg}}
 @keyframes pw2Passa{to{transform:translateX(130%)}}
-nav .links a.pw2-link.on{color:#fff;background:linear-gradient(135deg,#10b981,#047857);border-color:transparent}
-@keyframes pw2Brilho{0%,100%{box-shadow:0 0 0 rgba(52,211,153,0)}50%{box-shadow:0 0 18px rgba(52,211,153,.6),inset 0 0 10px rgba(52,211,153,.2)}}
 @media(max-width:1180px){nav .wrap{gap:14px}.links a{padding:8px 10px;font-size:13px}}.so-cel{display:none}
 nav .links{display:flex;gap:2px;margin-left:auto;padding:4px;border-radius:99px;background:linear-gradient(var(--p1),var(--p1)) padding-box,linear-gradient(90deg,#3b2a6e,#26283C 50%,#1f4d3d) border-box;border:1px solid transparent}
 nav .links a{position:relative;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid transparent;transition:color .2s,background .2s,border-color .2s}
