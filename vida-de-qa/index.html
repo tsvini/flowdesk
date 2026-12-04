@@ -75,11 +75,13 @@ nav .links a{position:relative;color:var(--mut);text-decoration:none;font-weight
 nav .links a:hover{color:var(--tx);background:#171826}
 nav .links a.on{color:#fff;background:linear-gradient(135deg,#8B5CF6,#6D28D9);box-shadow:0 4px 16px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.25)}
 /* ajustes do menu (depois das regras base, pra valer) */
-/* em telas bem largas a margem de 5vw do .wrap come o espaço do menu: o menu guarda pelo menos 1060px por dentro */
-@media(min-width:1440px){nav .wrap{max-width:none;padding-inline:min(calc((100vw - 1200px)/2 + 5vw),calc((100vw - 1060px)/2))}}
+/* a margem de 5vw do .wrap come o espaço do menu: acima de 1180px o menu guarda pelo menos 1100px por dentro, e nada encolhe */
+nav .links,.marca,nav .btn{flex:none}
+@media(min-width:1181px){nav .wrap{max-width:none;padding-inline:max(18px,min(max(5vw,calc((100vw - 1200px)/2 + 5vw)),calc((100vw - 1100px)/2)))}}
 nav .links a{flex:none;padding:8px 12px}
 @media(max-width:1180px){nav .wrap{gap:14px}nav .links a{padding:8px 10px;font-size:13px}nav .btn .so-pc{display:none}nav .btn .so-cel{display:inline}}
 @media(max-width:1100px){nav .wrap{gap:10px}nav .links a{padding:8px 9px}nav .links a.pw2-link{padding:5px 14px 5px 10px}}
+@media(max-width:1040px){nav .links a{padding:8px 7px}nav .links a.pw2-link{padding:5px 12px 5px 9px}}
 nav .btn{height:44px;padding:0 20px;font-size:15px;border-radius:99px;box-shadow:0 8px 24px rgba(124,58,237,.4),inset 0 1px 0 rgba(255,255,255,.25)}
 /* hero */
 .hero{position:relative;padding:clamp(40px,6vw,80px) 0 0;background:radial-gradient(900px 520px at 75% 30%,#24164a 0%,transparent 70%)}
