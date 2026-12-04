@@ -34,6 +34,8 @@ const ICONE = {
   ia: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   chamados: '<path d="M4 5h16v14H4z"/><path d="M4 10h16M9 15h6"/>',
   provas: '<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 17h8"/>',
+  codigo: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
   livro: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
 };
 const ico = (k, c = '') => SVG(ICONE[k], c);
@@ -176,7 +178,7 @@ function cascaV2(pg, conteudo) {
   const x = v2(), pend = pendentesV2(x).length;
   const it = (h, n, k, extra = '') => `<a href="${h}" data-test="menu-${k}" class="${pg === k ? 'on' : ''}">${ico(k)}<span>${n}</span>${extra}</a>`;
   document.body.innerHTML = `<div class="app"><aside class="side">${MARCA}<nav aria-label="Menu">
-    ${it('index.html', 'Início', 'inicio')}${it('decisoes.html', 'Decisões', 'decisoes', pend ? `<span class="menu-dec" data-test="decisoes-pendentes">${pend}</span>` : '')}${it('chat.html', 'FlowChat', 'chat')}${it('chamados.html', 'Chamados', 'chamados')}${it('provas.html', 'Perguntas-prova', 'provas')}</nav>
+    ${it('index.html', 'Início', 'inicio')}${it('decisoes.html', 'Decisões', 'decisoes', pend ? `<span class="menu-dec" data-test="decisoes-pendentes">${pend}</span>` : '')}${it('chat.html', 'FlowChat', 'chat')}${it('chamados.html', 'Chamados', 'chamados')}${it('provas.html', 'Perguntas-prova', 'provas')}${it('codigo.html', 'Código das aulas', 'codigo')}</nav>
     <div class="side-fim">${x.modo ? `<a class="v2-modo-side" href="decisoes.html?modo" data-test="modo-side"><small>Seu modo</small><b>${MODOS_V2[x.modo].nome}</b><span>Trocar</span></a>` : ''}</div></aside>
     <main class="main"><header class="barra"><div class="barra-c"><span class="barra-k">VIDA DE QA 2</span><span class="v2-curso">de Pleno a Sênior na Era da IA</span>${x.modo ? `<a class="v2-modo-barra" href="decisoes.html?modo" data-test="modo-barra">Modo <b>${MODOS_V2[x.modo].nome}</b><span>Trocar</span></a>` : ''}</div></header><div class="conteudo">${conteudo}</div></main></div>`;
   document.body.classList.add('v2');
@@ -483,6 +485,166 @@ PAGINAS.provas = () => {
       <div class="rp-bs"><button type="button" class="btn sec" id="cyFecha">Fechar</button><button type="button" class="btn" id="cyCopia" data-test="copiar-json">Copiar</button></div></div>`;
     document.body.appendChild(f); const fecha = () => f.remove(); f.onclick = (e) => { if (e.target === f) fecha(); }; $('.rp-x', f).onclick = fecha; $('#cyFecha').onclick = fecha;
     $('#cyCopia').onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(json) : Promise.reject()).then(() => toast('JSON copiado'), () => toast('Não deu pra copiar: selecione o texto e copie', true)); }; };
+  pinta();
+};
+
+// ---------- Código das aulas: o parceiro do VS Code do aluno (o aluno coda no VS Code dele; aqui tira as dúvidas) ----------
+const AULAS_COD = {
+  '05': {
+    titulo: 'O teste escrito em português', ferramenta: 'Cypress 15 · cy.prompt',
+    resumo: 'O cy.prompt recebe passos escritos em português e transforma cada um em comandos do Cypress.',
+    aviso: 'O cy.prompt só funciona com o projeto conectado ao Cypress Cloud. Por isso, no curso ele aparece rodando no vídeo. Se quiser rodar no seu computador, siga "Como rodar".',
+    arvore: [['flowdesk-testes/', 0], ['cypress/', 1], ['e2e/', 2], ['prompt.cy.js', 3, 'cypress/e2e/prompt.cy.js'], ['cypress.config.js', 1, 'cypress.config.js'], ['package.json', 1]],
+    arquivos: {
+      'cypress/e2e/prompt.cy.js': {
+        code: `describe('cy.prompt no FlowDesk', () => {
+  it('passos em português', () => {
+    cy.prompt([
+      'visitar https://tsvini.github.io/flowdesk/',
+      'digitar "teste@flowdesk.com" no campo E-mail',
+      'digitar "senhaerrada" no campo Senha',
+      'clicar no botão Entrar',
+      'verificar que aparece a mensagem "E-mail ou senha incorretos"'
+    ])
+  })
+})`,
+        dobras: [[1, 11], [2, 10], [3, 9]],
+        linhas: {
+          1: 'describe agrupa os testes de um assunto. O texto entre aspas é o nome do grupo, e ele aparece no painel do Cypress e no relatório.',
+          2: 'it é um teste. Cada it roda sozinho, do começo ao fim. O nome descreve o que ele confere.',
+          3: 'cy.prompt recebe uma lista de passos escritos como você falaria. O Cypress usa IA pra transformar cada passo em comandos de verdade (visit, get, type, click, should). Os colchetes [ ] abrem a lista.',
+          4: 'Vira um cy.visit: abre o FlowDesk no navegador do teste.',
+          5: 'Acha o campo pelo nome que aparece na tela (o rótulo "E-mail") e digita o texto. O que está entre aspas duplas é o texto exato que vai ser digitado.',
+          6: 'Mesma ideia no campo "Senha". A senha errada é de propósito: o teste confere a mensagem de erro.',
+          7: 'Acha o botão pelo texto que aparece nele ("Entrar") e clica.',
+          8: 'Vira uma verificação: o teste só passa se a mensagem aparecer na tela, com esse texto exato.',
+          9: 'Fecha a lista de passos ] e o cy.prompt ). Repare que cada passo da lista termina com vírgula, menos o último.',
+          10: 'Fecha o teste (o it).',
+          11: 'Fecha o grupo (o describe).',
+        },
+      },
+      'cypress.config.js': {
+        code: `const { defineConfig } = require('cypress')
+
+module.exports = defineConfig({
+  projectId: 'seu-project-id',
+  e2e: {
+    baseUrl: 'https://tsvini.github.io/flowdesk/',
+  },
+})`,
+        dobras: [[3, 8], [5, 7]],
+        linhas: {
+          1: 'Traz a função defineConfig do Cypress. Ela ajuda o VS Code a sugerir as opções certas enquanto você escreve.',
+          3: 'Tudo que o Cypress precisa saber sobre o projeto fica dentro desse objeto.',
+          4: 'O número do seu projeto no Cypress Cloud. É ele que libera o cy.prompt. O Cypress mostra o seu quando você conecta o projeto ao Cloud, e você cola aqui. O do curso não funciona pra você.',
+          5: 'Configurações dos testes de ponta a ponta (os testes em cypress/e2e).',
+          6: 'O endereço base do site. Com ele, um cy.visit(\'/\') já abre o FlowDesk.',
+        },
+      },
+    },
+    principal: 'cypress/e2e/prompt.cy.js',
+    nomes: { img: '../img/v2/aulas/ep05_nomes.png', itens: [
+      ['E-mail', 'É o rótulo do campo, o texto que a pessoa vê em cima dele. O passo 2 usa esse nome, com hífen.'],
+      ['Senha', 'Rótulo do campo de senha, usado no passo 3.'],
+      ['Entrar', 'O texto do botão. O passo 4 manda clicar nele.'],
+      ['E-mail ou senha incorretos', 'A mensagem que o FlowDesk mostra quando o login falha. O passo 5 confere esse texto exato.'],
+    ], nota: 'Diferente de um teste com cy.get, aqui você não escreve seletor: o cy.prompt procura o elemento pelo que aparece na tela. Por isso o nome no passo tem que ser igual ao da tela.' },
+    rodar: [
+      ['Instale as dependências do projeto', 'npm install', ''],
+      ['Abra o Cypress', 'npx cypress open', 'Na primeira vez ele pede pra entrar no Cypress Cloud. Faça o login e conecte o projeto: o Cypress mostra o seu projectId pra colocar no cypress.config.js.'],
+      ['Rode o teste', '', 'Clique em E2E Testing, escolha um navegador e clique em prompt.cy.js.'],
+      ['Ou rode pelo terminal', 'npx cypress run --spec cypress/e2e/prompt.cy.js --record --key SUA_CHAVE', 'No terminal não tem tela de login, então ele precisa da chave de gravação do seu projeto. Ela fica no Cypress Cloud, nas configurações do projeto. Nunca coloque a chave no código nem mande pra ninguém.'],
+    ],
+    esperado: { img: '../img/v2/aulas/ep05_passou.jpg', tx: 'O teste fica verde e o painel da esquerda mostra os 5 passos (Prompt Step) que o cy.prompt planejou. No site, aparece a mensagem "E-mail ou senha incorretos".' },
+    video: '../img/v2/aulas/ep05_rodando.mp4',
+    faq: [
+      ['A página do Cypress Cloud fica carregando sem parar', 'Isso costuma acontecer quando já existe uma conta com o mesmo e-mail (por exemplo, criada com o GitHub). Na tela do Cloud, escolha vincular a conta existente ("Link My Existing Account") em vez de criar outra.'],
+      ['Rodei pelo terminal e deu erro pedindo login no Cloud', 'No cypress run não existe a tela de login. Rode com --record --key e a chave de gravação do seu projeto, como em "Como rodar".'],
+      ['Rodei com --headed e só aparece o site, sem a lista de passos na esquerda', 'Quando o teste grava no Cloud (--record), o Cypress esconde o painel de comandos. Coloque --runner-ui no comando pra ver os passos.'],
+      ['O navegador abriu e fechou rápido demais. Tá certo?', 'Tá. O cypress run roda tudo e fecha no fim. Pra acompanhar com calma, use o npx cypress open, ou coloque --headed --no-exit no cypress run pra janela continuar aberta quando o teste terminar.'],
+      ['Posso escrever os passos em português?', 'Pode. Testamos no FlowDesk e funcionou igual à versão em inglês. A documentação do Cypress avisa que o cy.prompt é otimizado pra inglês: se algum passo não for entendido, tente reescrever ele em inglês.'],
+      ['O passo não acha o campo ou o botão', 'O cy.prompt procura pelo que aparece na tela. Confira em "De onde vêm os nomes" se o nome no seu passo é igual ao do FlowDesk: E-mail com hífen, Senha e Entrar.'],
+      ['Aparece "cy.prompt is not a function"', 'A sua versão do Cypress não tem o cy.prompt. Instale a mesma versão usada no curso: npm install -D cypress@15.21.2'],
+      ['O que é o projectId e por que o do curso não funciona?', 'É o número do seu projeto no Cypress Cloud, e ele é ligado à sua conta. Cada aluno tem o seu: o Cypress mostra quando você conecta o projeto ao Cloud.'],
+    ],
+  },
+};
+const PALAVRAS_JS = ['const', 'let', 'var', 'function', 'return', 'require', 'module', 'exports', 'await', 'async', 'import', 'from', 'export', 'default', 'new', 'if', 'else'];
+function pintaJs(linha) {
+  let h = '', i = 0; const s = linha;
+  while (i < s.length) { const c = s[i];
+    if (c === "'" || c === '"' || c === '`') { let j = i + 1; while (j < s.length && s[j] !== c) { if (s[j] === '\\') j++; j++; } h += `<span class="tk-s">${esc(s.slice(i, j + 1))}</span>`; i = j + 1; continue; }
+    if (s.startsWith('//', i)) { h += `<span class="tk-c">${esc(s.slice(i))}</span>`; break; }
+    if (/[A-Za-z_$]/.test(c)) { let j = i; while (j < s.length && /[\w$]/.test(s[j])) j++; const w = s.slice(i, j), prox = s.slice(j).trimStart()[0];
+      h += PALAVRAS_JS.includes(w) ? `<span class="tk-k">${w}</span>` : prox === '(' ? `<span class="tk-f">${w}</span>` : (s[i - 1] === '.' || prox === ':') ? `<span class="tk-p">${w}</span>` : `<span class="tk-v">${w}</span>`; i = j; continue; }
+    if (/[0-9]/.test(c)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; h += `<span class="tk-n">${s.slice(i, j)}</span>`; i = j; continue; }
+    h += /[(){}\[\]]/.test(c) ? `<span class="tk-b">${esc(c)}</span>` : esc(c); i++; }
+  return h || '&nbsp;'; }
+const codIn = (s) => esc(s).replace(/(npm install -D \S+|--[\w-]+)/g, '<code class="cdx-ic">$1</code>');
+const normLinha = (l) => l.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+function comparaCodigo(gab, meu) {
+  const A = gab.split('\n').map(normLinha).filter(Boolean), B = meu.split('\n').map(normLinha).filter(Boolean);
+  const n = A.length, m = B.length, L = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n || j < m) { if (i < n && j < m && A[i] === B[j]) { out.push(['ok', A[i]]); i++; j++; } else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { out.push(['sobra', B[j]]); j++; } else { out.push(['falta', A[i]]); i++; } }
+  // junta "falta" seguida de "sobra" como linha diferente
+  const fim = []; for (let k = 0; k < out.length; k++) { if (out[k][0] === 'sobra' && out[k + 1] && out[k + 1][0] === 'falta') { fim.push(['dif', out[k + 1][1], out[k][1]]); k++; } else if (out[k][0] === 'falta' && out[k + 1] && out[k + 1][0] === 'sobra') { fim.push(['dif', out[k][1], out[k + 1][1]]); k++; } else fim.push(out[k]); }
+  const dicas = [];
+  if (/[‘’“”]/.test(meu)) dicas.push('Seu código tem aspas curvas (“ ” ou ‘ ’), que aparecem quando o texto passa pelo Word ou por um chat. O JavaScript só entende aspas retas: troque por \' ou ".');
+  const passos = meu.split('\n').map((l) => l.trim()).filter((l) => /^['"].*['"],?$/.test(l));
+  if (passos.length > 1 && passos.slice(0, -1).some((l) => !l.endsWith(','))) dicas.push('Falta vírgula entre os passos da lista: cada passo termina com vírgula, menos o último.');
+  const ab = (meu.match(/[({[]/g) || []).length, fe = (meu.match(/[)}\]]/g) || []).length;
+  if (ab !== fe) dicas.push(`Tem ${ab > fe ? 'parêntese, chave ou colchete aberto que não fecha' : 'parêntese, chave ou colchete fechando sem ter aberto'} (${ab} abrindo e ${fe} fechando).`);
+  if (/cy\.promt|cy\.Prompt|cy\.prompts/.test(meu)) dicas.push('O nome do comando é cy.prompt (tudo minúsculo, com p no final).');
+  if (/E-?mail/.test(meu) && /campo email\b/i.test(meu)) dicas.push('No FlowDesk o rótulo é "E-mail", com hífen. Use o mesmo nome que aparece na tela.');
+  return { linhas: fim, dicas, iguais: fim.every((x) => x[0] === 'ok') };
+}
+PAGINAS.codigo = () => {
+  const x = v2(); if (!x.modo) return escolheModo('codigo.html' + location.search);
+  const ep = qs.get('ep'), a = AULAS_COD[ep];
+  if (!a) return cascaV2('codigo', topo('Código das aulas', 'O código de cada aula de código, explicado linha por linha, pra você acompanhar no seu VS Code.') + `<div class="cd-aulas">${Object.entries(AULAS_COD).map(([k, v]) => `<a class="kb-it" href="codigo.html?ep=${k}" data-test="aula-${k}"><b>EP${k} · ${esc(v.titulo)}</b><span>${esc(v.resumo)}</span></a>`).join('')}</div>`);
+  let arq = qs.get('arquivo') && a.arquivos[qs.get('arquivo')] ? qs.get('arquivo') : a.principal, sel = null; const fechadas = new Set();
+  const secoes = [['codigo', 'Código'], ['nomes', 'De onde vêm os nomes'], ['rodar', 'Como rodar'], ['funcionando', 'Ver funcionando'], ['comparar', 'Compare seu código'], ['duvidas', 'Dúvidas']];
+  cascaV2('codigo', `<div class="crumb"><a href="codigo.html">Código das aulas</a> / EP${ep}</div>
+    <div class="cdx-topo"><div><h2 data-test="titulo-aula"><span>EP${ep}</span> ${esc(a.titulo)}</h2><p>${esc(a.resumo)}</p></div><span class="cdx-ferr">${esc(a.ferramenta)}</span></div>
+    ${a.aviso ? `<div class="cdx-aviso" data-test="aviso-aula">${ico('incidente')}<span>${esc(a.aviso)}</span></div>` : ''}
+    <nav class="cdx-nav" aria-label="Seções da aula">${secoes.map(([k, n]) => `<a href="#${k}" data-test="ir-${k}">${n}</a>`).join('')}</nav>
+    <section id="codigo" class="cdx-sec"><div class="cdx-ed">
+      <aside class="cdx-arv" data-test="arvore"><div class="cdx-k">Onde fica</div>${a.arvore.map(([n, nv, path]) => path ? `<button type="button" class="cdx-f ${path === arq ? 'on' : ''}" style="--nv:${nv}" data-arq="${path}" data-test="arquivo-${n}">${n}</button>` : `<span class="cdx-f ${n.endsWith('/') ? 'pasta' : 'outro'}" style="--nv:${nv}">${n}</span>`).join('')}</aside>
+      <div class="cdx-main"><div class="cdx-barra"><b id="cdxNome" data-test="arquivo-aberto"></b><div><button type="button" id="cdxAbre" data-test="expandir-codigo">Expandir tudo</button><button type="button" id="cdxFecha" data-test="recolher-codigo">Recolher tudo</button><button type="button" class="cdx-cop" id="cdxCopia" data-test="copiar-codigo">${ico('copiar')}Copiar</button></div></div>
+        <div class="cdx-code" id="cdxCode" data-test="codigo"></div></div>
+      <aside class="cdx-exp" id="cdxExp" data-test="explicacao"></aside></div></section>
+    <section id="nomes" class="cdx-sec"><h3>De onde vêm os nomes</h3><p class="cdx-sub">${esc(a.nomes.nota)}</p><div class="cdx-nomes"><img src="${a.nomes.img}" alt="Tela de login do FlowDesk com o E-mail, a Senha, o botão Entrar e a mensagem de erro marcados"><ol>${a.nomes.itens.map(([n, tx], i) => `<li><b>${i + 1}</b><div><code>${esc(n)}</code><span>${esc(tx)}</span></div></li>`).join('')}</ol></div></section>
+    <section id="rodar" class="cdx-sec"><h3>Como rodar no seu computador</h3><ol class="cdx-passos">${a.rodar.map(([t2, cmd, obs], i) => `<li data-test="passo-rodar"><b class="cdx-pn">${i + 1}</b><div><div class="cdx-pt">${esc(t2)}</div>${cmd ? `<div class="cdx-cmd"><code>${esc(cmd)}</code><button type="button" data-cmd="${esc(cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div>` : ''}${obs ? `<p>${esc(obs)}</p>` : ''}</div></li>`).join('')}</ol>
+      <div class="cdx-esp" data-test="resultado-esperado"><img src="${a.esperado.img}" alt="Cypress com o teste aprovado"><div><div class="cdx-k">O que você deve ver</div><p>${esc(a.esperado.tx)}</p></div></div></section>
+    <section id="funcionando" class="cdx-sec"><h3>Ver funcionando</h3><p class="cdx-sub">A execução real deste código, gravada no Cypress.</p><video class="cdx-vid" src="${a.video}" poster="${a.esperado.img}" controls muted playsinline preload="none" data-test="video-funcionando"></video></section>
+    <section id="comparar" class="cdx-sec"><h3>Compare seu código</h3><p class="cdx-sub">Seu teste não passou? Cole aqui o seu ${esc(a.principal.split('/').pop())} e veja onde ele está diferente do código da aula.</p>
+      <textarea id="cdxMeu" class="in cdx-meu" rows="9" spellcheck="false" placeholder="Cole o seu código aqui" data-test="campo-meu-codigo"></textarea><div class="cdx-cb"><button class="btn" id="cdxCompara" data-test="comparar-codigo">Comparar</button></div><div id="cdxRes" data-test="resultado-comparacao"></div></section>
+    <section id="duvidas" class="cdx-sec"><h3>Dúvidas frequentes</h3><div class="cdx-faq">${a.faq.map(([q, r], i) => `<details data-test="duvida-${i + 1}"><summary>${codIn(q)}</summary><p>${codIn(r)}</p></details>`).join('')}</div>
+      <p class="cdx-mais">Não achou sua dúvida? Pergunte no Q&A da aula na Udemy, com o print do erro e o seu código.</p></section>`);
+  const pinta = () => { const f = a.arquivos[arq], ls = f.code.split('\n'); $('#cdxNome').textContent = arq;
+    const dob = f.dobras.filter(([i]) => fechadas.has(i)), escondida = (n) => dob.some(([i, j]) => n > i && n <= j);
+    $('#cdxCode').innerHTML = ls.map((l, k) => { const n = k + 1; if (escondida(n)) return '';
+      const d = f.dobras.find(([i]) => i === n), fech = d && fechadas.has(n), tem = f.linhas[n];
+      return `<div class="cdx-l ${tem ? 'tem' : ''} ${sel === n ? 'sel' : ''}" data-n="${n}" data-test="linha-${n}">${d ? `<button type="button" class="cdx-dob" data-dob="${n}" aria-label="${fech ? 'Expandir' : 'Recolher'} bloco" aria-expanded="${!fech}">${fech ? '▸' : '▾'}</button>` : '<span class="cdx-dob"></span>'}<span class="cdx-n">${n}</span><code>${pintaJs(l)}${fech ? `<span class="cdx-rec" data-dob="${n}"> … ${esc(ls[d[1] - 1].trim())}</span>` : ''}</code></div>`; }).join('');
+    $('#cdxExp').innerHTML = sel && f.linhas[sel] ? `<div class="cdx-k">Linha ${sel}</div><pre class="cdx-ln">${pintaJs(ls[sel - 1].trim())}</pre><p data-test="texto-explicacao">${esc(f.linhas[sel])}</p><div class="cdx-nav2"><button type="button" id="cdxAnt" ${!Object.keys(f.linhas).some((k) => +k < sel) ? 'disabled' : ''}>‹ Linha anterior</button><button type="button" id="cdxProx" ${!Object.keys(f.linhas).some((k) => +k > sel) ? 'disabled' : ''}>Próxima linha ›</button></div>`
+      : '<div class="cdx-k">Explicação</div><p class="cdx-dica">Clique em qualquer linha do código pra ver o que ela faz.</p>';
+    $$('.cdx-l').forEach((el) => { el.onclick = (e) => { const db = e.target.closest('[data-dob]'); if (db) { const k = +db.dataset.dob; fechadas.has(k) ? fechadas.delete(k) : fechadas.add(k); return pinta(); } const n = +el.dataset.n; if (f.linhas[n]) { sel = n; pinta(); if (innerWidth <= 1100) $('#cdxExp').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }; });
+    const vai = (dir) => { const ks = Object.keys(f.linhas).map(Number).sort((p2, q) => p2 - q); const alvo = dir > 0 ? ks.find((k) => k > sel) : ks.reverse().find((k) => k < sel); if (alvo) { f.dobras.forEach(([i, j]) => { if (alvo > i && alvo <= j) fechadas.delete(i); }); sel = alvo; pinta(); } };
+    if ($('#cdxAnt')) { $('#cdxAnt').onclick = () => vai(-1); $('#cdxProx').onclick = () => vai(1); }
+    $$('[data-arq]').forEach((b) => b.classList.toggle('on', b.dataset.arq === arq)); };
+  $$('[data-arq]').forEach((b) => { b.onclick = () => { arq = b.dataset.arq; sel = null; fechadas.clear(); pinta(); }; });
+  $('#cdxAbre').onclick = () => { fechadas.clear(); pinta(); };
+  $('#cdxFecha').onclick = () => { a.arquivos[arq].dobras.forEach(([i]) => fechadas.add(i)); pinta(); };
+  const copia = (tx, ok) => (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => toast(ok), () => toast('Não deu pra copiar: selecione o texto e copie', true));
+  $('#cdxCopia').onclick = () => copia(a.arquivos[arq].code, 'Código copiado');
+  $$('[data-cmd]').forEach((b) => { b.onclick = () => copia(b.dataset.cmd, 'Comando copiado'); });
+  $('#cdxCompara').onclick = () => { const meu = $('#cdxMeu').value; if (!meu.trim()) return toast('Cole o seu código primeiro', true);
+    const r = comparaCodigo(a.arquivos[a.principal].code, meu), nd = r.linhas.filter((l) => l[0] !== 'ok').length;
+    $('#cdxRes').innerHTML = `<div class="pv-res ${r.iguais ? 'bem' : 'mal'}"><b>${r.iguais ? 'Seu código está igual ao da aula' : `${nd} ${nd === 1 ? 'linha diferente' : 'linhas diferentes'} do código da aula`}</b><span>${r.iguais ? 'Se ainda assim não passa, o problema está fora do código: veja "Como rodar" e as "Dúvidas".' : 'Espaços e aspas curvas não contam como diferença.'}</span></div>
+      ${r.dicas.length ? `<ul class="cdx-dicas" data-test="dicas">${r.dicas.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+      ${r.iguais ? '' : `<div class="cdx-diff">${r.linhas.map((l) => l[0] === 'ok' ? `<div class="df ok"><i></i><code>${esc(l[1])}</code></div>` : l[0] === 'falta' ? `<div class="df falta"><i>falta</i><code>${esc(l[1])}</code></div>` : l[0] === 'sobra' ? `<div class="df sobra"><i>sobrou</i><code>${esc(l[1])}</code></div>` : `<div class="df dif"><i>na aula</i><code>${esc(l[1])}</code></div><div class="df dif2"><i>no seu</i><code>${esc(l[2])}</code></div>`).join('')}</div>`}`; };
   pinta();
 };
 (function () { const p = document.body.dataset.page; if (PAGINAS[p]) PAGINAS[p](); })();
