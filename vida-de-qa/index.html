@@ -233,6 +233,24 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 .pw2-msg{min-height:24px;font-size:15px;margin-top:8px;color:var(--lil)}
 .pw2-msg.erro{color:var(--err)}.pw2-msg.ok{color:var(--ok)}
 .pw2-form small{display:block;color:var(--mut);font-size:13px}
+.pw2-form [hidden]{display:none!important}
+.pw2-ok{margin-top:12px;text-align:center}
+.pw2-ok svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto;overflow:visible}
+.pw2-ok .aviao{filter:drop-shadow(0 0 6px rgba(167,139,250,.8))}
+.pw2-ok.on .aviao{animation:pw2Pousa 1s linear forwards}
+.pw2-ok .ok-c{fill:rgba(34,197,94,.14);stroke:#22c55e;stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:1;transform-origin:292px 28px;opacity:0}
+.pw2-ok .ok-v{fill:none;stroke:#4ade80;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.pw2-ok.on .ok-c{animation:pw2Selo .5s .9s cubic-bezier(.3,1.6,.5,1) forwards}
+.pw2-ok.on .ok-v{animation:pw2Risca .35s 1.25s ease-out forwards}
+.pw2-ok p{margin:6px 0 0;font-weight:700;font-size:17px;color:#fff;opacity:0;transform:translateY(6px)}
+.pw2-ok.on p{animation:pw2Sobe .4s 1.35s ease-out forwards}
+.pw2-ok.on p::after{content:"";display:block;height:2px;margin:8px auto 0;width:0;border-radius:2px;background:linear-gradient(90deg,transparent,#a78bfa,transparent);animation:pw2Linha .6s 1.55s ease-out forwards}
+@keyframes pw2Pousa{0%,85%{opacity:1}100%{opacity:0}}
+@keyframes pw2Selo{0%{opacity:0;transform:scale(.4);stroke-dashoffset:1}60%{opacity:1}100%{opacity:1;transform:scale(1);stroke-dashoffset:0}}
+@keyframes pw2Risca{to{stroke-dashoffset:0}}
+@keyframes pw2Sobe{to{opacity:1;transform:none}}
+@keyframes pw2Linha{to{width:180px}}
+@media(prefers-reduced-motion:reduce){.pw2-ok.on .aviao{animation:none;opacity:0}.pw2-ok.on .ok-c,.pw2-ok.on .ok-v,.pw2-ok.on p,.pw2-ok.on p::after{animation-duration:.01s;animation-delay:0s}}
 .pw2-hp,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0}
 .pw2-modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(5,4,10,.84);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
 .pw2-modal[hidden]{display:none}.pw2-modal.on{opacity:1}
@@ -372,7 +390,17 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
       <div class="pw2-campo"><input id="pw2Email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="seu@email.com" maxlength="254" required><button class="btn" id="pw2Btn" type="submit">Me avisa</button></div>
       <input class="pw2-hp" type="text" name="site" id="pw2Site" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="pw2-msg" id="pw2Msg" role="status" aria-live="polite"></p>
-      <small>Só um email, no dia do lançamento, com o cupom. Nada de spam.</small>
+      <small id="pw2Nota">Só um email, no dia do lançamento, com o cupom. Nada de spam.</small>
+      <div class="pw2-ok" id="pw2Ok" hidden aria-hidden="true">
+        <svg viewBox="0 0 320 56">
+          <defs><clipPath id="pw2Rastro"><rect x="0" y="0" width="0" height="56"><animate attributeName="width" from="0" to="270" dur="1s" begin="indefinite" fill="freeze"/></rect></clipPath></defs>
+          <path d="M8 42 C 70 54, 110 4, 170 22 S 240 44, 268 28" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round" clip-path="url(#pw2Rastro)"/>
+          <g class="aviao"><path d="M-10 -7 L11 0 L-10 7 L-5 0 Z" fill="#c4b5fd" stroke="#6d28d9" stroke-width="1.5" stroke-linejoin="round"/><path d="M-5 0 L11 0" stroke="#6d28d9" stroke-width="1.2"/><animateMotion dur="1s" begin="indefinite" fill="freeze" rotate="auto" path="M8 42 C 70 54, 110 4, 170 22 S 240 44, 268 28"/></g>
+          <circle class="ok-c" cx="292" cy="28" r="18" pathLength="1"/>
+          <path class="ok-v" d="M283.5 28.5 l6 6 l12 -13" pathLength="1"/>
+        </svg>
+        <p id="pw2OkTx"></p>
+      </div>
   </form>
   <div class="pw2-palco" id="pw2Palco">
     <button class="pw2-balao" id="pw2Play" type="button" aria-haspopup="dialog"><span class="pw2-thumb"><img src="img/pw2-ep00.jpg" alt=""><i></i></span><span class="pw2-btxt"><b>Assiste o episódio 0</b><small>Dá o play · 2:42</small></span></button>
@@ -502,6 +530,10 @@ const celular=matchMedia('(max-width:860px)');
 em.addEventListener('focus',()=>{if(naLista||pose==='erro')return;reage('email');if(celular.matches){const y=pp.getBoundingClientRect().top+scrollY-76;if(Math.abs(scrollY-y)>8)scrollTo(0,y)}});
 em.addEventListener('blur',()=>{if(naLista||enviando||pose==='erro')return;tv=setTimeout(()=>{if(!naLista&&!enviando)reage('parado')},220)});
 bt.addEventListener('pointerdown',()=>{if(!naLista)clearTimeout(tv)});
+// depois de entrar na lista: aviãozinho voa deixando o rastro e vira o selo de ok
+function animaOk(t){const ok=document.getElementById('pw2Ok');document.getElementById('pw2Nota').hidden=true;document.getElementById('pw2OkTx').textContent=t;ok.hidden=false;
+  if(calmo()){ok.querySelector('rect').setAttribute('width','270')}else{ok.querySelectorAll('animate,animateMotion').forEach(a=>{try{a.beginElement()}catch(_){}})}
+  ok.classList.add('on')}
 function diz(t,c){ms.textContent=t;ms.className='pw2-msg'+(c?' '+c:'')}
 em.addEventListener('input',()=>{if(ms.classList.contains('erro'))diz('');if(!naLista&&pose==='erro')reage('email')});
 fm.addEventListener('submit',async e=>{e.preventDefault();if(naLista||enviando)return;
@@ -511,7 +543,8 @@ fm.addEventListener('submit',async e=>{e.preventDefault();if(naLista||enviando)r
   try{const r=await fetch(AVISOS_URL+'/inscrever',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,curso:'playwright-2',site:document.getElementById('pw2Site').value})});
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){naLista=true;enviando=false;em.disabled=true;bt.textContent='Na lista ✓';reage('envia');solta(14,'conf','',['#a78bfa','#fbbf24','#4ade80','#7c3aed']);
-      diz(j.ja?'Esse email já estava na lista. Quando lançar, o cupom chega nele.':'Pronto, você está na lista! Quando lançar, o cupom chega no seu email.','ok');return}
+      diz(j.ja?'Esse email já estava na lista. Quando lançar, o cupom chega nele.':'Pronto, você está na lista! Quando lançar, o cupom chega no seu email.','sr');
+      animaOk(j.ja?'Esse email já estava na lista':'Você está na lista!');return}
     diz(j.erro==='email'?'Esse email parece incompleto. Confere pra mim?':j.erro==='muitas'?'Muitas tentativas seguidas. Tenta de novo daqui a pouco.':'Não deu pra salvar agora. Tenta de novo em alguns minutos.','erro')
   }catch(_){diz('Não deu pra salvar agora. Tenta de novo em alguns minutos.','erro')}
   enviando=false;bt.disabled=false;bt.textContent='Me avisa';reage('erro')});
