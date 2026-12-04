@@ -56,7 +56,13 @@ nav .wrap{display:flex;align-items:center;gap:24px;height:72px}
 .marca,nav .btn{white-space:nowrap}
 .links a{white-space:nowrap}
 nav .links a.pw2-link{color:#6ee7b7;border-color:rgba(52,211,153,.5);background:rgba(16,185,129,.08);animation:pw2Brilho 2.4s ease-in-out infinite}
-nav .links a.pw2-link:hover{color:#fff;background:rgba(16,185,129,.2)}
+nav .links a.pw2-link{overflow:hidden;display:inline-flex;align-items:center;gap:6px;transition:color .25s,background .25s,border-color .25s,box-shadow .25s,transform .25s}
+nav .links a.pw2-link i{font-style:normal;font-size:12px;color:#34d399;display:inline-block;transition:transform .5s cubic-bezier(.3,1.6,.5,1),color .25s;text-shadow:0 0 8px rgba(52,211,153,.8)}
+nav .links a.pw2-link::after{content:"";position:absolute;inset:-2px;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-130%);pointer-events:none}
+nav .links a.pw2-link:hover{color:#fff;background:linear-gradient(135deg,#34d399,#10b981 45%,#047857);border-color:#6ee7b7;box-shadow:0 0 24px rgba(52,211,153,.75),0 8px 20px rgba(16,185,129,.45),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-1px);animation:none}
+nav .links a.pw2-link:hover i{color:#fff;transform:rotate(180deg) scale(1.35)}
+nav .links a.pw2-link:hover::after{animation:pw2Passa .75s ease forwards}
+@keyframes pw2Passa{to{transform:translateX(130%)}}
 nav .links a.pw2-link.on{color:#fff;background:linear-gradient(135deg,#10b981,#047857);border-color:transparent}
 @keyframes pw2Brilho{0%,100%{box-shadow:0 0 0 rgba(52,211,153,0)}50%{box-shadow:0 0 18px rgba(52,211,153,.6),inset 0 0 10px rgba(52,211,153,.2)}}
 @media(max-width:1180px){nav .wrap{gap:14px}.links a{padding:8px 10px;font-size:13px}}.so-cel{display:none}
@@ -245,7 +251,7 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 <body>
 <nav><div class="wrap">
   <a class="marca" href="#topo"><span class="selo-logo"><img src="img/icon.png" alt=""></span><span><b>Vida de QA</b><small>Curso de QA na prática</small></span></a>
-  <div class="links"><a href="#time">O time</a><a href="#carreira">Carreira</a><a href="#flowdesk">FlowDesk</a><a href="#caca">Caça aos bugs</a><a href="#faq">Dúvidas</a><a class="pw2-link" href="#playwright2">Playwright 2</a></div>
+  <div class="links"><a href="#time">O time</a><a href="#carreira">Carreira</a><a href="#flowdesk">FlowDesk</a><a href="#caca">Caça aos bugs</a><a href="#faq">Dúvidas</a><a class="pw2-link" href="#playwright2"><i aria-hidden="true">✦</i>Playwright 2</a></div>
   <a class="btn" href="#lancamento" data-curso><span class="so-pc">Em breve na Udemy</span><span class="so-cel">Em breve</span></a>
 </div></nav>
 
@@ -478,7 +484,7 @@ pilha.addEventListener('click',()=>mostra(pilha.classList.contains('pleno')?'jun
 // Playwright Nível 2: balão que abre o episódio 0 num popup, e lista de aviso com o Vinícius reagindo
 // ao clique no campo de email e ao clique no botão
 const AVISOS_URL='https://flowdesk-avisos.tsvini111.workers.dev';
-const POSES={parado:'vini_pensando',email:'vini_caderno',envia:'vini_envelope'};
+const POSES={parado:'vini_pensando',email:'vini_caderno',envia:'vini_envelope',assiste:'vini_pipoca'};
 const pv=document.getElementById('pw2Vin'),pp=document.getElementById('pw2Palco'),fm=document.getElementById('pw2Form'),em=document.getElementById('pw2Email'),bt=document.getElementById('pw2Btn'),ms=document.getElementById('pw2Msg');
 Object.values(POSES).forEach(f=>{const i=new Image();i.src=`img/${f}.webp`});
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -510,8 +516,8 @@ fm.addEventListener('submit',async e=>{e.preventDefault();if(naLista||enviando)r
 
 // popup do vídeo
 const md=document.getElementById('pw2Modal'),vd=document.getElementById('pw2Video'),abre=document.getElementById('pw2Play'),fecha=document.getElementById('pw2Fecha');
-function abrePopup(){if(!vd.src)vd.src='img/pw2-ep00.mp4';md.hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>md.classList.add('on'));fecha.focus();vd.play().catch(()=>{})}
-function fechaPopup(){vd.pause();md.classList.remove('on');document.body.style.overflow='';setTimeout(()=>{md.hidden=true},250);abre.focus()}
+function abrePopup(){if(!naLista)reage('assiste');if(!vd.src)vd.src='img/pw2-ep00.mp4';md.hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>md.classList.add('on'));fecha.focus();vd.play().catch(()=>{})}
+function fechaPopup(){vd.pause();if(!naLista&&pose==='assiste')tv=setTimeout(()=>reage(document.activeElement===em?'email':'parado'),2200);md.classList.remove('on');document.body.style.overflow='';setTimeout(()=>{md.hidden=true},250);abre.focus()}
 abre.addEventListener('click',abrePopup);fecha.addEventListener('click',fechaPopup);
 md.addEventListener('click',e=>{if(e.target===md)fechaPopup()});
 addEventListener('keydown',e=>{if(md.hidden)return;if(e.key==='Escape')fechaPopup();if(e.key==='Tab'){const f=[fecha,vd],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus()}});
