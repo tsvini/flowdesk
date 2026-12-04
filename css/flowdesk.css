@@ -1368,7 +1368,7 @@ body[data-page="quadro"] .main{padding-bottom:0}
 .v2-hist .ep{font-size:12px;font-weight:800;color:var(--acc2);background:var(--sel);border-radius:6px;padding:4px 8px}
 .v2-hist b{display:block}.v2-hist span{color:var(--mut);font-size:14px}
 .v2-vazio{color:var(--mut);background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:16px}
-@media (max-width:1100px){.v2-palco{height:auto;padding:70px 20px 20px;display:flex;flex-direction:column;gap:16px}.v2-pers{position:relative;height:300px;left:0;align-self:center}.v2-lado,.v2-dlg{position:relative;inset:auto;width:auto;max-width:none}.v2-meds{grid-template-columns:1fr}}
+@media (max-width:1100px){.v2-palco{height:auto;padding:330px 18px 20px;display:flex;flex-direction:column;gap:16px;background-size:100% auto;background-position:center top;background-color:#0c0a16}.v2-palco::before{background:linear-gradient(180deg,rgba(8,6,16,.15) 0,rgba(8,6,16,.35) 250px,rgba(12,10,22,.97) 310px)}.v2-pers{position:absolute;top:40px;bottom:auto;left:4%;height:300px;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 92%);mask-image:linear-gradient(180deg,#000 72%,transparent 92%)}.v2-lado,.v2-dlg{position:relative;inset:auto;width:auto;max-width:none}.v2-meds{grid-template-columns:1fr}}
 
 /* Vida de QA 2: escolha do modo */
 .md-palco{position:relative;height:720px;border-radius:20px;overflow:hidden;border:1px solid var(--selb);background:url(../img/v2/fundo_reuniao.webp) left center/cover}
@@ -1407,7 +1407,7 @@ body[data-page="quadro"] .main{padding-bottom:0}
 .v2-modo{display:flex;align-items:center;gap:6px;margin:-6px 0 18px;color:var(--mut);font-size:14px}.v2-modo b{color:var(--txt)}.v2-modo a{margin-left:12px;font-weight:700}
 /* Vida de QA 2: decisão pendente no início, selo no menu, reação no FlowChat */
 .pd{display:flex;align-items:stretch;border-radius:18px;overflow:hidden;border:1px solid var(--acc);background:#12101f;margin-bottom:22px;box-shadow:0 18px 50px -24px rgba(124,58,237,.7)}
-.pd-img{width:300px;flex:none;background:center/cover;position:relative;min-height:200px}
+.pd-img{width:300px;flex:none;background:center/cover;position:relative;min-height:200px;overflow:hidden}
 .pd-img img{position:absolute;top:16px;left:50%;transform:translateX(-50%);height:190%}
 .pd-c{padding:22px 26px;flex:1}
 .pd-k{display:inline-flex;gap:8px;align-items:center;font-size:12px;letter-spacing:1.5px;font-weight:800;color:var(--acc2)}
@@ -1417,7 +1417,7 @@ body[data-page="quadro"] .main{padding-bottom:0}
 .menu-dec{margin-left:auto;background:var(--acc);color:#fff;font-size:11px;font-weight:900;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
 .reac-tag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:700;color:var(--acc2);background:#1a1730;border:1px solid var(--selb);border-radius:999px;padding:3px 10px}
 .msg.novo{background:#16132a;border:1px solid var(--selb)}
-@media (max-width:1100px){.md-palco{height:auto;padding:318px 18px 20px;background-position:center top;background-size:100% auto;background-color:#0c0a16}.md-palco:before{background:linear-gradient(180deg,rgba(8,7,16,.15) 0,rgba(8,7,16,.35) 250px,rgba(12,10,22,.97) 300px)}.md-vin{position:absolute;top:24px;left:4%;bottom:auto;height:300px;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 92%);mask-image:linear-gradient(180deg,#000 72%,transparent 92%)}.md-dlg{position:relative;left:auto;bottom:auto;width:auto}.md-lado{position:relative;right:auto;top:auto;width:auto}.pd{flex-direction:column}.pd-img{width:auto;height:180px}}
+@media (max-width:1100px){.md-palco{height:auto;padding:318px 18px 20px;background-position:center top;background-size:100% auto;background-color:#0c0a16}.md-palco:before{background:linear-gradient(180deg,rgba(8,7,16,.15) 0,rgba(8,7,16,.35) 250px,rgba(12,10,22,.97) 300px)}.md-vin{position:absolute;top:24px;left:4%;bottom:auto;height:300px;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 92%);mask-image:linear-gradient(180deg,#000 72%,transparent 92%)}.md-dlg{position:relative;left:auto;bottom:auto;width:auto}.md-lado{position:relative;right:auto;top:auto;width:auto}.pd{flex-direction:column}.pd-img{width:auto;height:200px}.pd-img img{height:420px;top:14px}}
 .side nav a.on .menu-dec{background:#fff;color:var(--acc)}
 /* Vida de QA 2: casca própria */
 .v2-curso{font-weight:700;font-size:13.5px;color:var(--acc2);background:#1a1730;border:1px solid var(--selb);border-radius:999px;padding:5px 12px}
@@ -1431,3 +1431,5 @@ body[data-page="quadro"] .main{padding-bottom:0}
 .v2-chat{display:grid;gap:10px;max-width:860px}
 .v2-vazio{color:var(--mut);background:var(--panel);border:1px dashed var(--line2,#2a2c40);border-radius:14px;padding:18px 20px;margin-bottom:22px}
 .v2-meds+.mh{margin-top:28px}
+
+@media (max-width:600px){.md-t{flex-wrap:wrap;row-gap:2px;padding-right:72px}.md-pips{top:16px;right:34px}.md-c{padding-right:44px}}
