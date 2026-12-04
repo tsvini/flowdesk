@@ -1419,3 +1419,15 @@ body[data-page="quadro"] .main{padding-bottom:0}
 .msg.novo{background:#16132a;border:1px solid var(--selb)}
 @media (max-width:1100px){.md-palco{height:auto;padding:22px 18px 20px}.md-palco:before{background:rgba(8,7,16,.8)}.md-vin{position:relative;display:block;left:auto;height:300px;margin:0 auto -4px}.md-dlg{position:relative;left:auto;bottom:auto;width:auto}.md-lado{position:relative;right:auto;top:auto;width:auto;margin-top:22px}.pd{flex-direction:column}.pd-img{width:auto;height:180px}}
 .side nav a.on .menu-dec{background:#fff;color:var(--acc)}
+/* Vida de QA 2: casca própria */
+.v2-curso{font-weight:700;font-size:13.5px;color:var(--acc2);background:#1a1730;border:1px solid var(--selb);border-radius:999px;padding:5px 12px}
+.side-fim .v2-modo-side{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;margin:0 8px 8px;padding:12px 14px;border-radius:12px;background:#15122a;border:1px solid var(--selb);text-decoration:none}
+.v2-modo-side small{grid-column:1/-1;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;color:var(--mut)}
+.v2-modo-side b{color:var(--txt);font-size:15px}.v2-modo-side span{color:var(--acc2);font-size:12.5px;font-weight:700}
+.v2-modo-side:hover{border-color:#4ade80;text-decoration:none}
+.v2-time{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.v2-pes{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.v2-pes img{width:46px;height:46px;border-radius:50%}.v2-pes b{display:block}.v2-pes span{color:var(--mut);font-size:13px}
+.v2-chat{display:grid;gap:10px;max-width:860px}
+.v2-vazio{color:var(--mut);background:var(--panel);border:1px dashed var(--line2,#2a2c40);border-radius:14px;padding:18px 20px;margin-bottom:22px}
+.v2-meds+.mh{margin-top:28px}
