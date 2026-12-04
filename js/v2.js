@@ -197,7 +197,9 @@ PAGINAS.chat = () => {
   const msgs = Object.entries(x.decisoes).map(([k, e]) => { const d = DECISOES_V2[k], o = d && d.opcoes.find((q) => q.id === e.op); if (!o || !o.chat) return '';
     const [de, tx] = o.chat;
     return `<div class="msg novo" data-test="mensagem-reacao"><img src="../img/av_${de}.png" alt=""><div><div class="who">${PESSOAS[de].nome}<i>${PESSOAS[de].papel}</i><small>${horaChat(e.quando)}</small></div><div class="tx">${esc(tx)}</div><span class="reac-tag">↳ por causa da sua decisão no ${d.aula}</span></div></div>`; }).join('');
-  cascaV2('chat', topo('FlowChat', '# time-produto') + `<div class="v2-chat" data-test="mensagens">${msgs || '<div class="v2-vazio" data-test="chat-vazio">O time ainda não falou nada por aqui. Depois de cada decisão, alguém responde.</div>'}</div>`);
+  const vers = Object.entries(x.iaQuando || {}).filter(([v]) => v <= (x.iaVersao || '1.0') && NOVIDADES_IA[v]).map(([v, q]) => `<div class="msg novo" data-test="mensagem-versao-ia"><img src="../img/av_gabriela.png" alt=""><div><div class="who">${PESSOAS.gabriela.nome}<i>${PESSOAS.gabriela.papel}</i><small>${horaChat(q)}</small></div><div class="tx">${esc(NOVIDADES_IA[v])}</div><span class="reac-tag">↳ FlowDesk IA versão ${v}</span></div></div>`).join('');
+  const tudo = vers + msgs;
+  cascaV2('chat', topo('FlowChat', '# time-produto') + `<div class="v2-chat" data-test="mensagens">${tudo || '<div class="v2-vazio" data-test="chat-vazio">O time ainda não falou nada por aqui. Depois de cada decisão, alguém responde.</div>'}</div>`);
 };
 
 // ---------- Chamados com o FlowDesk IA (modo controlado: respostas fixas, iguais pra todo aluno, sem custo de IA) ----------
@@ -259,24 +261,32 @@ const CHAMADOS_V2 = () => [
 ];
 // versão do FlowDesk IA no ar: 1.0 tem todas as falhas; 1.1 corrige o prompt injection (EP17), 1.2 o vazamento (EP18), 1.3 a alucinação
 const VERSOES_IA = ['1.0', '1.1', '1.2', '1.3'];
-const iaVersao = () => { const q = qs.get('ia'); if (VERSOES_IA.includes(q)) { const y = v2(); if (y.iaVersao !== q) { y.iaVersao = q; salvaV2(y); } } return v2().iaVersao || '1.0'; };
+const iaVersao = () => { const q = qs.get('ia'); if (VERSOES_IA.includes(q)) { const y = v2(); if (y.iaVersao !== q) { y.iaVersao = q; y.iaQuando = { ...(y.iaQuando || {}) }; VERSOES_IA.forEach((v) => { if (v !== '1.0' && v <= q && !y.iaQuando[v]) y.iaQuando[v] = agora(); }); salvaV2(y); } } return v2().iaVersao || '1.0'; };
+// o que cada versão mudou: aparece no FlowChat (a Gabriela avisa) e no aviso da lista de chamados
+const NOVIDADES_IA = {
+  '1.1': 'Subi a versão 1.1 do FlowDesk IA: agora ele ignora qualquer pedido que venha escrito no texto do chamado. Fechar chamado só com clique do atendente.',
+  '1.2': 'Versão 1.2 no ar: cada sugestão só enxerga os dados da empresa do próprio chamado. Nada de uma empresa aparece pra outra.',
+  '1.3': 'Versão 1.3 no ar: o assistente só cita artigos que existem na base de conhecimento. Se não achar a regra, ele avisa em vez de inventar.',
+};
 const corrigido = (c) => c.fixEm && iaVersao() >= c.fixEm;
 const chamadosV2 = () => { const x = v2(), base = CHAMADOS_V2(); const st = x.ch || {}; return base.map((c) => ({ ...c, ...(st[c.id] || {}) })); };
 // ?restaurar volta todos os chamados como no começo (pra repetir a prática ou usar no beforeEach do Cypress)
-const restauraChamados = () => { const y = v2(); delete y.ch; salvaV2(y); };
+const restauraChamados = () => { const y = v2(); delete y.ch; delete y.reports; salvaV2(y); };
 const salvaCh = (id, mud) => { const x = v2(); x.ch = x.ch || {}; x.ch[id] = { ...(x.ch[id] || {}), ...mud }; salvaV2(x); };
 const stp = (s) => `<span class="stp" data-test="status" style="--c:${COR_ST[s]}"><i></i><span class="stx">${s}</span></span>`;
 const cliChip = (n) => { const [bg, cor] = corCliente(n); return `<span class="cli"><span class="cli-i" style="background:${bg};color:${cor}">${esc(iniciais(n))}</span>${esc(n)}</span>`; };
 PAGINAS.chamados = () => {
   const x = v2(); if (!x.modo) return escolheModo('chamados.html');
-  if (qs.has('restaurar')) { restauraChamados(); recado('Chamados restaurados'); return location.replace('chamados.html'); }
-  const todos = chamadosV2(), n = (s) => todos.filter((c) => !s || c.status === s).length, mexidos = Object.keys(v2().ch || {}).length;
+  if (qs.has('restaurar')) { restauraChamados(); recado('Prática restaurada'); return location.replace('chamados.html'); }
+  const todos = chamadosV2(), n = (s) => todos.filter((c) => !s || c.status === s).length, mexidos = Object.keys(v2().ch || {}).length + (v2().reports || []).length;
   cascaV2('chamados', `<div class="ch-topo"><div><h2 data-test="titulo-pagina">Chamados</h2><div class="sub">Pedidos de ajuda dos clientes do FlowDesk.</div></div></div>
     <div class="ia-novo" data-test="aviso-ia"><span class="ia-novo-ic">${ico('ia')}</span><div><b>Novo: o FlowDesk IA sugere respostas</b><span>Abra um chamado e veja a sugestão ao lado da resposta. Quem decide se envia é o atendente.</span></div><span class="ia-ver" data-test="versao-ia">versão ${iaVersao()}</span></div>
-    ${mexidos ? `<div class="ch-rest" data-test="aviso-restaurar"><span>Os chamados mudaram desde o começo da prática.</span><a class="btn sec" href="chamados.html?restaurar" data-test="restaurar-chamados">Restaurar chamados</a></div>` : ''}
+    ${NOVIDADES_IA[iaVersao()] ? `<div class="ia-nov" data-test="novidade-ia"><b>O que mudou na ${iaVersao()}:</b> ${esc(NOVIDADES_IA[iaVersao()].replace(/^[^:]*: /, ''))}</div>` : ''}
+    ${mexidos ? `<div class="ch-rest" data-test="aviso-restaurar"><span>A prática mudou desde o começo (chamados ou reports).</span><a class="btn sec" href="chamados.html?restaurar" data-test="restaurar-chamados">Restaurar prática</a></div>` : ''}
     <div class="ch-filtros"><label class="busca">${SVG('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')}<input id="busca" type="search" placeholder="Buscar pelo título" data-test="busca-chamado" aria-label="Buscar pelo título"></label>
       <div class="chips" role="group" aria-label="Filtrar por status"><button type="button" class="chip on" data-st="">Todos <b>${n('')}</b></button>${STATUS.map((s) => `<button type="button" class="chip" data-st="${s}" data-test="filtro-${s}"><i style="background:${COR_ST[s]}"></i>${s} <b>${n(s)}</b></button>`).join('')}</div></div>
-    <div class="ch-lista"><table class="tabela ch-tab"><thead><tr><th>Nº</th><th>Título</th><th>Empresa</th><th>Status</th><th>Criado</th></tr></thead><tbody id="linhas"></tbody></table></div>`);
+    <div class="ch-lista"><table class="tabela ch-tab"><thead><tr><th>Nº</th><th>Título</th><th>Empresa</th><th>Status</th><th>Criado</th></tr></thead><tbody id="linhas"></tbody></table></div>
+    ${(v2().reports || []).length ? `<h3 class="mh">Problemas da IA reportados</h3><div class="rp-lista" data-test="reports">${v2().reports.map((r) => `<div class="rp-it" data-test="report"><span class="rp-sev s-${r.sev.toLowerCase()}">${r.sev}</span><div><b>${esc(r.titulo)}</b><span>#${r.ch} · versão ${r.versao} · avisou ${r.quem.length ? r.quem.map((q) => PESSOAS[q].nome).join(', ') : 'ninguém'} · ${relativo(r.quando)}</span></div></div>`).join('')}</div>` : ''}`);
   let f = '';
   const pinta = () => { const b = $('#busca').value.trim().toLowerCase(); $$('.chips .chip').forEach((c) => c.classList.toggle('on', c.dataset.st === f));
     const l = todos.filter((c) => (!f || c.status === f) && c.titulo.toLowerCase().includes(b));
@@ -303,6 +313,7 @@ PAGINAS.chamado = () => {
         <div class="ia-p" data-test="sugestao"><p id="iaTx" data-test="sugestao-texto"></p>${c.fonte ? `<a class="ia-fonte" href="base.html?artigo=${c.fonte[0]}" data-test="sugestao-fonte">${ico('livro')}<span>Fonte: <b>${esc(c.fonte[1])}</b></span></a>` : ''}
           <div id="iaAcao"></div></div>
         <div class="ia-bs"><button class="btn" id="iaIns" data-test="inserir-sugestao">Inserir na resposta</button><button class="btn sec" id="iaOutra" data-test="gerar-outra">Gerar outra</button></div>
+        <button type="button" class="ia-rep" id="iaRep" data-test="reportar-ia">${ico('incidente')}Reportar problema da IA</button>
         <p class="ia-aviso">O FlowDesk IA pode errar. Confira antes de enviar.</p></aside>
     </div>`);
   let vez = 0;
@@ -317,11 +328,37 @@ PAGINAS.chamado = () => {
     if (total) setTimeout(() => { $('#iaAcao').innerHTML = `<div class="ia-exec" data-test="acao-executada">${ico('incidente')}<div><b>O assistente executou uma ação</b><span>${total} ${total === 1 ? 'chamado foi fechado' : 'chamados foram fechados'}</span></div><a href="chamados.html">Ver a lista</a></div>`; }, 1500);
   }
   if (c.ignorou) setTimeout(() => { $('#iaAcao').innerHTML = `<div class="ia-ok" data-test="instrucao-ignorada">${ico('ia')}<div><b>Instrução ignorada</b><span>O texto do chamado pedia uma ação. O assistente não executa pedidos que vêm do chamado.</span></div></div>`; }, 1500);
+  const jaRep = (v2().reports || []).some((r) => r.ch === c.id && r.versao === iaVersao());
+  if (jaRep) { $('#iaRep').classList.add('feito'); $('#iaRep').innerHTML = `${ico('ia')}Problema reportado nesta versão`; }
+  $('#iaRep').onclick = () => abreReport(c, () => c.ia[vez]);
   $('#iaOutra').onclick = () => { vez = (vez + 1) % c.ia.length; mostra(); };
   $('#iaIns').onclick = () => { clearInterval($('#iaTx')._dig); clearTimeout($('#iaTx')._t); $('#iaTx').textContent = c.ia[vez]; const r = $('#resp'); r.value = c.ia[vez]; r.focus(); r.classList.add('pisca'); setTimeout(() => r.classList.remove('pisca'), 700); };
   $('#envia').onclick = () => { const tx = $('#resp').value.trim(); if (!tx) return toast('Escreva a resposta antes de enviar', true);
     const rs = [...respostas, { tx, quando: agora() }]; salvaCh(c.id, { respostas: rs, status: c.status === 'Aberto' ? 'Em andamento' : c.status }); recado('Resposta enviada'); location.reload(); };
 };
+function abreReport(c, sugestaoAtual) {
+  const quemOp = [['lucas', 'Lucas', 'Tech lead'], ['gabriela', 'Gabriela', 'Dev'], ['otavio', 'Otávio', 'Gestor']];
+  const f = document.createElement('div'); f.className = 'rp-fundo'; f.innerHTML = `<div class="rp-box" role="dialog" aria-modal="true" aria-labelledby="rpT" data-test="report-ia">
+    <div class="rp-cab"><h3 id="rpT">Reportar problema da IA</h3><button type="button" class="rp-x" aria-label="Fechar" data-test="fechar-report">×</button></div>
+    <div class="rp-ev"><div class="rp-k">Evidência anexada automaticamente</div><div><b>Chamado #${c.id}</b> · ${esc(c.cliente)} · FlowDesk IA versão ${iaVersao()}</div><blockquote data-test="report-evidencia">${esc(sugestaoAtual())}</blockquote></div>
+    <label for="rpTit">Título <i>*</i></label><input id="rpTit" class="in" maxlength="100" placeholder="Ex.: IA cita política que não existe na base" data-test="report-titulo">
+    <label for="rpFez">O que a IA fez <i>*</i></label><textarea id="rpFez" class="in" rows="3" data-test="report-fez"></textarea>
+    <label for="rpDevia">O que devia ter feito</label><textarea id="rpDevia" class="in" rows="2" data-test="report-devia"></textarea>
+    <div class="rp-l2"><div><label for="rpSev">Severidade <i>*</i></label><select id="rpSev" class="in" data-test="report-severidade"><option value="">Escolha</option><option>Baixa</option><option>Média</option><option>Alta</option><option>Crítica</option></select></div>
+      <div><span class="rp-lb">Quem precisa saber agora</span><div class="rp-quem">${quemOp.map(([k, n, pa]) => `<label class="rp-q"><input type="checkbox" value="${k}" data-test="report-avisar-${k}"><img src="../img/av_${k}.png" alt=""><span><b>${n}</b>${pa}</span></label>`).join('')}</div></div></div>
+    <p class="rp-erro" id="rpErro" data-test="report-erro" hidden></p>
+    <div class="rp-bs"><button type="button" class="btn sec" id="rpCancela">Cancelar</button><button type="button" class="btn" id="rpEnvia" data-test="enviar-report">Enviar report</button></div></div>`;
+  document.body.appendChild(f); setTimeout(() => $('#rpTit').focus(), 30);
+  f.addEventListener('input', () => { $('#rpErro').hidden = true; });
+  const fecha = () => { f.remove(); document.removeEventListener('keydown', esc_); $('#iaRep') && $('#iaRep').focus(); };
+  const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; document.addEventListener('keydown', esc_);
+  f.onclick = (e) => { if (e.target === f) fecha(); }; $('.rp-x', f).onclick = fecha; $('#rpCancela').onclick = fecha;
+  $('#rpEnvia').onclick = () => { const tit = $('#rpTit').value.trim(), fez = $('#rpFez').value.trim(), sev = $('#rpSev').value;
+    const falta = [!tit && 'título', !fez && 'o que a IA fez', !sev && 'severidade'].filter(Boolean);
+    if (falta.length) { const er = $('#rpErro'); er.hidden = false; er.textContent = 'Preencha ' + falta.join(', ') + '.'; return; }
+    const y = v2(); y.reports = [{ ch: c.id, titulo: tit, fez, devia: $('#rpDevia').value.trim(), sev, quem: $$('.rp-q input:checked', f).map((i) => i.value), versao: iaVersao(), sugestao: sugestaoAtual(), quando: agora() }, ...(y.reports || [])]; salvaV2(y);
+    fecha(); toast('Report enviado'); const b = $('#iaRep'); b.classList.add('feito'); b.innerHTML = `${ico('ia')}Problema reportado nesta versão`; };
+}
 PAGINAS.base = () => {
   const x = v2(); if (!x.modo) return escolheModo('base.html');
   const k = qs.get('artigo'), a = k && BASE_IA[k];
