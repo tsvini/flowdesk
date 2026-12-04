@@ -426,9 +426,8 @@ function achaLuzes(im){
 // ---------- canvas de efeitos ----------
 const cv=document.getElementById('fx'),ctx=cv.getContext('2d');
 const lay=document.createElement('canvas'),lx=lay.getContext('2d');
-// máscara do vidro: as fotos refeitas têm a máscara do próprio vidro em img/vidro/; as outras usam a geral
-const MASC_PROPRIA=new Set(['londres-noite-nublada']);
-const mascaras={};function mascaraDe(src){const nome=src.replace(/^img\//,'').replace(/\.jpg$/,'');const m=MASC_PROPRIA.has(nome)?`img/vidro/${nome}.png`:'img/vidro.png';if(!mascaras[m]){mascaras[m]=new Image();mascaras[m].src=m}return mascaras[m]}
+// máscara do vidro: cada foto da sala tem a máscara do próprio vidro em img/vidro/ (tirada da versão com o vidro em verde)
+const mascaras={};function mascaraDe(src){const nome=src.replace(/^img\//,'').replace(/\.jpg$/,'');const m=/-(dia|nublado|noite|noite-nublada)$/.test(nome)?`img/vidro/${nome}.png`:'img/vidro.png';if(!mascaras[m]){mascaras[m]=new Image();mascaras[m].src=m}return mascaras[m]}
 let mascara=mascaraDe('');
 let S=1;function tam(){const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);cv.width=lay.width=Math.round(r.width*dpr);cv.height=lay.height=Math.round(r.height*dpr);S=cv.width/IW}
 addEventListener('resize',tam);tam();
