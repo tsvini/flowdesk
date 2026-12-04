@@ -2641,13 +2641,13 @@ function mexeMedidores(antes, depois, ef) {
 // texto aparecendo como fala de jogo
 function digita(el, tx, ms = 22) { clearInterval(el._dig); el.textContent = ''; let i = 0; el._dig = setInterval(() => { el.textContent = tx.slice(0, ++i); if (i >= tx.length) clearInterval(el._dig); }, ms); }
 // o Vinícius reage ao modo: muda a pose e a fala quando o mouse passa ou o aluno clica
-const VINI_MODO = { inicio: 'explicando', imersivo: 'estrela', essencial: 'joinha', assistir: 'pipoca', tchau: 'tchau' };
+const VINI_MODO = { inicio: 'pensando', imersivo: 'estrela', essencial: 'joinha', assistir: 'pipoca', tchau: 'tchau' };
 function escolheModo(volta) {
   const x = v2(), atual = x.modo || 'essencial';
   Object.values(VINI_MODO).forEach((a) => { const i = new Image(); i.src = `img/v2/vinicius_${a}.webp`; });
   const card = (k) => { const m = MODOS_V2[k]; return `<button type="button" class="md-c ${k === atual ? 'on' : ''}" data-modo="${k}" data-test="modo-${k}">${k === 'essencial' ? '<span class="md-rec">RECOMENDADO</span>' : ''}<span class="md-t"><b>${m.nome}</b><span>${m.sub}</span></span><span class="md-pips">${[0, 1, 2].map((i) => `<i class="${i < m.pips ? 'on' : ''}"></i>`).join('')}</span><span class="md-tx">${m.tx}</span><span class="go" aria-hidden="true"></span></button>`; };
   casca('decisoes', `<div class="md-palco" data-test="escolher-modo">
-    <img class="md-vin" id="mdVin" src="img/v2/vinicius_explicando.webp" alt="Vinícius" data-test="vinicius" data-pose="explicando">
+    <img class="md-vin" id="mdVin" src="img/v2/vinicius_pensando.webp" alt="Vinícius" data-test="vinicius" data-pose="pensando">
     <div class="md-lado"><div class="md-k">ESCOLHA SEU MODO</div><p class="md-sub">Os vídeos são iguais pra todo mundo. Aqui no FlowDesk você escolhe o quanto quer decidir.</p>${Object.keys(MODOS_V2).map(card).join('')}
       <div class="md-b"><button class="btn" id="mdOk" data-test="modo-confirmar">Começar no ${MODOS_V2[atual].nome}</button><span>Dá pra mudar depois aqui em Decisões</span></div></div></div>`);
   let esc = atual, mostra = 'inicio', tEspera, ultimo = 0, escolheu = !!x.modo;
