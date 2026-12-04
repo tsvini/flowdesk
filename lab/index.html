@@ -453,7 +453,6 @@ function quadro(t){
   const noite=st.periodo==='noite', vel=reduz?0:dt;
 
   // reflexo da sala no vidro (noite)
-  if(noite){const im=imgs[ativa];if(im&&im.complete&&im.naturalWidth){lx.save();lx.globalAlpha=.075;lx.translate(IW,0);lx.scale(-1,1);lx.drawImage(im,0,0,IW,IH);lx.restore()}}
   // luzes da cidade piscando
   if(noite&&luzes.length){for(const p of luzes){const a=.18+.22*Math.sin(t/1000*p.v+p.f);if(a<=0)continue;const g=lx.createRadialGradient(p.x,p.y,0,p.x,p.y,7);g.addColorStop(0,`rgba(255,220,150,${a})`);g.addColorStop(1,'rgba(255,220,150,0)');lx.fillStyle=g;lx.fillRect(p.x-7,p.y-7,14,14)}}
 
