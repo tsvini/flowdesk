@@ -180,38 +180,49 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,240%);visibility:hidden;background:var(--p2);border:1px solid #4b3596;border-radius:14px;padding:14px 20px;z-index:50;box-shadow:0 20px 50px rgba(0,0,0,.6);transition:transform .4s cubic-bezier(.3,1.4,.5,1);max-width:calc(100% - 32px);font-size:15px}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 /* playwright nível 2 */
-.pw2{background:radial-gradient(900px 480px at 50% 0%,#1b1238,transparent 70%);border-top:1px solid var(--line)}
-.pw2-cab{margin-bottom:40px}
-.pw2-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:end}
-.pw2-video{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 30px 70px rgba(0,0,0,.55);aspect-ratio:16/9}
-.pw2-video video{display:block;width:100%;height:100%}
-.pw2-palco{position:relative;display:flex;align-items:flex-end;justify-content:center}
-.pw2-palco::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-8px;height:70px;background:radial-gradient(50% 100% at 50% 100%,rgba(124,58,237,.45),transparent)}
-.pw2-vin{position:relative;z-index:1;width:100%;max-width:300px;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
+.pw2{background:radial-gradient(900px 480px at 70% 20%,#1b1238,transparent 70%);border-top:1px solid var(--line)}
+.pw2-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:end}
+.pw2-texto .lead{margin-bottom:28px}
+.pw2-palco{position:relative;display:flex;justify-content:flex-end;align-items:flex-end;min-height:470px}
+.pw2-palco::after{content:"";position:absolute;left:30px;right:-10px;bottom:-8px;height:70px;background:radial-gradient(50% 100% at 50% 100%,rgba(124,58,237,.45),transparent)}
+.pw2-vin{position:relative;z-index:1;width:300px;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
 .pw2-vin.pula{animation:viniPula .45s cubic-bezier(.3,1.6,.5,1)}
-.pw2-vin.nao{animation:viniNao .45s ease-in-out}
 @keyframes viniPula{0%{transform:none}25%{transform:scale(1.03,.95) translateY(4px)}60%{transform:scale(.98,1.03) translateY(-10px)}100%{transform:none}}
-@keyframes viniNao{0%,100%{transform:none}20%,60%{transform:translateX(-8px) rotate(-1.5deg)}40%,80%{transform:translateX(8px) rotate(1.5deg)}}
+.pw2-balao{position:absolute;z-index:2;left:0;top:0;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;background:var(--p2);border:1.5px solid #4b3596;border-radius:16px;color:var(--tx);font:inherit;text-align:left;cursor:pointer;box-shadow:0 16px 36px rgba(0,0,0,.5);transition:transform .2s,border-color .2s;animation:balaoBoia 3.2s ease-in-out infinite}
+.pw2-balao::after{content:"";position:absolute;right:34px;bottom:-11px;width:18px;height:18px;background:var(--p2);border-right:1.5px solid #4b3596;border-bottom:1.5px solid #4b3596;transform:rotate(45deg) skew(8deg,8deg)}
+.pw2-balao:hover{border-color:#8b6cf0;transform:translateY(-2px)}
+.pw2-thumb{position:relative;width:104px;aspect-ratio:16/9;border-radius:9px;overflow:hidden;flex:none;background:#000}
+.pw2-thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
+.pw2-thumb i{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(124,58,237,.35)}
+.pw2-thumb i::before{content:"";position:absolute;left:13px;top:10px;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.pw2-btxt b{display:block;font-size:16px}.pw2-btxt small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+@keyframes balaoBoia{0%,100%{translate:0 0}50%{translate:0 -5px}}
 .pw2-fx{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);font-weight:900;line-height:1}
-.pw2-fx.est{color:#fbbf24;font-size:30px;text-shadow:0 0 12px rgba(251,191,36,.8);animation:fxSai 1s cubic-bezier(.2,.8,.3,1) forwards}
 .pw2-fx.bri{color:#fff;font-size:30px;text-shadow:0 0 14px #a78bfa;animation:fxBrilho .9s ease-out forwards}
 .pw2-fx.conf{width:10px;height:14px;border-radius:2px;animation:fxSai 1.4s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes fxSai{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(200deg)}}
 @keyframes fxBrilho{0%{opacity:0;transform:translate(calc(-50% + var(--dx)*.5),calc(-50% + var(--dy)*.5)) scale(.2) rotate(0)}40%{opacity:1;transform:translate(calc(-50% + var(--dx)*.6),calc(-50% + var(--dy)*.6)) scale(1.2) rotate(45deg)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)*.6),calc(-50% + var(--dy)*.6)) scale(.6) rotate(90deg)}}
-.pw2-form{position:relative;margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px 36px;align-items:center;background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:26px 30px}
-.pw2-form h3{font-size:24px}
-.pw2-form .txt p{color:var(--mut);font-size:16px;margin-top:6px}
+.pw2-form{background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:24px 26px}
+.pw2-form h3{font-size:22px}
+.pw2-form .txt p{color:var(--mut);font-size:16px;margin:4px 0 14px}
 .pw2-campo{display:flex;gap:10px}
-.pw2-campo input{flex:1 1 auto;height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--tx);padding:0 16px;font:16px Inter,sans-serif;transition:border-color .2s}
+.pw2-campo input{flex:1 1 auto;min-width:0;height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--tx);padding:0 16px;font:16px Inter,sans-serif;transition:border-color .2s}
 .pw2-campo input:focus{border-color:#7c5ae6}
 .pw2-campo input:disabled,.pw2-campo .btn:disabled{opacity:.7;cursor:default}
 .pw2-campo .btn:disabled{transform:none;filter:none}
 .pw2-msg{min-height:24px;font-size:15px;margin-top:8px;color:var(--lil)}
 .pw2-msg.erro{color:var(--err)}.pw2-msg.ok{color:var(--ok)}
-.pw2-form small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.pw2-form small{display:block;color:var(--mut);font-size:13px}
 .pw2-hp,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0}
-@media(max-width:860px){.pw2-grid{grid-template-columns:minmax(0,1fr)}.pw2-vin{max-width:210px}.pw2-form{grid-template-columns:minmax(0,1fr);padding:22px}}
-@media(max-width:600px){.pw2-campo{flex-direction:column}.pw2-campo .btn{justify-content:center}}
+.pw2-modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(5,4,10,.84);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+.pw2-modal[hidden]{display:none}.pw2-modal.on{opacity:1}
+.pw2-caixa{position:relative;width:min(1100px,100%);transform:scale(.96);transition:transform .25s}
+.pw2-modal.on .pw2-caixa{transform:none}
+.pw2-caixa video{display:block;width:100%;max-height:calc(100vh - 110px);aspect-ratio:16/9;background:#000;border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.pw2-fecha{position:absolute;right:0;top:-52px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--p2);color:var(--tx);font-size:24px;line-height:1;cursor:pointer}
+.pw2-fecha:hover{border-color:#8b6cf0}
+@media(max-width:860px){.pw2-grid{grid-template-columns:minmax(0,1fr);gap:20px}.pw2-palco{min-height:0;flex-direction:column;align-items:center;gap:22px}.pw2-palco::after{left:15%;right:15%}.pw2-balao{position:relative;animation:none}.pw2-balao::after{right:auto;left:50%;margin-left:-9px}.pw2-vin{width:200px}}
+@media(max-width:600px){.pw2-campo{flex-direction:column}.pw2-campo .btn{justify-content:center}.pw2-form{padding:20px}}
 @media(max-width:1000px){.time-grid{grid-template-columns:repeat(3,minmax(0,1fr))}nav .links{display:none}nav .btn{margin-left:auto}}
 @media(max-width:860px){.rodape{grid-template-columns:repeat(2,minmax(0,1fr))}.r-marca{grid-column:1/-1}.hero .wrap,.fd,.cartao,.caca .wrap,.vq2 .wrap{grid-template-columns:minmax(0,1fr)}.vq2 .wrap{gap:30px}.hero .cordao{display:none}.carreira .wrap{grid-template-columns:minmax(0,1fr);gap:0}.fixo{display:none}.caca video{max-width:260px;margin:0 auto;display:block}.fatos{padding-bottom:10px}}
 @media(max-width:600px){.time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quadro{grid-template-columns:repeat(2,minmax(0,1fr))}.cursos{grid-template-columns:minmax(0,1fr)}.cracha{width:190px}nav .btn{padding:0 14px}.marca small{display:none}.so-pc{display:none}.so-cel{display:inline}}
@@ -323,27 +334,28 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
   <div class="faq" id="faqs"></div>
 </div></section>
 
-<section class="band pw2" id="playwright2"><div class="wrap">
-  <div class="pw2-cab centro">
+<section class="band pw2" id="playwright2"><div class="wrap pw2-grid">
+  <div class="pw2-texto">
     <span class="selo">Próximo curso · em produção</span>
-    <h2>Playwright Nível 2: Testes com IA</h2>
-    <p class="lead">O FlowDesk cresceu: são 8 filiais pelo mundo, cada uma com uma TV mostrando o clima da cidade. E a tela nunca mais pode mentir. Dá o play no episódio 0.</p>
-  </div>
-  <div class="pw2-grid">
-    <div class="pw2-video"><video id="pw2Video" src="img/pw2-ep00.mp4" poster="img/pw2-ep00.jpg" controls preload="none" playsinline aria-label="Episódio 0 do Playwright Nível 2"></video></div>
-    <div class="pw2-palco" id="pw2Palco" aria-hidden="true"><img class="pw2-vin" id="pw2Vin" src="img/vini_pensando.webp" alt="" data-pose="pensando" width="867" height="1200"></div>
-  </div>
-  <form class="pw2-form" id="pw2Form" novalidate>
-    <div class="txt"><h3>Quer ser avisado?</h3><p>Deixa seu email. Quando o curso lançar, você recebe um email com cupom de desconto.</p></div>
-    <div>
+    <h2>Playwright Nível&nbsp;2: Testes com IA</h2>
+    <p class="lead">O FlowDesk cresceu: são 8 filiais pelo mundo, cada uma com uma TV mostrando o clima da cidade. E a tela nunca mais pode mentir.</p>
+    <form class="pw2-form" id="pw2Form" novalidate>
+      <div class="txt"><h3>Quer ser avisado?</h3><p>Deixa seu email. Quando o curso lançar, você recebe um email com cupom de desconto.</p></div>
       <label class="sr" for="pw2Email">Seu email</label>
       <div class="pw2-campo"><input id="pw2Email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="seu@email.com" maxlength="254" required><button class="btn" id="pw2Btn" type="submit">Me avisa</button></div>
       <input class="pw2-hp" type="text" name="site" id="pw2Site" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="pw2-msg" id="pw2Msg" role="status" aria-live="polite"></p>
       <small>Seu email fica guardado só pra esse aviso. Dá pra sair da lista pelo link do próprio email.</small>
-    </div>
-  </form>
+    </form>
+  </div>
+  <div class="pw2-palco" id="pw2Palco">
+    <button class="pw2-balao" id="pw2Play" type="button" aria-haspopup="dialog"><span class="pw2-thumb"><img src="img/pw2-ep00.jpg" alt=""><i></i></span><span class="pw2-btxt"><b>Assiste o episódio 0</b><small>Dá o play · 2:42</small></span></button>
+    <img class="pw2-vin" id="pw2Vin" src="img/vini_pensando.webp" alt="" aria-hidden="true" data-pose="parado" width="867" height="1200">
+  </div>
 </div></section>
+<div class="pw2-modal" id="pw2Modal" role="dialog" aria-modal="true" aria-label="Episódio 0 do Playwright Nível 2" hidden>
+  <div class="pw2-caixa"><button class="pw2-fecha" id="pw2Fecha" type="button" aria-label="Fechar o vídeo">×</button><video id="pw2Video" poster="img/pw2-ep00.jpg" controls playsinline preload="none"></video></div>
+</div>
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>Outros cursos do Vini QA</h2>
@@ -445,42 +457,45 @@ const pilha=document.getElementById('pilha'),abas=document.querySelectorAll('.ab
 function mostra(c){pilha.classList.toggle('pleno',c==='pleno');abas.forEach(b=>b.setAttribute('aria-selected',b.dataset.c===c))}
 abas.forEach(b=>b.addEventListener('click',()=>mostra(b.dataset.c)));
 pilha.addEventListener('click',()=>mostra(pilha.classList.contains('pleno')?'junior':'pleno'));
-// Playwright Nível 2: lista de aviso, com o Vinícius reagindo (pensando, pipoca no vídeo, joinha no email, apontando no botão, estrela quando entra na lista)
+// Playwright Nível 2: balão que abre o episódio 0 num popup, e lista de aviso com o Vinícius reagindo
+// ao clique no campo de email e ao clique no botão
 const AVISOS_URL='https://flowdesk-avisos.tsvini111.workers.dev';
-const pv=document.getElementById('pw2Vin'),pp=document.getElementById('pw2Palco'),vd=document.getElementById('pw2Video'),fm=document.getElementById('pw2Form'),em=document.getElementById('pw2Email'),bt=document.getElementById('pw2Btn'),ms=document.getElementById('pw2Msg');
-['pipoca','joinha','tchau','estrela'].forEach(p=>{const i=new Image();i.src=`img/vini_${p}.webp`});
+const POSES={parado:'vini_pensando',email:'vini_joinha',envia:'vini_estrela'}; // email e envia ganham imagens próprias
+const pv=document.getElementById('pw2Vin'),pp=document.getElementById('pw2Palco'),fm=document.getElementById('pw2Form'),em=document.getElementById('pw2Email'),bt=document.getElementById('pw2Btn'),ms=document.getElementById('pw2Msg');
+Object.values(POSES).forEach(f=>{const i=new Image();i.src=`img/${f}.webp`});
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let pose='pensando',tq,ult=0,naLista=false,vendo=false,errou=false;
-function solta(n,cls,txt,cores){if(calmo())return;const r=pv.getBoundingClientRect(),P=pp.getBoundingClientRect(),cx=r.left-P.left+r.width*.5,cy=r.top-P.top+r.height*.2;
+let pose='parado',tv,naLista=false,enviando=false;
+function solta(n,cls,txt,cores){if(calmo())return;const r=pv.getBoundingClientRect(),P=pp.getBoundingClientRect(),cx=r.left-P.left+r.width*.5,cy=r.top-P.top+r.height*.22;
   for(let i=0;i<n;i++){const s=document.createElement('span');s.className='pw2-fx '+cls;s.textContent=txt;const a=i/n*Math.PI*2-Math.PI/2,d=80+Math.random()*45;
     s.style.left=cx+'px';s.style.top=cy+'px';s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');s.style.animationDelay=i*.02+'s';if(cores)s.style.background=cores[i%cores.length];
     pp.appendChild(s);setTimeout(()=>s.remove(),1700)}}
-function reage(p){if(p===pose)return;pose=p;const ag=Date.now();if(ag-ult>350&&!calmo()){pv.classList.remove('pula','nao');void pv.offsetWidth;pv.classList.add('pula')}ult=ag;
-  pv.src=`img/vini_${p}.webp`;pv.dataset.pose=p;
-  if(p==='joinha')solta(3,'bri','✦');if(p==='estrela'){solta(6,'est','★');solta(14,'conf','',['#a78bfa','#fbbf24','#4ade80','#7c3aed'])}}
-const normal=()=>naLista?'estrela':vendo?'pipoca':errou?'pensando':(document.activeElement===em||em.value)?'joinha':'pensando';
-// passar o mouse rápido não faz ele ficar trocando: só reage se o mouse parar um pouquinho
-const quer=(p,t=170)=>{clearTimeout(tq);tq=setTimeout(()=>reage(p),t)};
-const volta=()=>quer(normal(),260);
-vd.addEventListener('mouseenter',()=>{if(!naLista)quer('pipoca')});vd.addEventListener('mouseleave',volta);
-vd.addEventListener('play',()=>{vendo=true;if(!naLista){clearTimeout(tq);reage('pipoca')}});
-vd.addEventListener('pause',()=>{vendo=false;if(!vd.ended)volta()});
-vd.addEventListener('ended',()=>{vendo=false;if(!naLista){clearTimeout(tq);reage('tchau');tq=setTimeout(()=>reage(normal()),2600)}});
-em.addEventListener('focus',()=>{if(!naLista&&!errou)quer('joinha')});em.addEventListener('input',()=>{errou=false;diz('');if(!naLista)quer('joinha')});em.addEventListener('blur',volta);
-bt.addEventListener('mouseenter',()=>{if(!naLista)quer('tchau')});bt.addEventListener('mouseleave',volta);
+function reage(p){clearTimeout(tv);if(p===pose)return;pose=p;pv.src=`img/${POSES[p]}.webp`;pv.dataset.pose=p;
+  if(!calmo()){pv.classList.remove('pula');void pv.offsetWidth;pv.classList.add('pula')}
+  if(p==='email')solta(3,'bri','✦')}
+em.addEventListener('focus',()=>{if(!naLista)reage('email')});
+em.addEventListener('blur',()=>{if(naLista||enviando)return;tv=setTimeout(()=>{if(!naLista&&!enviando)reage('parado')},220)});
+bt.addEventListener('pointerdown',()=>{if(!naLista)clearTimeout(tv)});
 function diz(t,c){ms.textContent=t;ms.className='pw2-msg'+(c?' '+c:'')}
-function nega(){errou=true;clearTimeout(tq);pose='';reage('pensando');if(!calmo()){pv.classList.remove('pula','nao');void pv.offsetWidth;pv.classList.add('nao')}}
-fm.addEventListener('submit',async e=>{e.preventDefault();if(naLista)return;
-  const email=em.value.trim();
-  if(!/^[^\s@<>"']{1,64}@[a-z0-9.-]{1,253}\.[a-z]{2,24}$/i.test(email)){diz('Esse email parece incompleto. Confere pra mim?','erro');nega();em.focus();return}
-  bt.disabled=true;bt.textContent='Salvando...';diz('');
+em.addEventListener('input',()=>{if(ms.classList.contains('erro'))diz('')});
+fm.addEventListener('submit',async e=>{e.preventDefault();if(naLista||enviando)return;
+  reage('envia');const email=em.value.trim();
+  if(!/^[^\s@<>"']{1,64}@[a-z0-9.-]{1,253}\.[a-z]{2,24}$/i.test(email)){diz('Esse email parece incompleto. Confere pra mim?','erro');setTimeout(()=>{em.focus();reage('email')},700);return}
+  enviando=true;bt.disabled=true;bt.textContent='Salvando...';diz('');
   try{const r=await fetch(AVISOS_URL+'/inscrever',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,curso:'playwright-2',site:document.getElementById('pw2Site').value})});
     const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){naLista=true;em.disabled=true;bt.textContent='Na lista ✓';clearTimeout(tq);reage('estrela');
+    if(r.ok&&j.ok){naLista=true;enviando=false;em.disabled=true;bt.textContent='Na lista ✓';reage('envia');solta(14,'conf','',['#a78bfa','#fbbf24','#4ade80','#7c3aed']);
       diz(j.ja?'Esse email já estava na lista. Quando lançar, o cupom chega nele.':'Pronto, você está na lista! Quando lançar, o cupom chega no seu email.','ok');return}
-    diz(j.erro==='email'?'Esse email parece incompleto. Confere pra mim?':j.erro==='muitas'?'Muitas tentativas seguidas. Tenta de novo daqui a pouco.':'Não deu pra salvar agora. Tenta de novo em alguns minutos.','erro');nega()
-  }catch(_){diz('Não deu pra salvar agora. Tenta de novo em alguns minutos.','erro');nega()}
-  bt.disabled=false;bt.textContent='Me avisa'});
+    diz(j.erro==='email'?'Esse email parece incompleto. Confere pra mim?':j.erro==='muitas'?'Muitas tentativas seguidas. Tenta de novo daqui a pouco.':'Não deu pra salvar agora. Tenta de novo em alguns minutos.','erro')
+  }catch(_){diz('Não deu pra salvar agora. Tenta de novo em alguns minutos.','erro')}
+  enviando=false;bt.disabled=false;bt.textContent='Me avisa';reage('parado')});
+
+// popup do vídeo
+const md=document.getElementById('pw2Modal'),vd=document.getElementById('pw2Video'),abre=document.getElementById('pw2Play'),fecha=document.getElementById('pw2Fecha');
+function abrePopup(){if(!vd.src)vd.src='img/pw2-ep00.mp4';md.hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>md.classList.add('on'));fecha.focus();vd.play().catch(()=>{})}
+function fechaPopup(){vd.pause();md.classList.remove('on');document.body.style.overflow='';setTimeout(()=>{md.hidden=true},250);abre.focus()}
+abre.addEventListener('click',abrePopup);fecha.addEventListener('click',fechaPopup);
+md.addEventListener('click',e=>{if(e.target===md)fechaPopup()});
+addEventListener('keydown',e=>{if(md.hidden)return;if(e.key==='Escape')fechaPopup();if(e.key==='Tab'){const f=[fecha,vd],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus()}});
 }
 </script>
 </body>
