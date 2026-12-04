@@ -6,3 +6,8 @@ compatibility_date = "2026-12-01"
 # de hora em hora o Worker guarda o resumo do dia de cada filial (os dias que já passaram vêm daqui)
 [triggers]
 crons = ["0 * * * *"]
+
+# onde a API guarda os dias que já passaram
+[[kv_namespaces]]
+binding = "DIAS"
+id = "729f66d475b44e9da31f437cff6c56d0"
