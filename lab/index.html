@@ -395,7 +395,7 @@ let cenaCidade=null;
 function abreSala(id,dia=2){const f=FIL.find(x=>x.id===id);st.cidade=id;st.dia=dia;
   if(dia===2){st.clima=f.clima;st.periodo=ehNoite(f.tz)?'noite':'dia'}
   else{st.clima=f.hist[dia].clima;st.periodo='dia'}
-  ['dia','nublado','noite','noite-nublada'].forEach(v=>carrega(`img/${id}-${v}.jpg`));
+  ['dia','nublado','noite','noite-nublada'].forEach(v=>{carrega(`img/${id}-${v}.jpg`);mascaraDe(`img/${id}-${v}.jpg`)});
   document.getElementById('vmapa').classList.add('off');document.getElementById('sala').classList.add('on');scrollTo(0,0);tam();atualiza();
   try{history.replaceState(null,'','#'+id)}catch(e){}}
 document.getElementById('verHoje').addEventListener('click',()=>transicao(()=>abreSala(st.cidade,2)));
@@ -411,9 +411,9 @@ function atualiza(){
   const se=document.getElementById('selo');se.hidden=hoje;se.className='selo'+((st.dia??2)>2?' prev':'');se.textContent=(st.dia??2)>2?'PREVISÃO':'JÁ ACONTECEU';
   const src=base(),im=carrega(src);
   const nova=cenaCidade!==st.cidade;
-  const troca=()=>{const prox=1-ativa;if(nova)imgs.forEach(i=>i.style.transition='none');imgs[prox].src=src;imgs[prox].style.opacity=1;imgs[ativa].style.opacity=0;ativa=prox;cenaCidade=st.cidade;achaLuzes(im);if(nova)requestAnimationFrame(()=>requestAnimationFrame(()=>imgs.forEach(i=>i.style.transition='')))};
+  const troca=()=>{const prox=1-ativa;if(nova)imgs.forEach(i=>i.style.transition='none');imgs[prox].src=src;mascara=mascaraDe(src);imgs[prox].style.opacity=1;imgs[ativa].style.opacity=0;ativa=prox;cenaCidade=st.cidade;achaLuzes(im);if(nova)requestAnimationFrame(()=>requestAnimationFrame(()=>imgs.forEach(i=>i.style.transition='')))};
   if(nova&&!im.complete)imgs.forEach(i=>{i.style.transition='none';i.style.opacity=0});
-  if(imgs[ativa].getAttribute('src')===src)achaLuzes(im);else if(im.complete)troca();else im.onload=troca;
+  if(imgs[ativa].getAttribute('src')===src){mascara=mascaraDe(src);achaLuzes(im)}else if(im.complete)troca();else im.onload=troca;
   reinicia();
 }
 function achaLuzes(im){
@@ -426,7 +426,10 @@ function achaLuzes(im){
 // ---------- canvas de efeitos ----------
 const cv=document.getElementById('fx'),ctx=cv.getContext('2d');
 const lay=document.createElement('canvas'),lx=lay.getContext('2d');
-const mascara=new Image();mascara.src='img/vidro.png';
+// máscara do vidro: as fotos refeitas têm a máscara do próprio vidro em img/vidro/; as outras usam a geral
+const MASC_PROPRIA=new Set(['londres-noite-nublada']);
+const mascaras={};function mascaraDe(src){const nome=src.replace(/^img\//,'').replace(/\.jpg$/,'');const m=MASC_PROPRIA.has(nome)?`img/vidro/${nome}.png`:'img/vidro.png';if(!mascaras[m]){mascaras[m]=new Image();mascaras[m].src=m}return mascaras[m]}
+let mascara=mascaraDe('');
 let S=1;function tam(){const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);cv.width=lay.width=Math.round(r.width*dpr);cv.height=lay.height=Math.round(r.height*dpr);S=cv.width/IW}
 addEventListener('resize',tam);tam();
 
@@ -452,7 +455,6 @@ function quadro(t){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
   const noite=st.periodo==='noite', vel=reduz?0:dt;
 
-  // reflexo da sala no vidro (noite)
   // luzes da cidade piscando
   if(noite&&luzes.length){for(const p of luzes){const a=.18+.22*Math.sin(t/1000*p.v+p.f);if(a<=0)continue;const g=lx.createRadialGradient(p.x,p.y,0,p.x,p.y,7);g.addColorStop(0,`rgba(255,220,150,${a})`);g.addColorStop(1,'rgba(255,220,150,0)');lx.fillStyle=g;lx.fillRect(p.x-7,p.y-7,14,14)}}
 
@@ -487,8 +489,7 @@ function quadro(t){
   if(flash>0){lx.fillStyle=`rgba(235,235,255,${flash})`;lx.fillRect(WIN.x0,WIN.y0,WIN.x1-WIN.x0,WIN.y1-WIN.y0)}
 
   // recorta no vidro
-  if(mascara.complete){lx.setTransform(1,0,0,1,0,0);lx.globalCompositeOperation='destination-in';lx.drawImage(mascara,0,0,lay.width,lay.height);lx.globalCompositeOperation='source-over'}
-  ctx.drawImage(lay,0,0);
+  if(mascara.complete){lx.setTransform(1,0,0,1,0,0);lx.globalCompositeOperation='destination-in';lx.drawImage(mascara,0,0,lay.width,lay.height);lx.globalCompositeOperation='source-over';ctx.drawImage(lay,0,0)}
   if(flash>0){ctx.fillStyle=`rgba(225,225,255,${flash*.22})`;ctx.fillRect(0,0,cv.width,cv.height)}
   if(!reduz){if(t>letreiro.prox){letreiro.t=t;letreiro.prox=t+R(5000,11000)}const e=t-letreiro.t;let a=0;if(e<420){a=[0,.55,.1,.6,.25,0,.45,0][Math.floor(e/55)]||0}
     const pul=.06+.04*Math.sin(t/900);ctx.save();ctx.setTransform(S,0,0,S,0,0);
