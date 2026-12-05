@@ -135,7 +135,7 @@
 .bs-cam .bs-rolo{position:absolute;right:76px;top:50%;transform:translateY(-50%);height:30px;padding:0 12px;border-radius:15px;background:rgba(17,13,30,.94);border:1px solid #f5b81c;color:#fde68a;font:500 13px Inter;display:flex;align-items:center;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.45)}.bs-cam .bs-rolo b{font-weight:700;color:#fff;margin-right:4px}
 .bs-cam[aria-disabled=true]{opacity:.5}
 .bs-cam:hover{transform:translateY(-2px)}
-body.bs-on .toast{right:104px}
+body.bs-on .toast{right:22px;bottom:100px}
 .bs-flash{position:fixed;inset:0;z-index:9600;background:#fff;opacity:0;pointer-events:none}
 .bs-flash.on{animation:bsFl .35s ease-out}
 @keyframes bsFl{0%{opacity:.9}100%{opacity:0}}
@@ -218,3 +218,10 @@ body.bs-on .toast{right:104px}
 @media (max-width:560px){.bs-fam{display:flex;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.bs-fam::-webkit-scrollbar{display:none}.bs-fb{flex:0 0 150px}.bs-br{grid-template-columns:auto 70px minmax(0,1fr) 46px;gap:8px}.bs-anel{width:78px;height:78px}.bs-cam{right:14px;bottom:14px;width:56px;height:56px}body.bs-on .toast{right:14px;bottom:84px}.bs-pol{right:14px;bottom:84px}}
 @media (max-width:420px){.bs-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bs-nm{font-size:10.5px}.bs-lend .bs-la{padding:18px}.bs-cap h2{font-size:28px}}
 @media (prefers-reduced-motion:reduce){.bs *,.bs-o,.bs-o *{animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important;transition-delay:0s!important}}
+.bs-vid{display:block;width:100%;border-radius:9px;background:#0b0c12;margin-top:4px;border:1px solid #2a2346}
+.bs-vidb{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.bs-gr{position:fixed;inset:0;z-index:9800;display:grid;place-items:center;background:rgba(5,4,10,.88)}
+.bs-grb{position:relative;width:min(1100px,94vw)}
+.bs-grb video{display:block;width:100%;border-radius:12px;border:1.5px solid #8b5cf6;background:#0b0c12}
+.bs-grb .bs-fx{display:grid;place-items:center;position:absolute;top:-46px;right:0;width:36px;height:36px;border-radius:50%;border:1px solid #2a2346;background:#1d1832;color:#e9e6f5;font-size:16px;cursor:pointer}
+@media (max-width:560px){.bs-cam .bs-rolo{right:auto;left:50%;top:-12px;transform:translateX(-50%);height:22px;padding:0 8px;font-size:11px}.bs-rolo-d{display:none}}

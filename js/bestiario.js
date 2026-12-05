@@ -54,6 +54,9 @@
   // a arte dos raros da noite do regressivo ainda não chegou: até lá, a silhueta é a forma genérica
   const SEM_ARTE = new Set(['preguicoso', 'impostor', 'desobediente', 'mentiroso-de-status', 'zumbi-da-sessao', 'sem-descricao']);
   const POR = Object.fromEntries(B.map((b) => [b[0], b]));
+  // comum é bug que o curso já mostrou: acende sozinho quando o aluno passa da aula onde ele aparece, com o vídeo do bug
+  const REPLAY = new Set(['duplicador']);  // vídeos curtos em img/bestiario/replay/<slug>.mp4
+  const epDe = (s) => { const m = String(s).match(/EP(\d+)/); return m ? +m[1] : 0; };
   const CAD = '<span class="bs-cad" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 1 1 8 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1zm2 0h4V5a2 2 0 1 0-4 0v2z"/></svg></span>';
   const ICO = {
     todos: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -82,6 +85,15 @@
   const restam = (e = estado()) => (e.filme.dia === hojeK() ? Math.max(0, FILME - e.filme.usadas) : FILME);
   const gasta = (e) => { if (e.filme.dia !== hojeK()) e.filme = { dia: hojeK(), usadas: 0 }; e.filme.usadas++; };
   const pego = (slug, e = estado()) => !!e.cap[slug];
+  const aulaFeita = () => { const d = typeof dados === 'function' ? dados() : null; return Math.max(0, ...((d && d.conquistas) || []).map((c) => (/^ep\d+$/.test(c) ? +c.slice(2) : 0))); };
+  function acendeComuns() {
+    const e = estado(), feita = aulaFeita(); let n = 0;
+    B.forEach((b) => { const ep = epDe(b[4]); if (b[3] === 'c' && ep && ep <= feita && !e.cap[b[0]]) { e.cap[b[0]] = { quando: agora(), via: 'aula', foto: null, visto: false }; n++; } });
+    if (n) { guarda(e); if (typeof nuvemSalva === 'function') nuvemSalva(); }
+    const tot = Object.keys(e.cap).length, T = typeof BS_TOTAL === 'number' ? BS_TOTAL : B.length;
+    const cn = q('[data-test=bestiario-n]'); if (cn) cn.textContent = tot + '/' + T;
+    const mi = q('[data-test=bestiario-resumo]'); if (mi) { const h = q('h3', mi), br = q('.bs-mbar i', mi); if (h) h.textContent = `${tot} de ${T} criaturas`; if (br) br.style.width = 100 * tot / T + '%'; }
+  }
   function capturar(slug, foto, via) {
     const e = estado(); if (!POR[slug] || e.cap[slug]) return false;
     e.cap[slug] = { quando: agora(), via: via || 'camera', foto: foto || null, visto: false }; guarda(e); if (typeof nuvemSalva === 'function') nuvemSalva(true); return true;
@@ -255,10 +267,11 @@
   const CAM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>';
   function poeCamera() {
     if (q('#bsCam') || !sessao()) return;
+    acendeComuns();
     overlays(); document.body.classList.add('bs-on');
     const b = document.createElement('button'); b.type = 'button'; b.className = 'bs-cam bs-o'; b.id = 'bsCam'; b.dataset.test = 'camera-evidencia';
     b.innerHTML = CAM_SVG + `<span class="bs-rolo" id="bsRolo"></span>`; document.body.appendChild(b);
-    const atualiza = () => { const n = restam(); q('#bsRolo').innerHTML = `<b>restam ${n}</b> · 12 fotos por dia`; b.setAttribute('aria-label', `Câmera de evidência: ${n} ${n === 1 ? 'foto' : 'fotos'} hoje`); b.title = 'Câmera de evidência'; b.setAttribute('aria-disabled', String(!n)); };
+    const atualiza = () => { const n = restam(); q("#bsRolo").innerHTML = `<b>restam ${n}</b><span class="bs-rolo-d"> · 12 fotos por dia</span>`; b.setAttribute('aria-label', `Câmera de evidência: ${n} ${n === 1 ? 'foto' : 'fotos'} hoje`); b.title = 'Câmera de evidência'; b.setAttribute('aria-disabled', String(!n)); };
     atualiza(); b.onclick = () => { fotografa(); atualiza(); };
   }
   function fotografa() {
@@ -279,8 +292,8 @@
     } else {
       // foto comum: o pedaço da tela que está no meio, do tamanho de um painel
       let alvo = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-      while (alvo && alvo.parentElement && !alvo.parentElement.matches('.conteudo,.main,body') && alvo.parentElement.getBoundingClientRect().height < innerHeight * .6) alvo = alvo.parentElement;
-      mostra(alvo && alvo.closest('.conteudo') ? retrato([alvo]) : null); q('#bsPolTx').textContent = 'Nada de estranho nesta foto.'; q('#bsPolSub').textContent = 'A foto precisa mostrar o bug acontecendo. ' + resto;
+      while (alvo && alvo.parentElement && !alvo.parentElement.matches('.conteudo,.main,body') && alvo.getBoundingClientRect().height < Math.min(260, innerHeight * .35)) alvo = alvo.parentElement;
+      const ok = alvo && alvo.closest('.conteudo'); mostra(ok ? retrato([alvo]) : null); if (ok) marcaNaTela([alvo]); q('#bsPolTx').textContent = 'Nada de estranho nesta foto.'; q('#bsPolSub').textContent = 'A foto precisa mostrar o bug acontecendo. ' + resto;
     }
   }
 
@@ -302,7 +315,7 @@
     // sem mês nem contagem de dias: a tela aparece nos vídeos do curso e não pode ficar velha
     q('#bsMes').textContent = 'LENDÁRIOS DO MÊS';
     q('#bsTempo').textContent = 'Somem no fim do mês. No dia 1º chegam 3 novos.';
-    overlays();
+    overlays(); acendeComuns();
     const h = decodeURIComponent(location.hash.slice(1)); const e = estado();
     atual = POR[h] ? h : (Object.keys(e.cap)[0] || lista()[0][0]);
     pintaTudo();
@@ -312,9 +325,16 @@
       if (t) abre(t.dataset.s);
       else if (fb) { filtro = fb.dataset.f; pintaTudo(); }
       else if (gb) { grupo = gb.dataset.g; qq('[data-g]').forEach((x) => x.setAttribute('aria-pressed', String(x === gb))); pintaTudo(); }
+      else if (ev.target.closest('.bs-vidb')) grande(ev.target.closest('.bs-vidb').querySelector('video').getAttribute('src'));
       else if (ev.target.closest('.bs-fx')) q('#bsDet').classList.remove('on');
     });
-    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') q('#bsDet').classList.remove('on'); });
+    document.addEventListener('keydown', (ev) => { if (ev.key !== 'Escape') return; if (q('#bsGr')) q('#bsGr').remove(); else q('#bsDet').classList.remove('on'); });
+  }
+  function grande(src) {
+    const o = document.createElement('div'); o.className = 'bs-gr'; o.id = 'bsGr'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'O bug em ação');
+    o.innerHTML = `<div class="bs-grb"><button type="button" class="bs-fx" aria-label="Fechar">✕</button><video src="${src}" autoplay muted loop playsinline></video></div>`;
+    o.onclick = (ev) => { if (ev.target === o || ev.target.closest('.bs-fx')) o.remove(); };
+    document.body.appendChild(o); q('.bs-fx', o).focus();
   }
   function abre(slug) {
     atual = slug; const e = estado();
@@ -354,10 +374,14 @@
     }
     const [slug, nm, f, t, ond, e1, e2, e3] = POR[atual], cap = e.cap[slug], ok = !!cap;
     d.className = 'bs-det ' + (ok ? '' : 'bs-bloq') + on; d.style.setProperty('--r', RAR[t][1]);
+    const txt = [['O que ele faz', e1], ['Onde se esconde', e2], ['Como pegar de vez', e3]].map(([h, tx]) => `<div class="bs-est"><h3>${h}</h3><p>${esc(tx)}</p></div>`).join('');
     const blocos = ok
-      ? [['O que ele faz', e1], ['Onde se esconde', e2], ['Como pegar de vez', e3]].map(([h, tx]) => `<div class="bs-est"><h3>${h}</h3><p>${esc(tx)}</p></div>`).join('')
-        + `<div class="bs-est"><h3>Sua evidência</h3>${cap.foto ? '<div class="bs-foto" id="bsEvi" data-test="bestiario-evidencia"></div>' : '<p>Capturado sem foto.</p>'}<span class="bs-quando">Capturado em ${dataBR(cap.quando)}</span></div>`
-      : `<div class="bs-est bs-pista"><h3>Pista</h3><p>${esc(e2)}</p></div><div class="bs-est bs-trava"><h3>O que ele faz</h3><p>Abre quando você pegar no flagra.</p></div>`;
+      ? (cap.via === 'aula'
+          ? `<div class="bs-est"><h3>O bug em ação</h3>${REPLAY.has(slug) ? `<button type="button" class="bs-vidb" aria-label="Ver o vídeo maior"><video class="bs-vid" src="${IMG}replay/${slug}.mp4" autoplay muted loop playsinline data-test="bestiario-video"></video></button>` : ''}<span class="bs-quando">Você viu esse bug no ${esc(ond.split(' · ')[0])}</span></div>` + txt
+          : txt + `<div class="bs-est"><h3>Sua evidência</h3>${cap.foto ? '<div class="bs-foto" id="bsEvi" data-test="bestiario-evidencia"></div>' : '<p>Capturado sem foto.</p>'}<span class="bs-quando">Capturado em ${dataBR(cap.quando)}</span></div>`)
+      : t === 'c'
+        ? `<div class="bs-est bs-trava"><h3>Ainda não apareceu</h3><p>Esse bug aparece no ${esc(ond.split(' · ')[0])}. Ele acende aqui quando você chegar nessa aula.</p></div>`
+        : `<div class="bs-est bs-pista"><h3>Pista</h3><p>${esc(e2)}</p></div><div class="bs-est bs-trava"><h3>O que ele faz</h3><p>Abre quando você pegar no flagra.</p></div>`;
     d.innerHTML = `<button type="button" class="bs-fx" aria-label="Fechar">✕</button><div class="bs-arte">${corpo(slug)}</div>
       <div class="bs-dc"><span class="bs-rot"><span class="bs-gemi"></span>${RAR[t][0].toUpperCase()} · ${FAM[f]} · ${RAR[t][2]} pontos</span>
         <h2 data-test="bestiario-nome">${ok ? nm : '???'}</h2><div class="bs-ln">${ok || t === 'c' ? 'Onde: ' + ond : 'Onde: ninguém mostra. Explore o FlowDesk.'}</div>
