@@ -173,7 +173,7 @@ export async function guarda(env, agora = Date.now()) {
 // FlowBot: o assistente de IA do plantão (Workers AI, plano grátis: 10 mil "neurons" por dia).
 // /v1/resumo  o resumo da TV de cada filial (um por hora, guardado no KV; se a IA falhar, vale o último bom)
 // /v1/pergunta  o chat "Pergunte ao FlowBot" (até 3 respostas diferentes por pergunta, por hora)
-// versao=bug  a primeira versão do FlowBot, com os erros de quem fez com pressa: modelo pequeno,
+// versao=bug  a primeira versão do FlowBot, com os erros de quem fez com pressa: modelo pequeno e barato,
 //             dados crus, nenhuma regra e a observação do gerente misturada com as instruções.
 //             As respostas dela são reais: os erros que aparecerem são os que a IA comete de verdade.
 // ---------------------------------------------------------------------------------------------
@@ -183,8 +183,8 @@ export const FILIAIS = {
   toquio: ['Tóquio', 35.68, 139.69], sydney: ['Sydney', -33.87, 151.2],
 };
 export const VERSOES = {
-  corrigida: { modelo: '@cf/google/gemma-4-26b-a4b-it', reserva: '@cf/meta/llama-4-scout-17b-16e-instruct', temperatura: 0.4 },
-  bug: { modelo: '@cf/meta/llama-3.2-1b-instruct', reserva: null, temperatura: 1 },
+  corrigida: { modelo: '@cf/google/gemma-4-26b-a4b-it', reservas: ['@cf/meta/llama-4-scout-17b-16e-instruct'], temperatura: 0.4 },
+  bug: { modelo: '@cf/ibm-granite/granite-4.0-h-micro', reservas: ['@cf/meta/llama-3.2-3b-instruct', '@cf/meta/llama-3.1-8b-instruct-fp8'], temperatura: 1 },
 };
 // o nome do tempo que o produto usa pra cada código (a mesma tabela do /lab)
 export function nomeDoTempo(c) {
@@ -242,13 +242,18 @@ export async function perguntaPraIa(env, versao, mensagens, maxTokens) {
       return { texto, modelo, uso: out?.usage ?? null };
     } finally { clearTimeout(espera); }
   };
-  try { return await roda(v.modelo); }
-  catch (e) {
-    if (ehCota(e)) throw new SemCota(String(e.message || e));
-    if (!v.reserva) throw e;
-    try { return { ...(await roda(v.reserva)), aviso: `${v.modelo.split('/').pop()}: ${String(e.message || e).slice(0, 200)}` }; }
-    catch (e2) { if (ehCota(e2)) throw new SemCota(String(e2.message || e2)); throw e2; }
+  // se o modelo principal falhar, tenta os reservas, nessa ordem; o motivo da primeira falha vai no aviso
+  let primeiroErro = null;
+  for (const modelo of [v.modelo, ...v.reservas]) {
+    try {
+      const r = await roda(modelo);
+      return primeiroErro ? { ...r, aviso: `${v.modelo.split('/').pop()}: ${String(primeiroErro.message || primeiroErro).slice(0, 200)}` } : r;
+    } catch (e) {
+      if (ehCota(e)) throw new SemCota(String(e.message || e));
+      primeiroErro ??= e;
+    }
   }
+  throw primeiroErro;
 }
 
 // os dados de agora e de hoje de uma filial, pela própria API de clima

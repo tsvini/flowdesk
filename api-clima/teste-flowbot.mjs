@@ -95,7 +95,7 @@ r = await resumo('?filial=atlantida');
 t('filial desconhecida: 400', r.status === 400);
 const antes = chamadas.length;
 r = await resumo('?filial=londres&versao=bug'); j = await r.json();
-t('versão com bug: modelo pequeno, dados crus, sem reserva', chamadas.at(-1).modelo === '@cf/meta/llama-3.2-1b-instruct' && chamadas.at(-1).entrada.messages[1].content.includes('"current"') && chamadas.at(-1).entrada.temperature === 1 && j.versao === 'bug' && chamadas.length === antes + 1);
+t('versão com bug: modelo pequeno, dados crus', chamadas.at(-1).modelo === '@cf/ibm-granite/granite-4.0-h-micro' && chamadas.at(-1).entrada.messages[1].content.includes('"current"') && chamadas.at(-1).entrada.temperature === 1 && j.versao === 'bug' && chamadas.length === antes + 1);
 r = await resumo('?filial=floripa&gravado=1'); j = await r.json();
 const g1 = j.texto;
 W.esquece();
@@ -119,7 +119,7 @@ t('dados das 8 filiais na resposta', pj.baseado_em.filiais.length === 8 && pj.ba
 const pedido = chamadas[n0].entrada.messages[1].content;
 t('DADOS do chat em texto, com chuva em mm', pedido.includes('Londres: agora 8°, chuva. Hoje: chuva, máxima 8°, mínima 8°, chuva prevista até o fim do dia: 4,8 mm.') && pedido.endsWith('PERGUNTA\nVai chover em Londres hoje?'));
 await pergunta({ pergunta: 'Vai chover em Londres hoje?', versao: 'bug' });
-t('chat com bug: outra versão, outra resposta', chamadas.at(-1).modelo.includes('llama-3.2-1b') && chamadas.length === n0 + 4);
+t('chat com bug: outra versão, outra resposta', chamadas.at(-1).modelo.includes('granite') && chamadas.length === n0 + 4);
 t('pergunta vazia: 400', (await pergunta({ pergunta: '  ' })).status === 400 && (await pergunta({ texto: 'oi' })).status === 400);
 t('pergunta enorme: 400', (await pergunta({ pergunta: 'x'.repeat(301) })).status === 400);
 W.esquece();
