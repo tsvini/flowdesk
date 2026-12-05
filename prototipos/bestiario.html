@@ -287,7 +287,19 @@ const CAD = '<span class="cad" aria-hidden="true"><svg viewBox="0 0 16 16"><path
 const FAM = { limites:'Limites', dados:'Dados', tempo:'Tempo', concorrencia:'Concorrência', acesso:'Acesso', tela:'Tela', contrato:'Contrato', a11y:'Acessibilidade', perf:'Performance', teste:'Teste', ia:'IA' };
 const RAR = { c:['Comum','var(--comum)','o curso mostra',5], r:['Raro','var(--raro)','ninguém mostra',15], l:['Lendário','var(--lend)','do mês',50] };
 // arte de cada criatura: quando existir, entra aqui pelo nome (o bloqueado vira a silhueta preta da própria arte)
-const ARTE = { 'O Duplicador': '../img/bestiario/duplicador.webp', 'A Porta dos Fundos': '../img/bestiario/porta-dos-fundos.webp', 'O Ladrão de Hoje': '../img/bestiario/ladrao-de-hoje.webp' };
+const ARTE = {
+  'O Fantasma em Branco': '../img/bestiario/fantasma-em-branco.webp',
+  'O Fiscal da Fronteira': '../img/bestiario/fiscal-da-fronteira.webp',
+  'O Ressuscitado': '../img/bestiario/ressuscitado.webp',
+  'O Duplicador': '../img/bestiario/duplicador.webp',
+  'O Devorador de Acentos': '../img/bestiario/devorador-de-acentos.webp',
+  'O Cortador de Emoji': '../img/bestiario/cortador-de-emoji.webp',
+  'O Bisbilhoteiro': '../img/bestiario/bisbilhoteiro.webp',
+  'O Ladrão de Hoje': '../img/bestiario/ladrao-de-hoje.webp',
+  'O Sumiço do Celular': '../img/bestiario/sumico-do-celular.webp',
+  'O Pisca-Pisca': '../img/bestiario/pisca-pisca.webp',
+  'A Porta dos Fundos': '../img/bestiario/porta-dos-fundos.webp',
+};
 const B = [
  ['O Fantasma em Branco','limites','c','EP03','Aceita título feito só de espaços. O chamado nasce sem nome.','Em campo obrigatório que confere se está vazio, mas não tira os espaços antes.','Testa o campo com espaços, não só vazio.'],
  ['O Fiscal da Fronteira','limites','c','EP04','Recusa o anexo de exatamente 5 MB, que a regra aceita.','No limite: um "maior ou igual" onde devia ser "maior".','Testa o valor exato do limite, um abaixo e um acima.'],
