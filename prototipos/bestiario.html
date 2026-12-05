@@ -338,10 +338,10 @@ function pinta() {
   $('#fam').innerHTML = `<button type="button" data-f="" aria-pressed="${!filtro}">Todos<em>${B.filter((b) => b[2] !== 'l').length}</em></button>` + Object.entries(FAM).map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${filtro === k}">${n}<em>${ach[k] || 0}/${cont[k] || 0}</em></button>`).join('');
   $('#grid').innerHTML = B.map((b, i) => {
     if (b[2] === 'l' || (filtro && b[1] !== filtro)) return '';
-    const v = vis(i), n = rev ? 3 : EST[i];
-    const st = [0,1,2].map((k) => `<i class="${n > k ? 'on' : ''}"></i>`).join('');
+    const v = vis(i), ns = { c: 1, r: 2, l: 3 }[b[2]];
+    const st = [0,1,2].map((k) => `<i class="${ns > k ? 'on' : ''}"></i>`).join('');
     return `<button type="button" class="t ${v ? '' : 'bloq'} ${i === atual ? 'sel' : ''}" style="--r:${RAR[b[2]][1]}" data-i="${i}" aria-label="${v ? b[0] : 'Bloqueado'}, ${RAR[b[2]][0]}, ${FAM[b[1]]}">
-      ${corpo(i)}${v ? `<span class="st">${st}</span><span class="gemc"></span>` : CAD + '<span class="gemc"></span>'}
+      ${corpo(i)}<span class="st">${st}</span>${v ? '' : CAD}<span class="gemc"></span>
       <span class="nm">${v ? b[0] : '???'}</span></button>`;
   }).join('');
   $('#leg').textContent = rev ? 'Revisão: tudo aberto. "novo" = bug que ainda não existe no FlowDesk. ' : 'Exemplo de um aluno no meio do módulo 6. Clique em qualquer quadro.';
@@ -357,7 +357,7 @@ function det(i) {
     <div class="dc"><span class="rot"><span class="gemi"></span>${RAR[t][0].toUpperCase()} · ${FAM[f]} · ${RAR[t][3]} pontos</span>
       <h2>${v ? nm : '???'}${rev && nova ? '<span class="nova">novo</span>' : ''}</h2>
       <div class="ln">${t === 'c' || rev ? 'Onde: ' + ond : 'Onde: ninguém mostra. Explore o FlowDesk.'}</div>
-      <div class="st" style="display:flex;gap:4px;margin:-4px 0 12px">${[0,1,2].map((k) => `<i class="${n > k ? 'on' : ''}"></i>`).join('')}</div>${est}</div>`;
+      <div class="st" style="display:flex;gap:4px;margin:-4px 0 12px" title="Dificuldade">${[0,1,2].map((k) => `<i class="${{ c: 1, r: 2, l: 3 }[t] > k ? 'on' : ''}"></i>`).join('')}</div>${est}</div>`;
   document.querySelectorAll('.t').forEach((x) => x.classList.toggle('sel', +x.dataset.i === i));
 }
 // animação de captura (no site de verdade dispara quando o aluno captura)
