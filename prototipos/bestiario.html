@@ -1,0 +1,199 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Bestiário de bugs · protótipo</title>
+<style>
+@font-face{font-family:Inter;src:url(../fontes/inter-regular.woff2);font-weight:400}
+@font-face{font-family:Inter;src:url(../fontes/inter-medium.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(../fontes/inter-semibold.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(../fontes/inter-bold.woff2);font-weight:700}
+@font-face{font-family:SG;src:url(../fontes/sg-700.woff2);font-weight:700}
+@font-face{font-family:JBM;src:url(../fontes/jbm-400.woff2);font-weight:400}
+@font-face{font-family:JBM;src:url(../fontes/jbm-500.woff2);font-weight:500}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#09070f;color:#e9e6f5;font:400 15px/1.5 Inter,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 15% 0%,rgba(124,58,237,.16),transparent 70%),radial-gradient(ellipse 50% 40% at 100% 100%,rgba(168,85,247,.08),transparent 70%);pointer-events:none}
+.w{position:relative;max-width:1180px;margin:0 auto;padding:36px 28px 70px}
+.topo{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.k{font:500 13px JBM,monospace;color:#a78bfa}
+h1{font:700 40px/1.05 SG,Inter;margin-top:6px}
+.sub{color:#9c98b5;margin-top:10px;max-width:560px}
+.cont{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:16px;background:#14111f;border:1px solid #2a2346}
+.cont .n{font:700 34px SG,Inter;line-height:1}.cont .n span{color:#6f6a8a;font-size:22px}
+.cont small{display:block;font:500 13px Inter;color:#8b87a3}
+.modo{display:inline-flex;margin-top:22px;padding:4px;border-radius:12px;background:#14111f;border:1px solid #2a2346}
+.modo button{font:600 13px Inter;color:#9c98b5;background:none;border:0;padding:8px 14px;border-radius:9px;cursor:pointer}
+.modo button[aria-pressed=true]{background:#2a1f4f;color:#fff}
+.modo button:focus-visible,.fam button:focus-visible,.cr:focus-visible,.fx:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
+.aviso{margin-top:14px;font-size:13px;color:#8b87a3}
+.aviso b{color:#fbbf24;font-weight:600}
+.fam{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 18px}
+.fam button{font:500 13px Inter;color:#cfcae6;background:#120f1c;border:1px solid #2a2346;padding:6px 12px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.fam button i{width:8px;height:8px;border-radius:50%}
+.fam button[aria-pressed=true]{border-color:#7c5cf0;background:#1d1636;color:#fff}
+.fam button em{font-style:normal;color:#77729a;font-family:JBM}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cr{position:relative;text-align:left;border-radius:16px;background:#110e1b;border:1px solid #241e3c;padding:12px;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,transform .2s}
+.cr:hover{border-color:#4c3a8a;transform:translateY(-2px)}
+.cr.leg{border-color:#6b5414;background:linear-gradient(180deg,#1a1508,#110e1b 60%)}
+.cr.sel{border-style:dashed;border-color:#2f4a3a}
+.arte{position:relative;aspect-ratio:4/3;border-radius:11px;background:radial-gradient(circle at 50% 55%,var(--c,#7c5cf0) -60%,#0b0914 70%);display:grid;place-items:center;overflow:hidden}
+.arte .q{font:700 46px SG,Inter;color:rgba(255,255,255,.14)}
+.arte .ph{font:500 11px JBM;color:rgba(233,230,245,.55);border:1px dashed rgba(233,230,245,.25);padding:5px 8px;border-radius:7px}
+.arte .sil{width:46%;aspect-ratio:1;border-radius:46% 54% 40% 60%/55% 45% 55% 45%;background:#05040a;box-shadow:0 0 30px rgba(0,0,0,.6)}
+.cr .nm{font:700 15px/1.25 SG,Inter}
+.cr .nm.esc{color:#5d5878;letter-spacing:.08em}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 12px Inter;color:#8b87a3}
+.chip{display:inline-flex;align-items:center;gap:6px}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pips{display:flex;gap:4px}.pips b{width:16px;height:5px;border-radius:3px;background:#2a2346}.pips b.on{background:var(--c)}
+.tag{position:absolute;top:18px;left:18px;font:600 11px Inter;padding:3px 8px;border-radius:7px;background:rgba(9,7,15,.8);color:#cfcae6}
+.tag.nova{color:#fde68a;border:1px solid #6b5414}
+.tag.leg{color:#fcd34d;border:1px solid #6b5414}
+.tag.sel{color:#86efac;border:1px solid #2f4a3a}
+.ond{font:500 12px JBM;color:#77729a}
+/* ficha */
+.fundo{position:fixed;inset:0;background:rgba(5,4,10,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.fundo.on{display:flex}
+.ficha{width:min(820px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:20px;background:#110e1b;border:1px solid #352a63;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.ficha .arte{aspect-ratio:auto;min-height:100%;border-radius:20px 0 0 20px}
+.fc{padding:24px 26px 26px;position:relative}
+.fx{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:10px;border:1px solid #2a2346;background:#14111f;color:#cfcae6;font:600 16px Inter;cursor:pointer}
+.fc h2{font:700 28px/1.1 SG,Inter;margin:6px 40px 6px 0}
+.fc .linha{display:flex;flex-wrap:wrap;gap:8px 14px;font:500 13px Inter;color:#9c98b5;margin-bottom:18px}
+.est{border-radius:14px;border:1px solid #241e3c;background:#0d0b16;padding:13px 15px;margin-bottom:10px}
+.est h3{display:flex;justify-content:space-between;align-items:center;font:600 12px JBM;color:#a78bfa;margin-bottom:5px}
+.est h3 span{color:#6f6a8a;font-weight:400}
+.est p{font:500 15px/1.5 Inter;color:#e3dff3}
+.est.trava p{color:transparent;text-shadow:0 0 9px rgba(200,195,230,.55);user-select:none}
+.est.trava h3::after{content:"bloqueado";color:#6f6a8a}
+.est .conf{display:block;margin-top:6px;font:500 12px Inter;color:#fbbf24}
+@media (max-width:980px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ficha{grid-template-columns:1fr}.ficha .arte{min-height:200px;border-radius:20px 20px 0 0}h1{font-size:32px}}
+@media (max-width:420px){.w{padding:24px 16px 50px}.grid{gap:10px}.cr{padding:9px}.cr .nm{font-size:14px}.meta{flex-direction:column;align-items:flex-start;gap:4px}}
+@media (prefers-reduced-motion:reduce){.cr{transition:none}.cr:hover{transform:none}}
+</style></head><body>
+<div class="w">
+  <div class="topo">
+    <div>
+      <div class="k">FlowDesk · protótipo</div>
+      <h1>Bestiário de bugs</h1>
+      <p class="sub">Cada bug que você encontra no FlowDesk vira uma criatura na sua coleção. Algumas o curso te mostra, outras ninguém te conta.</p>
+      <div class="modo" role="group" aria-label="Como ver a página">
+        <button type="button" id="mAluno" aria-pressed="true">Como o aluno vê</button>
+        <button type="button" id="mRev" aria-pressed="false">Revisão (tudo aberto)</button>
+      </div>
+      <p class="aviso" id="aviso"></p>
+    </div>
+    <div class="cont"><div><div class="n" id="num"></div><small id="numTx"></small></div></div>
+  </div>
+  <div class="fam" id="fam"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="fundo" id="fundo"><div class="ficha" role="dialog" aria-modal="true" aria-labelledby="fNome" id="ficha"></div></div>
+<script>
+const FAM = {
+  limites:['Limites','#f59e0b'], dados:['Dados','#22d3ee'], tempo:['Tempo','#38bdf8'], concorrencia:['Concorrência','#f472b6'],
+  acesso:['Acesso','#fb7185'], tela:['Tela','#a3e635'], contrato:['Contrato','#60a5fa'], a11y:['Acessibilidade','#34d399'],
+  perf:['Performance','#fb923c'], teste:['Teste','#c4b5fd'], ia:['IA','#e879f9']
+};
+// tipo: c = comum (o curso mostra), s = selvagem (ninguém mostra), l = lendária
+// conf: texto a conferir com o que a aula ensina
+const B = [
+ ['O Fantasma em Branco','limites','c','EP03','Aceita título feito só de espaços. O chamado nasce sem nome.','Em campo obrigatório que confere se está vazio, mas não tira os espaços antes.','Testa o campo com espaços, não só vazio.'],
+ ['O Fiscal da Fronteira','limites','c','EP04','Recusa o anexo de exatamente 5 MB, que a regra aceita.','No limite: um "maior ou igual" onde devia ser "maior".','Testa o valor exato do limite, um abaixo e um acima.'],
+ ['O Ressuscitado','limites','c','EP12','Volta junto com uma correção: o título de 100 caracteres, que era aceito, passa a ser recusado.','Perto de todo conserto recente.','Depois de cada conserto, roda de novo os limites que já passavam.'],
+ ['O Duplicador','concorrencia','c','EP15 · EP23','Com rede lenta, dois cliques criam dois chamados.','No botão que só trava depois que o servidor responde.','Deixa a rede lenta, clica duas vezes e conta os chamados.'],
+ ['O Devorador de Acentos','dados','c','EP17','Você busca uma palavra com acento e não acha o chamado que está lá.','Onde dois lados tratam o mesmo texto de jeitos diferentes: o servidor tira o acento do título, mas não da busca.','Busca com acento, sem acento e com maiúscula.'],
+ ['O Cortador de Emoji','dados','c','EP18','Uma busca longa com emoji quebra a tela.','Onde o texto é cortado por tamanho sem olhar o caractere: o corte parte o emoji no meio.','Testa texto longo com emoji bem na posição do corte.'],
+ ['O Bisbilhoteiro','acesso','c','EP19 · EP24','Uma pessoa sai, outra entra no mesmo navegador, e o rascunho da primeira aparece.','No que fica guardado no navegador e não é apagado ao sair.','Dois usuários no mesmo navegador: um sai, o outro entra e confere que nada vazou.'],
+ ['O Filtro Distraído','dados','s','Desafio 1','Cliente e status juntos: o filtro ignora o cliente.','Na combinação de filtros, nunca num filtro sozinho.','Testa filtros combinados, não só um de cada vez.'],
+ ['O Ladrão de Hoje','tempo','s','Desafio 1 · EP25','"Últimos 7 dias" deixa os chamados de hoje de fora.','Na conta de período que corta o dia atual.','O teste manda no relógio e confere que hoje está dentro do período.'],
+ ['O Esquecido','dados','s','Desafio 1','"Limpar filtros" limpa tudo, menos a busca.','Em botão que promete limpar tudo.','Depois de limpar, confere cada campo, um por um.'],
+ ['O Sumiço do Celular','tela','c','EP26','No celular, o botão "+ Novo chamado" some da lista.','Numa largura de tela só.','O mesmo cenário em desktop, tablet e celular.'],
+ ['O Pisca-Pisca','teste','c','EP27','O teste às vezes passa e às vezes falha, sem ninguém mudar nada.','Em teste que espera tempo fixo ou depende da ordem.','Espera pelo que a tela mostra, nunca por um tempo fixo.',1],
+ ['O Preguiçoso','dados','s','Noite do regressivo · módulo 4','A descrição deixa de ser obrigatória: o chamado entra sem descrição.','Numa regra que ninguém testou de novo depois que passou.','Cada regra do card tem um cenário no regressivo.',0,1],
+ ['O Impostor','dados','s','Noite do regressivo · módulo 4','O chamado novo nasce "Em andamento" em vez de "Aberto".','No que o teste não confere: só olhou se o chamado foi criado.','Confere o status inicial, não só que o chamado existe.',0,1],
+ ['O Camaleão do Fuso','tempo','c','EP34','Passa na sua máquina e quebra no servidor: o servidor está em outro fuso horário.','Em data e hora sem fuso definido.','Fixa o fuso no teste e confere datas perto da meia-noite.',1],
+ ['O Apagador','contrato','c','Módulo 6','O chamado volta do servidor sem o nome do cliente.','Na resposta do servidor que ninguém conferiu campo por campo.','Confere cada campo da resposta, não só o código 200.'],
+ ['O Rebaixador','contrato','c','EP40','Prioridade que o servidor não conhece vira "baixa", calado. O sábado da Panificadora Sol.','Onde o servidor aceita qualquer valor em vez de recusar.','Manda um valor desconhecido e confere que o servidor recusa e avisa.'],
+ ['O Cliente Fantasma','dados','c','EP41','O servidor aceita chamado de um cliente que não existe.','Em validação que só existe na tela.','Pela API, manda um cliente inventado e confere o 400.'],
+ ['A Porta dos Fundos','acesso','c','EP42','A tela não mostra, mas pela API o servidor entrega o rascunho de outra pessoa.','Atrás da tela: a regra está no botão, não no servidor.','Testa quem pode ver o quê direto no servidor: 401, 403 e 200.'],
+ ['O Trocador de Nomes','contrato','c','EP44','O campo "cliente" passa a se chamar "nomeCliente" e a tela quebra.','Em mudança que parece só arrumação.','Teste de contrato: o nome e o tipo de cada campo.'],
+ ['A Lesma','perf','c','Módulo 6','A lista de chamados demora quase 4 segundos pra chegar.','No servidor, onde a tela só espera.','Mede o tempo da resposta e tem um limite combinado.'],
+ ['O Desobediente','acesso','s','Noite do regressivo · módulo 6','Pela API, o servidor aceita chamado sem título. A tela barra, o servidor não.','Na porta dos fundos, de novo.','Toda regra da tela também é testada no servidor.',0,1],
+ ['O Mentiroso de Status','contrato','s','Noite do regressivo · módulo 6','O servidor recusa o pedido, mas responde 200 como se tivesse dado certo.','No teste que só lê a mensagem e não o código.','Confere o código da resposta e o corpo juntos.',0,1],
+ ['O Relógio Apressado','tempo','c','EP48','O login vence em 30 segundos em vez de 30 minutos.','Em número sem unidade: 30 de quê?','Confere quanto tempo o token vale de verdade.'],
+ ['O Desmemoriado','tempo','c','EP50','Marcar "lembrar de mim" não muda nada: a sessão dura 30 minutos igual.','Na caixinha que ninguém olhou no conserto.','Testa os dois caminhos: com e sem "lembrar de mim".'],
+ ['O Zumbi da Sessão','acesso','s','Noite do regressivo · módulo 7','Depois de sair, o token continua valendo.','No logout que só apaga a tela, não a sessão.','Sai e tenta usar o token antigo: tem que ser recusado.',0,1],
+ ['O Saltador','a11y','c','EP54','Apertando Tab, o foco pula do título pro link do lado.','Em ordem de foco mexida à mão.','Navega só no teclado e confere a ordem de cada campo.'],
+ ['O Foco Invisível','a11y','c','EP54','Com o teclado, não dá pra ver onde você está na tela.','No estilo que esconde o contorno do foco.','Navega com Tab e confere que o foco aparece.',1],
+ ['O Mudo','a11y','c','EP55','O leitor de tela lê o botão só como "botão".','Em botão que é só um desenho.','Todo campo e botão tem nome.'],
+ ['O Semáforo','a11y','c','EP57','O status é só uma bolinha colorida. Quem não distingue cores não sabe o que está aberto.','Onde a cor é a única informação.','A cor nunca é a única forma de mostrar uma informação.'],
+ ['O Apagadinho','a11y','c','EP57','A dica do lado do campo tem contraste baixo e quase some.','Em texto claro sobre fundo claro, ou escuro sobre escuro.','Mede a razão de contraste: pelo menos 4,5 para 1 em texto normal.'],
+ ['O Gargalo','perf','c','EP58','Com 2 mil chamados, a lista desenha tudo de uma vez e trava.','Em tela que nunca foi testada com muitos dados.','Testa com massa grande e mede o tempo da tela.'],
+ ['O Sem Descrição','a11y','s','Noite do regressivo · módulo 8','O gráfico do relatório não tem descrição pro leitor de tela.','Na imagem que importa, não na decorativa.','Toda imagem que importa tem descrição.',0,1],
+ ['A Alucinação','ia','c','EP62','O caso de teste que a IA escreveu cobra uma regra que não está no card.','Em texto bem escrito que ninguém comparou com o card.','Cada linha que a IA escreve, você confere com o card.'],
+ ['O Verde Oco','teste','c','EP63','O teste passa verde, até com o bug ligado. Não testa nada.','Em teste que nunca foi visto vermelho.','Liga o bug e confere que o teste fica vermelho.'],
+ ['O Vazador','ia','c','EP64','Um log com dados de cliente quase vai parar numa ferramenta de IA.','No que você cola sem olhar.','O que não é seu não vai pra IA.'],
+ ['O Comilão','limites','s','Desafio 2','O servidor aceita foto de qualquer tamanho. A tela barra, a API não.','Na porta dos fundos.','O limite da tela também é testado no servidor.'],
+ ['A Câmera Muda','a11y','s','Desafio 2','No celular, o botão de foto não tem nome pro leitor de tela.','Em ícone sem nome numa tela pequena.','Leitor de tela também no celular.'],
+ ['O Pesadão','perf','s','Desafio 2','Com fotos grandes, a tela do chamado leva mais de 5 segundos pra abrir.','Em imagem desenhada no tamanho original.','Mede o tempo da tela com o caso pesado, não só o leve.'],
+ ['???','limites','l','Caça da temporada','Lendária da temporada. Só existe uma charada.','','',0,0],
+ ['???','acesso','l','Caça da temporada','Lendária da temporada. Só existe uma charada.','','',0,0],
+ ['???','tempo','l','Caça da temporada','Lendária da temporada. Só existe uma charada.','','',0,0],
+];
+// estado de exemplo: aluno no meio do módulo 6
+const EST = [3,3,3,3,2,2,3,1,2,0,3,2,0,0,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+let rev = false, filtro = '';
+const $ = (s) => document.querySelector(s);
+const NOMES_EST = ['Avistado','Capturado','Dominado'];
+const total = B.filter((b) => b[2] !== 'l').length;
+function pinta() {
+  const vis = (i) => rev || EST[i] > 0;
+  const pegos = B.filter((b, i) => b[2] !== 'l' && EST[i] > 0).length;
+  $('#num').innerHTML = `${pegos}<span> / ${total}</span>`;
+  $('#numTx').textContent = rev ? 'no exemplo do aluno' : 'criaturas encontradas';
+  $('#aviso').innerHTML = rev ? '<b>Revisão:</b> tudo aberto pra você conferir. As marcadas como <b>nova</b> são bugs que ainda não existem no FlowDesk.' : 'Exemplo de um aluno no meio do módulo 6. Clique numa criatura pra abrir a ficha.';
+  const cont = {}; B.forEach((b) => { cont[b[1]] = (cont[b[1]] || 0) + 1; });
+  $('#fam').innerHTML = `<button type="button" data-f="" aria-pressed="${!filtro}">Todas <em>${B.length}</em></button>` + Object.entries(FAM).map(([k, [n, c]]) => `<button type="button" data-f="${k}" aria-pressed="${filtro === k}"><i style="background:${c}"></i>${n} <em>${cont[k] || 0}</em></button>`).join('');
+  $('#grid').innerHTML = B.map((b, i) => {
+    if (filtro && b[1] !== filtro) return '';
+    const [nm, f, t, ond, , , , conf, nova] = b, c = FAM[f][1], v = vis(i) && t !== 'l';
+    const arte = v ? '<span class="ph">arte da criatura</span>' : (t === 'l' ? '<span class="q">?</span>' : '<span class="sil"></span>');
+    const tag = rev && nova ? '<span class="tag nova">nova</span>' : t === 'l' ? '<span class="tag leg">lendária</span>' : t === 's' ? '<span class="tag sel">selvagem</span>' : '';
+    const pips = [0,1,2].map((k) => `<b class="${(rev ? 3 : EST[i]) > k ? 'on' : ''}"></b>`).join('');
+    return `<button type="button" class="cr ${t === 'l' ? 'leg' : t === 's' ? 'sel' : ''}" style="--c:${c}" data-i="${i}" aria-label="${v ? nm : 'Criatura desconhecida'}, ${FAM[f][0]}">
+      <div class="arte">${arte}</div>${tag}
+      <div class="nm ${v ? '' : 'esc'}">${v ? nm : '? ? ?'}</div>
+      <div class="meta"><span class="chip"><i></i>${FAM[f][0]}</span><span class="pips">${pips}</span></div>
+      ${rev ? `<div class="ond">${ond}</div>` : ''}</button>`;
+  }).join('');
+}
+function abre(i) {
+  const [nm, f, t, ond, e1, e2, e3, conf, nova] = B[i], c = FAM[f][1], n = rev ? 3 : EST[i], v = (rev || n > 0) && t !== 'l';
+  const tipo = { c: 'Comum · o curso mostra', s: 'Selvagem · ninguém mostra', l: 'Lendária · da temporada' }[t];
+  const est = [e1, e2, e3].map((tx, k) => {
+    const rot = ['O que ela faz', 'Onde se esconde', 'Como pegar de vez'][k];
+    if (t === 'l') return k ? '' : `<div class="est"><h3>${rot}</h3><p>${tx}</p></div>`;
+    return `<div class="est ${n > k ? '' : 'trava'}"><h3>${NOMES_EST[k]} <span>${rot}</span></h3><p>${n > k ? tx : 'Texto bloqueado até este estágio da criatura.'}</p>${rev && k === 2 && conf ? '<span class="conf">Conferir com o que a aula ensina</span>' : ''}</div>`;
+  }).join('');
+  $('#ficha').innerHTML = `<div class="arte" style="--c:${c}">${v ? '<span class="ph">arte da criatura</span>' : t === 'l' ? '<span class="q">?</span>' : '<span class="sil"></span>'}</div>
+    <div class="fc"><button type="button" class="fx" aria-label="Fechar">✕</button>
+      <span class="chip" style="--c:${c};font:500 13px Inter;color:#9c98b5"><i></i>${FAM[f][0]}</span>
+      <h2 id="fNome">${v ? nm : '? ? ?'}</h2>
+      <div class="linha"><span>${tipo}</span><span>${rev || t === 'c' ? 'Onde: ' + ond : 'Onde: ninguém sabe'}</span>${rev && nova ? '<span style="color:#fde68a">Bug novo, ainda não existe no FlowDesk</span>' : ''}</div>
+      ${est}</div>`;
+  $('#fundo').classList.add('on'); $('.fx').focus();
+}
+const fecha = () => $('#fundo').classList.remove('on');
+document.addEventListener('click', (e) => {
+  const cr = e.target.closest('.cr'), fb = e.target.closest('.fam button');
+  if (cr) abre(+cr.dataset.i);
+  else if (fb) { filtro = fb.dataset.f; pinta(); }
+  else if (e.target.closest('.fx') || e.target.id === 'fundo') fecha();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecha(); });
+$('#mAluno').onclick = () => { rev = false; $('#mAluno').setAttribute('aria-pressed', 'true'); $('#mRev').setAttribute('aria-pressed', 'false'); pinta(); };
+$('#mRev').onclick = () => { rev = true; $('#mRev').setAttribute('aria-pressed', 'true'); $('#mAluno').setAttribute('aria-pressed', 'false'); pinta(); };
+pinta();
+</script>
+</body></html>
