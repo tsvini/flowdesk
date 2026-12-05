@@ -37,6 +37,7 @@ const ICONE = {
   codigo: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
   maximizar: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   minimizar: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  lupa: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',
   baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
@@ -647,8 +648,8 @@ PAGINAS.codigo = () => {
   const fala = (html, pose) => { $('#wsFala').innerHTML = html; if (pose) $('#wsVini').src = `../img/v2/vinicius_${pose}.webp`; $('#wsFala').scrollTop = 0; };
   cascaV2('codigo', `<div class="crumb ws-crumb"><a href="codigo.html">Código das aulas</a> / EP${ep}</div>
   <div class="ws" data-test="workspace">
-    <div class="ws-tit"><span class="ws-dots"><i></i><i></i><i></i></span><div class="ws-aula"><button type="button" class="ws-aulab" id="wsAulaB" aria-haspopup="listbox" aria-expanded="false" data-test="escolher-aula"><span class="ws-aulak">Aula</span><h2 data-test="titulo-aula"><b>EP${ep}</b>${esc(a.titulo)}</h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div class="ws-aulas" id="wsAulas" role="listbox" hidden>${Object.entries(AULAS_COD).map(([k, v]) => `<a role="option" href="codigo.html?ep=${k}" class="${k === ep ? 'on' : ''}" aria-selected="${k === ep}" data-test="ir-aula-${k}"><b>EP${k}</b><span><i>${esc(v.titulo)}</i><small>${esc(v.ferramenta)}</small></span>${k === ep ? '<em>Aberta</em>' : ''}</a>`).join('')}<p>As próximas aulas com código aparecem aqui quando forem lançadas.</p></div></div>
+    <div class="ws-tit"><span class="ws-dots"><i></i><i></i><i></i></span><div class="ws-aula"><button type="button" class="ws-aulab" id="wsAulaB" aria-haspopup="listbox" aria-expanded="false" data-test="escolher-aula"><span class="ws-aulak">Aula</span><h2 data-test="titulo-aula"><b>EP${ep}</b>${esc(a.titulo)}</h2><kbd class="ws-kbd">Ctrl K</kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="ws-aulas" id="wsAulas" hidden><div class="ws-busca">${ico('lupa')}<input id="wsBusca" type="text" autocomplete="off" spellcheck="false" placeholder="Digite o número ou o nome da aula" aria-label="Buscar aula" aria-controls="wsLista" data-test="buscar-aula"><kbd>Esc</kbd></div><div class="ws-lista" id="wsLista" role="listbox"></div><p class="ws-aulasr" id="wsAulasR"></p></div></div>
       ${a.zip ? `<a class="ws-zip" href="${a.zip}" download data-test="baixar-projeto">${ico('baixar')}<span>Baixar o projeto</span></a>` : ''}</div>
     <nav class="ws-act" aria-label="Painéis">
       <button type="button" class="on" data-lado="projeto" title="Projeto" aria-label="Projeto" data-test="lado-projeto">${ico('livro')}</button>
@@ -662,7 +663,7 @@ PAGINAS.codigo = () => {
         <p class="ws-mais">Não achou? Pergunte no Q&A da aula na Udemy, com o print do erro e o seu código.</p></div>
     </aside>
     <main class="ws-centro">
-      <div class="ws-tabs" role="tablist">${arqs.map((p) => `<button type="button" class="ws-tab" data-tab="${p}" data-test="aba-${nomeArq(p)}">${ico('codigo')}${nomeArq(p)}</button>`).join('')}<button type="button" class="ws-tab ws-tabc" data-tab="__comparar" data-test="aba-comparar">${ico('decisoes')}Comparar com o meu</button></div>
+      <div class="ws-tabs" role="tablist">${arqs.map((p) => `<button type="button" class="ws-tab" data-tab="${p}" data-test="aba-${nomeArq(p)}">${ico('codigo')}${nomeArq(p)}</button>`).join('')}<button type="button" class="ws-tab ws-tabc" data-tab="__comparar" data-test="aba-comparar"><span class="ws-tabci">${ico('decisoes')}</span>Comparar com o meu</button></div>
       <div class="ws-bc"><div class="cdx-cam"><span id="cdxTag"></span><b id="cdxNome" data-test="arquivo-aberto"></b><button type="button" id="cdxCopCam" aria-label="Copiar o caminho do arquivo" title="Copiar o caminho">${ico('copiar')}</button></div>
         <div class="ws-bcr"><span class="cdx-seg" id="cdxSeg"><button type="button" data-v="final" data-test="ver-final">Arquivo final</button><button type="button" data-v="dif" data-test="ver-mudancas">O que mudou</button></span><button type="button" class="ws-cop" id="cdxCopia" data-test="copiar-codigo">${ico('copiar')}Copiar</button></div></div>
       <div class="ws-ed"><div class="cdx-code" id="cdxCode" data-test="codigo"></div>
@@ -738,10 +739,22 @@ PAGINAS.codigo = () => {
     const fecha = () => { d.remove(); document.removeEventListener('keydown', esc2); }; const esc2 = (e) => { if (e.key === 'Escape') fecha(); };
     d.onclick = fecha; document.addEventListener('keydown', esc2); document.body.appendChild(d); d.querySelector('button').focus(); };
   $$('.ws-zoom').forEach((b) => { b.onclick = () => { const im = b.querySelector('img'); lb(im.src, im.alt); }; });
-  const ab = $('#wsAulaB'), al = $('#wsAulas'), fechaAulas = () => { al.hidden = true; ab.setAttribute('aria-expanded', 'false'); };
-  ab.onclick = (e) => { e.stopPropagation(); al.hidden = !al.hidden; ab.setAttribute('aria-expanded', String(!al.hidden)); if (!al.hidden) al.querySelector('a').focus(); };
+  const ab = $('#wsAulaB'), al = $('#wsAulas'), bu = $('#wsBusca'), li = $('#wsLista'); let ativo = 0, achadas = [];
+  const sa = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const marca = (tx, q) => { if (!q) return esc(tx); const k = sa(tx).indexOf(q); return k < 0 ? esc(tx) : esc(tx.slice(0, k)) + '<mark>' + esc(tx.slice(k, k + q.length)) + '</mark>' + esc(tx.slice(k + q.length)); };
+  const lista = () => { const q = sa(bu.value.trim()).replace(/^ep\s*0*/, ''); const qn = /^\d+$/.test(q) ? q.padStart(2, '0') : null;
+    achadas = Object.entries(AULAS_COD).sort((x1, x2) => +x1[0] - +x2[0]).filter(([k, v]) => !q || (qn ? String(+k).startsWith(String(+q)) : sa(`${v.titulo} ${v.ferramenta} ${v.resumo}`).includes(q)));
+    ativo = Math.min(ativo, Math.max(0, achadas.length - 1));
+    li.innerHTML = achadas.length ? achadas.map(([k, v], n) => `<a role="option" href="codigo.html?ep=${k}" class="${n === ativo ? 'at' : ''} ${k === ep ? 'on' : ''}" aria-selected="${n === ativo}" data-test="ir-aula-${k}"><b>EP${k}</b><span><i>${qn ? esc(v.titulo) : marca(v.titulo, q)}</i><small>${esc(v.ferramenta)}</small></span>${k === ep ? '<em>Aberta</em>' : ''}</a>`).join('')
+      : `<div class="ws-vazio" data-test="nenhuma-aula">Nenhuma aula com código bate com “${esc(bu.value.trim())}”. Tente o número da aula, como 05.</div>`;
+    const tot = Object.keys(AULAS_COD).length; $('#wsAulasR').textContent = q ? `${achadas.length} de ${tot} ${tot === 1 ? 'aula' : 'aulas'} com código` : `${tot} ${tot === 1 ? 'aula' : 'aulas'} com código. As próximas aparecem aqui quando forem lançadas.`; };
+  const abreAulas = () => { al.hidden = false; ab.setAttribute('aria-expanded', 'true'); bu.value = ''; ativo = Math.max(0, Object.keys(AULAS_COD).sort((x1, x2) => +x1 - +x2).indexOf(ep)); lista(); bu.focus(); const at = li.querySelector('.at'); if (at) at.scrollIntoView({ block: 'nearest' }); };
+  const fechaAulas = () => { al.hidden = true; ab.setAttribute('aria-expanded', 'false'); };
+  ab.onclick = (e) => { e.stopPropagation(); al.hidden ? abreAulas() : fechaAulas(); };
+  bu.oninput = () => { ativo = 0; lista(); };
+  bu.onkeydown = (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); ativo = (ativo + (e.key === 'ArrowDown' ? 1 : -1) + achadas.length) % Math.max(1, achadas.length); lista(); const at = li.querySelector('.at'); if (at) at.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter' && achadas[ativo]) location.href = `codigo.html?ep=${achadas[ativo][0]}`; };
   document.addEventListener('click', (e) => { if (!e.target.closest('.ws-aula')) fechaAulas(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !al.hidden) { fechaAulas(); ab.focus(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !al.hidden) { fechaAulas(); ab.focus(); } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); abreAulas(); } });
   pinta();
 };
 (function () { const p = document.body.dataset.page; if (PAGINAS[p]) PAGINAS[p](); })();
