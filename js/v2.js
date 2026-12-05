@@ -499,6 +499,7 @@ const AULAS_COD = {
     arvore: [['flowdesk-testes/', 0], ['cypress/', 1], ['e2e/', 2], ['prompt.cy.js', 3, 'cypress/e2e/prompt.cy.js', 'cria'], ['fixtures/', 2, null, 'cypress'], ['support/', 2, null, 'cypress'], ['node_modules/', 1, null, 'npm'], ['cypress.config.js', 1, 'cypress.config.js', 'muda'], ['package.json', 1, 'package.json', 'npm']],
     arquivos: {
       'cypress/e2e/prompt.cy.js': {
+        resumo: 'O teste da aula. Ele abre o FlowDesk, tenta entrar com uma senha errada e confere se a mensagem de erro aparece, tudo com passos escritos em português.',
         code: `describe('cy.prompt no FlowDesk', () => {
   it('passos em português', () => {
     cy.prompt([
@@ -526,6 +527,7 @@ const AULAS_COD = {
         },
       },
       'cypress.config.js': {
+        resumo: 'As configurações do Cypress neste projeto: qual é o seu projeto no Cypress Cloud e qual site o teste abre.',
         code: `const { defineConfig } = require('cypress')
 
 module.exports = defineConfig({
@@ -552,7 +554,7 @@ module.exports = defineConfig({
           6: 'O endereço base do site. Com ele, um cy.visit(\'/\') já abre o FlowDesk.',
         },
       },
-      'package.json': { nota: 'O npm cria esse arquivo quando você instala o Cypress. Ele guarda a lista do que o projeto usa, e nesta aula você não mexe nele.' },
+      'package.json': { resumo: 'A lista do que o projeto usa. É aqui que fica registrado que o projeto usa o Cypress.', nota: 'O npm cria esse arquivo quando você instala o Cypress. Ele guarda a lista do que o projeto usa, e nesta aula você não mexe nele.' },
     },
     principal: 'cypress/e2e/prompt.cy.js',
     nomes: { img: '../img/v2/aulas/ep05_nomes.png', itens: [
@@ -638,11 +640,11 @@ PAGINAS.codigo = () => {
     ${a.aviso ? `<div class="cdx-aviso" data-test="aviso-aula">${ico('incidente')}<span>${esc(a.aviso)}</span></div>` : ''}
     <nav class="cdx-nav" aria-label="Seções da aula">${secoes.map(([k, n]) => `<a href="#${k}" data-test="ir-${k}">${n}</a>`).join('')}</nav>
     <section id="codigo" class="cdx-sec"><div class="cdx-ed">
-      <aside class="cdx-arv" data-test="arvore"><div class="cdx-k">O projeto nesta aula</div>${a.arvore.map(([n, nv, path, tag]) => { const sl = tag ? `<i class="cdx-tg tg-${tag}" title="${TAGS_ARQ[tag][1]}">${TAGS_ARQ[tag][0]}</i>` : ''; return path ? `<button type="button" class="cdx-f ${tag === 'npm' || tag === 'cypress' ? 'calmo' : ''} ${path === arq ? 'on' : ''}" style="--nv:${nv}" data-arq="${path}" data-test="arquivo-${n}"><span>${n}</span>${sl}</button>` : `<span class="cdx-f ${n.endsWith('/') ? 'pasta' : 'outro'} ${tag ? 'calmo' : ''}" style="--nv:${nv}"><span>${n}</span>${sl}</span>`; }).join('')}
-        <div class="cdx-leg">${Object.entries(TAGS_ARQ).filter(([k]) => a.arvore.some((x) => x[3] === k)).map(([k, [n, d]]) => `<div><i class="cdx-tg tg-${k}">${n}</i><span>${d}</span></div>`).join('')}</div>
-        ${a.zip ? `<a class="cdx-zip" href="${a.zip}" download data-test="baixar-projeto">${ico('baixar')}Baixar o projeto desta aula</a>` : ''}</aside>
-      <div class="cdx-main"><div class="cdx-barra"><div class="cdx-cam"><b id="cdxNome" data-test="arquivo-aberto"></b><button type="button" id="cdxCopCam" aria-label="Copiar o caminho do arquivo" title="Copiar o caminho">${ico('copiar')}</button></div><div><span class="cdx-seg" id="cdxSeg"><button type="button" data-v="final" data-test="ver-final">Arquivo final</button><button type="button" data-v="dif" data-test="ver-mudancas">O que mudou</button></span><button type="button" id="cdxAbre" data-test="expandir-codigo">Expandir tudo</button><button type="button" id="cdxFecha" data-test="recolher-codigo">Recolher tudo</button><button type="button" class="cdx-cop" id="cdxCopia" data-test="copiar-codigo">${ico('copiar')}Copiar</button></div></div>
-        <div class="cdx-onde" id="cdxOnde" data-test="onde-fica"></div><div class="cdx-code" id="cdxCode" data-test="codigo"></div></div>
+      <aside class="cdx-arv" data-test="arvore"><details class="cdx-arvd" id="cdxArvd" open><summary data-test="abrir-projeto">Ver o projeto da aula <span>(${a.arvore.filter((x) => !x[0].endsWith('/')).length} arquivos)</span></summary><div class="cdx-k">O projeto nesta aula</div>${a.arvore.map(([n, nv, path, tag]) => { const sl = tag ? `<i class="cdx-tg tg-${tag}" title="${TAGS_ARQ[tag][1]}">${TAGS_ARQ[tag][0]}</i>` : ''; return path ? `<button type="button" class="cdx-f ${tag === 'npm' || tag === 'cypress' ? 'calmo' : ''} ${path === arq ? 'on' : ''}" style="--nv:${nv}" data-arq="${path}" data-test="arquivo-${n}"><span>${n}</span>${sl}</button>` : `<span class="cdx-f ${n.endsWith('/') ? 'pasta' : 'outro'} ${tag ? 'calmo' : ''}" style="--nv:${nv}"><span>${n}</span>${sl}</span>`; }).join('')}
+        <details class="cdx-legd" data-test="legenda"><summary>O que os selos querem dizer?</summary>${Object.entries(TAGS_ARQ).filter(([k]) => a.arvore.some((x) => x[3] === k)).map(([k, [n, d]]) => `<div><i class="cdx-tg tg-${k}">${n}</i><span>${d}</span></div>`).join('')}</details>
+        ${a.zip ? `<a class="cdx-zip" href="${a.zip}" download data-test="baixar-projeto">${ico('baixar')}Baixar o projeto desta aula</a>` : ''}</details></aside>
+      <div class="cdx-main"><div class="cdx-barra"><div class="cdx-cam"><span id="cdxTag"></span><b id="cdxNome" data-test="arquivo-aberto"></b><button type="button" id="cdxCopCam" aria-label="Copiar o caminho do arquivo" title="Copiar o caminho">${ico('copiar')}</button></div><div><span class="cdx-seg" id="cdxSeg"><button type="button" data-v="final" data-test="ver-final">Arquivo final</button><button type="button" data-v="dif" data-test="ver-mudancas">O que mudou</button></span><button type="button" class="cdx-cop" id="cdxCopia" data-test="copiar-codigo">${ico('copiar')}Copiar</button></div></div>
+        <div class="cdx-code" id="cdxCode" data-test="codigo"></div></div>
       <aside class="cdx-exp" id="cdxExp" data-test="explicacao"></aside></div></section>
     <section id="nomes" class="cdx-sec"><h3>De onde vêm os nomes</h3><p class="cdx-sub">${esc(a.nomes.nota)}</p><div class="cdx-nomes"><img src="${a.nomes.img}" alt="Tela de login do FlowDesk com o E-mail, a Senha, o botão Entrar e a mensagem de erro marcados"><ol>${a.nomes.itens.map(([n, tx], i) => `<li><b>${i + 1}</b><div><code>${esc(n)}</code><span>${esc(tx)}</span></div></li>`).join('')}</ol></div></section>
     <section id="rodar" class="cdx-sec"><h3>Como rodar no seu computador</h3><ol class="cdx-passos">${a.rodar.map(([t2, cmd, obs], i) => `<li data-test="passo-rodar"><b class="cdx-pn">${i + 1}</b><div><div class="cdx-pt">${esc(t2)}</div>${cmd ? `<div class="cdx-cmd"><code>${esc(cmd)}</code><button type="button" data-cmd="${esc(cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div>` : ''}${obs ? `<p>${esc(obs)}</p>` : ''}</div></li>`).join('')}</ol>
@@ -655,11 +657,12 @@ PAGINAS.codigo = () => {
       <p class="cdx-mais">Não achou sua dúvida? Pergunte no Q&A da aula na Udemy, com o print do erro e o seu código.</p></section>`);
   let verDif = false;
   const pinta = () => { const f = a.arquivos[arq], item = a.arvore.find((x) => x[2] === arq), tag = item && item[3]; $('#cdxNome').textContent = arq;
-    $('#cdxOnde').innerHTML = `${tag ? `<i class="cdx-tg tg-${tag}">${TAGS_ARQ[tag][0]}</i>` : ''}<span>${esc(ONDE_ARQ[tag] ? ONDE_ARQ[tag](arq, a.projeto) : '')}</span>`;
+    $('#cdxTag').innerHTML = tag ? `<i class="cdx-tg tg-${tag}" title="${TAGS_ARQ[tag][1]}">${TAGS_ARQ[tag][0]}</i>` : '';
+    const resumo = `<div class="cdx-k">Sobre este arquivo</div>${f.resumo ? `<p>${esc(f.resumo)}</p>` : ''}${ONDE_ARQ[tag] ? `<div class="cdx-faz" data-test="onde-fica"><b>O que você faz</b><span>${esc(ONDE_ARQ[tag](arq, a.projeto))}</span></div>` : ''}`;
     $('#cdxSeg').style.display = f.antes ? '' : 'none'; $$('#cdxSeg button').forEach((b) => b.classList.toggle('on', (b.dataset.v === 'dif') === verDif));
-    ['#cdxAbre', '#cdxFecha'].forEach((s) => { $(s).style.display = f.code && !verDif ? '' : 'none'; }); $('#cdxCopia').style.display = f.code ? '' : 'none';
+    $('#cdxCopia').style.display = f.code ? '' : 'none';
     $$('[data-arq]').forEach((b) => b.classList.toggle('on', b.dataset.arq === arq));
-    if (!f.code) { $('#cdxCode').innerHTML = `<div class="cdx-nota" data-test="nota-arquivo">${esc(f.nota)}</div>`; $('#cdxExp').innerHTML = '<div class="cdx-k">Explicação</div><p class="cdx-dica">Esse arquivo não tem código pra você escrever nesta aula.</p>'; return; }
+    if (!f.code) { $('#cdxCode').innerHTML = `<div class="cdx-nota" data-test="nota-arquivo">${esc(f.nota)}</div>`; $('#cdxExp').innerHTML = resumo; return; }
     if (verDif) { const ds = difLinhas(f.antes.code, f.code), ad = ds.filter((d) => d[0] === '+').length, rm = ds.filter((d) => d[0] === '-').length;
       $('#cdxCode').innerHTML = `<div class="cdx-dhead" data-test="resumo-mudancas">Comparando com ${esc(f.antes.rotulo)}: <b class="ad">+${ad}</b> <b class="rm">−${rm}</b><span>Aspas duplas ou simples e ponto e vírgula no fim da linha não fazem diferença.</span></div>` + ds.map(([s, l]) => `<div class="cdx-l dl ${s === '+' ? 'add' : s === '-' ? 'rem' : ''}"><span class="cdx-dob">${s === ' ' ? '' : s === '+' ? '+' : '−'}</span><code>${pintaJs(l)}</code></div>`).join('');
       $('#cdxExp').innerHTML = '<div class="cdx-k">O que mudou</div><p>Em verde, o que você coloca. Em vermelho, o que você apaga. O resto fica igual.</p><p class="cdx-dica">Quer só o resultado? Clique em <b>Arquivo final</b>: é o arquivo limpo, do jeito que o seu tem que ficar. O botão Copiar sempre copia o arquivo final.</p>'; return; }
@@ -670,16 +673,16 @@ PAGINAS.codigo = () => {
       const d = f.dobras.find(([i]) => i === n), fech = d && fechadas.has(n), tem = f.linhas[n];
       return `<div class="cdx-l ${tem ? 'tem' : ''} ${novas.has(n) ? 'nova' : ''} ${sel === n ? 'sel' : ''}" data-n="${n}" data-test="linha-${n}">${d ? `<button type="button" class="cdx-dob" data-dob="${n}" aria-label="${fech ? 'Expandir' : 'Recolher'} bloco" aria-expanded="${!fech}">${fech ? '▸' : '▾'}</button>` : '<span class="cdx-dob"></span>'}<span class="cdx-n">${n}</span><code>${pintaJs(l)}${fech ? `<span class="cdx-rec" data-dob="${n}"> … ${esc(ls[d[1] - 1].trim())}</span>` : ''}</code></div>`; }).join('');
     $('#cdxExp').innerHTML = sel && f.linhas[sel] ? `<div class="cdx-k">Linha ${sel}</div><pre class="cdx-ln">${pintaJs(ls[sel - 1].trim())}</pre><p data-test="texto-explicacao">${esc(f.linhas[sel])}</p><div class="cdx-nav2"><button type="button" id="cdxAnt" ${!Object.keys(f.linhas).some((k) => +k < sel) ? 'disabled' : ''}>‹ Linha anterior</button><button type="button" id="cdxProx" ${!Object.keys(f.linhas).some((k) => +k > sel) ? 'disabled' : ''}>Próxima linha ›</button></div>`
-      : `<div class="cdx-k">${f.antes ? 'Arquivo final' : 'Explicação'}</div>${f.antes ? '<p>É assim que o seu arquivo tem que ficar, já limpo, sem o que foi apagado. As linhas com a faixa verde são as que você colocou.</p>' : ''}<p class="cdx-dica">Clique em qualquer linha do código pra ver o que ela faz.</p>`;
+      : `${resumo}${f.antes ? '<p class="cdx-dica">Você está vendo o arquivo final, já limpo. A faixa verde marca as linhas que você coloca.</p>' : ''}<p class="cdx-dica cdx-clique">Clique em qualquer linha do código pra ver o que ela faz.</p>`;
     $$('.cdx-l').forEach((el) => { el.onclick = (e) => { const db = e.target.closest('[data-dob]'); if (db) { const k = +db.dataset.dob; fechadas.has(k) ? fechadas.delete(k) : fechadas.add(k); return pinta(); } const n = +el.dataset.n; if (f.linhas[n]) { sel = n; pinta(); if (innerWidth <= 1100) $('#cdxExp').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }; });
     const vai = (dir) => { const ks = Object.keys(f.linhas).map(Number).sort((p2, q) => p2 - q); const alvo = dir > 0 ? ks.find((k) => k > sel) : ks.reverse().find((k) => k < sel); if (alvo) { f.dobras.forEach(([i, j]) => { if (alvo > i && alvo <= j) fechadas.delete(i); }); sel = alvo; pinta(); } };
     if ($('#cdxAnt')) { $('#cdxAnt').onclick = () => vai(-1); $('#cdxProx').onclick = () => vai(1); }
     $$('[data-arq]').forEach((b) => b.classList.toggle('on', b.dataset.arq === arq)); };
-  $$('[data-arq]').forEach((b) => { b.onclick = () => { arq = b.dataset.arq; sel = null; verDif = false; fechadas.clear(); pinta(); }; });
+  $$('[data-arq]').forEach((b) => { b.onclick = () => { arq = b.dataset.arq; sel = null; verDif = false; fechadas.clear(); pinta(); if (innerWidth <= 800) $('#cdxArvd').open = false; }; });
   $$('#cdxSeg button').forEach((b) => { b.onclick = () => { verDif = b.dataset.v === 'dif'; sel = null; pinta(); }; });
   $('#cdxCopCam').onclick = () => copia(arq, 'Caminho copiado');
-  $('#cdxAbre').onclick = () => { fechadas.clear(); pinta(); };
-  $('#cdxFecha').onclick = () => { a.arquivos[arq].dobras.forEach(([i]) => fechadas.add(i)); pinta(); };
+  if (innerWidth <= 800) $('#cdxArvd').open = false;
+  $('#cdxArvd').addEventListener('toggle', () => { if (innerWidth > 800) $('#cdxArvd').open = true; });
   const copia = (tx, ok) => (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => toast(ok), () => toast('Não deu pra copiar: selecione o texto e copie', true));
   $('#cdxCopia').onclick = () => copia(a.arquivos[arq].code, 'Código copiado');
   $$('[data-cmd]').forEach((b) => { b.onclick = () => copia(b.dataset.cmd, 'Comando copiado'); });
