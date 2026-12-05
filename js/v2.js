@@ -556,29 +556,12 @@ module.exports = defineConfig({
       ['Ou rode pelo terminal', 'npx cypress run --spec cypress/e2e/prompt.cy.js --record --key SUA_CHAVE', 'No terminal não tem tela de login, então ele precisa da chave de gravação do seu projeto. Ela fica no Cypress Cloud, nas configurações do projeto. Nunca coloque a chave no código nem mande pra ninguém.'],
     ],
     esperado: { img: '../img/v2/aulas/ep05_passou.jpg', tx: 'O teste fica verde e o painel da esquerda mostra os 5 passos (Prompt Step) que o cy.prompt planejou. No site, aparece a mensagem "E-mail ou senha incorretos".' },
-    execucao: {
-      alerta: ['O navegador abre, faz tudo e fecha em poucos segundos. Isso é normal.', 'Quer dizer que o teste rodou do começo ao fim. Ninguém digita devagar como uma pessoa: o Cypress faz cada passo assim que a tela deixa.'],
-      ordem: ['O Cypress abre o navegador', 'Visita o FlowDesk', 'Digita o e-mail', 'Digita a senha', 'Clica em Entrar', 'Confere a mensagem de erro', 'Mostra o resultado e fecha'],
-      modos: [
-        ['npx cypress open', 'Abre a janela do Cypress', 'Fica aberta. Você escolhe o teste, vê ele rodar e o navegador continua lá no fim.', 'Pra estudar e escrever o teste'],
-        ['npx cypress run', 'Roda pelo terminal', 'Abre (ou nem mostra) o navegador, roda tudo e fecha sozinho. O resultado fica no terminal.', 'Pra rodar tudo de uma vez, como numa esteira de deploy'],
-      ],
-      passou: [
-        ['No cypress open', 'O teste fica com o check verde e o painel da esquerda mostra os 5 passos.'],
-        ['No cypress run', 'O terminal termina com um resumo. Se passou, aparece "All specs passed!" e 1 em Passing. Se falhou, aparece o nome do teste e o passo que deu erro.'],
-      ],
-      calma: [
-        ['Use o cypress open', 'É o jeito mais fácil: a janela não fecha quando o teste termina.', 'npx cypress open'],
-        ['Volte no tempo pelo painel', 'No cypress open, passe o mouse ou clique em cada passo da esquerda: o navegador mostra como a tela estava naquele momento.', ''],
-        ['Segure a janela no terminal', 'Se precisar do cypress run, coloque --headed pra ver o navegador e --no-exit pra ele não fechar no fim.', 'npx cypress run --spec cypress/e2e/prompt.cy.js --record --key SUA_CHAVE --headed --no-exit'],
-      ],
-    },
     video: '../img/v2/aulas/ep05_rodando.mp4',
     faq: [
       ['A página do Cypress Cloud fica carregando sem parar', 'Isso costuma acontecer quando já existe uma conta com o mesmo e-mail (por exemplo, criada com o GitHub). Na tela do Cloud, escolha vincular a conta existente ("Link My Existing Account") em vez de criar outra.'],
       ['Rodei pelo terminal e deu erro pedindo login no Cloud', 'No cypress run não existe a tela de login. Rode com --record --key e a chave de gravação do seu projeto, como em "Como rodar".'],
       ['Rodei com --headed e só aparece o site, sem a lista de passos na esquerda', 'Quando o teste grava no Cloud (--record), o Cypress esconde o painel de comandos. Coloque --runner-ui no comando pra ver os passos.'],
-      ['O navegador abriu e fechou rápido demais. Tá certo?', 'Tá. O cypress run roda tudo e fecha no fim. Veja a seção "A execução final": ela mostra a diferença entre o open e o run e como ver o teste com calma.'],
+      ['O navegador abriu e fechou rápido demais. Tá certo?', 'Tá. O cypress run roda tudo e fecha no fim. Pra acompanhar com calma, use o npx cypress open, ou coloque --headed --no-exit no cypress run pra janela continuar aberta quando o teste terminar.'],
       ['Posso escrever os passos em português?', 'Pode. Testamos no FlowDesk e funcionou igual à versão em inglês. A documentação do Cypress avisa que o cy.prompt é otimizado pra inglês: se algum passo não for entendido, tente reescrever ele em inglês.'],
       ['O passo não acha o campo ou o botão', 'O cy.prompt procura pelo que aparece na tela. Confira em "De onde vêm os nomes" se o nome no seu passo é igual ao do FlowDesk: E-mail com hífen, Senha e Entrar.'],
       ['Aparece "cy.prompt is not a function"', 'A sua versão do Cypress não tem o cy.prompt. Instale a mesma versão usada no curso: npm install -D cypress@15.21.2'],
@@ -622,7 +605,7 @@ PAGINAS.codigo = () => {
   const ep = qs.get('ep'), a = AULAS_COD[ep];
   if (!a) return cascaV2('codigo', topo('Código das aulas', 'O código de cada aula de código, explicado linha por linha, pra você acompanhar no seu VS Code.') + `<div class="cd-aulas">${Object.entries(AULAS_COD).map(([k, v]) => `<a class="kb-it" href="codigo.html?ep=${k}" data-test="aula-${k}"><b>EP${k} · ${esc(v.titulo)}</b><span>${esc(v.resumo)}</span></a>`).join('')}</div>`);
   let arq = qs.get('arquivo') && a.arquivos[qs.get('arquivo')] ? qs.get('arquivo') : a.principal, sel = null; const fechadas = new Set();
-  const secoes = [['codigo', 'Código'], ['nomes', 'De onde vêm os nomes'], ['rodar', 'Como rodar'], ['execucao', 'A execução final'], ['funcionando', 'Ver funcionando'], ['comparar', 'Compare seu código'], ['duvidas', 'Dúvidas']];
+  const secoes = [['codigo', 'Código'], ['nomes', 'De onde vêm os nomes'], ['rodar', 'Como rodar'], ['funcionando', 'Ver funcionando'], ['comparar', 'Compare seu código'], ['duvidas', 'Dúvidas']];
   cascaV2('codigo', `<div class="crumb"><a href="codigo.html">Código das aulas</a> / EP${ep}</div>
     <div class="cdx-topo"><div><h2 data-test="titulo-aula"><span>EP${ep}</span> ${esc(a.titulo)}</h2><p>${esc(a.resumo)}</p></div><span class="cdx-ferr">${esc(a.ferramenta)}</span></div>
     ${a.aviso ? `<div class="cdx-aviso" data-test="aviso-aula">${ico('incidente')}<span>${esc(a.aviso)}</span></div>` : ''}
@@ -635,16 +618,6 @@ PAGINAS.codigo = () => {
     <section id="nomes" class="cdx-sec"><h3>De onde vêm os nomes</h3><p class="cdx-sub">${esc(a.nomes.nota)}</p><div class="cdx-nomes"><img src="${a.nomes.img}" alt="Tela de login do FlowDesk com o E-mail, a Senha, o botão Entrar e a mensagem de erro marcados"><ol>${a.nomes.itens.map(([n, tx], i) => `<li><b>${i + 1}</b><div><code>${esc(n)}</code><span>${esc(tx)}</span></div></li>`).join('')}</ol></div></section>
     <section id="rodar" class="cdx-sec"><h3>Como rodar no seu computador</h3><ol class="cdx-passos">${a.rodar.map(([t2, cmd, obs], i) => `<li data-test="passo-rodar"><b class="cdx-pn">${i + 1}</b><div><div class="cdx-pt">${esc(t2)}</div>${cmd ? `<div class="cdx-cmd"><code>${esc(cmd)}</code><button type="button" data-cmd="${esc(cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div>` : ''}${obs ? `<p>${esc(obs)}</p>` : ''}</div></li>`).join('')}</ol>
       <div class="cdx-esp" data-test="resultado-esperado"><img src="${a.esperado.img}" alt="Cypress com o teste aprovado"><div><div class="cdx-k">O que você deve ver</div><p>${esc(a.esperado.tx)}</p></div></div></section>
-    ${a.execucao ? `<section id="execucao" class="cdx-sec" data-test="execucao-final"><h3>A execução final</h3><p class="cdx-sub">O que acontece quando você roda o teste, e como saber se deu certo.</p>
-      <div class="ex-alerta" data-test="alerta-rapido"><div class="ex-rel">⚡</div><div><b>${esc(a.execucao.alerta[0])}</b><span>${esc(a.execucao.alerta[1])}</span></div></div>
-      <div class="cdx-k" style="margin-top:22px">O que o teste faz, nessa ordem</div>
-      <ol class="ex-ordem">${a.execucao.ordem.map((o, i) => `<li><b>${i + 1}</b><span>${esc(o)}</span></li>`).join('')}</ol>
-      <div class="cdx-k" style="margin-top:22px">Abre e fica, ou abre e fecha</div>
-      <div class="ex-modos">${a.execucao.modos.map(([cmd, nome, tx, quando]) => `<div class="ex-modo"><code>${esc(cmd)}</code><b>${esc(nome)}</b><p>${esc(tx)}</p><span>${esc(quando)}</span></div>`).join('')}</div>
-      <div class="cdx-k" style="margin-top:22px">Como saber se passou</div>
-      <div class="ex-modos">${a.execucao.passou.map(([n, tx]) => `<div class="ex-modo ok"><b>${esc(n)}</b><p>${esc(tx)}</p></div>`).join('')}</div>
-      <div class="cdx-k" style="margin-top:22px">Quero ver com calma</div>
-      <ol class="cdx-passos">${a.execucao.calma.map(([t2, tx, cmd], i) => `<li><b class="cdx-pn">${i + 1}</b><div><div class="cdx-pt">${esc(t2)}</div><p>${codIn(tx)}</p>${cmd ? `<div class="cdx-cmd"><code>${esc(cmd)}</code><button type="button" data-cmd="${esc(cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div>` : ''}</div></li>`).join('')}</ol></section>` : ''}
     <section id="funcionando" class="cdx-sec"><h3>Ver funcionando</h3><p class="cdx-sub">A execução real deste código, gravada no Cypress.</p><video class="cdx-vid" src="${a.video}" poster="${a.esperado.img}" controls muted playsinline preload="none" data-test="video-funcionando"></video></section>
     <section id="comparar" class="cdx-sec"><h3>Compare seu código</h3><p class="cdx-sub">Seu teste não passou? Cole aqui o seu ${esc(a.principal.split('/').pop())} e veja onde ele está diferente do código da aula.</p>
       <textarea id="cdxMeu" class="in cdx-meu" rows="9" spellcheck="false" placeholder="Cole o seu código aqui" data-test="campo-meu-codigo"></textarea><div class="cdx-cb"><button class="btn" id="cdxCompara" data-test="comparar-codigo">Comparar</button></div><div id="cdxRes" data-test="resultado-comparacao"></div></section>
