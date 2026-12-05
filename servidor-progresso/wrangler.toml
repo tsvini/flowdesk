@@ -1,0 +1,13 @@
+name = "flowdesk-progresso"
+main = "worker.js"
+account_id = "186070f2baf246ec5fa9128243a9ddf0"
+compatibility_date = "2026-10-01"
+
+# o publicar.ps1 cria o banco e troca este id sozinho
+[[d1_databases]]
+binding = "DB"
+database_name = "flowdesk-progresso"
+database_id = "COLAR_O_ID_AQUI"
+
+[triggers]
+crons = ["7 3 * * *"]

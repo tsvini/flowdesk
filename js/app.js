@@ -24,7 +24,7 @@ const garanteDia2 = (d) => { const f = (d.cards || []).find((c) => c.id === 'FD-
   const dia2 = d.dia2 || (d.conquistas || []).some((c) => c !== 'ep00') || ((d.planos || {})['FD-101'] || []).length > 0;
   if (!dia2) return; f.coluna = 'qa'; const tp = (d.chat || {})['time-produto']; if (tp && !tp.some((m) => /pronto pra QA/.test(m.tx))) tp.push({ de: 'gabriela', tx: 'Bom dia! O FD-101 tá pronto pra QA, pode testar quando quiser 🚀', quando: agora() }); };
 const dados = () => { if (!D) { D = migra(LS.get(chaveDados(), null)); if (D) { garanteDia2(D); andaSprint(D); garanteDesafio(D); garanteD2(D); } } return D; };
-const salvar = () => LS.set(chaveDados(), D);
+const salvar = () => { LS.set(chaveDados(), D); nuvemSalva(); };
 // sem ninguém logado (tela de login), a versão é a mais nova que este navegador já viu
 const _conq = (LS.get(chaveDados(), null) || {}).conquistas || Object.keys(localStorage).filter((k) => k.startsWith('fd:dados:')).flatMap((k) => (LS.get(k, null) || {}).conquistas || []);
 const VERSAO = qs.get('versao') ? Math.min(18, Math.max(14, +qs.get('versao') || 14)) : (_conq.includes('ep20') ? 18 : _conq.includes('d1') ? 17 : _conq.includes('ep12') ? 16 : _conq.includes('ep08') ? 15 : 14);
@@ -51,6 +51,24 @@ const BEST = (() => { try { if (qs.has('bestiario')) localStorage.setItem('fd:be
 const BS_TOTAL = 39;  // criaturas comuns e raras do js/bestiario.js (os 3 lendários do mês ficam à parte)
 const APP_V = (document.currentScript && (document.currentScript.src.split('v=')[1] || '')) || '';
 const bsCapturados = () => Object.keys((LS.get('fd:bestiario:' + sessao(), null) || {}).cap || {}).length;
+// progresso na nuvem (servidor-progresso/, Cloudflare grátis): cada conta ganha um código de progresso e o FlowDesk salva sozinho.
+// Com o código, o aluno continua em outro navegador. Fora do Cypress e dos testes automáticos (pra não encher o servidor).
+const NUVEM_URL = 'https://flowdesk-progresso.tsvini111.workers.dev';
+const NUVEM = BEST && !window.Cypress && !navigator.webdriver && /^https?:$/.test(location.protocol);
+const codigoNuvem = () => (contas()[sessao()] || {}).codigo || '';
+let _nuvemT = null;
+function nuvemSalva(ja) { if (!NUVEM || !sessao()) return; clearTimeout(_nuvemT); _nuvemT = setTimeout(() => { _nuvemT = null; nuvemEnvia(); }, ja ? 50 : 15000); }
+async function nuvemEnvia(beacon) {
+  const e = sessao(), c = contas()[e]; if (!NUVEM || !c) return;
+  if (!c.codigo) {
+    if (beacon) return;
+    try { const j = await (await fetch(NUVEM_URL + '/novo', { method: 'POST' })).json(); if (!j.codigo) return; const cs = contas(); cs[e].codigo = j.codigo; LS.set('fd:contas', cs); } catch (x) { return; }
+  }
+  const corpo = JSON.stringify({ c: contas()[e].codigo, conta: { nome: c.nome, email: e, criadaEm: c.criadaEm }, dados: LS.get('fd:dados:' + e, null), bestiario: LS.get('fd:bestiario:' + e, null) });
+  if (beacon && navigator.sendBeacon) { navigator.sendBeacon(NUVEM_URL + '/progresso', new Blob([corpo], { type: 'text/plain' })); return; }
+  fetch(NUVEM_URL + '/progresso', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: corpo, keepalive: corpo.length < 60000 }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && _nuvemT) { clearTimeout(_nuvemT); _nuvemT = null; nuvemEnvia(true); } });
 // caça aos bugs: endereço do Worker (vazio = temporada ainda não aberta)
 const CACA_API = 'https://flowdesk-caca-bugs.tsvini111.workers.dev';  // caça aos bugs aberta (temporada 1)
 // ajuste fino por contexto (compatibilidade entre telas)
@@ -765,6 +783,7 @@ function casca(pagina, conteudo) {
   relogioD1();
   poeVoltar();
   festaCarreira();
+  if (NUVEM) nuvemSalva(!codigoNuvem());
   if (BEST && pg !== 'bestiario') { if (window.bsCamera) window.bsCamera(); else if (!document.querySelector('script[src*="js/bestiario.js"]')) { const sc = document.createElement('script'); sc.src = 'js/bestiario.js?v=' + APP_V; document.head.appendChild(sc); } }
   if (CACA_API && !BEST && pg !== 'caca') fetch(`${CACA_API}/placar`).then((r) => r.json()).then((p) => LS.set('fd:placar', { bugs: p.bugs, temporada: p.temporada, encerrada: p.encerrada })).catch(() => {});
 }
@@ -844,15 +863,21 @@ PAGINAS.login = () => {
       <div class="lg-tit"><h1>Seu primeiro dia como QA começa aqui.</h1><div class="lg-trilha"><span class="on">Estagiário</span>${seta}<span>Júnior</span>${seta}<span class="fut">Pleno</span></div></div>
       <div class="lg-palco"><div class="lg-luz" aria-hidden="true"></div><video src="img/anim/time_acena.webm?v=1794859585" poster="img/anim/time_acena.png?v=1794859585" autoplay muted loop playsinline aria-label="O time do FlowDesk acenando: Rafael, Gabriela, Vinícius, Lucas e Beatriz"></video></div></section>
     <section class="lg-form"><div class="login">
-    <form id="fEntrar" novalidate><span class="lg-chip">SPRINT ${VERSAO} · HOMOLOGAÇÃO</span><h1>Bem-vindo de volta</h1><p class="sub">O time já está te esperando. Use dados de mentira: fica tudo salvo só neste navegador.</p>
+    <form id="fEntrar" novalidate><span class="lg-chip">SPRINT ${VERSAO} · HOMOLOGAÇÃO</span><h1>Bem-vindo de volta</h1><p class="sub">O time já está te esperando. ${NUVEM ? 'Use dados de mentira. Seu progresso fica neste navegador e na nuvem do FlowDesk.' : 'Use dados de mentira: fica tudo salvo só neste navegador.'}</p>
       <div class="campo"><label for="email">E-mail</label><input class="in" id="email" type="email" data-test="login-email" autocomplete="username" placeholder="voce@empresa.com"></div>
       <div class="campo"><label for="senha">Senha</label><input class="in" id="senha" type="password" data-test="login-senha" autocomplete="current-password" placeholder="Sua senha"></div>
       ${contas()['lucas@flowdesk.com'] ? '<p class="conta-teste" data-test="conta-teste">Conta de teste do time: <b>lucas@flowdesk.com</b> · senha <b>123456</b></p>' : ''}
       <label class="cr lembrar" data-test="lembrar-de-mim"><input type="checkbox" id="lembrar"> Lembrar de mim por 30 dias</label>
       <button class="btn cheio" data-test="login-entrar">Entrar</button>
       <div class="ou"><span></span>primeira vez?<span></span></div>
-      <button type="button" class="btn sec cheio" data-test="ir-criar-conta">Criar minha conta</button></form>
-    <form id="fCriar" novalidate hidden><span class="lg-chip">PRIMEIRO DIA</span><h1>Criar conta</h1><p class="sub">Seu primeiro acesso ao FlowDesk. Use dados de mentira: fica tudo salvo só neste navegador.</p>
+      <button type="button" class="btn sec cheio" data-test="ir-criar-conta">Criar minha conta</button>
+      ${NUVEM ? '<div class="troca"><button type="button" data-test="ir-recuperar">Já usei o FlowDesk em outro computador</button></div>' : ''}</form>
+    <form id="fRec" novalidate hidden><span class="lg-chip">CONTINUAR DE ONDE PAROU</span><h1>Código de progresso</h1><p class="sub">Está em Configurações, no computador onde você já usava o FlowDesk.</p>
+      <div class="campo"><label for="rcod">Código</label><input class="in" id="rcod" data-test="recuperar-codigo" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase;font-family:'JetBrains Mono',monospace"></div>
+      <div class="campo"><label for="rsenha">Crie uma senha pra este navegador <small>(mínimo 6 caracteres)</small></label><input class="in" id="rsenha" type="password" data-test="recuperar-senha" autocomplete="new-password"></div>
+      <button class="btn cheio" data-test="recuperar-entrar">Continuar</button>
+      <div class="troca"><button type="button" data-test="rec-voltar">Voltar</button></div></form>
+    <form id="fCriar" novalidate hidden><span class="lg-chip">PRIMEIRO DIA</span><h1>Criar conta</h1><p class="sub">Seu primeiro acesso ao FlowDesk. ${NUVEM ? 'Use dados de mentira. Seu progresso fica neste navegador e na nuvem do FlowDesk.' : 'Use dados de mentira: fica tudo salvo só neste navegador.'}</p>
       <div class="campo"><label for="nome">Seu nome</label><input class="in" id="nome" data-test="cadastro-nome" autocomplete="name"></div>
       <div class="campo"><label for="cemail">E-mail</label><input class="in" id="cemail" type="email" data-test="cadastro-email" autocomplete="username"></div>
       <div class="campo"><label for="csenha">Senha <small>(mínimo 6 caracteres)</small></label><input class="in" id="csenha" type="password" data-test="cadastro-senha" autocomplete="new-password"></div>
@@ -861,7 +886,24 @@ PAGINAS.login = () => {
     <p class="aviso">Site de treino do curso <b>Vida de QA</b>.</p></div>
     <div class="lg-feat"><div>${ico('plano')}<b>Plano de testes</b><span>Do card ao cenário</span></div><div>${ico('gherkin')}<b>Gherkin</b><span>Dado, Quando, Então</span></div><div>${ico('caca')}<b>Bugs reais</b><span>Escondidos no sistema</span></div></div></section>
   </div>`;
-  const troca = (criar) => { $('#fEntrar').hidden = criar; $('#fCriar').hidden = !criar; limpaErros(); };
+  const troca = (criar) => { $('#fEntrar').hidden = criar; $('#fCriar').hidden = !criar; $('#fRec').hidden = true; limpaErros(); };
+  if ($('[data-test=ir-recuperar]')) $('[data-test=ir-recuperar]').onclick = () => { $('#fEntrar').hidden = true; $('#fCriar').hidden = true; $('#fRec').hidden = false; limpaErros(); $('#rcod').focus(); };
+  $('[data-test=rec-voltar]').onclick = () => troca(false);
+  $('#fRec').onsubmit = async (ev) => {
+    ev.preventDefault(); limpaErros();
+    const cod = $('#rcod').value.toUpperCase().replace(/[^0-9A-Z]/g, ''), s = $('#rsenha').value;
+    if (cod.length !== 16) return erroCampo('rcod', 'O código tem 16 letras e números');
+    if (s.length < 6) return erroCampo('rsenha', 'A senha precisa ter pelo menos 6 caracteres');
+    const bt = $('[data-test=recuperar-entrar]'); bt.disabled = true;
+    try {
+      const r = await fetch(NUVEM_URL + '/progresso?c=' + cod), j = await r.json();
+      if (!r.ok || !j.conta || !j.conta.email) { bt.disabled = false; return erroCampo('rcod', r.status === 404 || r.ok ? 'Não achei esse código. Confere as letras.' : (j.erro || 'Não deu agora. Tenta de novo.')); }
+      const e = String(j.conta.email).toLowerCase(), cs = contas();
+      cs[e] = { nome: j.conta.nome || 'Aluno', senha: s, criadaEm: j.conta.criadaEm || agora(), codigo: cod.match(/.{4}/g).join('-') }; LS.set('fd:contas', cs);
+      if (j.dados) LS.set('fd:dados:' + e, j.dados); if (j.bestiario) LS.set('fd:bestiario:' + e, j.bestiario);
+      LS.set('fd:sessao', e); recado('Progresso recuperado. Bem-vindo de volta!'); location.href = volta;
+    } catch (x) { bt.disabled = false; erroCampo('rcod', 'Sem conexão com a nuvem. Tenta de novo.'); }
+  };
   $('[data-test=ir-criar-conta]').onclick = () => troca(true);
   $('[data-test=ir-entrar]').onclick = () => troca(false);
   const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -1854,6 +1896,8 @@ PAGINAS.configuracoes = () => {
       <div class="campo"><label>E-mail</label><input class="in" value="${esc(sessao())}" disabled></div>
       <div class="campo" style="margin-bottom:0"><label>Sua carreira</label>${trilha()}<div class="dica">${xpDe()} XP · ${nivelAtual()}. O XP vem das missões de cada prática.</div></div></div>
     <div class="fcard sprint-auto" style="margin-top:18px" data-test="sprint-atual"><div class="sa-n">${VERSAO}</div><div><h3>Sprint ${VERSAO} · homologação</h3><p class="dica">${VERSAO === 14 ? 'A sprint muda sozinha: quando você terminar a missão do EP08, a Gabriela sobe a <b>Sprint 15</b> com as correções.' : VERSAO === 15 ? 'Você está na Sprint 15, com as correções da Gabriela. Quando terminar a missão do EP12, sobe a <b>Sprint 16</b>.' : 'Você está na Sprint 16, com a correção da regressão.'}</p></div></div>
+    ${NUVEM ? `<div class="fcard" style="margin-top:18px" data-test="nuvem"><h3 style="font-size:17px;margin-bottom:6px">Seu progresso na nuvem</h3><p class="dica" style="margin-bottom:12px">O FlowDesk salva sozinho. Pra continuar em outro computador, anote este código. Lá, na tela de entrar, clique em <b>Já usei o FlowDesk em outro computador</b>.</p>
+      ${codigoNuvem() ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><code data-test="nuvem-codigo" style="font:700 22px 'JetBrains Mono',monospace;letter-spacing:.06em;padding:10px 16px;border-radius:12px;background:#0d0b16;border:1px solid #3b2f6b">${esc(codigoNuvem())}</code><button class="btn sec" id="copiaCod" data-test="nuvem-copiar">Copiar</button></div>` : '<p class="dica" data-test="nuvem-gerando">Gerando o seu código… abra esta página de novo daqui a pouco.</p>'}</div>` : ''}
     <div class="fcard" style="margin-top:18px"><h3 style="font-size:17px;margin-bottom:6px">Levar o progresso pra outro computador</h3><p class="dica" style="margin-bottom:12px">Baixe um arquivo com tudo o que você fez. No outro computador, crie a conta e importe o arquivo.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sec" id="exporta" data-test="exportar-progresso">Exportar progresso</button><label class="btn sec" for="importa" style="cursor:pointer">Importar progresso<input type="file" id="importa" accept=".json,application/json" data-test="importar-progresso" hidden></label></div></div>
     <div class="fcard" style="margin-top:18px;border-color:#5b1d24"><h3 style="font-size:17px;margin-bottom:6px">Recomeçar do zero</h3><p class="dica" style="margin-bottom:12px">Apaga os chamados, cards, cenários e mensagens que você criou e volta tudo pro começo do curso. A sua conta continua.</p>
@@ -1886,6 +1930,7 @@ PAGINAS.configuracoes = () => {
   $('#zera').onclick = () => { $('#conf').hidden = false; };
   $('#zeraNao').onclick = () => { $('#conf').hidden = true; };
   $('#zeraSim').onclick = () => { LS.set(chaveDados(), semente()); recado('Tudo zerado. Bom recomeço!'); location.href = 'dashboard.html'; };
+  if ($('#copiaCod')) $('#copiaCod').onclick = () => { navigator.clipboard.writeText(codigoNuvem()).then(() => toast('Código copiado'), () => {}); };
 };
 
 // ---------- caça aos bugs ----------
