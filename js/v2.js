@@ -35,6 +35,7 @@ const ICONE = {
   chamados: '<path d="M4 5h16v14H4z"/><path d="M4 10h16M9 15h6"/>',
   provas: '<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 17h8"/>',
   codigo: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',
   baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
   livro: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
@@ -571,7 +572,7 @@ module.exports = defineConfig({
       ], midia: { tipo: 'img', src: '../img/v2/aulas/ep05_passou.jpg', barra: 'Cypress · prompt.cy.js', alt: 'Cypress com o teste aprovado', legenda: 'O teste fica verde e o painel da esquerda mostra os 5 passos (Prompt Step) que o cy.prompt planejou. No site aparece "E-mail ou senha incorretos".' } },
       { id: 'run', aba: 'Pelo terminal', sub: 'npx cypress run', passos: [
         ['Instale as dependências do projeto', 'npm install', ''],
-        ['Rode o teste', 'npx cypress run --spec cypress/e2e/prompt.cy.js --record --key SUA_CHAVE --headed', 'No terminal não tem tela de login, então ele precisa da chave de gravação do seu projeto. Ela fica no Cypress Cloud, nas configurações do projeto. Nunca coloque a chave no código nem mande pra ninguém. O --headed faz o navegador aparecer.'],
+        ['Rode o teste', 'npx cypress run --spec cypress/e2e/prompt.cy.js --record --key SUA_CHAVE --headed', 'No terminal não tem tela de login, então ele precisa da chave de gravação do seu projeto. O --headed faz o navegador aparecer.'],
       ], midia: { tipo: 'video', src: '../img/v2/aulas/ep05_run_fecha.mp4', poster: '../img/v2/aulas/ep05_run_fecha.jpg', barra: 'Gravação real · 24 s', legenda: 'O navegador abre, faz tudo e fecha sozinho em poucos segundos. Se o terminal mostrou "All specs passed!", deu certo.' },
         dica: { tit: 'Quer que a janela fique aberta no fim?', tx: 'Coloque --no-exit e --runner-ui no fim do comando. O navegador continua aberto, com os 5 passos na esquerda, pra você olhar com calma. Pra fechar, aperte Ctrl+C no terminal.', cmd: 'npx cypress run --spec cypress/e2e/prompt.cy.js --record --key SUA_CHAVE --headed --no-exit --runner-ui', video: '../img/v2/aulas/ep05_run_noexit.mp4', poster: '../img/v2/aulas/ep05_run_noexit.jpg' } },
     ],
@@ -610,6 +611,8 @@ function pintaJs(linha) {
     if (/[0-9]/.test(c)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; h += `<span class="tk-n">${s.slice(i, j)}</span>`; i = j; continue; }
     h += /[(){}\[\]]/.test(c) ? `<span class="tk-b">${esc(c)}</span>` : esc(c); i++; }
   return h || '&nbsp;'; }
+const CHAVE_HTML = `<div class="ws-chave" data-test="explica-chave"><b><span class="tw phk">SUA_CHAVE</span> não é pra digitar assim</b><span>Troque pela chave de gravação do seu projeto (Record Key). Pra achar: abra o Cypress Cloud, entre no seu projeto, clique em <b>Settings</b> no menu da esquerda e desça até <b>Record Keys</b>. Copie a chave e cole no lugar de SUA_CHAVE.</span><span class="ws-chave-a">A chave é só sua: nunca coloque ela no código nem mande pra ninguém.</span></div>`;
+const cmdTok = (cmd) => cmd.split(' ').map((w) => w === 'SUA_CHAVE' ? `<span class="tw phk" title="Troque pela chave de gravação do seu projeto">${w}</span>` : `<span class="tw">${esc(w)}</span>`).join(' ');
 const termHtml = (cmd) => `<div class="term"><div class="term-bar"><span>Terminal</span><button type="button" data-cmd="${esc(cmd)}" aria-label="Copiar comando">${ico('copiar')}Copiar</button></div><pre><span class="term-ps">$</span> ${cmd.split(' ').map((w) => `<span class="tw">${esc(w)}</span>`).join(' ')}</pre></div>`;
 const codIn = (s) => esc(s).replace(/(npm install -D \S+|--[\w-]+)/g, '<code class="cdx-ic">$1</code>');
 const normLinha = (l) => l.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
@@ -664,18 +667,18 @@ PAGINAS.codigo = () => {
       <div class="ws-painel">
         <div class="ws-ptabs" role="tablist"><button type="button" data-pn="terminal" class="on" data-test="painel-terminal">Terminal</button><button type="button" data-pn="rodando" data-test="painel-rodando">Ver rodando</button><button type="button" data-pn="nomes" data-test="painel-nomes">Nomes na tela</button>
           <span class="ws-modos">${a.modos.map((m, i) => `<button type="button" data-modo="${m.id}" class="${i ? '' : 'on'}" data-test="modo-${m.id}" title="${esc(m.aba)}">${esc(m.sub.replace('npx ', ''))}</button>`).join('')}</span></div>
-        <div class="ws-pc" data-pn-p="terminal">${a.modos.map((m, i) => `<div class="ws-term" data-modo-p="${m.id}" ${i ? 'hidden' : ''}>${m.passos.map(([t2, cmd, obs], k) => `<div class="ws-tl" data-test="passo-rodar"><span class="ws-tc"># ${k + 1}. ${esc(t2)}</span>${cmd ? `<div class="ws-tcmd"><span class="term-ps"><span class="ps-l">vini@notebook:~/${esc(a.projeto)}</span>$</span> <span class="ws-tx">${esc(cmd)}</span><button type="button" data-cmd="${esc(cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div>` : ''}${obs ? `<span class="ws-to">${codIn(obs)}</span>` : ''}</div>`).join('')}
-          ${m.dica ? `<div class="ws-tl ws-tdica" data-test="dica-no-exit"><span class="ws-tc"># ${esc(m.dica.tit)}</span><div class="ws-tcmd"><span class="term-ps"><span class="ps-l">vini@notebook:~/${esc(a.projeto)}</span>$</span> <span class="ws-tx">${esc(m.dica.cmd)}</span><button type="button" data-cmd="${esc(m.dica.cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div><span class="ws-to">${codIn(m.dica.tx)}</span></div>` : ''}</div>`).join('')}</div>
+        <div class="ws-pc" data-pn-p="terminal">${a.modos.map((m, i) => `<div class="ws-term" data-modo-p="${m.id}" ${i ? 'hidden' : ''}>${m.passos.map(([t2, cmd, obs], k) => `<div class="ws-tl" data-test="passo-rodar"><span class="ws-tc"># ${k + 1}. ${esc(t2)}</span>${cmd ? `<div class="ws-tcmd"><span class="term-ps"><span class="ps-l">vini@notebook:~/${esc(a.projeto)}</span>$</span> <span class="ws-tx">${cmdTok(cmd)}</span><button type="button" data-cmd="${esc(cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div>` : ''}${obs ? `<span class="ws-to">${codIn(obs)}</span>` : ''}${cmd.includes('SUA_CHAVE') ? CHAVE_HTML : ''}</div>`).join('')}
+          ${m.dica ? `<div class="ws-tl ws-tdica" data-test="dica-no-exit"><span class="ws-tc"># ${esc(m.dica.tit)}</span><div class="ws-tcmd"><span class="term-ps"><span class="ps-l">vini@notebook:~/${esc(a.projeto)}</span>$</span> <span class="ws-tx">${cmdTok(m.dica.cmd)}</span><button type="button" data-cmd="${esc(m.dica.cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div><span class="ws-to">${codIn(m.dica.tx)}</span></div>` : ''}</div>`).join('')}</div>
         <div class="ws-pc" data-pn-p="rodando" hidden>${a.modos.map((m, i) => `<div class="ws-run" data-modo-p="${m.id}" ${i ? 'hidden' : ''}>
-          <figure data-test="${m.midia.tipo === 'video' ? 'video-funcionando' : 'resultado-esperado'}">${m.midia.tipo === 'video' ? `<video src="${m.midia.src}" poster="${m.midia.poster}" controls muted playsinline preload="none"></video>` : `<img src="${m.midia.src}" alt="${esc(m.midia.alt)}">`}<figcaption>${esc(m.midia.legenda)}</figcaption></figure>
+          <figure data-test="${m.midia.tipo === 'video' ? 'video-funcionando' : 'resultado-esperado'}">${m.midia.tipo === 'video' ? `<video src="${m.midia.src}" poster="${m.midia.poster}" controls muted playsinline preload="none"></video>` : `<button type="button" class="ws-zoom" data-test="ampliar-resultado" title="Clique pra ampliar"><img src="${m.midia.src}" alt="${esc(m.midia.alt)}"><span>${ico('busca')}Ampliar</span></button>`}<figcaption>${esc(m.midia.legenda)}</figcaption></figure>
           ${m.dica ? `<figure><video src="${m.dica.video}" poster="${m.dica.poster}" controls muted playsinline preload="none"></video><figcaption>Com --no-exit: a janela fica aberta no fim.</figcaption></figure>` : ''}</div>`).join('')}</div>
-        <div class="ws-pc" data-pn-p="nomes" hidden><div class="ws-nomes" data-test="nomes"><img src="${a.nomes.img}" alt="Tela de login do FlowDesk com os nomes usados no teste marcados"><div><p>${esc(a.nomes.nota)}</p><ol>${a.nomes.itens.map(([n, tx], i) => `<li><b>${i + 1}</b><div><code>${esc(n)}</code><span>${esc(tx)}</span></div></li>`).join('')}</ol></div></div></div>
+        <div class="ws-pc" data-pn-p="nomes" hidden><div class="ws-nomes" data-test="nomes"><button type="button" class="ws-zoom" data-test="ampliar-nomes" title="Clique pra ampliar"><img src="${a.nomes.img}" alt="Tela de login do FlowDesk com os nomes usados no teste marcados"><span>${ico('busca')}Ampliar</span></button><div><p>${esc(a.nomes.nota)}</p><ol>${a.nomes.itens.map(([n, tx], i) => `<li><b>${i + 1}</b><div><code>${esc(n)}</code><span>${esc(tx)}</span></div></li>`).join('')}</ol></div></div></div>
       </div>
     </main>
     <aside class="ws-vini" data-test="explicacao"><div class="ws-vh"><img id="wsVini" src="../img/v2/vinicius_pensando.webp" alt=""><div><b>Vinícius</b><span>explicando a aula</span></div></div>
       <div class="ws-fala" id="wsFala" aria-live="polite"></div></aside>
   </div>`);
-  const intro = () => `<p>${esc(a.resumo)}</p>${a.aviso ? `<p class="ws-av" data-test="aviso-aula">${ico('incidente')}<span>${esc(a.aviso)}</span></p>` : ''}<p class="ws-dc">Clique em qualquer linha do código que eu explico o que ela faz.</p>`;
+  const intro = () => `<p>${esc(a.resumo)}</p>${a.aviso ? `<p class="ws-av" data-test="aviso-aula">${ico('incidente')}<span>${esc(a.aviso)}</span></p>` : ''}<p class="ws-dc">Clique em qualquer linha do código que eu explico o que ela faz.</p><p class="ws-dc">Seu teste não passou? Use <b>Comparar com o meu</b>, lá em cima do código.</p>`;
   const resumoArq = (f, tag) => `<p class="ws-arqn">${esc(nomeArq(arq))}</p>${f.resumo ? `<p>${esc(f.resumo)}</p>` : ''}${ONDE_ARQ[tag] ? `<div class="cdx-faz" data-test="onde-fica"><b>O que você faz</b><span>${esc(ONDE_ARQ[tag](arq, a.projeto))}</span></div>` : ''}`;
   let primeira = true;
   const pinta = () => {
@@ -725,6 +728,10 @@ PAGINAS.codigo = () => {
     $('#wsCmp').classList.toggle('feito', !r.iguais);
     fala(r.iguais ? '<p class="ws-arqn ok">Seu código está igual ao da aula</p><p>Se mesmo assim o teste não passa, o problema está fora do código: confira o Terminal aqui embaixo e as Dúvidas.</p>'
       : `<p class="ws-arqn" data-test="resumo-comparacao">${nd} ${nd === 1 ? 'linha diferente' : 'linhas diferentes'} do código da aula</p>${r.dicas.length ? `<ul class="ws-dicas" data-test="dicas">${r.dicas.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '<p>Veja do lado o que falta e o que sobrou.</p>'}`, r.iguais ? 'estrela' : 'pensando'); };
+  const lb = (src, alt) => { const d = document.createElement('div'); d.className = 'ws-lb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', alt || 'Imagem ampliada'); d.innerHTML = `<img src="${src}" alt="${esc(alt || '')}"><button type="button" aria-label="Fechar">✕</button>`;
+    const fecha = () => { d.remove(); document.removeEventListener('keydown', esc2); }; const esc2 = (e) => { if (e.key === 'Escape') fecha(); };
+    d.onclick = fecha; document.addEventListener('keydown', esc2); document.body.appendChild(d); d.querySelector('button').focus(); };
+  $$('.ws-zoom').forEach((b) => { b.onclick = () => { const im = b.querySelector('img'); lb(im.src, im.alt); }; });
   pinta();
 };
 (function () { const p = document.body.dataset.page; if (PAGINAS[p]) PAGINAS[p](); })();
