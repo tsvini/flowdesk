@@ -84,7 +84,7 @@
   const pego = (slug, e = estado()) => !!e.cap[slug];
   function capturar(slug, foto, via) {
     const e = estado(); if (!POR[slug] || e.cap[slug]) return false;
-    e.cap[slug] = { quando: agora(), via: via || 'camera', foto: foto || null, visto: false }; guarda(e); return true;
+    e.cap[slug] = { quando: agora(), via: via || 'camera', foto: foto || null, visto: false }; guarda(e); if (typeof nuvemSalva === 'function') nuvemSalva(true); return true;
   }
 
   // ---------- a foto: cópia congelada de pedaços da tela ----------
