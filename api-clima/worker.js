@@ -183,7 +183,8 @@ export const FILIAIS = {
   toquio: ['Tóquio', 35.68, 139.69], sydney: ['Sydney', -33.87, 151.2],
 };
 export const VERSOES = {
-  corrigida: { modelo: '@cf/google/gemma-4-26b-a4b-it', reservas: ['@cf/meta/llama-4-scout-17b-16e-instruct'], temperatura: 0.4 },
+  // a TV quer um resumo estável (temperatura baixa); o chat responde com mais variação, como um assistente de conversa
+  corrigida: { modelo: '@cf/google/gemma-4-26b-a4b-it', reservas: ['@cf/meta/llama-4-scout-17b-16e-instruct'], temperatura: 0.4, temperaturaDoChat: 0.7 },
   bug: { modelo: '@cf/ibm-granite/granite-4.0-h-micro', reservas: ['@cf/meta/llama-3.2-3b-instruct', '@cf/meta/llama-3.1-8b-instruct-fp8'], temperatura: 1 },
 };
 // o nome do tempo que o produto usa pra cada código (a mesma tabela do /lab)
@@ -227,14 +228,14 @@ function textoDaIa(out) {
   if (Array.isArray(c)) return c.map((p) => (typeof p === 'string' ? p : p?.text ?? '')).join('');
   return typeof c === 'string' ? c : '';
 }
-export async function perguntaPraIa(env, versao, mensagens, maxTokens) {
-  const v = VERSOES[versao];
+export async function perguntaPraIa(env, versao, mensagens, maxTokens, chat = false) {
+  const v = VERSOES[versao], temperatura = (chat && v.temperaturaDoChat) || v.temperatura;
   const roda = async (modelo) => {
     let espera;
     const tempo = new Promise((_, nao) => { espera = setTimeout(() => nao(new Error('demorou mais de 9 segundos')), 9000); });
     const entrada = FORMATO_OPENAI(modelo)
-      ? { messages: mensagens, max_completion_tokens: maxTokens, temperature: v.temperatura, chat_template_kwargs: { enable_thinking: false } }
-      : { messages: mensagens, max_tokens: maxTokens, temperature: v.temperatura };
+      ? { messages: mensagens, max_completion_tokens: maxTokens, temperature: temperatura, chat_template_kwargs: { enable_thinking: false } }
+      : { messages: mensagens, max_tokens: maxTokens, temperature: temperatura };
     try {
       const out = await Promise.race([env.AI.run(modelo, entrada), tempo]);
       const texto = limpa(textoDaIa(out));
@@ -374,7 +375,7 @@ export async function geraResposta(pergunta, versao, env, ctx, agora) {
       { role: 'system', content: REGRAS_DO_CHAT },
       { role: 'user', content: `DADOS\n${todas.map(linhaDosDados).join('\n')}\n\nPERGUNTA\n${pergunta}` },
     ];
-  const r = await perguntaPraIa(env, versao, mensagens, 220);
+  const r = await perguntaPraIa(env, versao, mensagens, 220, true);
   return { pergunta, resposta: r.texto, gerado_em: new Date(agora).toISOString(), baseado_em: { filiais: todas.map(semCru) }, origem: 'ao-vivo', versao, modelo: r.modelo, aviso: r.aviso };
 }
 
