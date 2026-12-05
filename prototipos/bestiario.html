@@ -132,6 +132,21 @@ h1{font:700 40px/1.05 SG,Inter;margin-top:6px}
 @keyframes surge{to{opacity:1;transform:none}}
 @keyframes raios{0%{opacity:0;transform:rotate(0)}30%{opacity:.8}100%{opacity:0;transform:rotate(40deg)}}
 @keyframes raiosL{0%{opacity:0;transform:rotate(0)}10%{opacity:.9}100%{opacity:.6;transform:rotate(120deg)}}
+/* mistério: a cor gira antes de revelar a raridade */
+.mis{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(20,14,40,.92),rgba(5,4,10,.97));--m:#dfe6ef}
+.mis.on{display:grid}
+.mis .box{display:flex;flex-direction:column;align-items:center}
+.mis .palco{position:relative;width:min(300px,70vw);aspect-ratio:1;display:grid;place-items:center}
+.mis .halo{position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--m) 38%,transparent),transparent 66%);transition:background .16s}
+.mis .aura{position:absolute;inset:8%;border-radius:50%;border:3px solid var(--m);box-shadow:0 0 28px color-mix(in srgb,var(--m) 70%,transparent),inset 0 0 26px color-mix(in srgb,var(--m) 35%,transparent);transition:border-color .16s,box-shadow .16s}
+.mis .bicho{position:relative;width:62%;aspect-ratio:1;display:grid;place-items:center;animation:respira 1.1s ease-in-out infinite}
+.mis .bicho img{width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 3px var(--m));transition:filter .16s}
+.mis .bicho .ph{width:100%;height:100%;border-radius:46% 54% 40% 60%/55% 45% 55% 45%;background:#000;box-shadow:0 0 0 2px var(--m)}
+.mis .tx{margin-top:16px;font:700 13px JBM;letter-spacing:.24em;color:#cfcae6}
+.mis.pousou .aura{animation:pousa .45s ease-out forwards}
+@keyframes respira{50%{transform:scale(1.04)}}
+@keyframes pousa{0%{transform:scale(1)}40%{transform:scale(1.12);box-shadow:0 0 60px var(--m),inset 0 0 40px var(--m)}100%{transform:scale(1)}}
+
 /* captura do lendário */
 .capL{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#030205;overflow:hidden}
 .capL.on{display:grid}
@@ -246,6 +261,7 @@ h1{font:700 40px/1.05 SG,Inter;margin-top:6px}
     <div class="bt"><button type="button" id="capVer">Ver no bestiário</button><button type="button" class="sec" id="capFecha">Continuar</button></div>
   </div>
 </div>
+<div class="mis" id="mis" role="dialog" aria-modal="true" aria-label="Criatura capturada"><div class="box"><div class="palco"><div class="halo"></div><div class="aura"></div><div class="bicho" id="misBicho"></div></div><div class="tx">O QUE SERÁ?</div></div></div>
 <div class="capL" id="capL" role="dialog" aria-modal="true" aria-labelledby="lTit">
   <canvas id="lCv"></canvas><div class="raiosL"></div><div class="vinheta"></div>
   <div class="caixa">
@@ -378,7 +394,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('.t'), fb = e.target.closest('.fam button'), sc = e.target.closest('[data-cap]');
   if (t) { det(+t.dataset.i); $('#det').classList.add('on'); }
   else if (fb) { filtro = fb.dataset.f; pinta(); }
-  else if (sc) { const tipo = sc.dataset.cap; if (tipo === 'l') lendario(1); else captura(tipo === 'c' ? 3 : 8); }
+  else if (sc) { const tipo = sc.dataset.cap; if (tipo === 'l') misterio('l', `<img src="${ARTE_LEND}" alt="">`, () => lendario(1)); else { const i = tipo === 'c' ? 3 : 8; misterio(B[i][2], corpo(i), () => captura(i)); } }
   else if (e.target.closest('.somb')) { somOn = !somOn; const bt = e.target.closest('.somb'); bt.setAttribute('aria-pressed', String(somOn)); bt.textContent = somOn ? 'Som ligado' : 'Som desligado'; if (somOn) som('comum'); }
   else if (e.target.id === 'lFecha' || e.target.id === 'lVer') { fechaL(); if (e.target.id === 'lVer') document.querySelector('.lend').scrollIntoView({ behavior: 'smooth' }); }
   else if (e.target.closest('.fx')) $('#det').classList.remove('on');
@@ -388,6 +404,22 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('#capL').classList.contains('on')) fechaL(); else if ($('#cap').classList.contains('on')) fechaCap(); else $('#det').classList.remove('on'); } });
 $('#mAluno').onclick = () => { rev = false; $('#mAluno').setAttribute('aria-pressed', 'true'); $('#mRev').setAttribute('aria-pressed', 'false'); pinta(); };
 $('#mRev').onclick = () => { rev = true; $('#mRev').setAttribute('aria-pressed', 'true'); $('#mAluno').setAttribute('aria-pressed', 'false'); pinta(); };
+// ---------- mistério antes da captura: a cor gira e para na raridade de verdade ----------
+const COR_R = { c: '#dfe6ef', r: '#3b9eff', l: '#f5b81c' };
+let misT = [];
+function misterio(tipo, arte, depois) {
+  const el = $('#mis'); misT.forEach(clearTimeout); misT = [];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { depois(); return; }
+  $('#misBicho').innerHTML = arte;
+  const passos = [160, 165, 175, 190, 210, 240, 280, 330, 400], ordem = ['c', 'r', 'l'], seq = passos.map((_, k) => ordem[k % 3]);
+  seq[seq.length - 1] = tipo === 'l' ? 'r' : 'l'; // passa pelo dourado (ou pelo azul, se for lendário) logo antes de parar
+  seq.push(tipo);
+  el.style.setProperty('--m', COR_R[seq[0]]); el.className = 'mis on';
+  let t = 0;
+  seq.forEach((r, k) => { misT.push(setTimeout(() => el.style.setProperty('--m', COR_R[r]), t)); t += passos[k] || 0; });
+  misT.push(setTimeout(() => el.classList.add('pousou'), t));
+  misT.push(setTimeout(() => { el.className = 'mis'; depois(); }, t + 500));
+}
 // ---------- captura do lendário ----------
 // arte do lendário de exemplo (Heisenbug)
 const ARTE_LEND = '../img/bestiario/heisenbug.webp';
