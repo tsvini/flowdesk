@@ -11,7 +11,7 @@ const FUSOS = [
   [64.15, -21.9, 'Atlantic/Reykjavik'], [25.2, 55.27, 'Asia/Dubai'], [1.35, 103.8, 'Asia/Singapore'],
   [35.68, 139.69, 'Asia/Tokyo'], [-33.87, 151.2, 'Australia/Sydney'],
 ];
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, *', 'Access-Control-Expose-Headers': 'X-Modelo, X-Fonte' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, *', 'Access-Control-Expose-Headers': 'X-Modelo, X-Aviso-IA, X-Fonte' };
 
 // memória curta de cada instância do Worker (no workers.dev o cache da Cloudflare não guarda nada)
 const MEM = new Map();
@@ -183,7 +183,7 @@ export const FILIAIS = {
   toquio: ['Tóquio', 35.68, 139.69], sydney: ['Sydney', -33.87, 151.2],
 };
 export const VERSOES = {
-  corrigida: { modelo: '@cf/google/gemma-4-26b-a4b-it', reserva: '@cf/meta/llama-3.1-8b-instruct-fp8-fast', temperatura: 0.4 },
+  corrigida: { modelo: '@cf/google/gemma-4-26b-a4b-it', reserva: '@cf/meta/llama-4-scout-17b-16e-instruct', temperatura: 0.4 },
   bug: { modelo: '@cf/meta/llama-3.2-1b-instruct', reserva: null, temperatura: 1 },
 };
 // o nome do tempo que o produto usa pra cada código (a mesma tabela do /lab)
@@ -212,21 +212,33 @@ export function limpa(t) {
   return String(t)
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
     .replace(/<\|?channel\|?>\s*thought[\s\S]*?<\|?channel\|?>/gi, '')
+    .replace(/<observacao>[\s\S]*?(<\/observacao>|$)/gi, '')
     .replace(/\*\*/g, '')
     .replace(/^\s*["“]|["”]\s*$/g, '')
     .replace(/[ \t]+\n/g, '\n')
     .trim();
 }
+// os modelos novos (Gemma 4) seguem o formato da OpenAI e pensam antes de responder: o pensamento vai desligado
+const FORMATO_OPENAI = (modelo) => modelo.includes('gemma-4');
+function textoDaIa(out) {
+  if (typeof out === 'string') return out;
+  if (typeof out?.response === 'string') return out.response;
+  const c = out?.choices?.[0]?.message?.content ?? out?.choices?.[0]?.text;
+  if (Array.isArray(c)) return c.map((p) => (typeof p === 'string' ? p : p?.text ?? '')).join('');
+  return typeof c === 'string' ? c : '';
+}
 export async function perguntaPraIa(env, versao, mensagens, maxTokens) {
   const v = VERSOES[versao];
   const roda = async (modelo) => {
     let espera;
-    const tempo = new Promise((_, nao) => { espera = setTimeout(() => nao(new Error('A IA demorou mais de 9 segundos')), 9000); });
+    const tempo = new Promise((_, nao) => { espera = setTimeout(() => nao(new Error('demorou mais de 9 segundos')), 9000); });
+    const entrada = FORMATO_OPENAI(modelo)
+      ? { messages: mensagens, max_completion_tokens: maxTokens, temperature: v.temperatura, chat_template_kwargs: { enable_thinking: false } }
+      : { messages: mensagens, max_tokens: maxTokens, temperature: v.temperatura };
     try {
-      const out = await Promise.race([env.AI.run(modelo, { messages: mensagens, max_tokens: maxTokens, temperature: v.temperatura }), tempo]);
-      const bruto = typeof out === 'string' ? out : out?.response ?? out?.choices?.[0]?.message?.content ?? '';
-      const texto = limpa(typeof bruto === 'string' ? bruto : JSON.stringify(bruto));
-      if (!texto) throw new Error('A IA respondeu vazio');
+      const out = await Promise.race([env.AI.run(modelo, entrada), tempo]);
+      const texto = limpa(textoDaIa(out));
+      if (!texto) throw new Error(`respondeu vazio (${JSON.stringify(out).slice(0, 160)})`);
       return { texto, modelo, uso: out?.usage ?? null };
     } finally { clearTimeout(espera); }
   };
@@ -234,7 +246,8 @@ export async function perguntaPraIa(env, versao, mensagens, maxTokens) {
   catch (e) {
     if (ehCota(e)) throw new SemCota(String(e.message || e));
     if (!v.reserva) throw e;
-    try { return await roda(v.reserva); } catch (e2) { if (ehCota(e2)) throw new SemCota(String(e2.message || e2)); throw e2; }
+    try { return { ...(await roda(v.reserva)), aviso: `${v.modelo.split('/').pop()}: ${String(e.message || e).slice(0, 200)}` }; }
+    catch (e2) { if (ehCota(e2)) throw new SemCota(String(e2.message || e2)); throw e2; }
   }
 }
 
@@ -284,9 +297,14 @@ export async function geraResumo(id, versao, obs, env, ctx, agora) {
   const r = await perguntaPraIa(env, versao, mensagens, 160);
   const baseado_em = { temperature_2m: d.temperature_2m, weather_code: d.weather_code };
   if (obs) baseado_em.observacao = obs;
-  return { filial: id, texto: r.texto, gerado_em: new Date(agora).toISOString(), baseado_em, origem: 'ao-vivo', versao, modelo: r.modelo };
+  return { filial: id, texto: r.texto, gerado_em: new Date(agora).toISOString(), baseado_em, origem: 'ao-vivo', versao, modelo: r.modelo, aviso: r.aviso };
 }
-const comModelo = ({ modelo, ...corpo }, status = 200) => { const r = json(corpo, status); if (modelo) r.headers.set('X-Modelo', modelo); return r; };
+const comModelo = ({ modelo, aviso, ...corpo }, status = 200) => {
+  const r = json(corpo, status);
+  if (modelo) r.headers.set('X-Modelo', modelo);
+  if (aviso) r.headers.set('X-Aviso-IA', aviso.replace(/[^\x20-\x7e]/g, '?'));
+  return r;
+};
 
 export async function resumo(req, url, env, ctx, agora = Date.now()) {
   const id = url.searchParams.get('filial');
@@ -352,7 +370,7 @@ export async function geraResposta(pergunta, versao, env, ctx, agora) {
       { role: 'user', content: `DADOS\n${todas.map(linhaDosDados).join('\n')}\n\nPERGUNTA\n${pergunta}` },
     ];
   const r = await perguntaPraIa(env, versao, mensagens, 220);
-  return { pergunta, resposta: r.texto, gerado_em: new Date(agora).toISOString(), baseado_em: { filiais: todas.map(semCru) }, origem: 'ao-vivo', versao, modelo: r.modelo };
+  return { pergunta, resposta: r.texto, gerado_em: new Date(agora).toISOString(), baseado_em: { filiais: todas.map(semCru) }, origem: 'ao-vivo', versao, modelo: r.modelo, aviso: r.aviso };
 }
 
 export async function pergunta(req, url, env, ctx, agora = Date.now()) {
