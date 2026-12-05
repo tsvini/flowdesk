@@ -11,3 +11,16 @@ crons = ["0 * * * *"]
 [[kv_namespaces]]
 binding = "DIAS"
 id = "729f66d475b44e9da31f437cff6c56d0"
+
+# a IA do FlowBot (Workers AI, plano grátis)
+[ai]
+binding = "AI"
+
+# o banco das observações do gerente (criado no primeiro deploy)
+[[d1_databases]]
+binding = "BANCO"
+database_name = "flowdesk-gerente"
+
+# a conta de teste do gerente: o e-mail fica aqui; a senha é um secret (npx wrangler secret put SENHA_GERENTE)
+[vars]
+EMAIL_GERENTE = "gerente.londres@flowdesk.test"
