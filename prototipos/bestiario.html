@@ -201,7 +201,7 @@ h1{font:700 40px/1.05 SG,Inter;margin-top:6px}
   <div class="topo">
     <div><div class="k">FlowDesk · protótipo</div><h1>Bestiário de bugs</h1></div>
     <div class="ctl">
-      <div class="sim on" id="sim"><span>Ver captura:</span><button type="button" data-cap="c">comum</button><button type="button" data-cap="r">raro</button><button type="button" data-cap="l">lendário</button><button type="button" class="somb" aria-pressed="true">Som ligado</button></div>
+      <div class="sim on" id="sim"><span>Ver captura:</span><button type="button" data-cap="c">comum</button><button type="button" data-cap="r">raro</button><button type="button" data-cap="l">lendário</button><button type="button" class="somb" aria-pressed="false">Som desligado</button></div>
       <div class="modo" role="group" aria-label="Como ver a página">
         <button type="button" id="mAluno" aria-pressed="true">Como o aluno vê</button>
         <button type="button" id="mRev" aria-pressed="false">Revisão</button>
@@ -391,7 +391,7 @@ $('#mRev').onclick = () => { rev = true; $('#mRev').setAttribute('aria-pressed',
 // ---------- captura do lendário ----------
 // arte do lendário de exemplo (Heisenbug)
 const ARTE_LEND = '../img/bestiario/heisenbug.webp';
-let somOn = true, lAc = null, lRaf = 0, lTimers = [];
+let somOn = false, lAc = null, lRaf = 0, lTimers = [];
 // som feito no navegador, sem arquivo. Frequências acima de ~120 Hz pra tocar em caixinha de notebook também.
 function somEm(ac, sai, tipo, t) {
   const ruido = (dur) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; return s; };
