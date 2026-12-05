@@ -663,7 +663,7 @@ PAGINAS.codigo = () => {
         <p class="ws-mais">Não achou? Pergunte no Q&A da aula na Udemy, com o print do erro e o seu código.</p></div>
     </aside>
     <main class="ws-centro">
-      <div class="ws-tabs" role="tablist">${arqs.map((p) => `<button type="button" class="ws-tab" data-tab="${p}" data-test="aba-${nomeArq(p)}">${ico('codigo')}${nomeArq(p)}</button>`).join('')}<button type="button" class="ws-tab ws-tabc" data-tab="__comparar" data-test="aba-comparar"><span class="ws-tabci">${ico('decisoes')}</span>Comparar com o meu</button></div>
+      <div class="ws-tabs"><div class="ws-tabsa" role="tablist">${arqs.map((p) => `<button type="button" class="ws-tab" data-tab="${p}" data-test="aba-${nomeArq(p)}">${ico('codigo')}${nomeArq(p)}</button>`).join('')}</div><button type="button" class="ws-tab ws-tabc" data-tab="__comparar" data-test="aba-comparar"><span class="ws-tabci">${ico('decisoes')}</span>Comparar com o meu</button></div>
       <div class="ws-bc"><div class="cdx-cam"><span id="cdxTag"></span><b id="cdxNome" data-test="arquivo-aberto"></b><button type="button" id="cdxCopCam" aria-label="Copiar o caminho do arquivo" title="Copiar o caminho">${ico('copiar')}</button></div>
         <div class="ws-bcr"><span class="cdx-seg" id="cdxSeg"><button type="button" data-v="final" data-test="ver-final">Arquivo final</button><button type="button" data-v="dif" data-test="ver-mudancas">O que mudou</button></span><button type="button" class="ws-cop" id="cdxCopia" data-test="copiar-codigo">${ico('copiar')}Copiar</button></div></div>
       <div class="ws-ed"><div class="cdx-code" id="cdxCode" data-test="codigo"></div>
