@@ -149,6 +149,11 @@ body.bs-on .toast{right:104px}
 @keyframes bsCarimba{to{opacity:1;transform:rotate(12deg) scale(1)}}
 .bs-pol .bs-pfecha{position:absolute;top:-12px;left:-12px;width:28px;height:28px;border-radius:50%;border:0;background:#1b1626;color:#fff;font:700 13px Inter;cursor:pointer}
 
+/* flagra: onde está o bug, na própria tela */
+.bs-alvo{position:fixed;z-index:9540;border:4px solid #f43f5e;border-radius:12px;box-shadow:0 0 0 9999px rgba(5,4,10,.45),0 0 28px rgba(244,63,94,.7);pointer-events:none;animation:bsAlvo .45s cubic-bezier(.2,1.3,.4,1);transition:opacity .5s}
+.bs-alvo span{position:absolute;left:-4px;top:-38px;padding:5px 12px;border-radius:8px;background:#f43f5e;color:#fff;font:700 14px Inter;letter-spacing:.12em}
+.bs-alvo.bs-sai{opacity:0}
+@keyframes bsAlvo{from{transform:scale(1.08);opacity:0}to{transform:none;opacity:1}}
 /* mistério: a cor gira antes de revelar a raridade */
 .bs-mis{position:fixed;inset:0;z-index:9700;display:none;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(20,14,40,.92),rgba(5,4,10,.97));--m:#dfe6ef}
 .bs-mis.on{display:grid}
