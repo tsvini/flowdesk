@@ -201,7 +201,7 @@ h1{font:700 40px/1.05 SG,Inter;margin-top:6px}
   <div class="topo">
     <div><div class="k">FlowDesk · protótipo</div><h1>Bestiário de bugs</h1></div>
     <div class="ctl">
-      <div class="sim on" id="sim"><span>Ver captura:</span><button type="button" data-cap="c">comum</button><button type="button" data-cap="r">raro</button><button type="button" data-cap="l">lendário</button><button type="button" class="somb" aria-pressed="true">som</button></div>
+      <div class="sim on" id="sim"><span>Ver captura:</span><button type="button" data-cap="c">comum</button><button type="button" data-cap="r">raro</button><button type="button" data-cap="l">lendário</button><button type="button" class="somb" aria-pressed="true">Som ligado</button></div>
       <div class="modo" role="group" aria-label="Como ver a página">
         <button type="button" id="mAluno" aria-pressed="true">Como o aluno vê</button>
         <button type="button" id="mRev" aria-pressed="false">Revisão</button>
@@ -371,7 +371,7 @@ function captura(i) {
   $('#capNome').textContent = t === 'l' ? 'Lendário capturado' : nm;
   $('#capSub').textContent = t === 'l' ? 'Faltam 2 lendários deste mês. Quem pegar os 3 primeiro ganha o Vida de QA 2.' : `${FAM[f]} · +${RAR[t][3]} pontos de caçador. A ficha de "Avistado" já está aberta.`;
   $('#capVer').dataset.i = i;
-  void c.offsetWidth; c.classList.add('go'); setTimeout(() => $('#capVer').focus(), 1700);
+  void c.offsetWidth; c.classList.add('go'); setTimeout(() => som(t === 'r' ? 'raro' : 'comum'), 600); setTimeout(() => $('#capVer').focus(), 1700);
 }
 const fechaCap = () => { $('#cap').className = 'cap'; if (volta) volta.focus(); };
 document.addEventListener('click', (e) => {
@@ -379,7 +379,7 @@ document.addEventListener('click', (e) => {
   if (t) { det(+t.dataset.i); $('#det').classList.add('on'); }
   else if (fb) { filtro = fb.dataset.f; pinta(); }
   else if (sc) { const tipo = sc.dataset.cap; if (tipo === 'l') lendario(1); else captura(tipo === 'c' ? 3 : 8); }
-  else if (e.target.closest('.somb')) { somOn = !somOn; e.target.closest('.somb').setAttribute('aria-pressed', String(somOn)); }
+  else if (e.target.closest('.somb')) { somOn = !somOn; const bt = e.target.closest('.somb'); bt.setAttribute('aria-pressed', String(somOn)); bt.textContent = somOn ? 'Som ligado' : 'Som desligado'; if (somOn) som('comum'); }
   else if (e.target.id === 'lFecha' || e.target.id === 'lVer') { fechaL(); if (e.target.id === 'lVer') document.querySelector('.lend').scrollIntoView({ behavior: 'smooth' }); }
   else if (e.target.closest('.fx')) $('#det').classList.remove('on');
   else if (e.target.id === 'capVer') { const i = +e.target.dataset.i; fechaCap(); if (B[i][2] !== 'l') { det(i); $('#det').classList.add('on'); } }
@@ -392,29 +392,52 @@ $('#mRev').onclick = () => { rev = true; $('#mRev').setAttribute('aria-pressed',
 // arte do lendário de exemplo (Heisenbug)
 const ARTE_LEND = '../img/bestiario/heisenbug.webp';
 let somOn = true, lAc = null, lRaf = 0, lTimers = [];
+// som feito no navegador, sem arquivo. Frequências acima de ~120 Hz pra tocar em caixinha de notebook também.
+function somEm(ac, sai, tipo, t) {
+  const ruido = (dur) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; return s; };
+  const nota = (fq, q, dur, vol, forma) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = forma || 'triangle'; o.frequency.value = fq; g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(vol, q + .01); g.gain.exponentialRampToValueAtTime(.001, q + dur); o.connect(g).connect(sai); o.start(q); o.stop(q + dur + .05); };
+  const batida = (q, vol) => { // grave que aparece no notebook: começa em 180 Hz, com estalo
+    const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(180, q); o.frequency.exponentialRampToValueAtTime(70, q + .22); g.gain.setValueAtTime(vol, q); g.gain.exponentialRampToValueAtTime(.001, q + .3); o.connect(g).connect(sai); o.start(q); o.stop(q + .32);
+    const s = ruido(.05), f = ac.createBiquadFilter(), h = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 1800; h.gain.setValueAtTime(vol * .5, q); h.gain.exponentialRampToValueAtTime(.001, q + .05); s.connect(f).connect(h).connect(sai); s.start(q);
+  };
+  if (tipo === 'carrega') {
+    const s = ruido(1.9), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.Q.value = 4;
+    f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(3500, t + 1.85);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + 1.75); g.gain.linearRampToValueAtTime(0, t + 1.9);
+    s.connect(f).connect(g).connect(sai); s.start(t);
+    const o = ac.createOscillator(), h = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(440, t + 1.85);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200; h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(.12, t + 1.7); h.gain.linearRampToValueAtTime(0, t + 1.9);
+    o.connect(lp).connect(h).connect(sai); o.start(t); o.stop(t + 1.95);
+    batida(t + .5, .7); batida(t + 1.0, .8);
+  } else if (tipo === 'explode') {
+    batida(t, 1);
+    const s = ruido(1.2), f = ac.createBiquadFilter(), h = ac.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(8000, t); f.frequency.exponentialRampToValueAtTime(400, t + 1.1);
+    h.gain.setValueAtTime(.8, t); h.gain.exponentialRampToValueAtTime(.001, t + 1.2); s.connect(f).connect(h).connect(sai); s.start(t);
+    [220, 330, 440].forEach((fq) => nota(fq, t, 1.4, .12, 'sawtooth'));
+  } else if (tipo === 'revela') {
+    [784, 988, 1175, 1568, 1976, 2349].forEach((fq, k) => nota(fq, t + k * .08, 1.1, .22));
+    [523, 659, 784].forEach((fq) => nota(fq, t + .5, 2, .1, 'sine'));
+    nota(2637, t + .55, 1.8, .06, 'sine');
+  } else if (tipo === 'slot') {
+    nota(1319, t, .25, .18, 'square'); nota(1760, t + .07, .35, .18, 'square');
+  } else if (tipo === 'comum') {
+    nota(1319, t, .5, .22); nota(1976, t + .1, .8, .2);
+  } else if (tipo === 'raro') {
+    [659, 880, 1109, 1319].forEach((fq, k) => nota(fq, t + k * .07, .9, .2));
+    nota(2637, t + .3, 1.2, .05, 'sine');
+  }
+}
+function saida(ac) { // compressor pra não estourar, volume alto o bastante pra notebook
+  const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 4; c.knee.value = 6;
+  const g = ac.createGain(); g.gain.value = 1.1; g.connect(c).connect(ac.destination); return g;
+}
+let lSai = null;
 function som(tipo) {
   if (!somOn) return;
   try {
-    lAc = lAc || new (window.AudioContext || window.webkitAudioContext)();
-    const ac = lAc, t = ac.currentTime, sai = ac.createGain(); sai.gain.value = .9; sai.connect(ac.destination);
-    const ruido = (dur) => { const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; return s; };
-    if (tipo === 'carrega') { // energia subindo
-      const s = ruido(1.9), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.Q.value = 6;
-      f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(2600, t + 1.85);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + 1.7); g.gain.linearRampToValueAtTime(0, t + 1.9);
-      s.connect(f).connect(g).connect(sai); s.start(t);
-      [0.5, 1.0].forEach((d) => { const o = ac.createOscillator(), h = ac.createGain(); o.frequency.setValueAtTime(70, t + d); o.frequency.exponentialRampToValueAtTime(45, t + d + .25); h.gain.setValueAtTime(.35, t + d); h.gain.exponentialRampToValueAtTime(.001, t + d + .3); o.connect(h).connect(sai); o.start(t + d); o.stop(t + d + .32); });
-    } else if (tipo === 'explode') {
-      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(35, t + .8);
-      g.gain.setValueAtTime(.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .9); o.connect(g).connect(sai); o.start(t); o.stop(t + .95);
-      const s = ruido(.7), f = ac.createBiquadFilter(), h = ac.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(5000, t); f.frequency.exponentialRampToValueAtTime(300, t + .6);
-      h.gain.setValueAtTime(.35, t); h.gain.exponentialRampToValueAtTime(.001, t + .7); s.connect(f).connect(h).connect(sai); s.start(t);
-    } else if (tipo === 'revela') { // arpejo dourado
-      [784, 988, 1175, 1568, 1976].forEach((fq, k) => { const o = ac.createOscillator(), g = ac.createGain(), q = t + k * .085; o.type = 'triangle'; o.frequency.value = fq; g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(.14, q + .01); g.gain.exponentialRampToValueAtTime(.001, q + .9); o.connect(g).connect(sai); o.start(q); o.stop(q + .95); });
-      const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 2637; g.gain.setValueAtTime(0, t + .4); g.gain.linearRampToValueAtTime(.04, t + .5); g.gain.exponentialRampToValueAtTime(.001, t + 2.2); o.connect(g).connect(sai); o.start(t + .4); o.stop(t + 2.3);
-    } else if (tipo === 'slot') {
-      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.setValueAtTime(1320, t); o.frequency.setValueAtTime(1760, t + .07); g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g).connect(sai); o.start(t); o.stop(t + .32);
-    }
+    if (!lAc) { lAc = new (window.AudioContext || window.webkitAudioContext)(); lSai = saida(lAc); }
+    if (lAc.state === 'suspended') lAc.resume();
+    somEm(lAc, lSai, tipo, lAc.currentTime + .02);
   } catch (e) { /* sem som, sem problema */ }
 }
 function particulas(cv) {
