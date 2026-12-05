@@ -647,7 +647,8 @@ PAGINAS.codigo = () => {
   const fala = (html, pose) => { $('#wsFala').innerHTML = html; if (pose) $('#wsVini').src = `../img/v2/vinicius_${pose}.webp`; $('#wsFala').scrollTop = 0; };
   cascaV2('codigo', `<div class="crumb ws-crumb"><a href="codigo.html">Código das aulas</a> / EP${ep}</div>
   <div class="ws" data-test="workspace">
-    <div class="ws-tit"><span class="ws-dots"><i></i><i></i><i></i></span><h2 data-test="titulo-aula"><b>EP${ep}</b>${esc(a.titulo)}</h2>
+    <div class="ws-tit"><span class="ws-dots"><i></i><i></i><i></i></span><div class="ws-aula"><button type="button" class="ws-aulab" id="wsAulaB" aria-haspopup="listbox" aria-expanded="false" data-test="escolher-aula"><span class="ws-aulak">Aula</span><h2 data-test="titulo-aula"><b>EP${ep}</b>${esc(a.titulo)}</h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="ws-aulas" id="wsAulas" role="listbox" hidden>${Object.entries(AULAS_COD).map(([k, v]) => `<a role="option" href="codigo.html?ep=${k}" class="${k === ep ? 'on' : ''}" aria-selected="${k === ep}" data-test="ir-aula-${k}"><b>EP${k}</b><span><i>${esc(v.titulo)}</i><small>${esc(v.ferramenta)}</small></span>${k === ep ? '<em>Aberta</em>' : ''}</a>`).join('')}<p>As próximas aulas com código aparecem aqui quando forem lançadas.</p></div></div>
       ${a.zip ? `<a class="ws-zip" href="${a.zip}" download data-test="baixar-projeto">${ico('baixar')}<span>Baixar o projeto</span></a>` : ''}</div>
     <nav class="ws-act" aria-label="Painéis">
       <button type="button" class="on" data-lado="projeto" title="Projeto" aria-label="Projeto" data-test="lado-projeto">${ico('livro')}</button>
@@ -737,6 +738,10 @@ PAGINAS.codigo = () => {
     const fecha = () => { d.remove(); document.removeEventListener('keydown', esc2); }; const esc2 = (e) => { if (e.key === 'Escape') fecha(); };
     d.onclick = fecha; document.addEventListener('keydown', esc2); document.body.appendChild(d); d.querySelector('button').focus(); };
   $$('.ws-zoom').forEach((b) => { b.onclick = () => { const im = b.querySelector('img'); lb(im.src, im.alt); }; });
+  const ab = $('#wsAulaB'), al = $('#wsAulas'), fechaAulas = () => { al.hidden = true; ab.setAttribute('aria-expanded', 'false'); };
+  ab.onclick = (e) => { e.stopPropagation(); al.hidden = !al.hidden; ab.setAttribute('aria-expanded', String(!al.hidden)); if (!al.hidden) al.querySelector('a').focus(); };
+  document.addEventListener('click', (e) => { if (!e.target.closest('.ws-aula')) fechaAulas(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !al.hidden) { fechaAulas(); ab.focus(); } });
   pinta();
 };
 (function () { const p = document.body.dataset.page; if (PAGINAS[p]) PAGINAS[p](); })();
