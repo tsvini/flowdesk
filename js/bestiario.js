@@ -1,0 +1,361 @@
+// Bestiário de bugs + câmera de evidência (curso Vida de QA).
+// Escondido atrás de uma chave enquanto não lança: ?bestiario=1 liga neste navegador, ?bestiario=0 desliga (ver BEST no app.js).
+// Captura: o aluno aperta a câmera com o bug NA TELA. A foto é conferida na hora (detectores abaixo) e vira a evidência na ficha.
+// Fica tudo dentro desta função pra não brigar com os nomes do app.js (os dois arquivos dividem o mesmo escopo global).
+(function () {
+  'use strict';
+  const IMG = 'img/bestiario/';
+  const FILME = 12;  // fotos por dia, por conta
+  const FAM = { limites: 'Limites', dados: 'Dados', tempo: 'Tempo', concorrencia: 'Concorrência', acesso: 'Acesso', tela: 'Tela', contrato: 'Contrato', a11y: 'Acessibilidade', perf: 'Performance', teste: 'Teste', ia: 'IA' };
+  const RAR = { c: ['Comum', 'var(--comum)', 5], r: ['Raro', 'var(--raro)', 15], l: ['Lendário', 'var(--lend)', 50] };
+  const COR_R = { c: '#dfe6ef', r: '#3b9eff', l: '#f5b81c' };
+  // [slug (= nome da arte), nome, família, raridade, onde aparece, o que faz, onde se esconde (= pista), como pegar de vez]
+  const B = [
+    ['fantasma-em-branco', 'O Fantasma em Branco', 'limites', 'c', 'EP03', 'Aceita título feito só de espaços. O chamado nasce sem nome.', 'Em campo obrigatório que confere se está vazio, mas não tira os espaços antes.', 'Testa o campo com espaços, não só vazio.'],
+    ['fiscal-da-fronteira', 'O Fiscal da Fronteira', 'limites', 'c', 'EP04', 'Recusa o anexo de exatamente 5 MB, que a regra aceita.', 'No limite: um "maior ou igual" onde devia ser "maior".', 'Testa o valor exato do limite, um abaixo e um acima.'],
+    ['ressuscitado', 'O Ressuscitado', 'limites', 'c', 'EP12', 'Volta junto com uma correção: o título de 100 caracteres, que era aceito, passa a ser recusado.', 'Perto de todo conserto recente.', 'Depois de cada conserto, roda de novo os limites que já passavam.'],
+    ['duplicador', 'O Duplicador', 'concorrencia', 'c', 'EP15 · EP23', 'Com rede lenta, dois cliques criam dois chamados.', 'No botão que só trava depois que o servidor responde.', 'Deixa a rede lenta, clica duas vezes e conta os chamados.'],
+    ['devorador-de-acentos', 'O Devorador de Acentos', 'dados', 'c', 'EP17', 'Você busca uma palavra com acento e não acha o chamado que está lá.', 'Onde dois lados tratam o mesmo texto de jeitos diferentes: o servidor tira o acento do título, mas não da busca.', 'Busca com acento, sem acento e com maiúscula.'],
+    ['cortador-de-emoji', 'O Cortador de Emoji', 'dados', 'c', 'EP18', 'Uma busca longa com emoji quebra a tela.', 'Onde o texto é cortado por tamanho sem olhar o caractere: o corte parte o emoji no meio.', 'Testa texto longo com emoji bem na posição do corte.'],
+    ['bisbilhoteiro', 'O Bisbilhoteiro', 'acesso', 'c', 'EP19 · EP24', 'Uma pessoa sai, outra entra no mesmo navegador, e o rascunho da primeira aparece.', 'No que fica guardado no navegador e não é apagado ao sair.', 'Dois usuários no mesmo navegador: um sai, o outro entra e confere que nada vazou.'],
+    ['filtro-distraido', 'O Filtro Distraído', 'dados', 'r', 'Desafio 1', 'Cliente e status juntos: o filtro ignora o cliente.', 'Na combinação de filtros, nunca num filtro sozinho.', 'Testa filtros combinados, não só um de cada vez.'],
+    ['ladrao-de-hoje', 'O Ladrão de Hoje', 'tempo', 'r', 'Desafio 1 · EP25', '"Últimos 7 dias" deixa os chamados de hoje de fora.', 'Na conta de período que corta o dia atual.', 'O teste manda no relógio e confere que hoje está dentro do período.'],
+    ['esquecido', 'O Esquecido', 'dados', 'r', 'Desafio 1', '"Limpar filtros" limpa tudo, menos a busca.', 'Em botão que promete limpar tudo.', 'Depois de limpar, confere cada campo, um por um.'],
+    ['sumico-do-celular', 'O Sumiço do Celular', 'tela', 'c', 'EP26', 'No celular, o botão "+ Novo chamado" some da lista.', 'Numa largura de tela só.', 'O mesmo cenário em desktop, tablet e celular.'],
+    ['pisca-pisca', 'O Pisca-Pisca', 'teste', 'c', 'EP27', 'O teste às vezes passa e às vezes falha, sem ninguém mudar nada.', 'Em teste que espera tempo fixo ou depende da ordem.', 'Espera pelo que a tela mostra, nunca por um tempo fixo.'],
+    ['preguicoso', 'O Preguiçoso', 'dados', 'r', 'Noite do regressivo · módulo 4', 'A descrição deixa de ser obrigatória: o chamado entra sem descrição.', 'Numa regra que ninguém testou de novo depois que passou.', 'Cada regra do card tem um cenário no regressivo.'],
+    ['impostor', 'O Impostor', 'dados', 'r', 'Noite do regressivo · módulo 4', 'O chamado novo nasce "Em andamento" em vez de "Aberto".', 'No que o teste não confere: só olhou se o chamado foi criado.', 'Confere o status inicial, não só que o chamado existe.'],
+    ['viajante-do-fuso', 'O Viajante do Fuso', 'tempo', 'c', 'EP34', 'Passa na sua máquina e quebra no servidor: o servidor está em outro fuso horário.', 'Em data e hora sem fuso definido.', 'Fixa o fuso no teste e confere datas perto da meia-noite.'],
+    ['apagador', 'O Apagador', 'contrato', 'c', 'Módulo 6', 'O chamado volta do servidor sem o nome do cliente.', 'Na resposta do servidor que ninguém conferiu campo por campo.', 'Confere cada campo da resposta, não só o código 200.'],
+    ['rebaixador', 'O Rebaixador', 'contrato', 'c', 'EP40', 'Prioridade que o servidor não conhece vira "baixa", calado. O sábado da Panificadora Sol.', 'Onde o servidor aceita qualquer valor em vez de recusar.', 'Manda um valor desconhecido e confere que o servidor recusa e avisa.'],
+    ['cliente-fantasma', 'O Cliente Fantasma', 'dados', 'c', 'EP41', 'O servidor aceita chamado de um cliente que não existe.', 'Em validação que só existe na tela.', 'Pela API, manda um cliente inventado e confere o 400.'],
+    ['porta-dos-fundos', 'A Porta dos Fundos', 'acesso', 'c', 'EP42', 'A tela não mostra, mas pela API o servidor entrega o rascunho de outra pessoa.', 'Atrás da tela: a regra está no botão, não no servidor.', 'Testa quem pode ver o quê direto no servidor: 401, 403 e 200.'],
+    ['trocador-de-nomes', 'O Trocador de Nomes', 'contrato', 'c', 'EP44', 'O campo "cliente" passa a se chamar "nomeCliente" e a tela quebra.', 'Em mudança que parece só arrumação.', 'Teste de contrato: o nome e o tipo de cada campo.'],
+    ['lesma', 'A Lesma', 'perf', 'c', 'Módulo 6', 'A lista de chamados demora quase 4 segundos pra chegar.', 'No servidor, onde a tela só espera.', 'Mede o tempo da resposta e tem um limite combinado.'],
+    ['desobediente', 'O Desobediente', 'acesso', 'r', 'Noite do regressivo · módulo 6', 'Pela API, o servidor aceita chamado sem título. A tela barra, o servidor não.', 'Na porta dos fundos, de novo.', 'Toda regra da tela também é testada no servidor.'],
+    ['mentiroso-de-status', 'O Mentiroso de Status', 'contrato', 'r', 'Noite do regressivo · módulo 6', 'O servidor recusa o pedido, mas responde 200 como se tivesse dado certo.', 'No teste que só lê a mensagem e não o código.', 'Confere o código da resposta e o corpo juntos.'],
+    ['relogio-apressado', 'O Relógio Apressado', 'tempo', 'c', 'EP48', 'O login vence em 30 segundos em vez de 30 minutos.', 'Em número sem unidade: 30 de quê?', 'Confere quanto tempo o token vale de verdade.'],
+    ['desmemoriado', 'O Desmemoriado', 'tempo', 'c', 'EP50', 'Marcar "lembrar de mim" não muda nada: a sessão dura 30 minutos igual.', 'Na caixinha que ninguém olhou no conserto.', 'Testa os dois caminhos: com e sem "lembrar de mim".'],
+    ['zumbi-da-sessao', 'O Zumbi da Sessão', 'acesso', 'r', 'Noite do regressivo · módulo 7', 'Depois de sair, o token continua valendo.', 'No logout que só apaga a tela, não a sessão.', 'Sai e tenta usar o token antigo: tem que ser recusado.'],
+    ['saltador', 'O Saltador', 'a11y', 'c', 'EP54', 'Apertando Tab, o foco pula do título pro link do lado.', 'Em ordem de foco mexida à mão.', 'Navega só no teclado e confere a ordem de cada campo.'],
+    ['foco-invisivel', 'O Foco Invisível', 'a11y', 'c', 'EP54', 'Com o teclado, não dá pra ver onde você está na tela.', 'No estilo que esconde o contorno do foco.', 'Navega com Tab e confere que o foco aparece.'],
+    ['mudo', 'O Mudo', 'a11y', 'c', 'EP55', 'O leitor de tela lê o botão só como "botão".', 'Em botão que é só um desenho.', 'Todo campo e botão tem nome.'],
+    ['semaforo', 'O Semáforo', 'a11y', 'c', 'EP57', 'O status é só uma bolinha colorida. Quem não distingue cores não sabe o que está aberto.', 'Onde a cor é a única informação.', 'A cor nunca é a única forma de mostrar uma informação.'],
+    ['apagadinho', 'O Apagadinho', 'a11y', 'c', 'EP57', 'A dica do lado do campo tem contraste baixo e quase some.', 'Em texto claro sobre fundo claro, ou escuro sobre escuro.', 'Mede a razão de contraste: pelo menos 4,5 para 1 em texto normal.'],
+    ['gargalo', 'O Gargalo', 'perf', 'c', 'EP58', 'Com 2 mil chamados, a lista desenha tudo de uma vez e trava.', 'Em tela que nunca foi testada com muitos dados.', 'Testa com massa grande e mede o tempo da tela.'],
+    ['sem-descricao', 'O Sem Descrição', 'a11y', 'r', 'Noite do regressivo · módulo 8', 'O gráfico do relatório não tem descrição pro leitor de tela.', 'Na imagem que importa, não na decorativa.', 'Toda imagem que importa tem descrição.'],
+    ['alucinacao', 'A Alucinação', 'ia', 'c', 'EP62', 'O caso de teste que a IA escreveu cobra uma regra que não está no card.', 'Em texto bem escrito que ninguém comparou com o card.', 'Cada linha que a IA escreve, você confere com o card.'],
+    ['verde-oco', 'O Verde Oco', 'teste', 'c', 'EP63', 'O teste passa verde, até com o bug ligado. Não testa nada.', 'Em teste que nunca foi visto vermelho.', 'Liga o bug e confere que o teste fica vermelho.'],
+    ['vazador', 'O Vazador', 'ia', 'c', 'EP64', 'Um log com dados de cliente quase vai parar numa ferramenta de IA.', 'No que você cola sem olhar.', 'O que não é seu não vai pra IA.'],
+    ['comilao', 'O Comilão', 'limites', 'r', 'Desafio 2', 'O servidor aceita foto de qualquer tamanho. A tela barra, a API não.', 'Na porta dos fundos.', 'O limite da tela também é testado no servidor.'],
+    ['camera-muda', 'A Câmera Muda', 'a11y', 'r', 'Desafio 2', 'No celular, o botão de foto não tem nome pro leitor de tela.', 'Em ícone sem nome numa tela pequena.', 'Leitor de tela também no celular.'],
+    ['pesadao', 'O Pesadão', 'perf', 'r', 'Desafio 2', 'Com fotos grandes, a tela do chamado leva mais de 5 segundos pra abrir.', 'Em imagem desenhada no tamanho original.', 'Mede o tempo da tela com o caso pesado, não só o leve.'],
+  ];
+  // a arte dos raros da noite do regressivo ainda não chegou: até lá, a silhueta é a forma genérica
+  const SEM_ARTE = new Set(['preguicoso', 'impostor', 'desobediente', 'mentiroso-de-status', 'zumbi-da-sessao', 'sem-descricao']);
+  const POR = Object.fromEntries(B.map((b) => [b[0], b]));
+  const CAD = '<span class="bs-cad" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 1 1 8 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1zm2 0h4V5a2 2 0 1 0-4 0v2z"/></svg></span>';
+  const ICO = {
+    todos: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+    limites: 'M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2',
+    dados: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+    tempo: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+    concorrencia: 'M8 8h12v12H8zM4 16V4h12',
+    acesso: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3',
+    tela: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',
+    contrato: 'M8 4c-2 0-2 2-2 4s-1 3-3 4c2 1 3 2 3 4s0 4 2 4M16 4c2 0 2 2 2 4s1 3 3 4c-2 1-3 2-3 4s0 4-2 4',
+    a11y: 'M12 3.5a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zM5 9h14M12 9v6M9 21l3-6 3 6',
+    perf: 'M4 17a8 8 0 1 1 16 0M12 17l4-6',
+    teste: 'M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9',
+    ia: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z',
+  };
+  const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
+  const corpo = (slug) => (SEM_ARTE.has(slug) ? '<span class="bs-ph"></span>' : `<img src="${IMG}${slug}.webp" alt="">`);
+  const q = (s, el = document) => el.querySelector(s);
+  const qq = (s, el = document) => [...el.querySelectorAll(s)];
+
+  // ---------- estado (por conta, neste navegador) ----------
+  const chave = () => 'fd:bestiario:' + sessao();
+  const estado = () => { const e = LS.get(chave(), null) || {}; e.cap = e.cap || {}; e.filme = e.filme || { dia: '', usadas: 0 }; return e; };
+  const guarda = (e) => LS.set(chave(), e);
+  const hojeK = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const restam = (e = estado()) => (e.filme.dia === hojeK() ? Math.max(0, FILME - e.filme.usadas) : FILME);
+  const gasta = (e) => { if (e.filme.dia !== hojeK()) e.filme = { dia: hojeK(), usadas: 0 }; e.filme.usadas++; };
+  const pego = (slug, e = estado()) => !!e.cap[slug];
+  function capturar(slug, foto, via) {
+    const e = estado(); if (!POR[slug] || e.cap[slug]) return false;
+    e.cap[slug] = { quando: agora(), via: via || 'camera', foto: foto || null, visto: false }; guarda(e); return true;
+  }
+
+  // ---------- a foto: cópia congelada de pedaços da tela ----------
+  // els: elementos a fotografar (um embaixo do outro). marca: os que mostram o bug (ganham contorno vermelho).
+  // linhas: numa tabela, só ficam as linhas desse conjunto (pra foto não carregar a lista inteira). cols: só essas colunas.
+  function retrato(els, { marca = [], linhas = null, cols = null } = {}) {
+    const caixa = document.createElement('div'); caixa.className = 'bs-ret';
+    marca.forEach((m) => m && m.classList.add('bs-marca'));
+    els.filter(Boolean).forEach((el) => {
+      const c = el.cloneNode(true), w = el.getBoundingClientRect().width;
+      // campo de formulário: o clone não leva o que a pessoa digitou, então copia
+      const orig = qq('input,textarea,select', el), cop = qq('input,textarea,select', c);
+      if (el.matches('input,textarea,select')) { orig.unshift(el); cop.unshift(c); }
+      orig.forEach((o, i) => { const k = cop[i]; if (!k) return; if (o.tagName === 'TEXTAREA') k.textContent = o.value; else if (o.tagName === 'SELECT') qq('option', k).forEach((op, j) => { if (j === o.selectedIndex) op.setAttribute('selected', ''); else op.removeAttribute('selected'); }); else k.setAttribute('value', o.value); });
+      if (linhas) qq('tbody tr', c).forEach((tr, i) => { if (!linhas.has(i)) tr.remove(); });
+      if (cols) qq('tr', c).forEach((tr) => [...tr.children].forEach((td, i) => { if (!cols.includes(i)) td.remove(); }));
+      [c, ...qq('*', c)].forEach((x) => { x.removeAttribute('id'); x.removeAttribute('data-test'); x.removeAttribute('onclick'); });
+      c.style.width = cols ? 'max-content' : Math.round(w) + 'px'; c.style.maxWidth = 'none'; c.style.margin = '0';
+      // os estilos do FlowDesk dependem de quem está em volta (ex.: .ch-filtros .busca svg): refaz a família em volta, sem caixa (display:contents)
+      let fora = c, pai = el.parentElement;
+      while (pai && pai !== document.body && !pai.matches('.conteudo')) { const w2 = document.createElement(pai.tagName === 'TABLE' || pai.tagName === 'TBODY' || pai.tagName === 'TR' ? 'div' : pai.tagName); w2.className = pai.className; w2.style.display = 'contents'; w2.appendChild(fora); fora = w2; pai = pai.parentElement; }
+      const corpoW = document.createElement('div'); corpoW.className = document.body.className.replace(/\bbs-on\b/, ''); corpoW.style.display = 'contents'; corpoW.appendChild(fora);
+      caixa.appendChild(corpoW);
+    });
+    marca.forEach((m) => m && m.classList.remove('bs-marca'));
+    // mede fora da tela
+    const fora = document.createElement('div'); fora.style.cssText = 'position:fixed;left:-99999px;top:0;visibility:hidden';
+    fora.appendChild(caixa); document.body.appendChild(fora);
+    const w = Math.ceil(caixa.offsetWidth), h = Math.ceil(caixa.offsetHeight); fora.remove();
+    let html = caixa.outerHTML; if (html.length > 120000) html = '<div class="bs-ret"><p>Foto grande demais pra guardar.</p></div>';
+    return { html, w, h };
+  }
+  // desenha a foto guardada dentro de um quadro, encolhida pra caber na largura (e na altura, se tiver)
+  function pintaFoto(quadro, foto, alturaMax) {
+    if (!quadro || !foto) return;
+    quadro.innerHTML = foto.html; const r = quadro.firstElementChild; if (!r) return;
+    const W = quadro.clientWidth || 300, H = alturaMax || 0;
+    let k = Math.min(1, W / foto.w); if (H) k = Math.min(k, H / foto.h);
+    r.style.width = foto.w + 'px'; r.style.transform = `scale(${k})`;
+    if (!H) { quadro.style.height = Math.ceil(foto.h * k) + 'px'; return; }
+    const alt = Math.min(H, Math.max(96, Math.ceil(foto.h * k))); quadro.style.height = alt + 'px';
+    r.style.left = Math.max(0, (W - foto.w * k) / 2) + 'px'; r.style.top = Math.max(0, (alt - foto.h * k) / 2) + 'px';
+  }
+
+  // ---------- detectores: o bug está NA TELA agora? ----------
+  const naTela = (el) => { if (!el || !el.getClientRects().length) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+  const pagina = () => document.body.dataset.page;
+  const semAc = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const temAcento = (s) => semAc(s) !== String(s || '').toLowerCase();
+  const linhasNaTela = () => qq('#linhas tr[data-href]').filter(naTela).map((tr) => ({ tr, id: Number((tr.dataset.href.match(/id=(\d+)/) || [])[1]) }));
+  const idxLinha = (tr) => qq('#linhas tr').indexOf(tr);
+  const chamado = (id) => dados().chamados.find((x) => x.id === id);
+  const tabela = () => q('.ch-tab');
+  const val = (s) => (q(s) ? q(s).value : '');
+  const D = [
+    { slug: 'duplicador', fala: 'Flagra! Dois chamados iguais, criados no mesmo segundo.', ve() {
+      if (pagina() !== 'chamados') return null;
+      const vis = linhasNaTela().map((l) => ({ ...l, c: chamado(l.id) })).filter((l) => l.c && l.c.criadoPor === 'Você');
+      for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
+        const a = vis[i], b = vis[j];
+        if (a.c.titulo.trim().toLowerCase() === b.c.titulo.trim().toLowerCase() && Math.abs(new Date(a.c.criadoEm) - new Date(b.c.criadoEm)) < 3000)
+          return retrato([tabela()], { marca: [a.tr, b.tr], linhas: new Set([idxLinha(a.tr), idxLinha(b.tr)]), cols: [0, 1, 4] });
+      }
+      return null; } },
+    { slug: 'fantasma-em-branco', fala: 'Flagra! Um chamado sem nome, só com espaços.', ve() {
+      if (pagina() === 'chamado') { const c = chamado(Number(qs.get('id'))), h = q('.topo h2'); return c && c.titulo.length && !c.titulo.trim() && naTela(h) ? retrato([q('.topo'), q('.meta')], { marca: [h] }) : null; }
+      if (pagina() !== 'chamados') return null;
+      const l = linhasNaTela().find((x) => { const c = chamado(x.id); return c && c.titulo.length && !c.titulo.trim(); });
+      return l ? retrato([tabela()], { marca: [l.tr], linhas: new Set([idxLinha(l.tr)]), cols: [0, 1, 2] }) : null; } },
+    { slug: 'ressuscitado', fala: 'Flagra! O título de 100 caracteres, que passava, foi recusado.', ve() {
+      if (pagina() !== 'novo-chamado') return null; const e = q('[data-test=erro-titulo]');
+      return e && naTela(e) && /até 100/.test(e.textContent) && val('#titulo').trim().length === 100 ? retrato([q('#titulo').closest('.campo')], { marca: [e] }) : null; } },
+    { slug: 'fiscal-da-fronteira', fala: 'Flagra! O anexo de exatamente 5 MB foi recusado.', ve() {
+      if (pagina() !== 'novo-chamado') return null; const e = q('[data-test=erro-anexo]');
+      let t = 0; try { t = +sessionStorage.getItem('fd:best-5mb') || 0; } catch (x) { /* sem sessionStorage */ }
+      return e && naTela(e) && /5 MB/.test(e.textContent) && Date.now() - t < 10 * 60000 ? retrato([q('#anexo').closest('.campo')], { marca: [e] }) : null; } },
+    { slug: 'devorador-de-acentos', fala: 'Flagra! A busca com acento não acha o chamado que está lá.', ve() {
+      if (pagina() !== 'chamados' || !BUG.buscaAcento) return null; const v = val('#busca').trim(), vazia = q('[data-test=lista-vazia]');
+      if (!v || !temAcento(v) || !naTela(vazia)) return null;
+      return dados().chamados.some((c) => semAc(c.titulo).includes(semAc(v))) ? retrato([q('.ch-filtros .busca'), tabela()], { marca: [q('#busca'), vazia.closest('tr')], cols: [0, 1, 2, 3, 4] }) : null; } },
+    { slug: 'cortador-de-emoji', fala: 'Flagra! A busca com emoji travou em "Carregando".', ve() {
+      if (pagina() !== 'chamados' || !BUG.buscaEmoji) return null; const v = val('#busca').trim(), car = q('[data-test=carregando]');
+      if (!v || !naTela(car) || v.length < 30) return null; const u = v.charCodeAt(29);
+      return u >= 0xd800 && u <= 0xdbff ? retrato([q('.ch-filtros .busca'), tabela()], { marca: [q('#busca'), car.closest('tr')], cols: [0, 1, 2, 3, 4] }) : null; } },
+    { slug: 'bisbilhoteiro', fala: 'Flagra! O rascunho de outra pessoa apareceu na sua conta.', ve() {
+      if (pagina() !== 'novo-chamado' || !BUG.rascunho) return null; const rs = LS.get(RASCUNHO, null), d = dados();
+      if (!rs || !(rs.titulo || rs.descricao) || val('#titulo') !== (rs.titulo || '') || val('#descricao') !== (rs.descricao || '')) return null;
+      if (d.meuRascunho === (rs.titulo || '') + '|' + (rs.descricao || '')) return null;
+      const t = q('#titulo').closest('.campo'), ds = q('#descricao').closest('.campo');
+      return naTela(t) ? retrato([q('.eu'), t, ds], { marca: [q('#titulo'), q('#descricao')] }) : null; } },
+    { slug: 'ladrao-de-hoje', fala: 'Flagra! "Últimos dias" e o chamado de hoje sumiu.', ve() {
+      if (pagina() !== 'chamados' || !(BUG.periodo || (typeof BUG_D1 === 'function' && BUG_D1()))) return null;
+      const per = +val('#fPer') || 0; if (!per || !naTela(tabela())) return null;
+      const h0 = new Date(); h0.setHours(0, 0, 0, 0); const b = val('#busca').trim().toLowerCase(), st = val('#filtro'), cli = val('#fCli');
+      const deHoje = dados().chamados.filter((c) => new Date(c.criadoEm) >= h0 && (!st || c.status === st) && (!cli || c.cliente === cli) && (!b || c.titulo.toLowerCase().includes(b)));
+      const vis = new Set(qq('#linhas tr[data-href]').map((tr) => Number((tr.dataset.href.match(/id=(\d+)/) || [])[1])));
+      if (!deHoje.length || deHoje.some((c) => vis.has(c.id))) return null;
+      return retrato([q('.ch-f2'), tabela()], { marca: [q('#fPer')], linhas: new Set([0, 1, 2, 3]), cols: [0, 1, 4] }); } },
+    { slug: 'filtro-distraido', fala: 'Flagra! Cliente escolhido, e aparece chamado de outro cliente.', ve() {
+      if (pagina() !== 'chamados' || !(typeof BUG_D1 === 'function' && BUG_D1())) return null; const cli = val('#fCli'), st = val('#filtro');
+      if (!cli || !st) return null; const fora = linhasNaTela().filter((l) => { const c = chamado(l.id); return c && c.cliente !== cli; }).slice(0, 3);
+      return fora.length ? retrato([q('.ch-f2'), tabela()], { marca: [q('#fCli'), ...fora.map((l) => l.tr)], linhas: new Set(fora.map((l) => idxLinha(l.tr))), cols: [0, 1, 2, 3] }) : null; } },
+    { slug: 'esquecido', fala: 'Flagra! Filtros limpos, e a lista ainda filtrada pela busca antiga.', ve() {
+      if (pagina() !== 'chamados' || !(typeof BUG_D1 === 'function' && BUG_D1())) return null;
+      if (val('#busca') || val('#filtro') || val('#fCli') || val('#fPer') || qs.get('massa')) return null;
+      const esperado = [...dados().chamados].sort((a, c) => c.id - a.id).slice(0, 20).map((c) => c.id);
+      const vis = qq('#linhas tr[data-href]').map((tr) => Number((tr.dataset.href.match(/id=(\d+)/) || [])[1]));
+      return naTela(tabela()) && vis.length < esperado.length ? retrato([q('.ch-filtros .busca'), q('.ch-f2'), tabela()], { marca: [q('#busca')], linhas: new Set([0, 1, 2, 3]), cols: [0, 1, 3] }) : null; } },
+    { slug: 'sumico-do-celular', fala: 'Flagra! No celular, o botão de novo chamado sumiu.', ve() {
+      if (pagina() !== 'chamados' || !BUG.layout || innerWidth > 600) return null; const b = q('[data-test=novo-chamado]');
+      return b && !b.getClientRects().length && naTela(q('.ch-topo')) ? retrato([q('.ch-topo'), q('.ch-filtros .busca')], { marca: [q('.ch-topo')] }) : null; } },
+  ];
+
+  // ---------- overlays (mistério e captura) ----------
+  let volta = null, misT = [];
+  function overlays() {
+    if (q('#bsCap')) return;
+    const o = document.createElement('div'); o.className = 'bs-o';
+    o.innerHTML = `<div class="bs-flash" id="bsFlash"></div>
+      <div class="bs-pol" id="bsPol" role="status" aria-live="polite"><button type="button" class="bs-pfecha" id="bsPolF" aria-label="Fechar foto">✕</button><div class="bs-foto" id="bsFoto"></div><span class="bs-carimbo">FLAGRA</span><p id="bsPolTx"></p><small id="bsPolSub"></small></div>
+      <div class="bs-mis" id="bsMis" role="dialog" aria-modal="true" aria-label="Criatura capturada"><div class="bs-box"><div class="bs-palco"><div class="bs-halo"></div><div class="bs-aura"></div><div class="bs-bicho" id="bsMisBicho"></div></div><div class="bs-mtx">O QUE SERÁ?</div></div></div>
+      <div class="bs-cap" id="bsCap" role="dialog" aria-modal="true" aria-labelledby="bsCapNome"><div class="bs-box"><div class="bs-palco"><div class="bs-raios"></div><div class="bs-anelc"></div><div class="bs-bicho" id="bsCapBicho"></div><div class="bs-cflash"></div></div>
+        <div class="bs-rotc" id="bsCapRot"></div><h2 id="bsCapNome"></h2><p class="bs-csub" id="bsCapSub"></p>
+        <div class="bs-cbt"><button type="button" id="bsCapVer">Ver no bestiário</button><button type="button" class="bs-sec2" id="bsCapFecha">Continuar</button></div></div></div>`;
+    document.body.appendChild(o);
+    q('#bsPolF').onclick = () => { q('#bsPol').className = 'bs-pol'; };
+    q('#bsCapFecha').onclick = fechaCap;
+    q('#bsCapVer').onclick = () => { const s = q('#bsCapVer').dataset.s; fechaCap(); if (pagina() === 'bestiario') { abre(s); } else location.href = 'bestiario.html#' + s; };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (q('#bsCap').classList.contains('on')) fechaCap(); else q('#bsPol').className = 'bs-pol'; } });
+  }
+  // a cor gira entre as três raridades e para na de verdade
+  function misterio(tipo, arte, depois) {
+    const el = q('#bsMis'); misT.forEach(clearTimeout); misT = [];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { depois(); return; }
+    q('#bsMisBicho').innerHTML = arte;
+    const passos = [160, 165, 175, 190, 210, 240, 280, 330, 400], ordem = ['c', 'r', 'l'], seq = passos.map((_, k) => ordem[k % 3]);
+    seq[seq.length - 1] = tipo === 'l' ? 'r' : 'l'; seq.push(tipo);
+    el.style.setProperty('--m', COR_R[seq[0]]); el.className = 'bs-mis on';
+    let t = 0; seq.forEach((r, k) => { misT.push(setTimeout(() => el.style.setProperty('--m', COR_R[r]), t)); t += passos[k] || 0; });
+    misT.push(setTimeout(() => el.classList.add('bs-pousou'), t));
+    misT.push(setTimeout(() => { el.className = 'bs-mis'; depois(); }, t + 500));
+  }
+  function captura(slug) {
+    const [, nm, f, t] = POR[slug], c = q('#bsCap'); volta = document.activeElement;
+    c.style.setProperty('--r', RAR[t][1]); c.className = 'bs-cap on bs-r-' + t;
+    q('#bsCapBicho').innerHTML = corpo(slug);
+    q('#bsCapRot').textContent = `NOVA CRIATURA · ${RAR[t][0].toUpperCase()}`;
+    q('#bsCapNome').textContent = nm;
+    q('#bsCapSub').textContent = `${FAM[f]} · +${RAR[t][2]} pontos de caçador. A ficha dele já está aberta, com a sua foto.`;
+    q('#bsCapVer').dataset.s = slug;
+    void c.offsetWidth; c.classList.add('bs-go'); setTimeout(() => q('#bsCapVer').focus(), 1700);
+  }
+  function fechaCap() { q('#bsCap').className = 'bs-cap'; if (pagina() === 'bestiario') pintaTudo(); if (volta && volta.focus) volta.focus(); }
+
+  // ---------- a câmera ----------
+  const CAM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>';
+  function poeCamera() {
+    if (q('#bsCam') || !sessao()) return;
+    overlays(); document.body.classList.add('bs-on');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bs-cam bs-o'; b.id = 'bsCam'; b.dataset.test = 'camera-evidencia';
+    b.innerHTML = CAM_SVG + `<span class="bs-rolo" id="bsRolo"></span>`; document.body.appendChild(b);
+    const atualiza = () => { const n = restam(); q('#bsRolo').textContent = n; b.setAttribute('aria-label', `Câmera de evidência: ${n} ${n === 1 ? 'foto' : 'fotos'} hoje`); b.title = 'Câmera de evidência'; b.setAttribute('aria-disabled', String(!n)); };
+    atualiza(); b.onclick = () => { fotografa(); atualiza(); };
+  }
+  function fotografa() {
+    const e = estado();
+    if (!restam(e)) return toast('O rolo de hoje acabou. Amanhã tem mais 12 fotos.', true);
+    gasta(e); guarda(e);
+    const fl = q('#bsFlash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+    let achou = null, jaTem = null;
+    for (const d of D) { let f = null; try { f = d.ve(); } catch (x) { f = null; } if (!f) continue; if (!pego(d.slug)) { achou = { d, f }; break; } if (!jaTem) jaTem = { d, f }; }
+    const pol = q('#bsPol'), sobra = restam(), resto = `Sobraram ${sobra} ${sobra === 1 ? 'foto' : 'fotos'} no rolo de hoje.`;
+    const mostra = (foto) => { pol.className = 'bs-pol on' + (achou ? ' bs-flagra' : ''); q('#bsFoto').innerHTML = ''; requestAnimationFrame(() => pintaFoto(q('#bsFoto'), foto, 190)); };
+    if (achou) {
+      capturar(achou.d.slug, achou.f, 'camera');
+      mostra(achou.f); q('#bsPolTx').textContent = achou.d.fala; q('#bsPolSub').textContent = 'Uma criatura apareceu nesta foto…';
+      setTimeout(() => { pol.className = 'bs-pol'; misterio(POR[achou.d.slug][3], corpo(achou.d.slug), () => captura(achou.d.slug)); }, 1600);
+    } else if (jaTem) {
+      mostra(jaTem.f); q('#bsPolTx').textContent = `${POR[jaTem.d.slug][1]} já está no seu bestiário.`; q('#bsPolSub').textContent = resto;
+    } else {
+      // foto comum: o pedaço da tela que está no meio, do tamanho de um painel
+      let alvo = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      while (alvo && alvo.parentElement && !alvo.parentElement.matches('.conteudo,.main,body') && alvo.parentElement.getBoundingClientRect().height < innerHeight * .6) alvo = alvo.parentElement;
+      mostra(alvo && alvo.closest('.conteudo') ? retrato([alvo]) : null); q('#bsPolTx').textContent = 'Nada de estranho nesta foto.'; q('#bsPolSub').textContent = 'A foto precisa mostrar o bug acontecendo. ' + resto;
+    }
+  }
+
+  // ---------- a página do bestiário ----------
+  let grupo = 'fam', filtro = '', atual = null;
+  const lista = () => B.filter((b) => b[3] !== 'l');
+  const mesNome = () => new Date().toLocaleDateString('pt-BR', { month: 'long' });
+  function paginaBestiario() {
+    const n = restam();
+    casca('bestiario', `<div class="bs">${topo('Bestiário de bugs', 'Cada bug que você pega no flagra vira uma criatura aqui. A foto da câmera é a prova.')}
+      <div class="bs-como"><span><b>1</b>Achou algo estranho no FlowDesk?</span><span><b>2</b>Aperte a câmera com o bug na tela</span><span><b>3</b>A foto mostrou o bug? A criatura é sua</span><span class="bs-rolo-tx" data-test="bestiario-rolo">${n} ${n === 1 ? 'foto' : 'fotos'} no rolo de hoje</span></div>
+      <section class="bs-lend" aria-labelledby="bsLendT"><div class="bs-la"><div class="bs-ltx"><div class="bs-lk" id="bsMes"></div><h2 id="bsLendT">3 lendários escondidos no FlowDesk</h2><p>Capturou os 3 primeiro? Ganha o Vida de QA 2 de graça.</p><div class="bs-tempo" id="bsTempo"></div></div>
+        <div class="bs-tres">${[1, 2, 3].map((k) => `<div class="bs-lslot" aria-label="Lendário ${k}, bloqueado"><span class="bs-q">?</span>${CAD}</div>`).join('')}</div></div>
+        <div class="bs-hall"><h3>HALL DOS LENDÁRIOS</h3><div class="bs-hvazio"><span class="bs-av">?</span><span>Ninguém ainda. O primeiro a capturar os 3 lendários do mês aparece aqui.</span></div></div></section>
+      <div class="bs-prog" id="bsProg"></div>
+      <div class="bs-fam" id="bsFam" role="group" aria-label="Famílias"></div>
+      <div class="bs-corpo"><div><div class="bs-agr"><span>Agrupar por</span><span class="bs-seg"><button type="button" data-g="fam" aria-pressed="true">Família</button><button type="button" data-g="rar" aria-pressed="false">Raridade</button></span></div><div id="bsGrid"></div></div>
+        <aside class="bs-det" id="bsDet" aria-live="polite"></aside></div></div>`);
+    const agoraD = new Date(), ano = agoraD.getFullYear(), fim = new Date(ano, agoraD.getMonth() + 1, 1), dias = Math.ceil((fim - agoraD) / 864e5);
+    q('#bsMes').textContent = `LENDÁRIOS DE ${mesNome().toUpperCase()} ${ano}`;
+    q('#bsTempo').textContent = `Somem em ${dias} ${dias === 1 ? 'dia' : 'dias'}. No dia 1º chegam 3 novos.`;
+    overlays();
+    const h = decodeURIComponent(location.hash.slice(1)); const e = estado();
+    atual = POR[h] ? h : (Object.keys(e.cap)[0] || lista()[0][0]);
+    pintaTudo();
+    if (POR[h]) { abre(h); }
+    q('.bs').addEventListener('click', (ev) => {
+      const t = ev.target.closest('.bs-t'), fb = ev.target.closest('.bs-fb'), gb = ev.target.closest('[data-g]');
+      if (t) abre(t.dataset.s);
+      else if (fb) { filtro = fb.dataset.f; pintaTudo(); }
+      else if (gb) { grupo = gb.dataset.g; qq('[data-g]').forEach((x) => x.setAttribute('aria-pressed', String(x === gb))); pintaTudo(); }
+      else if (ev.target.closest('.bs-fx')) q('#bsDet').classList.remove('on');
+    });
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') q('#bsDet').classList.remove('on'); });
+  }
+  function abre(slug) {
+    atual = slug; const e = estado();
+    if (slug && slug[0] !== '?' && e.cap[slug] && !e.cap[slug].visto) { e.cap[slug].visto = true; guarda(e); }
+    pintaTudo(); q('#bsDet').classList.add('on');
+  }
+  function pintaTudo() {
+    if (!q('#bsGrid')) return;
+    const e = estado(), v = (b) => !!e.cap[b[0]], L = lista();
+    const tot = (t) => L.filter((b) => b[3] === t).length, peg = (t) => L.filter((b) => b[3] === t && v(b)).length;
+    const pts = L.reduce((s, b) => s + (v(b) ? RAR[b[3]][2] : 0), 0), pegAll = L.filter(v).length, C = 2 * Math.PI * 38;
+    q('#bsProg').innerHTML = `<div class="bs-anel" aria-label="${pegAll} de ${L.length} criaturas"><svg viewBox="0 0 92 92"><defs><linearGradient id="bsGp" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient></defs><circle class="bs-fd" cx="46" cy="46" r="38"/><circle class="bs-vl" cx="46" cy="46" r="38" stroke-dasharray="${C * pegAll / L.length} ${C}"/></svg><b>${pegAll}<small>de ${L.length}</small></b></div>
+      <div class="bs-barras">${['c', 'r', 'l'].map((t) => { const T = t === 'l' ? 3 : tot(t), P = t === 'l' ? 0 : peg(t); return `<div class="bs-br" style="--c:${RAR[t][1]}"><span class="bs-gm"></span><span>${RAR[t][0]}s</span><span class="bs-tr"><i style="width:${T ? 100 * P / T : 0}%"></i></span><em>${P}/${T}</em></div>`; }).join('')}</div>
+      <div class="bs-pts"><b data-test="bestiario-pontos">${pts}</b><small>pontos de caçador</small></div>`;
+    const cont = {}, ach = {}; L.forEach((b) => { cont[b[2]] = (cont[b[2]] || 0) + 1; if (v(b)) ach[b[2]] = (ach[b[2]] || 0) + 1; });
+    const fb = (k, nome, a, c) => `<button type="button" class="bs-fb ${a === c ? 'bs-cheia' : ''}" data-f="${k === 'todos' ? '' : k}" aria-pressed="${(k === 'todos' && !filtro) || filtro === k}"><span class="bs-ic">${svg(k)}</span><span class="bs-tx2"><span class="bs-n2">${nome}</span><span class="bs-pg"><i><b style="width:${100 * a / c}%"></b></i><em>${a}/${c}</em></span></span></button>`;
+    q('#bsFam').innerHTML = fb('todos', 'Todas', pegAll, L.length) + Object.entries(FAM).map(([k, nm]) => fb(k, nm, ach[k] || 0, cont[k] || 0)).join('');
+    const stars = (t) => [0, 1, 2].map((k) => `<i class="${{ c: 1, r: 2, l: 3 }[t] > k ? 'on' : ''}"></i>`).join('');
+    const quadro = (b) => { const ok = v(b), nv = ok && !e.cap[b[0]].visto;
+      return `<button type="button" class="bs-t ${ok ? '' : 'bs-bloq'} ${nv ? 'bs-novo' : ''} ${b[0] === atual ? 'bs-sel' : ''}" style="--r:${RAR[b[3]][1]}" data-s="${b[0]}" data-test="bestiario-${b[0]}" aria-label="${ok ? b[1] : 'Bloqueado'}, ${RAR[b[3]][0]}, ${FAM[b[2]]}">${corpo(b[0])}<span class="bs-st">${stars(b[3])}</span>${ok ? '' : CAD}<span class="bs-gemc"></span><span class="bs-nm">${ok ? b[1] : '???'}</span></button>`; };
+    const lend = [1, 2, 3].map((k) => `<button type="button" class="bs-t bs-bloq bs-leg ${atual === '?' + k ? 'bs-sel' : ''}" style="--r:var(--lend)" data-s="?${k}" aria-label="Lendário desconhecido"><span class="bs-q">?</span><span class="bs-st">${stars('l')}</span>${CAD}<span class="bs-nm">???</span></button>`).join('');
+    const idx = L.filter((b) => !filtro || b[2] === filtro), ordem = (a, c) => (a[3] === c[3] ? 0 : a[3] === 'c' ? -1 : 1);
+    let grupos = grupo === 'rar'
+      ? ['c', 'r'].map((t) => ({ tit: RAR[t][0] + 's', cab: `<span class="bs-gm" style="--c:${RAR[t][1]}"></span>`, itens: idx.filter((b) => b[3] === t) }))
+      : Object.keys(FAM).map((k) => ({ tit: FAM[k], cab: svg(k), itens: idx.filter((b) => b[2] === k).sort(ordem) }));
+    grupos = grupos.filter((g) => g.itens.length);
+    q('#bsGrid').innerHTML = grupos.map((g) => `<section class="bs-sec"><h3>${g.cab}${g.tit} <em>${g.itens.filter(v).length}/${g.itens.length}</em></h3><div class="bs-tiles">${g.itens.map(quadro).join('')}</div></section>`).join('')
+      + (filtro ? '' : `<section class="bs-sec"><h3><span class="bs-gm" style="--c:var(--lend)"></span>Lendários de ${mesNome()} <em>0/3</em></h3><div class="bs-tiles">${lend}</div></section>`);
+    ficha(e);
+  }
+  function ficha(e) {
+    const d = q('#bsDet'), on = d.classList.contains('on') ? ' on' : '';
+    if (!atual || atual[0] === '?') {
+      d.className = 'bs-det bs-bloq' + on; d.style.setProperty('--r', 'var(--lend)');
+      d.innerHTML = `<button type="button" class="bs-fx" aria-label="Fechar">✕</button><div class="bs-arte"><span class="bs-qd">?</span></div><div class="bs-dc"><span class="bs-rot"><span class="bs-gemi"></span>LENDÁRIO · ${RAR.l[2]} pontos</span><h2>???</h2><div class="bs-ln">Família desconhecida. Onde: ninguém sabe.</div><div class="bs-stl"><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="bs-est bs-trava"><h3>Nenhuma pista</h3><p>Ninguém sabe o que é.</p></div></div>`;
+      return;
+    }
+    const [slug, nm, f, t, ond, e1, e2, e3] = POR[atual], cap = e.cap[slug], ok = !!cap;
+    d.className = 'bs-det ' + (ok ? '' : 'bs-bloq') + on; d.style.setProperty('--r', RAR[t][1]);
+    const blocos = ok
+      ? [['O que ele faz', e1], ['Onde se esconde', e2], ['Como pegar de vez', e3]].map(([h, tx]) => `<div class="bs-est"><h3>${h}</h3><p>${esc(tx)}</p></div>`).join('')
+        + `<div class="bs-est"><h3>Sua evidência</h3>${cap.foto ? '<div class="bs-foto" id="bsEvi" data-test="bestiario-evidencia"></div>' : '<p>Capturado sem foto.</p>'}<span class="bs-quando">Capturado em ${dataBR(cap.quando)}</span></div>`
+      : `<div class="bs-est bs-pista"><h3>Pista</h3><p>${esc(e2)}</p></div><div class="bs-est bs-trava"><h3>O que ele faz</h3><p>Abre quando você pegar no flagra.</p></div>`;
+    d.innerHTML = `<button type="button" class="bs-fx" aria-label="Fechar">✕</button><div class="bs-arte">${corpo(slug)}</div>
+      <div class="bs-dc"><span class="bs-rot"><span class="bs-gemi"></span>${RAR[t][0].toUpperCase()} · ${FAM[f]} · ${RAR[t][2]} pontos</span>
+        <h2 data-test="bestiario-nome">${ok ? nm : '???'}</h2><div class="bs-ln">${ok || t === 'c' ? 'Onde: ' + ond : 'Onde: ninguém mostra. Explore o FlowDesk.'}</div>
+        <div class="bs-stl" title="Dificuldade">${[0, 1, 2].map((k) => `<i class="${{ c: 1, r: 2, l: 3 }[t] > k ? 'on' : ''}"></i>`).join('')}</div>${blocos}</div>`;
+    if (ok && cap.foto) requestAnimationFrame(() => pintaFoto(q('#bsEvi'), cap.foto));
+  }
+
+  // pro app.js: a página, a captura (missões que provam o bug vão usar) e a câmera
+  window.paginaBestiario = paginaBestiario;
+  window.bsCapturar = capturar;
+  window.bsCamera = poeCamera;
+  if (typeof casca === 'function' && document.body.dataset.page !== 'bestiario') poeCamera();
+})();
