@@ -563,16 +563,17 @@ module.exports = defineConfig({
       ['Entrar', 'O texto do botão. O passo 4 manda clicar nele.'],
       ['E-mail ou senha incorretos', 'A mensagem que o FlowDesk mostra quando o login falha. O passo 5 confere esse texto exato.'],
     ], nota: 'Diferente de um teste com cy.get, aqui você não escreve seletor: o cy.prompt procura o elemento pelo que aparece na tela. Por isso o nome no passo tem que ser igual ao da tela.' },
-    rodar: [
-      ['Instale as dependências do projeto', 'npm install', ''],
-      ['Abra o Cypress', 'npx cypress open', 'Na primeira vez ele pede pra entrar no Cypress Cloud. Faça o login e conecte o projeto: o Cypress mostra o seu projectId pra colocar no cypress.config.js.'],
-      ['Rode o teste', '', 'Clique em E2E Testing, escolha um navegador e clique em prompt.cy.js.'],
-      ['Ou rode pelo terminal', 'npx cypress run --spec cypress/e2e/prompt.cy.js --record --key SUA_CHAVE', 'No terminal não tem tela de login, então ele precisa da chave de gravação do seu projeto. Ela fica no Cypress Cloud, nas configurações do projeto. Nunca coloque a chave no código nem mande pra ninguém.'],
-    ],
-    esperado: { img: '../img/v2/aulas/ep05_passou.jpg', tx: 'O teste fica verde e o painel da esquerda mostra os 5 passos (Prompt Step) que o cy.prompt planejou. No site, aparece a mensagem "E-mail ou senha incorretos".' },
-    videos: [
-      { src: '../img/v2/aulas/ep05_run_fecha.mp4', poster: '../img/v2/aulas/ep05_run_fecha.jpg', cmd: 'npx cypress run --spec cypress/e2e/prompt.cy.js --record --key SUA_CHAVE --headed', tit: 'O navegador fecha sozinho', tx: 'Fechou sozinho em poucos segundos e o terminal mostrou "All specs passed!"? Deu certo.' },
-      { src: '../img/v2/aulas/ep05_run_noexit.mp4', poster: '../img/v2/aulas/ep05_run_noexit.jpg', cmd: 'npx cypress run --spec cypress/e2e/prompt.cy.js --record --key SUA_CHAVE --headed --no-exit --runner-ui', tit: 'Com --no-exit, ele fica aberto', tx: 'Mesmo teste, mas o navegador continua aberto no fim, com os 5 passos na esquerda, pra você olhar com calma. O --runner-ui é o que mostra os passos. Pra fechar, aperte Ctrl+C no terminal.' },
+    modos: [
+      { id: 'open', aba: 'Pela janela do Cypress', sub: 'npx cypress open', passos: [
+        ['Instale as dependências do projeto', 'npm install', ''],
+        ['Abra o Cypress', 'npx cypress open', 'Na primeira vez ele pede pra entrar no Cypress Cloud. Faça o login e conecte o projeto: o Cypress mostra o seu projectId pra colocar no cypress.config.js.'],
+        ['Rode o teste', '', 'Clique em E2E Testing, escolha um navegador e clique em prompt.cy.js. A janela continua aberta quando o teste termina.'],
+      ], midia: { tipo: 'img', src: '../img/v2/aulas/ep05_passou.jpg', barra: 'Cypress · prompt.cy.js', alt: 'Cypress com o teste aprovado', legenda: 'O teste fica verde e o painel da esquerda mostra os 5 passos (Prompt Step) que o cy.prompt planejou. No site aparece "E-mail ou senha incorretos".' } },
+      { id: 'run', aba: 'Pelo terminal', sub: 'npx cypress run', passos: [
+        ['Instale as dependências do projeto', 'npm install', ''],
+        ['Rode o teste', 'npx cypress run --spec cypress/e2e/prompt.cy.js --record --key SUA_CHAVE --headed', 'No terminal não tem tela de login, então ele precisa da chave de gravação do seu projeto. Ela fica no Cypress Cloud, nas configurações do projeto. Nunca coloque a chave no código nem mande pra ninguém. O --headed faz o navegador aparecer.'],
+      ], midia: { tipo: 'video', src: '../img/v2/aulas/ep05_run_fecha.mp4', poster: '../img/v2/aulas/ep05_run_fecha.jpg', barra: 'Gravação real · 24 s', legenda: 'O navegador abre, faz tudo e fecha sozinho em poucos segundos. Se o terminal mostrou "All specs passed!", deu certo.' },
+        dica: { tit: 'Quer que a janela fique aberta no fim?', tx: 'Coloque --no-exit e --runner-ui no fim do comando. O navegador continua aberto, com os 5 passos na esquerda, pra você olhar com calma. Pra fechar, aperte Ctrl+C no terminal.', cmd: 'npx cypress run --spec cypress/e2e/prompt.cy.js --record --key SUA_CHAVE --headed --no-exit --runner-ui', video: '../img/v2/aulas/ep05_run_noexit.mp4', poster: '../img/v2/aulas/ep05_run_noexit.jpg' } },
     ],
     faq: [
       ['A página do Cypress Cloud fica carregando sem parar', 'Isso costuma acontecer quando já existe uma conta com o mesmo e-mail (por exemplo, criada com o GitHub). Na tela do Cloud, escolha vincular a conta existente ("Link My Existing Account") em vez de criar outra.'],
@@ -609,6 +610,7 @@ function pintaJs(linha) {
     if (/[0-9]/.test(c)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; h += `<span class="tk-n">${s.slice(i, j)}</span>`; i = j; continue; }
     h += /[(){}\[\]]/.test(c) ? `<span class="tk-b">${esc(c)}</span>` : esc(c); i++; }
   return h || '&nbsp;'; }
+const termHtml = (cmd) => `<div class="term"><div class="term-bar"><span>Terminal</span><button type="button" data-cmd="${esc(cmd)}" aria-label="Copiar comando">${ico('copiar')}Copiar</button></div><pre><span class="term-ps">$</span> ${cmd.split(' ').map((w) => `<span class="tw">${esc(w)}</span>`).join(' ')}</pre></div>`;
 const codIn = (s) => esc(s).replace(/(npm install -D \S+|--[\w-]+)/g, '<code class="cdx-ic">$1</code>');
 const normLinha = (l) => l.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 function comparaCodigo(gab, meu) {
@@ -634,7 +636,7 @@ PAGINAS.codigo = () => {
   const ep = qs.get('ep'), a = AULAS_COD[ep];
   if (!a) return cascaV2('codigo', topo('Código das aulas', 'O código de cada aula de código, explicado linha por linha, pra você acompanhar no seu VS Code.') + `<div class="cd-aulas">${Object.entries(AULAS_COD).map(([k, v]) => `<a class="kb-it" href="codigo.html?ep=${k}" data-test="aula-${k}"><b>EP${k} · ${esc(v.titulo)}</b><span>${esc(v.resumo)}</span></a>`).join('')}</div>`);
   let arq = qs.get('arquivo') && a.arquivos[qs.get('arquivo')] ? qs.get('arquivo') : a.principal, sel = null; const fechadas = new Set();
-  const secoes = [['codigo', 'Código'], ['nomes', 'De onde vêm os nomes'], ['rodar', 'Como rodar'], ['funcionando', 'Ver funcionando'], ['comparar', 'Compare seu código'], ['duvidas', 'Dúvidas']];
+  const secoes = [['codigo', 'Código'], ['nomes', 'De onde vêm os nomes'], ['rodar', 'Como rodar'], ['comparar', 'Compare seu código'], ['duvidas', 'Dúvidas']];
   cascaV2('codigo', `<div class="crumb"><a href="codigo.html">Código das aulas</a> / EP${ep}</div>
     <div class="cdx-topo"><div><h2 data-test="titulo-aula"><span>EP${ep}</span> ${esc(a.titulo)}</h2><p>${esc(a.resumo)}</p></div><span class="cdx-ferr">${esc(a.ferramenta)}</span></div>
     ${a.aviso ? `<div class="cdx-aviso" data-test="aviso-aula">${ico('incidente')}<span>${esc(a.aviso)}</span></div>` : ''}
@@ -647,12 +649,13 @@ PAGINAS.codigo = () => {
         <div class="cdx-code" id="cdxCode" data-test="codigo"></div></div>
       <aside class="cdx-exp" id="cdxExp" data-test="explicacao"></aside></div></section>
     <section id="nomes" class="cdx-sec"><h3>De onde vêm os nomes</h3><p class="cdx-sub">${esc(a.nomes.nota)}</p><div class="cdx-nomes"><img src="${a.nomes.img}" alt="Tela de login do FlowDesk com o E-mail, a Senha, o botão Entrar e a mensagem de erro marcados"><ol>${a.nomes.itens.map(([n, tx], i) => `<li><b>${i + 1}</b><div><code>${esc(n)}</code><span>${esc(tx)}</span></div></li>`).join('')}</ol></div></section>
-    <section id="rodar" class="cdx-sec"><h3>Como rodar no seu computador</h3><ol class="cdx-passos">${a.rodar.map(([t2, cmd, obs], i) => `<li data-test="passo-rodar"><b class="cdx-pn">${i + 1}</b><div><div class="cdx-pt">${esc(t2)}</div>${cmd ? `<div class="cdx-cmd"><code>${esc(cmd)}</code><button type="button" data-cmd="${esc(cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div>` : ''}${obs ? `<p>${esc(obs)}</p>` : ''}</div></li>`).join('')}</ol>
-      <div class="cdx-esp" data-test="resultado-esperado"><img src="${a.esperado.img}" alt="Cypress com o teste aprovado"><div><div class="cdx-k">O que você deve ver</div><p>${esc(a.esperado.tx)}</p></div></div></section>
-    <section id="funcionando" class="cdx-sec"><h3>Ver funcionando</h3><p class="cdx-sub">A execução real deste código, na velocidade real. O navegador abrir e fechar rápido é o normal.</p>
-      <div class="cdx-vids">${a.videos.map((v, i) => `<figure class="cdx-vf" data-test="video-${i + 1}"><video class="cdx-vid" src="${v.src}" poster="${v.poster}" controls muted playsinline preload="none"></video><figcaption><b>${esc(v.tit)}</b><div class="cdx-cmd"><code>${esc(v.cmd)}</code><button type="button" data-cmd="${esc(v.cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div><p>${esc(v.tx)}</p></figcaption></figure>`).join('')}</div></section>
+    <section id="rodar" class="cdx-sec"><h3>Como rodar no seu computador</h3><p class="cdx-sub">Tem dois jeitos de rodar o mesmo teste. Escolha um: os vídeos e imagens são da execução real.</p>
+      <div class="rd-abas" role="tablist">${a.modos.map((m, i) => `<button type="button" role="tab" class="rd-aba ${i ? '' : 'on'}" data-modo="${m.id}" data-test="modo-${m.id}"><b>${esc(m.aba)}</b><code>${esc(m.sub)}</code></button>`).join('')}</div>
+      ${a.modos.map((m, i) => `<div class="rd-card" data-painel="${m.id}" ${i ? 'hidden' : ''}><div class="rd-grid"><ol class="rd-passos">${m.passos.map(([t2, cmd, obs], k) => `<li data-test="passo-rodar"><b class="rd-n">${k + 1}</b><div class="rd-c"><div class="cdx-pt">${esc(t2)}</div>${cmd ? termHtml(cmd) : ''}${obs ? `<p>${codIn(obs)}</p>` : ''}</div></li>`).join('')}</ol>
+        <figure class="rd-midia" data-test="${m.midia.tipo === 'video' ? 'video-funcionando' : 'resultado-esperado'}"><div class="rd-jan"><div class="rd-jbar"><i></i><i></i><i></i><span>${esc(m.midia.barra)}</span></div>${m.midia.tipo === 'video' ? `<video src="${m.midia.src}" poster="${m.midia.poster}" controls muted playsinline preload="none"></video>` : `<img src="${m.midia.src}" alt="${esc(m.midia.alt)}">`}</div><figcaption><span class="rd-ok">✓</span>${esc(m.midia.legenda)}</figcaption></figure></div>
+        ${m.dica ? `<div class="rd-dica" data-test="dica-no-exit"><div class="rd-dtx"><b>${esc(m.dica.tit)}</b><p>${codIn(m.dica.tx)}</p>${termHtml(m.dica.cmd)}</div><div class="rd-jan rd-jp"><div class="rd-jbar"><i></i><i></i><i></i><span>Com --no-exit</span></div><video src="${m.dica.video}" poster="${m.dica.poster}" controls muted playsinline preload="none"></video></div></div>` : ''}</div>`).join('')}</section>
     <section id="comparar" class="cdx-sec"><h3>Compare seu código</h3><p class="cdx-sub">Seu teste não passou? Cole aqui o seu ${esc(a.principal.split('/').pop())} e veja onde ele está diferente do código da aula.</p>
-      <textarea id="cdxMeu" class="in cdx-meu" rows="9" spellcheck="false" placeholder="Cole o seu código aqui" data-test="campo-meu-codigo"></textarea><div class="cdx-cb"><button class="btn" id="cdxCompara" data-test="comparar-codigo">Comparar</button></div><div id="cdxRes" data-test="resultado-comparacao"></div></section>
+      <div class="cdx-cmpbox"><textarea id="cdxMeu" class="in cdx-meu" rows="6" spellcheck="false" placeholder="Cole o seu código aqui" data-test="campo-meu-codigo"></textarea><div class="cdx-cb"><span>Espaços e aspas curvas não contam como diferença.</span><button class="btn" id="cdxCompara" data-test="comparar-codigo">Comparar</button></div></div><div id="cdxRes" data-test="resultado-comparacao"></div></section>
     <section id="duvidas" class="cdx-sec"><h3>Dúvidas frequentes</h3><div class="cdx-faq">${a.faq.map(([q, r], i) => `<details data-test="duvida-${i + 1}"><summary>${codIn(q)}</summary><p>${codIn(r)}</p></details>`).join('')}</div>
       <p class="cdx-mais">Não achou sua dúvida? Pergunte no Q&A da aula na Udemy, com o print do erro e o seu código.</p></section>`);
   let verDif = false;
@@ -686,6 +689,7 @@ PAGINAS.codigo = () => {
   const copia = (tx, ok) => (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => toast(ok), () => toast('Não deu pra copiar: selecione o texto e copie', true));
   $('#cdxCopia').onclick = () => copia(a.arquivos[arq].code, 'Código copiado');
   $$('[data-cmd]').forEach((b) => { b.onclick = () => copia(b.dataset.cmd, 'Comando copiado'); });
+  $$('.rd-aba').forEach((b) => { b.onclick = () => { $$('.rd-aba').forEach((x) => x.classList.toggle('on', x === b)); $$('[data-painel]').forEach((pn) => { pn.hidden = pn.dataset.painel !== b.dataset.modo; pn.querySelectorAll('video').forEach((v) => v.pause()); }); }; });
   $('#cdxCompara').onclick = () => { const meu = $('#cdxMeu').value; if (!meu.trim()) return toast('Cole o seu código primeiro', true);
     const r = comparaCodigo(a.arquivos[a.principal].code, meu), nd = r.linhas.filter((l) => l[0] !== 'ok').length;
     $('#cdxRes').innerHTML = `<div class="pv-res ${r.iguais ? 'bem' : 'mal'}"><b>${r.iguais ? 'Seu código está igual ao da aula' : `${nd} ${nd === 1 ? 'linha diferente' : 'linhas diferentes'} do código da aula`}</b><span>${r.iguais ? 'Se ainda assim não passa, o problema está fora do código: veja "Como rodar" e as "Dúvidas".' : 'Espaços e aspas curvas não contam como diferença.'}</span></div>
