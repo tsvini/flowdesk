@@ -588,7 +588,7 @@ module.exports = defineConfig({
 const TAGS_ARQ = { cria: ['Você cria', 'Arquivo novo que você escreve nesta aula'], muda: ['Você muda', 'Já existe, você muda nesta aula'], cypress: ['Cypress cria', 'O Cypress cria sozinho, você não mexe'], npm: ['npm cria', 'O npm cria quando instala, você não mexe'] };
 const ONDE_ARQ = {
   cria: (p, proj) => `Crie esse arquivo em ${proj}/${p}. As pastas que faltarem, crie também.`,
-  muda: (p, proj) => `Esse arquivo já existe em ${proj}/${p}. Abra e mude o que está marcado em "O que mudou".`,
+  muda: (p, proj) => `Esse arquivo já existe em ${proj}/${p}. Deixe ele igual ao Arquivo final. Em O que mudou você vê só o que entra e o que sai.`,
   npm: (p, proj) => `Fica em ${proj}/${p}. O npm cria sozinho.`,
   cypress: (p, proj) => `Fica em ${proj}/${p}. O Cypress cria sozinho.`,
 };
@@ -641,7 +641,7 @@ PAGINAS.codigo = () => {
       <aside class="cdx-arv" data-test="arvore"><div class="cdx-k">O projeto nesta aula</div>${a.arvore.map(([n, nv, path, tag]) => { const sl = tag ? `<i class="cdx-tg tg-${tag}" title="${TAGS_ARQ[tag][1]}">${TAGS_ARQ[tag][0]}</i>` : ''; return path ? `<button type="button" class="cdx-f ${tag === 'npm' || tag === 'cypress' ? 'calmo' : ''} ${path === arq ? 'on' : ''}" style="--nv:${nv}" data-arq="${path}" data-test="arquivo-${n}"><span>${n}</span>${sl}</button>` : `<span class="cdx-f ${n.endsWith('/') ? 'pasta' : 'outro'} ${tag ? 'calmo' : ''}" style="--nv:${nv}"><span>${n}</span>${sl}</span>`; }).join('')}
         <div class="cdx-leg">${Object.entries(TAGS_ARQ).filter(([k]) => a.arvore.some((x) => x[3] === k)).map(([k, [n, d]]) => `<div><i class="cdx-tg tg-${k}">${n}</i><span>${d}</span></div>`).join('')}</div>
         ${a.zip ? `<a class="cdx-zip" href="${a.zip}" download data-test="baixar-projeto">${ico('baixar')}Baixar o projeto desta aula</a>` : ''}</aside>
-      <div class="cdx-main"><div class="cdx-barra"><div class="cdx-cam"><b id="cdxNome" data-test="arquivo-aberto"></b><button type="button" id="cdxCopCam" aria-label="Copiar o caminho do arquivo" title="Copiar o caminho">${ico('copiar')}</button></div><div><button type="button" id="cdxDif" data-test="ver-mudancas">O que mudou</button><button type="button" id="cdxAbre" data-test="expandir-codigo">Expandir tudo</button><button type="button" id="cdxFecha" data-test="recolher-codigo">Recolher tudo</button><button type="button" class="cdx-cop" id="cdxCopia" data-test="copiar-codigo">${ico('copiar')}Copiar</button></div></div>
+      <div class="cdx-main"><div class="cdx-barra"><div class="cdx-cam"><b id="cdxNome" data-test="arquivo-aberto"></b><button type="button" id="cdxCopCam" aria-label="Copiar o caminho do arquivo" title="Copiar o caminho">${ico('copiar')}</button></div><div><span class="cdx-seg" id="cdxSeg"><button type="button" data-v="final" data-test="ver-final">Arquivo final</button><button type="button" data-v="dif" data-test="ver-mudancas">O que mudou</button></span><button type="button" id="cdxAbre" data-test="expandir-codigo">Expandir tudo</button><button type="button" id="cdxFecha" data-test="recolher-codigo">Recolher tudo</button><button type="button" class="cdx-cop" id="cdxCopia" data-test="copiar-codigo">${ico('copiar')}Copiar</button></div></div>
         <div class="cdx-onde" id="cdxOnde" data-test="onde-fica"></div><div class="cdx-code" id="cdxCode" data-test="codigo"></div></div>
       <aside class="cdx-exp" id="cdxExp" data-test="explicacao"></aside></div></section>
     <section id="nomes" class="cdx-sec"><h3>De onde vêm os nomes</h3><p class="cdx-sub">${esc(a.nomes.nota)}</p><div class="cdx-nomes"><img src="${a.nomes.img}" alt="Tela de login do FlowDesk com o E-mail, a Senha, o botão Entrar e a mensagem de erro marcados"><ol>${a.nomes.itens.map(([n, tx], i) => `<li><b>${i + 1}</b><div><code>${esc(n)}</code><span>${esc(tx)}</span></div></li>`).join('')}</ol></div></section>
@@ -656,26 +656,27 @@ PAGINAS.codigo = () => {
   let verDif = false;
   const pinta = () => { const f = a.arquivos[arq], item = a.arvore.find((x) => x[2] === arq), tag = item && item[3]; $('#cdxNome').textContent = arq;
     $('#cdxOnde').innerHTML = `${tag ? `<i class="cdx-tg tg-${tag}">${TAGS_ARQ[tag][0]}</i>` : ''}<span>${esc(ONDE_ARQ[tag] ? ONDE_ARQ[tag](arq, a.projeto) : '')}</span>`;
-    $('#cdxDif').style.display = f.antes ? '' : 'none'; $('#cdxDif').classList.toggle('on', verDif); $('#cdxDif').textContent = verDif ? 'Ver o arquivo inteiro' : 'O que mudou';
-    ['#cdxAbre', '#cdxFecha', '#cdxCopia'].forEach((s) => { $(s).style.display = f.code && !verDif ? '' : 'none'; });
+    $('#cdxSeg').style.display = f.antes ? '' : 'none'; $$('#cdxSeg button').forEach((b) => b.classList.toggle('on', (b.dataset.v === 'dif') === verDif));
+    ['#cdxAbre', '#cdxFecha'].forEach((s) => { $(s).style.display = f.code && !verDif ? '' : 'none'; }); $('#cdxCopia').style.display = f.code ? '' : 'none';
     $$('[data-arq]').forEach((b) => b.classList.toggle('on', b.dataset.arq === arq));
     if (!f.code) { $('#cdxCode').innerHTML = `<div class="cdx-nota" data-test="nota-arquivo">${esc(f.nota)}</div>`; $('#cdxExp').innerHTML = '<div class="cdx-k">Explicação</div><p class="cdx-dica">Esse arquivo não tem código pra você escrever nesta aula.</p>'; return; }
     if (verDif) { const ds = difLinhas(f.antes.code, f.code), ad = ds.filter((d) => d[0] === '+').length, rm = ds.filter((d) => d[0] === '-').length;
       $('#cdxCode').innerHTML = `<div class="cdx-dhead" data-test="resumo-mudancas">Comparando com ${esc(f.antes.rotulo)}: <b class="ad">+${ad}</b> <b class="rm">−${rm}</b><span>Aspas duplas ou simples e ponto e vírgula no fim da linha não fazem diferença.</span></div>` + ds.map(([s, l]) => `<div class="cdx-l dl ${s === '+' ? 'add' : s === '-' ? 'rem' : ''}"><span class="cdx-dob">${s === ' ' ? '' : s === '+' ? '+' : '−'}</span><code>${pintaJs(l)}</code></div>`).join('');
-      $('#cdxExp').innerHTML = '<div class="cdx-k">O que mudou</div><p>Em verde, o que você coloca. Em vermelho, o que sai. O resto fica igual.</p>'; return; }
+      $('#cdxExp').innerHTML = '<div class="cdx-k">O que mudou</div><p>Em verde, o que você coloca. Em vermelho, o que você apaga. O resto fica igual.</p><p class="cdx-dica">Quer só o resultado? Clique em <b>Arquivo final</b>: é o arquivo limpo, do jeito que o seu tem que ficar. O botão Copiar sempre copia o arquivo final.</p>'; return; }
+    const novas = new Set(); if (f.antes) { let jb = 0; difLinhas(f.antes.code, f.code).forEach(([s]) => { if (s === '+') novas.add(jb + 1); if (s !== '-') jb++; }); }
     const ls = f.code.split('\n');
     const dob = f.dobras.filter(([i]) => fechadas.has(i)), escondida = (n) => dob.some(([i, j]) => n > i && n <= j);
     $('#cdxCode').innerHTML = ls.map((l, k) => { const n = k + 1; if (escondida(n)) return '';
       const d = f.dobras.find(([i]) => i === n), fech = d && fechadas.has(n), tem = f.linhas[n];
-      return `<div class="cdx-l ${tem ? 'tem' : ''} ${sel === n ? 'sel' : ''}" data-n="${n}" data-test="linha-${n}">${d ? `<button type="button" class="cdx-dob" data-dob="${n}" aria-label="${fech ? 'Expandir' : 'Recolher'} bloco" aria-expanded="${!fech}">${fech ? '▸' : '▾'}</button>` : '<span class="cdx-dob"></span>'}<span class="cdx-n">${n}</span><code>${pintaJs(l)}${fech ? `<span class="cdx-rec" data-dob="${n}"> … ${esc(ls[d[1] - 1].trim())}</span>` : ''}</code></div>`; }).join('');
+      return `<div class="cdx-l ${tem ? 'tem' : ''} ${novas.has(n) ? 'nova' : ''} ${sel === n ? 'sel' : ''}" data-n="${n}" data-test="linha-${n}">${d ? `<button type="button" class="cdx-dob" data-dob="${n}" aria-label="${fech ? 'Expandir' : 'Recolher'} bloco" aria-expanded="${!fech}">${fech ? '▸' : '▾'}</button>` : '<span class="cdx-dob"></span>'}<span class="cdx-n">${n}</span><code>${pintaJs(l)}${fech ? `<span class="cdx-rec" data-dob="${n}"> … ${esc(ls[d[1] - 1].trim())}</span>` : ''}</code></div>`; }).join('');
     $('#cdxExp').innerHTML = sel && f.linhas[sel] ? `<div class="cdx-k">Linha ${sel}</div><pre class="cdx-ln">${pintaJs(ls[sel - 1].trim())}</pre><p data-test="texto-explicacao">${esc(f.linhas[sel])}</p><div class="cdx-nav2"><button type="button" id="cdxAnt" ${!Object.keys(f.linhas).some((k) => +k < sel) ? 'disabled' : ''}>‹ Linha anterior</button><button type="button" id="cdxProx" ${!Object.keys(f.linhas).some((k) => +k > sel) ? 'disabled' : ''}>Próxima linha ›</button></div>`
-      : '<div class="cdx-k">Explicação</div><p class="cdx-dica">Clique em qualquer linha do código pra ver o que ela faz.</p>';
+      : `<div class="cdx-k">${f.antes ? 'Arquivo final' : 'Explicação'}</div>${f.antes ? '<p>É assim que o seu arquivo tem que ficar, já limpo, sem o que foi apagado. As linhas com a faixa verde são as que você colocou.</p>' : ''}<p class="cdx-dica">Clique em qualquer linha do código pra ver o que ela faz.</p>`;
     $$('.cdx-l').forEach((el) => { el.onclick = (e) => { const db = e.target.closest('[data-dob]'); if (db) { const k = +db.dataset.dob; fechadas.has(k) ? fechadas.delete(k) : fechadas.add(k); return pinta(); } const n = +el.dataset.n; if (f.linhas[n]) { sel = n; pinta(); if (innerWidth <= 1100) $('#cdxExp').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }; });
     const vai = (dir) => { const ks = Object.keys(f.linhas).map(Number).sort((p2, q) => p2 - q); const alvo = dir > 0 ? ks.find((k) => k > sel) : ks.reverse().find((k) => k < sel); if (alvo) { f.dobras.forEach(([i, j]) => { if (alvo > i && alvo <= j) fechadas.delete(i); }); sel = alvo; pinta(); } };
     if ($('#cdxAnt')) { $('#cdxAnt').onclick = () => vai(-1); $('#cdxProx').onclick = () => vai(1); }
     $$('[data-arq]').forEach((b) => b.classList.toggle('on', b.dataset.arq === arq)); };
   $$('[data-arq]').forEach((b) => { b.onclick = () => { arq = b.dataset.arq; sel = null; verDif = false; fechadas.clear(); pinta(); }; });
-  $('#cdxDif').onclick = () => { verDif = !verDif; pinta(); };
+  $$('#cdxSeg button').forEach((b) => { b.onclick = () => { verDif = b.dataset.v === 'dif'; sel = null; pinta(); }; });
   $('#cdxCopCam').onclick = () => copia(arq, 'Caminho copiado');
   $('#cdxAbre').onclick = () => { fechadas.clear(); pinta(); };
   $('#cdxFecha').onclick = () => { a.arquivos[arq].dobras.forEach(([i]) => fechadas.add(i)); pinta(); };
