@@ -258,7 +258,7 @@
     overlays(); document.body.classList.add('bs-on');
     const b = document.createElement('button'); b.type = 'button'; b.className = 'bs-cam bs-o'; b.id = 'bsCam'; b.dataset.test = 'camera-evidencia';
     b.innerHTML = CAM_SVG + `<span class="bs-rolo" id="bsRolo"></span>`; document.body.appendChild(b);
-    const atualiza = () => { const n = restam(); q('#bsRolo').textContent = n; b.setAttribute('aria-label', `Câmera de evidência: ${n} ${n === 1 ? 'foto' : 'fotos'} hoje`); b.title = 'Câmera de evidência'; b.setAttribute('aria-disabled', String(!n)); };
+    const atualiza = () => { const n = restam(); q('#bsRolo').textContent = `${n} ${n === 1 ? 'foto' : 'fotos'}`; b.setAttribute('aria-label', `Câmera de evidência: ${n} ${n === 1 ? 'foto' : 'fotos'} hoje`); b.title = 'Câmera de evidência'; b.setAttribute('aria-disabled', String(!n)); };
     atualiza(); b.onclick = () => { fotografa(); atualiza(); };
   }
   function fotografa() {
