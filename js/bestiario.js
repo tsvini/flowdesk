@@ -126,7 +126,7 @@
     const x0 = Math.min(...rs.map((r) => r.left)), y0 = Math.min(...rs.map((r) => r.top)), x1 = Math.max(...rs.map((r) => r.right)), y1 = Math.max(...rs.map((r) => r.bottom));
     const a = document.createElement('div'); a.className = 'bs-alvo bs-o'; a.setAttribute('aria-hidden', 'true');
     a.style.cssText = `left:${x0 - 8}px;top:${y0 - 8}px;width:${x1 - x0 + 16}px;height:${y1 - y0 + 16}px`;
-    a.innerHTML = '<span>BUG AQUI</span>'; document.body.appendChild(a);
+    a.innerHTML = '<i></i><i></i><i></i><i></i><span>A FOTO PEGOU ESTA PARTE</span>'; document.body.appendChild(a);
     setTimeout(() => a.classList.add('bs-sai'), 3600); setTimeout(() => a.remove(), 4200);
   }
   // desenha a foto guardada dentro de um quadro, encolhida pra caber na largura (e na altura, se tiver)
@@ -258,7 +258,7 @@
     overlays(); document.body.classList.add('bs-on');
     const b = document.createElement('button'); b.type = 'button'; b.className = 'bs-cam bs-o'; b.id = 'bsCam'; b.dataset.test = 'camera-evidencia';
     b.innerHTML = CAM_SVG + `<span class="bs-rolo" id="bsRolo"></span>`; document.body.appendChild(b);
-    const atualiza = () => { const n = restam(); q('#bsRolo').textContent = `${n} ${n === 1 ? 'foto' : 'fotos'}`; b.setAttribute('aria-label', `Câmera de evidência: ${n} ${n === 1 ? 'foto' : 'fotos'} hoje`); b.title = 'Câmera de evidência'; b.setAttribute('aria-disabled', String(!n)); };
+    const atualiza = () => { const n = restam(); q('#bsRolo').innerHTML = `<b>restam ${n}</b> · 12 fotos por dia`; b.setAttribute('aria-label', `Câmera de evidência: ${n} ${n === 1 ? 'foto' : 'fotos'} hoje`); b.title = 'Câmera de evidência'; b.setAttribute('aria-disabled', String(!n)); };
     atualiza(); b.onclick = () => { fotografa(); atualiza(); };
   }
   function fotografa() {
