@@ -1687,3 +1687,5 @@ body[data-page="quadro"] .main{padding-bottom:0}
 @media (max-width:800px){.cdx-ed{grid-template-columns:1fr}.cdx-arv{border-right:0;border-bottom:1px solid #2b2b2b;display:flex;flex-wrap:wrap;gap:4px}.cdx-f{width:auto;padding:6px 10px}.cdx-f.pasta,.cdx-f.outro{display:none}.cdx-nomes,.cdx-esp{grid-template-columns:1fr}.cdx-topo h2{font-size:22px}}
 .cdx-ic{font:600 .92em ui-monospace,Menlo,Consolas,monospace;background:#1e1836;color:#ddd6fe;border-radius:5px;padding:1px 6px;white-space:nowrap}
 .cdx-passos,.cdx-nomes ol,.cdx-faq{grid-template-columns:minmax(0,1fr)}
+.cdx-vids{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cdx-vf{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}.cdx-vf .cdx-vid{max-width:none;border-radius:10px}.cdx-vf figcaption{padding:10px 4px 4px}.cdx-vf b{font-size:16px}.cdx-vf p{color:#c9cbd8;font-size:14.5px;line-height:1.55;margin-top:8px}
+@media (max-width:1000px){.cdx-vids{grid-template-columns:1fr}}
