@@ -35,6 +35,8 @@ const ICONE = {
   chamados: '<path d="M4 5h16v14H4z"/><path d="M4 10h16M9 15h6"/>',
   provas: '<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 17h8"/>',
   codigo: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  maximizar: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  minimizar: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
   busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',
   baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
@@ -653,8 +655,8 @@ PAGINAS.codigo = () => {
     </nav>
     <aside class="ws-lado">
       <div data-lado-p="projeto" data-test="arvore"><div class="ws-lt">${esc(a.projeto)}</div>
-        ${a.arvore.slice(1).map(([n, nv, path, tag]) => { const sl = tag ? `<i class="cdx-tg tg-${tag}" title="${TAGS_ARQ[tag][1]}">${TAGS_ARQ[tag][0]}</i>` : ''; return path ? `<button type="button" class="ws-f ${tag === 'npm' || tag === 'cypress' ? 'calmo' : ''}" style="--nv:${nv - 1}" data-arq="${path}" data-test="arquivo-${n}"><span>${n}</span>${sl}</button>` : `<span class="ws-f pasta ${tag ? 'calmo' : ''}" style="--nv:${nv - 1}"><span>${n}</span>${sl}</span>`; }).join('')}
-        <details class="cdx-legd" data-test="legenda"><summary>O que os selos querem dizer?</summary>${Object.entries(TAGS_ARQ).filter(([k]) => a.arvore.some((it) => it[3] === k)).map(([k, [n, d]]) => `<div><i class="cdx-tg tg-${k}">${n}</i><span>${d}</span></div>`).join('')}</details></div>
+        ${a.arvore.slice(1).map(([n, nv, path, tag]) => { const sl = tag ? `<i class="ws-dot tg-${tag}" title="${TAGS_ARQ[tag][0]}: ${TAGS_ARQ[tag][1]}"></i>` : ''; return path ? `<button type="button" title="${tag ? TAGS_ARQ[tag][0] : ''}" class="ws-f ${tag === 'npm' || tag === 'cypress' ? 'calmo' : ''}" style="--nv:${nv - 1}" data-arq="${path}" data-test="arquivo-${n}"><span>${n}</span>${sl}</button>` : `<span class="ws-f pasta ${tag ? 'calmo' : ''}" style="--nv:${nv - 1}"><span>${n}</span>${sl}</span>`; }).join('')}
+        <div class="ws-leg" data-test="legenda">${Object.entries(TAGS_ARQ).filter(([k]) => a.arvore.some((it) => it[3] === k)).map(([k, [n, d]]) => `<div title="${d}"><i class="ws-dot tg-${k}"></i><span>${n}</span></div>`).join('')}</div></div>
       <div data-lado-p="duvidas" hidden><div class="ws-lt">Dúvidas desta aula</div>${a.faq.map(([q], i) => `<button type="button" class="ws-q" data-q="${i}" data-test="duvida-${i + 1}">${codIn(q)}</button>`).join('')}
         <p class="ws-mais">Não achou? Pergunte no Q&A da aula na Udemy, com o print do erro e o seu código.</p></div>
     </aside>
@@ -666,7 +668,7 @@ PAGINAS.codigo = () => {
         <div class="ws-cmp" id="wsCmp" hidden><textarea id="cdxMeu" class="cdx-meu" spellcheck="false" placeholder="Cole aqui o seu ${esc(nomeArq(a.principal))} e clique em Comparar" data-test="campo-meu-codigo"></textarea><div class="ws-cmpb"><span>Espaços e aspas curvas não contam como diferença.</span><button type="button" id="cdxLimpa" class="ws-sec" data-test="editar-meu-codigo">Editar o meu código</button><button type="button" class="ws-pri" id="cdxCompara" data-test="comparar-codigo">Comparar</button></div><div id="cdxRes" class="ws-res" data-test="resultado-comparacao"></div></div></div>
       <div class="ws-painel">
         <div class="ws-ptabs" role="tablist"><button type="button" data-pn="terminal" class="on" data-test="painel-terminal">Terminal</button><button type="button" data-pn="rodando" data-test="painel-rodando">Ver rodando</button><button type="button" data-pn="nomes" data-test="painel-nomes">Nomes na tela</button>
-          <span class="ws-modos">${a.modos.map((m, i) => `<button type="button" data-modo="${m.id}" class="${i ? '' : 'on'}" data-test="modo-${m.id}" title="${esc(m.aba)}">${esc(m.sub.replace('npx ', ''))}</button>`).join('')}</span></div>
+          <button type="button" class="ws-max" id="wsMax" aria-label="Maximizar o painel" title="Maximizar o painel" data-test="maximizar-painel">${ico('maximizar')}</button><span class="ws-modos">${a.modos.map((m, i) => `<button type="button" data-modo="${m.id}" class="${i ? '' : 'on'}" data-test="modo-${m.id}" title="${esc(m.aba)}">${esc(m.sub.replace('npx ', ''))}</button>`).join('')}</span></div>
         <div class="ws-pc" data-pn-p="terminal">${a.modos.map((m, i) => `<div class="ws-term" data-modo-p="${m.id}" ${i ? 'hidden' : ''}>${m.passos.map(([t2, cmd, obs], k) => `<div class="ws-tl" data-test="passo-rodar"><span class="ws-tc"># ${k + 1}. ${esc(t2)}</span>${cmd ? `<div class="ws-tcmd"><span class="term-ps"><span class="ps-l">vini@notebook:~/${esc(a.projeto)}</span>$</span> <span class="ws-tx">${cmdTok(cmd)}</span><button type="button" data-cmd="${esc(cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div>` : ''}${obs ? `<span class="ws-to">${codIn(obs)}</span>` : ''}${cmd.includes('SUA_CHAVE') ? CHAVE_HTML : ''}</div>`).join('')}
           ${m.dica ? `<div class="ws-tl ws-tdica" data-test="dica-no-exit"><span class="ws-tc"># ${esc(m.dica.tit)}</span><div class="ws-tcmd"><span class="term-ps"><span class="ps-l">vini@notebook:~/${esc(a.projeto)}</span>$</span> <span class="ws-tx">${cmdTok(m.dica.cmd)}</span><button type="button" data-cmd="${esc(m.dica.cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div><span class="ws-to">${codIn(m.dica.tx)}</span></div>` : ''}</div>`).join('')}</div>
         <div class="ws-pc" data-pn-p="rodando" hidden>${a.modos.map((m, i) => `<div class="ws-run" data-modo-p="${m.id}" ${i ? 'hidden' : ''}>
@@ -715,7 +717,10 @@ PAGINAS.codigo = () => {
   $('#cdxCopCam').onclick = () => copia(arq, 'Caminho copiado');
   $('#cdxCopia').onclick = () => copia(a.arquivos[arq].code, 'Código copiado');
   $$('[data-cmd]').forEach((b) => { b.onclick = () => copia(b.dataset.cmd, 'Comando copiado'); });
-  $$('.ws-act button').forEach((b) => { b.onclick = () => { $$('.ws-act button').forEach((o) => o.classList.toggle('on', o === b)); $$('[data-lado-p]').forEach((pn) => { pn.hidden = pn.dataset.ladoP !== b.dataset.lado; }); }; });
+  const ws = $('.ws'); const lado = (qual) => { ws.classList.toggle('semlado', !qual); $$('.ws-act button').forEach((o) => o.classList.toggle('on', o.dataset.lado === qual)); if (qual) $$('[data-lado-p]').forEach((pn) => { pn.hidden = pn.dataset.ladoP !== qual; }); };
+  $$('.ws-act button').forEach((b) => { b.onclick = () => lado(b.classList.contains('on') && !ws.classList.contains('semlado') ? null : b.dataset.lado); });
+  lado(innerWidth >= 1600 || innerWidth <= 760 ? 'projeto' : null);
+  $('#wsMax').onclick = () => { const m = ws.classList.toggle('painelmax'); $('#wsMax').innerHTML = ico(m ? 'minimizar' : 'maximizar'); $('#wsMax').setAttribute('aria-label', m ? 'Voltar o painel' : 'Maximizar o painel'); $('#wsMax').title = m ? 'Voltar o painel' : 'Maximizar o painel'; };
   $$('.ws-q').forEach((b) => { b.onclick = () => { $$('.ws-q').forEach((o) => o.classList.toggle('on', o === b)); const [q, r] = a.faq[+b.dataset.q]; fala(`<p class="ws-arqn">${codIn(q)}</p><p data-test="resposta-duvida">${codIn(r)}</p>`, 'joinha'); }; });
   const mostraPainel = () => { $$('.ws-ptabs [data-pn]').forEach((b) => b.classList.toggle('on', b.dataset.pn === painel)); $$('[data-pn-p]').forEach((pn) => { pn.hidden = pn.dataset.pnP !== painel; }); $('.ws-modos').style.visibility = painel === 'nomes' ? 'hidden' : '';
     $$('[data-modo]').forEach((b) => b.classList.toggle('on', b.dataset.modo === modoRun)); $$('[data-modo-p]').forEach((pn) => { pn.hidden = pn.dataset.modoP !== modoRun; }); $$('.ws-painel video').forEach((v) => { if (v.closest('[hidden]')) v.pause(); }); };
