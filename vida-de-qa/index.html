@@ -467,13 +467,13 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
         <p id="pw2OkTx"></p>
       </div>
   </form>
-  <div class="pw2-palco sem-video" id="pw2Palco">
-    <button class="pw2-balao" id="pw2Play" type="button" aria-haspopup="dialog"><span class="pw2-thumb"><img src="img/pw2-ep00.jpg" alt=""><i></i></span><span class="pw2-btxt"><b>Assiste o episódio 0</b><small>Dá o play · 2:42</small></span></button>
+  <div class="pw2-palco" id="pw2Palco">
+    <button class="pw2-balao" id="pw2Play" type="button" aria-haspopup="dialog"><span class="pw2-thumb"><img id="pw2Thumb" src="img/vq2-ep00.jpg" alt=""><i></i></span><span class="pw2-btxt"><b>Assiste o episódio 0</b><small id="pw2Dur">Dá o play · 2:00</small></span></button>
     <div class="pw2-cena"><img class="pw2-vin" id="pw2Vin" src="img/vini_pensando.webp" alt="" aria-hidden="true" data-pose="parado" width="867" height="1200"></div>
   </div>
 </div></section>
-<div class="pw2-modal" id="pw2Modal" role="dialog" aria-modal="true" aria-label="Episódio 0 do Playwright Nível 2" hidden>
-  <div class="pw2-caixa"><button class="pw2-fecha" id="pw2Fecha" type="button" aria-label="Fechar o vídeo">×</button><video id="pw2Video" poster="img/pw2-ep00.jpg" controls playsinline preload="none"></video></div>
+<div class="pw2-modal" id="pw2Modal" role="dialog" aria-modal="true" aria-label="Episódio 0 do Vida de QA 2" hidden>
+  <div class="pw2-caixa"><button class="pw2-fecha" id="pw2Fecha" type="button" aria-label="Fechar o vídeo">×</button><video id="pw2Video" poster="img/vq2-ep00.jpg" controls playsinline preload="none"></video></div>
 </div>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -584,9 +584,12 @@ const pv=document.getElementById('pw2Vin'),pp=document.getElementById('pw2Palco'
 Object.values(POSES).forEach(f=>{const i=new Image();i.src=`img/${f}.webp`});
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 let pose='parado',tv,naLista=false,enviando=false,mexeuChip=false;
+// cada aba tem o seu episódio 0: o balão e o popup mostram o do curso aberto
+const EPS={vq2:{v:'img/vq2-ep00.mp4',p:'img/vq2-ep00.jpg',d:'2:00',n:'Vida de QA 2'},pw2:{v:'img/pw2-ep00.mp4',p:'img/pw2-ep00.jpg',d:'2:42',n:'Playwright Nível 2'}};let epAtual='vq2';
+function trocaEp(id){if(!EPS[id]||id===epAtual)return;epAtual=id;const e=EPS[id];document.getElementById('pw2Thumb').src=e.p;document.getElementById('pw2Dur').textContent='Dá o play · '+e.d}
 const pAbas=[...document.querySelectorAll('.pw2-aba')],paineis=[...document.querySelectorAll('.pw2-painel')],chips=[...document.querySelectorAll('.pw2-chip input')];
 function abreAba(id,foco){pAbas.forEach(a=>{const sim=a.dataset.aba===id;a.setAttribute('aria-selected',sim);a.tabIndex=sim?0:-1;if(sim&&foco)a.focus()});
-  paineis.forEach(p=>p.classList.toggle('on',p.dataset.painel===id));pp.classList.toggle('sem-video',id!=='pw2');
+  paineis.forEach(p=>p.classList.toggle('on',p.dataset.painel===id));trocaEp(id);
   if(!mexeuChip&&!naLista)chips.forEach(c=>c.checked=c.dataset.aba===id)}
 pAbas.forEach((a,i)=>{a.addEventListener('click',()=>abreAba(a.dataset.aba));
   a.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();abreAba(pAbas[(i+(e.key==='ArrowRight'?1:pAbas.length-1))%pAbas.length].dataset.aba,true)})});
@@ -630,7 +633,7 @@ fm.addEventListener('submit',async e=>{e.preventDefault();if(naLista||enviando)r
 
 // popup do vídeo
 const md=document.getElementById('pw2Modal'),vd=document.getElementById('pw2Video'),abre=document.getElementById('pw2Play'),fecha=document.getElementById('pw2Fecha');
-function abrePopup(){if(!naLista)reage('assiste');if(!vd.src)vd.src='img/pw2-ep00.mp4';md.hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>md.classList.add('on'));fecha.focus();vd.play().catch(()=>{})}
+function abrePopup(){if(!naLista)reage('assiste');const e=EPS[epAtual];if(vd.getAttribute('src')!==e.v){vd.poster=e.p;vd.src=e.v}md.setAttribute('aria-label','Episódio 0 do '+e.n);md.hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>md.classList.add('on'));fecha.focus();vd.play().catch(()=>{})}
 function fechaPopup(){vd.pause();if(!naLista&&pose==='assiste')tv=setTimeout(()=>reage(document.activeElement===em?'email':'parado'),2200);md.classList.remove('on');document.body.style.overflow='';setTimeout(()=>{md.hidden=true},250);abre.focus()}
 abre.addEventListener('click',abrePopup);fecha.addEventListener('click',fechaPopup);
 md.addEventListener('click',e=>{if(e.target===md)fechaPopup()});
