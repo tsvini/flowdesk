@@ -663,7 +663,7 @@ PAGINAS.codigo = () => {
         <p class="ws-mais">Não achou? Pergunte no Q&A da aula na Udemy, com o print do erro e o seu código.</p></div>
     </aside>
     <main class="ws-centro">
-      <div class="ws-tabs"><div class="ws-tabsa" role="tablist">${arqs.map((p) => `<button type="button" class="ws-tab" data-tab="${p}" data-test="aba-${nomeArq(p)}">${ico('codigo')}${nomeArq(p)}</button>`).join('')}</div><button type="button" class="ws-tab ws-tabc" data-tab="__comparar" data-test="aba-comparar"><span class="ws-tabci">${ico('decisoes')}</span>Comparar com o meu</button></div>
+      <div class="ws-tabs"><div class="ws-tabsa" role="tablist">${arqs.map((p) => `<button type="button" class="ws-tab" data-tab="${p}" data-test="aba-${nomeArq(p)}">${ico('codigo')}${nomeArq(p)}</button>`).join('')}</div><button type="button" class="ws-tab ws-tabc" data-tab="__comparar" data-test="aba-comparar"><span class="ws-tabci">${ico('decisoes')}</span>Comparar com seu código</button></div>
       <div class="ws-bc"><div class="cdx-cam"><span id="cdxTag"></span><b id="cdxNome" data-test="arquivo-aberto"></b><button type="button" id="cdxCopCam" aria-label="Copiar o caminho do arquivo" title="Copiar o caminho">${ico('copiar')}</button></div>
         <div class="ws-bcr"><span class="cdx-seg" id="cdxSeg"><button type="button" data-v="final" data-test="ver-final">Arquivo final</button><button type="button" data-v="dif" data-test="ver-mudancas">O que mudou</button></span><button type="button" class="ws-cop" id="cdxCopia" data-test="copiar-codigo">${ico('copiar')}Copiar</button></div></div>
       <div class="ws-ed"><div class="cdx-code" id="cdxCode" data-test="codigo"></div>
@@ -682,7 +682,7 @@ PAGINAS.codigo = () => {
     <aside class="ws-vini" data-test="explicacao"><div class="ws-vh"><img id="wsVini" src="../img/v2/vinicius_pensando.webp" alt=""><div><b>Vinícius</b><span>explicando a aula</span></div></div>
       <div class="ws-fala" id="wsFala" aria-live="polite"></div></aside>
   </div>`);
-  const intro = () => `<p>${esc(a.resumo)}</p>${a.aviso ? `<p class="ws-av" data-test="aviso-aula">${ico('incidente')}<span>${esc(a.aviso)}</span></p>` : ''}<p class="ws-dc">Clique em qualquer linha do código que eu explico o que ela faz.</p><p class="ws-dc">Seu teste não passou? Use <b>Comparar com o meu</b>, lá em cima do código.</p>`;
+  const intro = () => `<p>${esc(a.resumo)}</p>${a.aviso ? `<p class="ws-av" data-test="aviso-aula">${ico('incidente')}<span>${esc(a.aviso)}</span></p>` : ''}<p class="ws-dc">Clique em qualquer linha do código que eu explico o que ela faz.</p><p class="ws-dc">Seu teste não passou? Use <b>Comparar com seu código</b>, lá em cima do código.</p>`;
   const resumoArq = (f, tag) => `<p class="ws-arqn">${esc(nomeArq(arq))}</p>${f.resumo ? `<p>${esc(f.resumo)}</p>` : ''}${ONDE_ARQ[tag] ? `<div class="cdx-faz" data-test="onde-fica"><b>O que você faz</b><span>${esc(ONDE_ARQ[tag](arq, a.projeto))}</span></div>` : ''}`;
   let primeira = true;
   const pinta = () => {
