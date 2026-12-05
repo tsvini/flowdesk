@@ -743,7 +743,9 @@ PAGINAS.codigo = () => {
   const sa = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const marca = (tx, q) => { if (!q) return esc(tx); const k = sa(tx).indexOf(q); return k < 0 ? esc(tx) : esc(tx.slice(0, k)) + '<mark>' + esc(tx.slice(k, k + q.length)) + '</mark>' + esc(tx.slice(k + q.length)); };
   const lista = () => { const q = sa(bu.value.trim()).replace(/^ep\s*0*/, ''); const qn = /^\d+$/.test(q) ? q.padStart(2, '0') : null;
-    achadas = Object.entries(AULAS_COD).sort((x1, x2) => +x1[0] - +x2[0]).filter(([k, v]) => !q || (qn ? String(+k).startsWith(String(+q)) : sa(`${v.titulo} ${v.ferramenta} ${v.resumo}`).includes(q)));
+    const nq = qn ? String(+q) : '', peso = (k) => { const s = String(+k); return s === nq ? 0 : s.startsWith(nq) ? 1 : 2; };
+    achadas = Object.entries(AULAS_COD).sort((x1, x2) => +x1[0] - +x2[0]).filter(([k, v]) => !q || (qn ? String(+k).includes(nq) : sa(`${v.titulo} ${v.ferramenta} ${v.resumo}`).includes(q)));
+    if (qn) achadas.sort((x1, x2) => peso(x1[0]) - peso(x2[0]) || +x1[0] - +x2[0]);
     ativo = Math.min(ativo, Math.max(0, achadas.length - 1));
     li.innerHTML = achadas.length ? achadas.map(([k, v], n) => `<a role="option" href="codigo.html?ep=${k}" class="${n === ativo ? 'at' : ''} ${k === ep ? 'on' : ''}" aria-selected="${n === ativo}" data-test="ir-aula-${k}"><b>EP${k}</b><span><i>${qn ? esc(v.titulo) : marca(v.titulo, q)}</i><small>${esc(v.ferramenta)}</small></span>${k === ep ? '<em>Aberta</em>' : ''}</a>`).join('')
       : `<div class="ws-vazio" data-test="nenhuma-aula">Nenhuma aula com código bate com “${esc(bu.value.trim())}”. Tente o número da aula, como 05.</div>`;
