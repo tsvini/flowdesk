@@ -635,66 +635,96 @@ PAGINAS.codigo = () => {
   const x = v2(); if (!x.modo) return escolheModo('codigo.html' + location.search);
   const ep = qs.get('ep'), a = AULAS_COD[ep];
   if (!a) return cascaV2('codigo', topo('Código das aulas', 'O código de cada aula de código, explicado linha por linha, pra você acompanhar no seu VS Code.') + `<div class="cd-aulas">${Object.entries(AULAS_COD).map(([k, v]) => `<a class="kb-it" href="codigo.html?ep=${k}" data-test="aula-${k}"><b>EP${k} · ${esc(v.titulo)}</b><span>${esc(v.resumo)}</span></a>`).join('')}</div>`);
-  let arq = qs.get('arquivo') && a.arquivos[qs.get('arquivo')] ? qs.get('arquivo') : a.principal, sel = null; const fechadas = new Set();
-  const secoes = [['codigo', 'Código'], ['nomes', 'De onde vêm os nomes'], ['rodar', 'Como rodar'], ['comparar', 'Compare seu código'], ['duvidas', 'Dúvidas']];
-  cascaV2('codigo', `<div class="crumb"><a href="codigo.html">Código das aulas</a> / EP${ep}</div>
-    <div class="cdx-topo"><div><h2 data-test="titulo-aula"><span>EP${ep}</span> ${esc(a.titulo)}</h2><p>${esc(a.resumo)}</p></div><span class="cdx-ferr">${esc(a.ferramenta)}</span></div>
-    ${a.aviso ? `<div class="cdx-aviso" data-test="aviso-aula">${ico('incidente')}<span>${esc(a.aviso)}</span></div>` : ''}
-    <nav class="cdx-nav" aria-label="Seções da aula">${secoes.map(([k, n]) => `<a href="#${k}" data-test="ir-${k}">${n}</a>`).join('')}</nav>
-    <section id="codigo" class="cdx-sec"><div class="cdx-ed">
-      <aside class="cdx-arv" data-test="arvore"><details class="cdx-arvd" id="cdxArvd" open><summary data-test="abrir-projeto">Ver o projeto da aula <span>(${a.arvore.filter((x) => !x[0].endsWith('/')).length} arquivos)</span></summary><div class="cdx-k">O projeto nesta aula</div>${a.arvore.map(([n, nv, path, tag]) => { const sl = tag ? `<i class="cdx-tg tg-${tag}" title="${TAGS_ARQ[tag][1]}">${TAGS_ARQ[tag][0]}</i>` : ''; return path ? `<button type="button" class="cdx-f ${tag === 'npm' || tag === 'cypress' ? 'calmo' : ''} ${path === arq ? 'on' : ''}" style="--nv:${nv}" data-arq="${path}" data-test="arquivo-${n}"><span>${n}</span>${sl}</button>` : `<span class="cdx-f ${n.endsWith('/') ? 'pasta' : 'outro'} ${tag ? 'calmo' : ''}" style="--nv:${nv}"><span>${n}</span>${sl}</span>`; }).join('')}
-        <details class="cdx-legd" data-test="legenda"><summary>O que os selos querem dizer?</summary>${Object.entries(TAGS_ARQ).filter(([k]) => a.arvore.some((x) => x[3] === k)).map(([k, [n, d]]) => `<div><i class="cdx-tg tg-${k}">${n}</i><span>${d}</span></div>`).join('')}</details>
-        ${a.zip ? `<a class="cdx-zip" href="${a.zip}" download data-test="baixar-projeto">${ico('baixar')}Baixar o projeto desta aula</a>` : ''}</details></aside>
-      <div class="cdx-main"><div class="cdx-barra"><div class="cdx-cam"><span id="cdxTag"></span><b id="cdxNome" data-test="arquivo-aberto"></b><button type="button" id="cdxCopCam" aria-label="Copiar o caminho do arquivo" title="Copiar o caminho">${ico('copiar')}</button></div><div><span class="cdx-seg" id="cdxSeg"><button type="button" data-v="final" data-test="ver-final">Arquivo final</button><button type="button" data-v="dif" data-test="ver-mudancas">O que mudou</button></span><button type="button" class="cdx-cop" id="cdxCopia" data-test="copiar-codigo">${ico('copiar')}Copiar</button></div></div>
-        <div class="cdx-code" id="cdxCode" data-test="codigo"></div></div>
-      <aside class="cdx-exp" id="cdxExp" data-test="explicacao"></aside></div></section>
-    <section id="nomes" class="cdx-sec"><h3>De onde vêm os nomes</h3><p class="cdx-sub">${esc(a.nomes.nota)}</p><div class="cdx-nomes"><img src="${a.nomes.img}" alt="Tela de login do FlowDesk com o E-mail, a Senha, o botão Entrar e a mensagem de erro marcados"><ol>${a.nomes.itens.map(([n, tx], i) => `<li><b>${i + 1}</b><div><code>${esc(n)}</code><span>${esc(tx)}</span></div></li>`).join('')}</ol></div></section>
-    <section id="rodar" class="cdx-sec"><h3>Como rodar no seu computador</h3><p class="cdx-sub">Tem dois jeitos de rodar o mesmo teste. Escolha um: os vídeos e imagens são da execução real.</p>
-      <div class="rd-abas" role="tablist">${a.modos.map((m, i) => `<button type="button" role="tab" class="rd-aba ${i ? '' : 'on'}" data-modo="${m.id}" data-test="modo-${m.id}"><b>${esc(m.aba)}</b><code>${esc(m.sub)}</code></button>`).join('')}</div>
-      ${a.modos.map((m, i) => `<div class="rd-card" data-painel="${m.id}" ${i ? 'hidden' : ''}><div class="rd-grid"><ol class="rd-passos">${m.passos.map(([t2, cmd, obs], k) => `<li data-test="passo-rodar"><b class="rd-n">${k + 1}</b><div class="rd-c"><div class="cdx-pt">${esc(t2)}</div>${cmd ? termHtml(cmd) : ''}${obs ? `<p>${codIn(obs)}</p>` : ''}</div></li>`).join('')}</ol>
-        <figure class="rd-midia" data-test="${m.midia.tipo === 'video' ? 'video-funcionando' : 'resultado-esperado'}"><div class="rd-jan"><div class="rd-jbar"><i></i><i></i><i></i><span>${esc(m.midia.barra)}</span></div>${m.midia.tipo === 'video' ? `<video src="${m.midia.src}" poster="${m.midia.poster}" controls muted playsinline preload="none"></video>` : `<img src="${m.midia.src}" alt="${esc(m.midia.alt)}">`}</div><figcaption><span class="rd-ok">✓</span>${esc(m.midia.legenda)}</figcaption></figure></div>
-        ${m.dica ? `<div class="rd-dica" data-test="dica-no-exit"><div class="rd-dtx"><b>${esc(m.dica.tit)}</b><p>${codIn(m.dica.tx)}</p>${termHtml(m.dica.cmd)}</div><div class="rd-jan rd-jp"><div class="rd-jbar"><i></i><i></i><i></i><span>Com --no-exit</span></div><video src="${m.dica.video}" poster="${m.dica.poster}" controls muted playsinline preload="none"></video></div></div>` : ''}</div>`).join('')}</section>
-    <section id="comparar" class="cdx-sec"><h3>Compare seu código</h3><p class="cdx-sub">Seu teste não passou? Cole aqui o seu ${esc(a.principal.split('/').pop())} e veja onde ele está diferente do código da aula.</p>
-      <div class="cdx-cmpbox"><textarea id="cdxMeu" class="in cdx-meu" rows="6" spellcheck="false" placeholder="Cole o seu código aqui" data-test="campo-meu-codigo"></textarea><div class="cdx-cb"><span>Espaços e aspas curvas não contam como diferença.</span><button class="btn" id="cdxCompara" data-test="comparar-codigo">Comparar</button></div></div><div id="cdxRes" data-test="resultado-comparacao"></div></section>
-    <section id="duvidas" class="cdx-sec"><h3>Dúvidas frequentes</h3><div class="cdx-faq">${a.faq.map(([q, r], i) => `<details data-test="duvida-${i + 1}"><summary>${codIn(q)}</summary><p>${codIn(r)}</p></details>`).join('')}</div>
-      <p class="cdx-mais">Não achou sua dúvida? Pergunte no Q&A da aula na Udemy, com o print do erro e o seu código.</p></section>`);
-  let verDif = false;
-  const pinta = () => { const f = a.arquivos[arq], item = a.arvore.find((x) => x[2] === arq), tag = item && item[3]; $('#cdxNome').textContent = arq;
-    $('#cdxTag').innerHTML = tag ? `<i class="cdx-tg tg-${tag}" title="${TAGS_ARQ[tag][1]}">${TAGS_ARQ[tag][0]}</i>` : '';
-    const resumo = `<div class="cdx-k">Sobre este arquivo</div>${f.resumo ? `<p>${esc(f.resumo)}</p>` : ''}${ONDE_ARQ[tag] ? `<div class="cdx-faz" data-test="onde-fica"><b>O que você faz</b><span>${esc(ONDE_ARQ[tag](arq, a.projeto))}</span></div>` : ''}`;
-    $('#cdxSeg').style.display = f.antes ? '' : 'none'; $$('#cdxSeg button').forEach((b) => b.classList.toggle('on', (b.dataset.v === 'dif') === verDif));
-    $('#cdxCopia').style.display = f.code ? '' : 'none';
-    $$('[data-arq]').forEach((b) => b.classList.toggle('on', b.dataset.arq === arq));
-    if (!f.code) { $('#cdxCode').innerHTML = `<div class="cdx-nota" data-test="nota-arquivo">${esc(f.nota)}</div>`; $('#cdxExp').innerHTML = resumo; return; }
+  const arqs = a.arvore.filter((it) => it[2] && a.arquivos[it[2]] && a.arquivos[it[2]].code).map((it) => it[2]);
+  let arq = qs.get('arquivo') && a.arquivos[qs.get('arquivo')] ? qs.get('arquivo') : a.principal, sel = null, verDif = false, comparando = false, painel = 'terminal', modoRun = a.modos[0].id;
+  const fechadas = new Set();
+  const nomeArq = (p) => p.split('/').pop();
+  const fala = (html, pose) => { $('#wsFala').innerHTML = html; if (pose) $('#wsVini').src = `../img/v2/vinicius_${pose}.webp`; $('#wsFala').scrollTop = 0; };
+  cascaV2('codigo', `<div class="crumb ws-crumb"><a href="codigo.html">Código das aulas</a> / EP${ep}</div>
+  <div class="ws" data-test="workspace">
+    <div class="ws-tit"><span class="ws-dots"><i></i><i></i><i></i></span><h2 data-test="titulo-aula"><b>EP${ep}</b>${esc(a.titulo)}</h2>
+      ${a.zip ? `<a class="ws-zip" href="${a.zip}" download data-test="baixar-projeto">${ico('baixar')}<span>Baixar o projeto</span></a>` : ''}</div>
+    <nav class="ws-act" aria-label="Painéis">
+      <button type="button" class="on" data-lado="projeto" title="Projeto" aria-label="Projeto" data-test="lado-projeto">${ico('livro')}</button>
+      <button type="button" data-lado="duvidas" title="Dúvidas" aria-label="Dúvidas" data-test="lado-duvidas"><b>?</b></button>
+    </nav>
+    <aside class="ws-lado">
+      <div data-lado-p="projeto" data-test="arvore"><div class="ws-lt">${esc(a.projeto)}</div>
+        ${a.arvore.slice(1).map(([n, nv, path, tag]) => { const sl = tag ? `<i class="cdx-tg tg-${tag}" title="${TAGS_ARQ[tag][1]}">${TAGS_ARQ[tag][0]}</i>` : ''; return path ? `<button type="button" class="ws-f ${tag === 'npm' || tag === 'cypress' ? 'calmo' : ''}" style="--nv:${nv - 1}" data-arq="${path}" data-test="arquivo-${n}"><span>${n}</span>${sl}</button>` : `<span class="ws-f pasta ${tag ? 'calmo' : ''}" style="--nv:${nv - 1}"><span>${n}</span>${sl}</span>`; }).join('')}
+        <details class="cdx-legd" data-test="legenda"><summary>O que os selos querem dizer?</summary>${Object.entries(TAGS_ARQ).filter(([k]) => a.arvore.some((it) => it[3] === k)).map(([k, [n, d]]) => `<div><i class="cdx-tg tg-${k}">${n}</i><span>${d}</span></div>`).join('')}</details></div>
+      <div data-lado-p="duvidas" hidden><div class="ws-lt">Dúvidas desta aula</div>${a.faq.map(([q], i) => `<button type="button" class="ws-q" data-q="${i}" data-test="duvida-${i + 1}">${codIn(q)}</button>`).join('')}
+        <p class="ws-mais">Não achou? Pergunte no Q&A da aula na Udemy, com o print do erro e o seu código.</p></div>
+    </aside>
+    <main class="ws-centro">
+      <div class="ws-tabs" role="tablist">${arqs.map((p) => `<button type="button" class="ws-tab" data-tab="${p}" data-test="aba-${nomeArq(p)}">${ico('codigo')}${nomeArq(p)}</button>`).join('')}<button type="button" class="ws-tab ws-tabc" data-tab="__comparar" data-test="aba-comparar">${ico('decisoes')}Comparar com o meu</button></div>
+      <div class="ws-bc"><div class="cdx-cam"><span id="cdxTag"></span><b id="cdxNome" data-test="arquivo-aberto"></b><button type="button" id="cdxCopCam" aria-label="Copiar o caminho do arquivo" title="Copiar o caminho">${ico('copiar')}</button></div>
+        <div class="ws-bcr"><span class="cdx-seg" id="cdxSeg"><button type="button" data-v="final" data-test="ver-final">Arquivo final</button><button type="button" data-v="dif" data-test="ver-mudancas">O que mudou</button></span><button type="button" class="ws-cop" id="cdxCopia" data-test="copiar-codigo">${ico('copiar')}Copiar</button></div></div>
+      <div class="ws-ed"><div class="cdx-code" id="cdxCode" data-test="codigo"></div>
+        <div class="ws-cmp" id="wsCmp" hidden><textarea id="cdxMeu" class="cdx-meu" spellcheck="false" placeholder="Cole aqui o seu ${esc(nomeArq(a.principal))} e clique em Comparar" data-test="campo-meu-codigo"></textarea><div class="ws-cmpb"><span>Espaços e aspas curvas não contam como diferença.</span><button type="button" id="cdxLimpa" class="ws-sec" data-test="editar-meu-codigo">Editar o meu código</button><button type="button" class="ws-pri" id="cdxCompara" data-test="comparar-codigo">Comparar</button></div><div id="cdxRes" class="ws-res" data-test="resultado-comparacao"></div></div></div>
+      <div class="ws-painel">
+        <div class="ws-ptabs" role="tablist"><button type="button" data-pn="terminal" class="on" data-test="painel-terminal">Terminal</button><button type="button" data-pn="rodando" data-test="painel-rodando">Ver rodando</button><button type="button" data-pn="nomes" data-test="painel-nomes">Nomes na tela</button>
+          <span class="ws-modos">${a.modos.map((m, i) => `<button type="button" data-modo="${m.id}" class="${i ? '' : 'on'}" data-test="modo-${m.id}" title="${esc(m.aba)}">${esc(m.sub.replace('npx ', ''))}</button>`).join('')}</span></div>
+        <div class="ws-pc" data-pn-p="terminal">${a.modos.map((m, i) => `<div class="ws-term" data-modo-p="${m.id}" ${i ? 'hidden' : ''}>${m.passos.map(([t2, cmd, obs], k) => `<div class="ws-tl" data-test="passo-rodar"><span class="ws-tc"># ${k + 1}. ${esc(t2)}</span>${cmd ? `<div class="ws-tcmd"><span class="term-ps"><span class="ps-l">vini@notebook:~/${esc(a.projeto)}</span>$</span> <span class="ws-tx">${esc(cmd)}</span><button type="button" data-cmd="${esc(cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div>` : ''}${obs ? `<span class="ws-to">${codIn(obs)}</span>` : ''}</div>`).join('')}
+          ${m.dica ? `<div class="ws-tl ws-tdica" data-test="dica-no-exit"><span class="ws-tc"># ${esc(m.dica.tit)}</span><div class="ws-tcmd"><span class="term-ps"><span class="ps-l">vini@notebook:~/${esc(a.projeto)}</span>$</span> <span class="ws-tx">${esc(m.dica.cmd)}</span><button type="button" data-cmd="${esc(m.dica.cmd)}" aria-label="Copiar comando">${ico('copiar')}</button></div><span class="ws-to">${codIn(m.dica.tx)}</span></div>` : ''}</div>`).join('')}</div>
+        <div class="ws-pc" data-pn-p="rodando" hidden>${a.modos.map((m, i) => `<div class="ws-run" data-modo-p="${m.id}" ${i ? 'hidden' : ''}>
+          <figure data-test="${m.midia.tipo === 'video' ? 'video-funcionando' : 'resultado-esperado'}">${m.midia.tipo === 'video' ? `<video src="${m.midia.src}" poster="${m.midia.poster}" controls muted playsinline preload="none"></video>` : `<img src="${m.midia.src}" alt="${esc(m.midia.alt)}">`}<figcaption>${esc(m.midia.legenda)}</figcaption></figure>
+          ${m.dica ? `<figure><video src="${m.dica.video}" poster="${m.dica.poster}" controls muted playsinline preload="none"></video><figcaption>Com --no-exit: a janela fica aberta no fim.</figcaption></figure>` : ''}</div>`).join('')}</div>
+        <div class="ws-pc" data-pn-p="nomes" hidden><div class="ws-nomes" data-test="nomes"><img src="${a.nomes.img}" alt="Tela de login do FlowDesk com os nomes usados no teste marcados"><div><p>${esc(a.nomes.nota)}</p><ol>${a.nomes.itens.map(([n, tx], i) => `<li><b>${i + 1}</b><div><code>${esc(n)}</code><span>${esc(tx)}</span></div></li>`).join('')}</ol></div></div></div>
+      </div>
+    </main>
+    <aside class="ws-vini" data-test="explicacao"><div class="ws-vh"><img id="wsVini" src="../img/v2/vinicius_pensando.webp" alt=""><div><b>Vinícius</b><span>explicando a aula</span></div></div>
+      <div class="ws-fala" id="wsFala" aria-live="polite"></div></aside>
+  </div>`);
+  const intro = () => `<p>${esc(a.resumo)}</p>${a.aviso ? `<p class="ws-av" data-test="aviso-aula">${ico('incidente')}<span>${esc(a.aviso)}</span></p>` : ''}<p class="ws-dc">Clique em qualquer linha do código que eu explico o que ela faz.</p>`;
+  const resumoArq = (f, tag) => `<p class="ws-arqn">${esc(nomeArq(arq))}</p>${f.resumo ? `<p>${esc(f.resumo)}</p>` : ''}${ONDE_ARQ[tag] ? `<div class="cdx-faz" data-test="onde-fica"><b>O que você faz</b><span>${esc(ONDE_ARQ[tag](arq, a.projeto))}</span></div>` : ''}`;
+  let primeira = true;
+  const pinta = () => {
+    const f = a.arquivos[arq], item = a.arvore.find((it) => it[2] === arq), tag = item && item[3];
+    $$('.ws-tab').forEach((b) => b.classList.toggle('on', comparando ? b.dataset.tab === '__comparar' : b.dataset.tab === arq));
+    $$('[data-arq]').forEach((b) => b.classList.toggle('on', !comparando && b.dataset.arq === arq));
+    $('#wsCmp').hidden = !comparando; $('#cdxCode').hidden = comparando; $('.ws').classList.toggle('comparando', comparando);
+    $('#cdxNome').textContent = comparando ? `Comparar com o seu ${nomeArq(a.principal)}` : arq;
+    $('#cdxTag').innerHTML = !comparando && tag ? `<i class="cdx-tg tg-${tag}" title="${TAGS_ARQ[tag][1]}">${TAGS_ARQ[tag][0]}</i>` : '';
+    $('#cdxCopCam').hidden = comparando; $('#cdxSeg').style.display = !comparando && f.antes ? '' : 'none'; $('#cdxCopia').style.display = !comparando && f.code ? '' : 'none';
+    $$('#cdxSeg button').forEach((b) => b.classList.toggle('on', (b.dataset.v === 'dif') === verDif));
+    if (comparando) return;
+    if (!f.code) { $('#cdxCode').innerHTML = `<div class="cdx-nota" data-test="nota-arquivo">${esc(f.nota)}</div>`; fala(resumoArq(f, tag), 'pensando'); return; }
     if (verDif) { const ds = difLinhas(f.antes.code, f.code), ad = ds.filter((d) => d[0] === '+').length, rm = ds.filter((d) => d[0] === '-').length;
       $('#cdxCode').innerHTML = `<div class="cdx-dhead" data-test="resumo-mudancas">Comparando com ${esc(f.antes.rotulo)}: <b class="ad">+${ad}</b> <b class="rm">−${rm}</b><span>Aspas duplas ou simples e ponto e vírgula no fim da linha não fazem diferença.</span></div>` + ds.map(([s, l]) => `<div class="cdx-l dl ${s === '+' ? 'add' : s === '-' ? 'rem' : ''}"><span class="cdx-dob">${s === ' ' ? '' : s === '+' ? '+' : '−'}</span><code>${pintaJs(l)}</code></div>`).join('');
-      $('#cdxExp').innerHTML = '<div class="cdx-k">O que mudou</div><p>Em verde, o que você coloca. Em vermelho, o que você apaga. O resto fica igual.</p><p class="cdx-dica">Quer só o resultado? Clique em <b>Arquivo final</b>: é o arquivo limpo, do jeito que o seu tem que ficar. O botão Copiar sempre copia o arquivo final.</p>'; return; }
+      fala('<p>Em verde está o que você coloca. Em vermelho, o que você apaga. O resto fica igual.</p><p class="ws-dc">Quer só o resultado? Volte pro Arquivo final: é o arquivo limpo, e o Copiar sempre copia ele.</p>', 'estrela'); return; }
     const novas = new Set(); if (f.antes) { let jb = 0; difLinhas(f.antes.code, f.code).forEach(([s]) => { if (s === '+') novas.add(jb + 1); if (s !== '-') jb++; }); }
-    const ls = f.code.split('\n');
-    const dob = f.dobras.filter(([i]) => fechadas.has(i)), escondida = (n) => dob.some(([i, j]) => n > i && n <= j);
+    const ls = f.code.split('\n'), dob = f.dobras.filter(([i]) => fechadas.has(i)), escondida = (n) => dob.some(([i, j]) => n > i && n <= j);
     $('#cdxCode').innerHTML = ls.map((l, k) => { const n = k + 1; if (escondida(n)) return '';
       const d = f.dobras.find(([i]) => i === n), fech = d && fechadas.has(n), tem = f.linhas[n];
       return `<div class="cdx-l ${tem ? 'tem' : ''} ${novas.has(n) ? 'nova' : ''} ${sel === n ? 'sel' : ''}" data-n="${n}" data-test="linha-${n}">${d ? `<button type="button" class="cdx-dob" data-dob="${n}" aria-label="${fech ? 'Expandir' : 'Recolher'} bloco" aria-expanded="${!fech}">${fech ? '▸' : '▾'}</button>` : '<span class="cdx-dob"></span>'}<span class="cdx-n">${n}</span><code>${pintaJs(l)}${fech ? `<span class="cdx-rec" data-dob="${n}"> … ${esc(ls[d[1] - 1].trim())}</span>` : ''}</code></div>`; }).join('');
-    $('#cdxExp').innerHTML = sel && f.linhas[sel] ? `<div class="cdx-k">Linha ${sel}</div><pre class="cdx-ln">${pintaJs(ls[sel - 1].trim())}</pre><p data-test="texto-explicacao">${esc(f.linhas[sel])}</p><div class="cdx-nav2"><button type="button" id="cdxAnt" ${!Object.keys(f.linhas).some((k) => +k < sel) ? 'disabled' : ''}>‹ Linha anterior</button><button type="button" id="cdxProx" ${!Object.keys(f.linhas).some((k) => +k > sel) ? 'disabled' : ''}>Próxima linha ›</button></div>`
-      : `${resumo}${f.antes ? '<p class="cdx-dica">Você está vendo o arquivo final, já limpo. A faixa verde marca as linhas que você coloca.</p>' : ''}<p class="cdx-dica cdx-clique">Clique em qualquer linha do código pra ver o que ela faz.</p>`;
-    $$('.cdx-l').forEach((el) => { el.onclick = (e) => { const db = e.target.closest('[data-dob]'); if (db) { const k = +db.dataset.dob; fechadas.has(k) ? fechadas.delete(k) : fechadas.add(k); return pinta(); } const n = +el.dataset.n; if (f.linhas[n]) { sel = n; pinta(); if (innerWidth <= 1100) $('#cdxExp').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }; });
-    const vai = (dir) => { const ks = Object.keys(f.linhas).map(Number).sort((p2, q) => p2 - q); const alvo = dir > 0 ? ks.find((k) => k > sel) : ks.reverse().find((k) => k < sel); if (alvo) { f.dobras.forEach(([i, j]) => { if (alvo > i && alvo <= j) fechadas.delete(i); }); sel = alvo; pinta(); } };
+    const ks = Object.keys(f.linhas).map(Number).sort((p2, q) => p2 - q);
+    if (sel && f.linhas[sel]) fala(`<p class="ws-arqn">Linha ${sel}</p><pre class="cdx-ln">${pintaJs(ls[sel - 1].trim())}</pre><p data-test="texto-explicacao">${esc(f.linhas[sel])}</p><div class="cdx-nav2"><button type="button" id="cdxAnt" ${ks.some((k) => k < sel) ? '' : 'disabled'}>‹ Anterior</button><button type="button" id="cdxProx" ${ks.some((k) => k > sel) ? '' : 'disabled'}>Próxima ›</button></div>`, 'joinha');
+    else fala(primeira && arq === a.principal ? intro() : `${resumoArq(f, tag)}${f.antes ? '<p class="ws-dc">A faixa verde marca as linhas que você coloca. Clique numa linha que eu explico.</p>' : '<p class="ws-dc">Clique numa linha que eu explico o que ela faz.</p>'}`, 'pensando');
+    $$('.cdx-l').forEach((el) => { el.onclick = (e) => { const db = e.target.closest('[data-dob]'); if (db) { const k = +db.dataset.dob; fechadas.has(k) ? fechadas.delete(k) : fechadas.add(k); return pinta(); } const n = +el.dataset.n; if (f.linhas[n]) { sel = n; primeira = false; pinta(); if (innerWidth <= 1100) $('.ws-vini').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }; });
+    const vai = (dir) => { const alvo = dir > 0 ? ks.find((k) => k > sel) : [...ks].reverse().find((k) => k < sel); if (alvo) { f.dobras.forEach(([i, j]) => { if (alvo > i && alvo <= j) fechadas.delete(i); }); sel = alvo; pinta(); } };
     if ($('#cdxAnt')) { $('#cdxAnt').onclick = () => vai(-1); $('#cdxProx').onclick = () => vai(1); }
-    $$('[data-arq]').forEach((b) => b.classList.toggle('on', b.dataset.arq === arq)); };
-  $$('[data-arq]').forEach((b) => { b.onclick = () => { arq = b.dataset.arq; sel = null; verDif = false; fechadas.clear(); pinta(); if (innerWidth <= 800) $('#cdxArvd').open = false; }; });
+  };
+  const abre = (p) => { comparando = false; arq = p; sel = null; verDif = false; fechadas.clear(); primeira = false; pinta(); };
+  $$('[data-arq]').forEach((b) => { b.onclick = () => abre(b.dataset.arq); });
+  $$('.ws-tab').forEach((b) => { b.onclick = () => { if (b.dataset.tab === '__comparar') { comparando = true; pinta(); fala('<p>Seu teste não passou? Cole o seu arquivo aqui do lado e clique em Comparar. Eu mostro, linha por linha, onde ele está diferente do da aula.</p>', 'pensando'); setTimeout(() => $('#cdxMeu').focus(), 0); } else abre(b.dataset.tab); }; });
   $$('#cdxSeg button').forEach((b) => { b.onclick = () => { verDif = b.dataset.v === 'dif'; sel = null; pinta(); }; });
-  $('#cdxCopCam').onclick = () => copia(arq, 'Caminho copiado');
-  if (innerWidth <= 800) $('#cdxArvd').open = false;
-  $('#cdxArvd').addEventListener('toggle', () => { if (innerWidth > 800) $('#cdxArvd').open = true; });
   const copia = (tx, ok) => (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => toast(ok), () => toast('Não deu pra copiar: selecione o texto e copie', true));
+  $('#cdxCopCam').onclick = () => copia(arq, 'Caminho copiado');
   $('#cdxCopia').onclick = () => copia(a.arquivos[arq].code, 'Código copiado');
   $$('[data-cmd]').forEach((b) => { b.onclick = () => copia(b.dataset.cmd, 'Comando copiado'); });
-  $$('.rd-aba').forEach((b) => { b.onclick = () => { $$('.rd-aba').forEach((x) => x.classList.toggle('on', x === b)); $$('[data-painel]').forEach((pn) => { pn.hidden = pn.dataset.painel !== b.dataset.modo; pn.querySelectorAll('video').forEach((v) => v.pause()); }); }; });
+  $$('.ws-act button').forEach((b) => { b.onclick = () => { $$('.ws-act button').forEach((o) => o.classList.toggle('on', o === b)); $$('[data-lado-p]').forEach((pn) => { pn.hidden = pn.dataset.ladoP !== b.dataset.lado; }); }; });
+  $$('.ws-q').forEach((b) => { b.onclick = () => { $$('.ws-q').forEach((o) => o.classList.toggle('on', o === b)); const [q, r] = a.faq[+b.dataset.q]; fala(`<p class="ws-arqn">${codIn(q)}</p><p data-test="resposta-duvida">${codIn(r)}</p>`, 'joinha'); }; });
+  const mostraPainel = () => { $$('.ws-ptabs [data-pn]').forEach((b) => b.classList.toggle('on', b.dataset.pn === painel)); $$('[data-pn-p]').forEach((pn) => { pn.hidden = pn.dataset.pnP !== painel; }); $('.ws-modos').style.visibility = painel === 'nomes' ? 'hidden' : '';
+    $$('[data-modo]').forEach((b) => b.classList.toggle('on', b.dataset.modo === modoRun)); $$('[data-modo-p]').forEach((pn) => { pn.hidden = pn.dataset.modoP !== modoRun; }); $$('.ws-painel video').forEach((v) => { if (v.closest('[hidden]')) v.pause(); }); };
+  $$('.ws-ptabs [data-pn]').forEach((b) => { b.onclick = () => { painel = b.dataset.pn; mostraPainel(); }; });
+  $$('[data-modo]').forEach((b) => { b.onclick = () => { modoRun = b.dataset.modo; mostraPainel(); }; });
+  $('#cdxLimpa').onclick = () => { $('#cdxRes').innerHTML = ''; $('#wsCmp').classList.remove('feito'); $('#cdxMeu').focus(); };
   $('#cdxCompara').onclick = () => { const meu = $('#cdxMeu').value; if (!meu.trim()) return toast('Cole o seu código primeiro', true);
     const r = comparaCodigo(a.arquivos[a.principal].code, meu), nd = r.linhas.filter((l) => l[0] !== 'ok').length;
-    $('#cdxRes').innerHTML = `<div class="pv-res ${r.iguais ? 'bem' : 'mal'}"><b>${r.iguais ? 'Seu código está igual ao da aula' : `${nd} ${nd === 1 ? 'linha diferente' : 'linhas diferentes'} do código da aula`}</b><span>${r.iguais ? 'Se ainda assim não passa, o problema está fora do código: veja "Como rodar" e as "Dúvidas".' : 'Espaços e aspas curvas não contam como diferença.'}</span></div>
-      ${r.dicas.length ? `<ul class="cdx-dicas" data-test="dicas">${r.dicas.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
-      ${r.iguais ? '' : `<div class="cdx-diff">${r.linhas.map((l) => l[0] === 'ok' ? `<div class="df ok"><i></i><code>${esc(l[1])}</code></div>` : l[0] === 'falta' ? `<div class="df falta"><i>falta</i><code>${esc(l[1])}</code></div>` : l[0] === 'sobra' ? `<div class="df sobra"><i>sobrou</i><code>${esc(l[1])}</code></div>` : `<div class="df dif"><i>na aula</i><code>${esc(l[1])}</code></div><div class="df dif2"><i>no seu</i><code>${esc(l[2])}</code></div>`).join('')}</div>`}`; };
+    $('#cdxRes').innerHTML = r.iguais ? '' : `<div class="cdx-diff">${r.linhas.map((l) => l[0] === 'ok' ? `<div class="df ok"><i></i><code>${esc(l[1])}</code></div>` : l[0] === 'falta' ? `<div class="df falta"><i>falta</i><code>${esc(l[1])}</code></div>` : l[0] === 'sobra' ? `<div class="df sobra"><i>sobrou</i><code>${esc(l[1])}</code></div>` : `<div class="df dif"><i>na aula</i><code>${esc(l[1])}</code></div><div class="df dif2"><i>no seu</i><code>${esc(l[2])}</code></div>`).join('')}</div>`;
+    $('#wsCmp').classList.toggle('feito', !r.iguais);
+    fala(r.iguais ? '<p class="ws-arqn ok">Seu código está igual ao da aula</p><p>Se mesmo assim o teste não passa, o problema está fora do código: confira o Terminal aqui embaixo e as Dúvidas.</p>'
+      : `<p class="ws-arqn" data-test="resumo-comparacao">${nd} ${nd === 1 ? 'linha diferente' : 'linhas diferentes'} do código da aula</p>${r.dicas.length ? `<ul class="ws-dicas" data-test="dicas">${r.dicas.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '<p>Veja do lado o que falta e o que sobrou.</p>'}`, r.iguais ? 'estrela' : 'pensando'); };
   pinta();
 };
 (function () { const p = document.body.dataset.page; if (PAGINAS[p]) PAGINAS[p](); })();
