@@ -50,11 +50,11 @@ const N2 = (() => {
 
   // ---------- reports que liberam as versões corrigidas ----------
   const REPORTS = [
-    { id: 'arredonda', ep: 'EP15', titulo: 'O −2,5 de Reykjavik', re: [/2[,.]5/, /([-−]\s*3|arredond)/i] },
-    { id: 'sem-conexao', ep: 'EP16', titulo: 'A API caiu e a tela não avisou', re: [/(api|conex|fora do ar)/i, /(aviso|nota|pequen|salvo|antig|velh)/i] },
-    { id: 'carregando', ep: 'EP17', titulo: '"Sem conexão" enquanto carrega', re: [/(carreg|lent|demor)/i, /(sem conex|salvo|velh|antig)/i] },
-    { id: 'hoje', ep: 'EP23', titulo: 'O "Hoje" que era 27 de novembro', re: [/hoje/i, /(27\/11|27 de novembro|data|salvo|antig|velh)/i] },
-    { id: 'sexta', ep: 'EP40', titulo: 'Sexta, 23h: Dubai sem temperatura', re: [/dubai/i, /(nan|sem temperatura|temperatura)/i, /(campo|temperature_2m|2M|nome)/i] },
+    { id: 'arredonda', ep: 'EP17', titulo: 'O −2,5 de Reykjavik', re: [/2[,.]5/, /([-−]\s*3|arredond)/i] },
+    { id: 'sem-conexao', ep: 'EP18', titulo: 'A API caiu e a tela não avisou', re: [/(api|conex|fora do ar)/i, /(aviso|nota|pequen|salvo|antig|velh)/i] },
+    { id: 'carregando', ep: 'EP19', titulo: '"Sem conexão" enquanto carrega', re: [/(carreg|lent|demor)/i, /(sem conex|salvo|velh|antig)/i] },
+    { id: 'hoje', ep: 'EP26', titulo: 'O "Hoje" que era 27 de novembro', re: [/hoje/i, /(27\/11|27 de novembro|data|salvo|antig|velh)/i] },
+    { id: 'sexta', ep: 'EP49', titulo: 'Sexta, 23h: Dubai sem temperatura', re: [/dubai/i, /(nan|sem temperatura|temperatura)/i, /(campo|temperature_2m|2M|nome)/i] },
   ];
   const reports = () => LS.get('n2:reports', {});
   function confereReport(id, r) {
@@ -74,45 +74,47 @@ const N2 = (() => {
 
   // ---------- missões ----------
   const MISSOES = [
-    { mod: 0, ep: 'EP05', titulo: 'De volta ao FlowDesk', itens: [
+    { mod: 0, ep: 'EP05B', titulo: 'De volta ao FlowDesk', itens: [
       ['Projeto Playwright em TypeScript', 'playwright.config.ts e tsconfig.json no repositório', (s) => /\.ts$/.test(s.cfgPath) && s.paths.some((p) => /(^|\/)tsconfig\.json$/.test(p))],
       ["testIdAttribute: 'data-test' no config", 'O getByTestId procura o data-test do /lab', (s) => /testIdAttribute\s*:\s*['"]data-test['"]/.test(cfg(s))],
-      ['Script typecheck com tsc --noEmit', 'O Playwright não confere tipos sozinho (EP02)', (s) => /"[^"]+"\s*:\s*"[^"]*\btsc\b[^"]*--noEmit/.test(texto(s, /(^|\/)package\.json$/))],
+      ['Script typecheck com tsc --noEmit', 'O Playwright não confere tipos sozinho (EP02B)', (s) => /"[^"]+"\s*:\s*"[^"]*\btsc\b[^"]*--noEmit/.test(texto(s, /(^|\/)package\.json$/))],
+      ['Lint com o plugin do Playwright', 'eslint-plugin-playwright no package.json (EP02B)', (s) => /"eslint-plugin-playwright"\s*:/.test(texto(s, /(^|\/)package\.json$/))],
       ['Teste que confere as 8 filiais', 'Seletor pelo começo filial- e toHaveCount(8)', (s) => /filial-/.test(codigo(s)) && /toHaveCount\(\s*(8|[\w.]+\.length)\s*\)/.test(codigo(s))],
+      ['Pin de Londres achado pelo papel', "getByRole('button', { name: 'Londres' }) (EP05A)", (s) => /getByRole\(\s*['"]button['"]\s*,\s*\{[^}]*name\s*:\s*(['"]|\/\^?)Londres/.test(codigo(s))],
     ] },
-    { mod: 1, ep: 'EP13', titulo: 'A tela mente', itens: [
+    { mod: 1, ep: 'EP15', titulo: 'A tela mente', itens: [
       ['Tela conferida contra a API', 'waitForResponse ouvindo a Open-Meteo', (s) => /waitForResponse/.test(codigo(s)) && /(open-meteo|forecast)/i.test(codigo(s))],
       ['Resposta tratada como unknown', 'E uma função que confere o tipo de verdade (x is T)', (s) => /\bunknown\b/.test(codigo(s)) && /\)\s*:\s*\w+\s+is\s+[A-Z]\w*/.test(codigo(s))],
       ['Teste de contrato', 'toMatchObject com expect.any(Number)', (s) => /toMatchObject/.test(codigo(s)) && /expect\.any\(\s*Number\s*\)/.test(codigo(s))],
     ] },
-    { mod: 2, ep: 'EP19', titulo: 'A rede na sua mão', itens: [
+    { mod: 2, ep: 'EP22', titulo: 'A rede na sua mão', itens: [
       ['Mock que mexe na resposta real', 'route.fetch() e fulfill com o JSON alterado', (s) => /route\.fetch\(/.test(codigo(s)) && /fulfill\(/.test(codigo(s))],
       ['Dia de tempestade e neve', 'Códigos de tempestade (95 a 99) e de neve no mock', (s) => /weather_code/.test(codigo(s)) && /\b9[5-9]\b/.test(codigo(s)) && /\b(7[1-7]|8[56])\b/.test(codigo(s))],
       ['Dia gravado com routeFromHAR', 'Um arquivo .har no repositório', (s) => /routeFromHAR/.test(codigo(s)) && s.paths.some((p) => /\.har$/.test(p))],
     ] },
-    { mod: 3, ep: 'EP24', titulo: 'O relógio na sua mão', itens: [
+    { mod: 3, ep: 'EP27', titulo: 'O relógio na sua mão', itens: [
       ['Relógio controlado com page.clock', 'setFixedTime ou install', (s) => /clock\.(setFixedTime|install|setSystemTime)\(/.test(codigo(s))],
       ['Fuso fixo no config', 'timezoneId pro navegador ficar em Brasília', (s) => /timezoneId/.test(cfg(s))],
     ] },
-    { mod: 4, ep: 'EP31', titulo: 'Ver e usar', itens: [
+    { mod: 4, ep: 'EP34', titulo: 'Ver e usar', itens: [
       ['Foto da tela com partes escondidas', 'toHaveScreenshot com mask', (s) => /toHaveScreenshot\(/.test(codigo(s)) && /mask\s*:/.test(codigo(s))],
       ['Fotos de referência no repositório', 'Os .png da pasta -snapshots', (s) => s.paths.some((p) => /-snapshots\/.+\.png$/.test(p))],
       ['Acessibilidade com axe', '@axe-core/playwright no projeto', (s) => /@axe-core\/playwright/.test(texto(s, /(^|\/)package\.json$/) + codigo(s))],
       ['Teclado e movimento reduzido', 'keyboard.press e emulateMedia', (s) => /keyboard\.press\(/.test(codigo(s)) && /reducedMotion/.test(codigo(s))],
     ] },
-    { mod: 5, ep: 'EP39', titulo: 'O robô das 7h', itens: [
+    { mod: 6, ep: 'EP48', titulo: 'O robô das 7h', itens: [
       ['Agendado pras 7h de Brasília', "cron: '0 10 * * *' (o cron do GitHub é em UTC)", (s) => /cron:\s*['"]0 10 \* \* \*['"]/.test(workflows(s))],
       ['Botão de rodar agora', 'workflow_dispatch no workflow', (s) => /workflow_dispatch/.test(workflows(s))],
       ['Testes divididos em máquinas', '--shard e merge-reports', (s) => /--shard/.test(workflows(s)) && /merge-reports/.test(workflows(s))],
       ['Teste instável conta como falha', 'failOnFlakyTests no config', (s) => /failOnFlakyTests\s*:/.test(cfg(s))],
       ['Rodou agendado nas últimas 48 horas', 'Uma execução agendada que terminou verde', (s) => s.runs.some((r) => r.event === 'schedule' && r.conclusion === 'success' && horas(r.created_at) <= 48)],
     ] },
-    { mod: 6, ep: 'EP42', titulo: 'Desafio final', itens: [
+    { mod: 7, ep: 'EP50', titulo: 'Desafio final', itens: [
       ['Card do bug de sexta', 'Reportado aqui nesta página', () => !!reports().sexta],
       ['Teste que pega o bug de sexta', 'Um teste que abre ?versao=sexta e confere Dubai', (s) => /dubai/i.test(codigo(s)) && /versao=sexta/.test(codigo(s) + workflows(s))],
     ] },
   ];
-  // situação do robô (EP38): quem vigia o vigia. O GitHub atrasa o agendamento em horas, então: atrasado depois de 26h, alarme depois de 48h
+  // situação do robô (EP48): quem vigia o vigia. O GitHub atrasa o agendamento em horas, então: atrasado depois de 26h, alarme depois de 48h
   function robo(s) {
     const ag = s.runs.filter((r) => r.event === 'schedule').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     const corDe = (r) => (r.status !== 'completed' ? 'rodando' : r.conclusion === 'success' ? 'verde' : 'vermelho');
@@ -126,7 +128,7 @@ const N2 = (() => {
     return { ...base, cor: ficou, titulo: `O robô rodou em ${quando} e ficou ${ficou}`, tx: ficou === 'verde' ? 'Tudo certo nas filiais.' : 'Abre a issue que o workflow criou e o relatório publicado.' };
   }
 
-  // números do cartão de conclusão (EP43): só contagens, nada do código do aluno
+  // números do cartão de conclusão (EP51): só contagens, nada do código do aluno
   function resumo(s) {
     // test('…') do Playwright e, pra quem usa Gherkin, os cenários dos .feature
     const testes = (codigo(s).match(/\btest(?:\.only)?\s*\(\s*['"`]/g) || []).length
