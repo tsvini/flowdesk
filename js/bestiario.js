@@ -90,7 +90,9 @@
   // ---------- a foto: cópia congelada de pedaços da tela ----------
   // els: elementos a fotografar (um embaixo do outro). marca: os que mostram o bug (ganham contorno vermelho).
   // linhas: numa tabela, só ficam as linhas desse conjunto (pra foto não carregar a lista inteira). cols: só essas colunas.
+  let ultimaMarca = [];
   function retrato(els, { marca = [], linhas = null, cols = null } = {}) {
+    ultimaMarca = marca.filter(Boolean);
     const caixa = document.createElement('div'); caixa.className = 'bs-ret';
     marca.forEach((m) => m && m.classList.add('bs-marca'));
     els.filter(Boolean).forEach((el) => {
@@ -116,6 +118,16 @@
     const w = Math.ceil(caixa.offsetWidth), h = Math.ceil(caixa.offsetHeight); fora.remove();
     let html = caixa.outerHTML; if (html.length > 120000) html = '<div class="bs-ret"><p>Foto grande demais pra guardar.</p></div>';
     return { html, w, h };
+  }
+  // na hora do flagra, marca na própria tela onde está o bug (some sozinho)
+  function marcaNaTela(els) {
+    qq('.bs-alvo').forEach((a) => a.remove());
+    const rs = els.filter(naTela).map((el) => el.getBoundingClientRect()); if (!rs.length) return;
+    const x0 = Math.min(...rs.map((r) => r.left)), y0 = Math.min(...rs.map((r) => r.top)), x1 = Math.max(...rs.map((r) => r.right)), y1 = Math.max(...rs.map((r) => r.bottom));
+    const a = document.createElement('div'); a.className = 'bs-alvo bs-o'; a.setAttribute('aria-hidden', 'true');
+    a.style.cssText = `left:${x0 - 8}px;top:${y0 - 8}px;width:${x1 - x0 + 16}px;height:${y1 - y0 + 16}px`;
+    a.innerHTML = '<span>BUG AQUI</span>'; document.body.appendChild(a);
+    setTimeout(() => a.classList.add('bs-sai'), 3600); setTimeout(() => a.remove(), 4200);
   }
   // desenha a foto guardada dentro de um quadro, encolhida pra caber na largura (e na altura, se tiver)
   function pintaFoto(quadro, foto, alturaMax) {
@@ -259,7 +271,7 @@
     const pol = q('#bsPol'), sobra = restam(), resto = `Sobraram ${sobra} ${sobra === 1 ? 'foto' : 'fotos'} no rolo de hoje.`;
     const mostra = (foto) => { pol.className = 'bs-pol on' + (achou ? ' bs-flagra' : ''); q('#bsFoto').innerHTML = ''; requestAnimationFrame(() => pintaFoto(q('#bsFoto'), foto, 190)); };
     if (achou) {
-      capturar(achou.d.slug, achou.f, 'camera');
+      capturar(achou.d.slug, achou.f, 'camera'); marcaNaTela(ultimaMarca);
       mostra(achou.f); q('#bsPolTx').textContent = achou.d.fala; q('#bsPolSub').textContent = 'Uma criatura apareceu nesta foto…';
       setTimeout(() => { pol.className = 'bs-pol'; misterio(POR[achou.d.slug][3], corpo(achou.d.slug), () => captura(achou.d.slug)); }, 1600);
     } else if (jaTem) {
@@ -287,9 +299,9 @@
       <div class="bs-fam" id="bsFam" role="group" aria-label="Famílias"></div>
       <div class="bs-corpo"><div><div class="bs-agr"><span>Agrupar por</span><span class="bs-seg"><button type="button" data-g="fam" aria-pressed="true">Família</button><button type="button" data-g="rar" aria-pressed="false">Raridade</button></span></div><div id="bsGrid"></div></div>
         <aside class="bs-det" id="bsDet" aria-live="polite"></aside></div></div>`);
-    const agoraD = new Date(), ano = agoraD.getFullYear(), fim = new Date(ano, agoraD.getMonth() + 1, 1), dias = Math.ceil((fim - agoraD) / 864e5);
-    q('#bsMes').textContent = `LENDÁRIOS DE ${mesNome().toUpperCase()} ${ano}`;
-    q('#bsTempo').textContent = `Somem em ${dias} ${dias === 1 ? 'dia' : 'dias'}. No dia 1º chegam 3 novos.`;
+    // sem mês nem contagem de dias: a tela aparece nos vídeos do curso e não pode ficar velha
+    q('#bsMes').textContent = 'LENDÁRIOS DO MÊS';
+    q('#bsTempo').textContent = 'Somem no fim do mês. No dia 1º chegam 3 novos.';
     overlays();
     const h = decodeURIComponent(location.hash.slice(1)); const e = estado();
     atual = POR[h] ? h : (Object.keys(e.cap)[0] || lista()[0][0]);
@@ -330,7 +342,7 @@
       : Object.keys(FAM).map((k) => ({ tit: FAM[k], cab: svg(k), itens: idx.filter((b) => b[2] === k).sort(ordem) }));
     grupos = grupos.filter((g) => g.itens.length);
     q('#bsGrid').innerHTML = grupos.map((g) => `<section class="bs-sec"><h3>${g.cab}${g.tit} <em>${g.itens.filter(v).length}/${g.itens.length}</em></h3><div class="bs-tiles">${g.itens.map(quadro).join('')}</div></section>`).join('')
-      + (filtro ? '' : `<section class="bs-sec"><h3><span class="bs-gm" style="--c:var(--lend)"></span>Lendários de ${mesNome()} <em>0/3</em></h3><div class="bs-tiles">${lend}</div></section>`);
+      + (filtro ? '' : `<section class="bs-sec"><h3><span class="bs-gm" style="--c:var(--lend)"></span>Lendários do mês <em>0/3</em></h3><div class="bs-tiles">${lend}</div></section>`);
     ficha(e);
   }
   function ficha(e) {
