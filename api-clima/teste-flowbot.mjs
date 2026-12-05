@@ -112,6 +112,7 @@ W.esquece();
 const n0 = chamadas.length;
 const vistas = [];
 for (let i = 0; i < 4; i++) vistas.push((await (await pergunta({ pergunta: 'Vai chover em Londres hoje?' })).json()).resposta);
+t('chat da versão corrigida com temperatura 0.7, resumo com 0.4', chamadas[n0].entrada.temperature === 0.7 && chamadas.find((x) => x.modelo.includes('gemma') && x.entrada.messages[0].content.includes('resumo')).entrada.temperature === 0.4);
 t('3 respostas diferentes e depois gira', new Set(vistas.slice(0, 3)).size === 3 && vistas[3] === vistas[0] && chamadas.length === n0 + 3);
 const pj = await (await pergunta({ pergunta: '  vai chover em LONDRES hoje?' })).json();
 t('mesma pergunta com outra escrita usa as mesmas respostas', chamadas.length === n0 + 3 && pj.pergunta === 'vai chover em LONDRES hoje?');
