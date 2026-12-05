@@ -1,0 +1,171 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Câmera de evidência · protótipo</title>
+<style>
+@font-face{font-family:Inter;src:url(../fontes/inter-regular.woff2);font-weight:400}
+@font-face{font-family:Inter;src:url(../fontes/inter-medium.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(../fontes/inter-semibold.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(../fontes/inter-bold.woff2);font-weight:700}
+@font-face{font-family:SG;src:url(../fontes/sg-700.woff2);font-weight:700}
+@font-face{font-family:JBM;src:url(../fontes/jbm-400.woff2);font-weight:400}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#09070f;color:#e9e6f5;font:400 15px/1.5 Inter,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
+.w{max-width:1100px;margin:0 auto;padding:28px 24px 120px}
+.k{font:400 13px JBM,monospace;color:#a78bfa}
+h1{font:700 32px/1.1 SG,Inter;margin:6px 0 8px}
+.sub{color:#9c98b5;max-width:680px}
+.dica{display:inline-flex;gap:10px;align-items:center;margin-top:14px;padding:10px 14px;border-radius:12px;background:#120f1c;border:1px dashed #3b2f6b;font:500 14px Inter;color:#cfcae6}
+.dica img{width:34px;height:34px;filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.5))}
+.passos{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;font:500 13px Inter;color:#8b87a3}
+.passos span{padding:5px 10px;border-radius:999px;border:1px solid #2a2346;background:#110e1b}
+.passos span.ok{border-color:#3b9e6b;color:#86efac}
+/* o "FlowDesk" da demonstração */
+#app{margin-top:22px;border-radius:18px;background:#100d1a;border:1px solid #262040;overflow:hidden}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #221c38;background:#0d0b16}
+.barra b{font:700 15px SG,Inter}
+.lento{display:flex;align-items:center;gap:8px;font:500 13px Inter;color:#cfcae6}
+.sw{width:40px;height:22px;border-radius:11px;background:#2a2346;border:0;position:relative}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#9c98b5;transition:left .15s}
+.sw[aria-pressed=true]{background:#7c3aed}.sw[aria-pressed=true]::after{left:21px;background:#fff}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.form{padding:18px;border-right:1px solid #221c38}
+.form label{display:block;font:600 13px Inter;color:#cfcae6;margin-bottom:6px}
+.form input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2a2346;background:#0b0914;color:#fff;font:500 15px Inter}
+.criar{margin-top:14px;width:100%;padding:11px;border:0;border-radius:10px;background:#7c3aed;color:#fff;font:700 15px Inter}
+.criar:disabled{background:#3b2f6b;color:#a8a3c4;cursor:wait}
+.msg{margin-top:10px;font:500 13px Inter;color:#9c98b5;min-height:20px}
+.lista{padding:18px}
+.lista h3{font:600 13px Inter;color:#cfcae6;margin-bottom:8px}
+.ch{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:#0b0914;border:1px solid #221c38;margin-bottom:6px;font:500 14px Inter}
+.ch .id{font:400 13px JBM;color:#8b87a3}
+.ch .st{font:600 12px Inter;color:#86efac}
+.vazia{color:#6f6a8a;font-size:14px}
+/* câmera */
+.cam{position:fixed;right:22px;bottom:22px;z-index:20;width:68px;height:68px;border-radius:50%;border:2px solid #c4b5fd;background:radial-gradient(circle at 35% 30%,#3b2f6b,#16112b);box-shadow:0 10px 30px -8px rgba(124,58,237,.7);display:grid;place-items:center}
+.cam svg{width:30px;height:30px;fill:#fff}
+.cam .rolo{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#f5b81c;color:#1a1205;font:700 13px Inter;display:grid;place-items:center}
+.cam:disabled{opacity:.45;cursor:not-allowed}
+.camtx{position:fixed;right:98px;bottom:40px;z-index:20;font:500 12px Inter;color:#9c98b5;background:#110e1b;border:1px solid #2a2346;padding:5px 9px;border-radius:8px}
+.flash{position:fixed;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none}
+.flash.on{animation:fl .35s ease-out}
+@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+/* polaroid */
+.pol{position:fixed;right:24px;bottom:104px;z-index:25;width:min(340px,calc(100vw - 48px));background:#f4f1ea;color:#1b1626;border-radius:6px;padding:10px 10px 12px;box-shadow:0 24px 60px -10px rgba(0,0,0,.7);transform:translateY(30px) rotate(3deg);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s}
+.pol.on{transform:rotate(-2deg);opacity:1;pointer-events:auto}
+.foto{position:relative;height:190px;overflow:hidden;border-radius:2px;background:#09070f}
+.foto .clone{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.foto .clone .ch.dup{outline:3px solid #f43f5e;outline-offset:1px}
+.pol p{margin-top:9px;font:600 14px/1.35 Inter}
+.pol small{display:block;margin-top:2px;font:500 12px Inter;color:#5d5670}
+.carimbo{position:absolute;top:14px;right:10px;padding:4px 10px;border:3px solid #e11d48;color:#e11d48;font:700 20px SG,Inter;letter-spacing:.08em;border-radius:6px;transform:rotate(12deg) scale(1.6);opacity:0;background:rgba(255,255,255,.85)}
+.pol.flagra .carimbo{animation:carimba .35s cubic-bezier(.2,1.4,.4,1) .35s forwards}
+@keyframes carimba{to{opacity:1;transform:rotate(12deg) scale(1)}}
+.pol .fecha{position:absolute;top:-12px;left:-12px;width:28px;height:28px;border-radius:50%;border:0;background:#1b1626;color:#fff;font:700 13px Inter}
+/* captura + ficha */
+.cap{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(5,4,10,.86);padding:20px}
+.cap.on{display:grid}
+.ficha{width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:20px;background:#110e1b;border:1px solid #352a63;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);animation:sobe .4s cubic-bezier(.2,1.2,.4,1)}
+@keyframes sobe{from{transform:translateY(20px) scale(.97);opacity:0}}
+.ficha .arte{display:grid;place-items:center;background:radial-gradient(circle at 50% 58%,rgba(223,230,239,.3),#0b0914 72%);border-right:2px solid #dfe6ef;padding:20px}
+.ficha .arte img{width:100%;max-width:260px}
+.fc{padding:20px 22px}
+.rot{font:600 12px JBM;color:#dfe6ef}
+.fc h2{font:700 26px/1.1 SG,Inter;margin:6px 0 4px}
+.fc .ln{font:500 13px Inter;color:#9c98b5;margin-bottom:12px}
+.fc .ev{font:600 12px JBM;color:#a78bfa;margin:12px 0 6px}
+.fc .mini{height:170px;border-radius:10px;overflow:hidden;position:relative;border:1px solid #2a2346;background:#09070f}
+.fc .mini .clone{position:absolute;left:0;top:0;transform-origin:0 0}
+.fc .mini .clone .ch.dup{outline:3px solid #f43f5e}
+.fc .tx{font:500 14px/1.5 Inter;color:#e3dff3;margin-top:4px}
+.fc .bts{display:flex;gap:8px;margin-top:16px}
+.fc .bts button{border:0;border-radius:10px;padding:10px 16px;font:700 14px Inter;background:#dfe6ef;color:#0b0914}
+.fc .bts button.sec{background:#1d1832;color:#e9e6f5;border:1px solid #2a2346}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.form{border-right:0;border-bottom:1px solid #221c38}.ficha{grid-template-columns:1fr}.ficha .arte{border-right:0;border-bottom:2px solid #dfe6ef}.ficha .arte img{max-width:180px}.camtx{display:none}h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}}
+</style></head><body>
+<div class="w">
+  <div class="k">FlowDesk · protótipo · câmera de evidência</div>
+  <h1>Pegue o bug no flagra</h1>
+  <p class="sub">Viu algo estranho no FlowDesk? Aperte a câmera. Se a foto mostrar o bug acontecendo, a criatura é capturada e a sua foto vira a evidência na ficha dela. Foto sem bug na tela não captura.</p>
+  <div class="dica"><img src="../img/bestiario/duplicador.webp" alt=""><span><b>Pista do bestiário:</b> esta criatura vive em redes lentas e gosta de quem clica com pressa.</span></div>
+  <div class="passos" id="passos"><span data-p="1">1. Ligue a rede lenta</span><span data-p="2">2. Clique duas vezes em Criar chamado</span><span data-p="3">3. Tire a foto com o bug na tela</span></div>
+
+  <div id="app">
+    <div class="barra"><b>FlowDesk · Novo chamado</b>
+      <div class="lento"><span>Rede lenta</span><button type="button" class="sw" id="sw" aria-pressed="false" aria-label="Rede lenta"></button></div>
+    </div>
+    <div class="cols">
+      <div class="form">
+        <label for="tit">Título</label>
+        <input id="tit" value="Impressora do caixa não liga">
+        <button type="button" class="criar" id="criar">Criar chamado</button>
+        <div class="msg" id="msg"></div>
+      </div>
+      <div class="lista"><h3>Chamados de hoje</h3><div id="lista"><p class="vazia">Nenhum chamado ainda.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<span class="camtx">Câmera de evidência</span>
+<button type="button" class="cam" id="cam" aria-label="Tirar foto de evidência"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span class="rolo" id="rolo">12</span></button>
+<div class="flash" id="flash"></div>
+<div class="pol" id="pol" role="status" aria-live="polite"><button type="button" class="fecha" id="polF" aria-label="Fechar foto">✕</button><div class="foto" id="foto"></div><span class="carimbo">FLAGRA</span><p id="polTx"></p><small id="polSub"></small></div>
+<div class="cap" id="cap" role="dialog" aria-modal="true" aria-labelledby="fNome"><div class="ficha">
+  <div class="arte"><img src="../img/bestiario/duplicador.webp" alt="O Duplicador"></div>
+  <div class="fc"><div class="rot">◆ COMUM · Concorrência · ★</div><h2 id="fNome">O Duplicador</h2><div class="ln">Capturado agora, no flagra</div>
+    <div class="tx">Com rede lenta, dois cliques criam dois chamados. Mora no botão que só trava depois que o servidor responde.</div>
+    <div class="ev">SUA EVIDÊNCIA</div><div class="mini" id="mini"></div>
+    <div class="bts"><button type="button" id="fOk">Ver no bestiário</button><button type="button" class="sec" id="fRe">Recomeçar a demonstração</button></div></div>
+</div></div>
+<script>
+const $ = (s) => document.querySelector(s);
+let lento = false, seq = 1042, chamados = [], filme = 12, pego = false, enviando = 0;
+const passo = (n) => document.querySelector(`[data-p="${n}"]`).classList.add('ok');
+function pinta() {
+  const t = {}; chamados.forEach((c) => { t[c.titulo] = (t[c.titulo] || 0) + 1; });
+  $('#lista').innerHTML = chamados.length ? chamados.map((c) => `<div class="ch ${t[c.titulo] > 1 ? 'dup' : ''}"><span class="id">#${c.id}</span><span>${c.titulo.replace(/</g, '&lt;')}</span><span class="st">Aberto</span></div>`).join('') : '<p class="vazia">Nenhum chamado ainda.</p>';
+}
+// o bug: com rede lenta, o botão só trava depois que o servidor responde
+$('#criar').onclick = () => {
+  const titulo = $('#tit').value.trim() || 'Sem título', espera = lento ? 1600 : 350;
+  if (!lento) $('#criar').disabled = true;
+  enviando++; if (enviando > 1) passo(2);
+  $('#msg').textContent = 'Enviando…';
+  setTimeout(() => { chamados.push({ id: seq++, titulo, quando: Date.now() }); enviando--; if (!enviando) { $('#criar').disabled = false; $('#msg').textContent = 'Chamado criado.'; } pinta(); }, espera);
+};
+$('#sw').onclick = () => { lento = !lento; $('#sw').setAttribute('aria-pressed', String(lento)); if (lento) passo(1); };
+// o que o site confere na hora da foto: o bug está NA TELA agora?
+const bugNaTela = () => { const r = $('#lista').getBoundingClientRect(); const naTela = r.bottom > 0 && r.top < innerHeight; const t = {}; return naTela && chamados.some((c) => (t[c.titulo] = (t[c.titulo] || 0) + 1) > 1); };
+function retrato(dest) { // a "foto": cópia congelada da tela do FlowDesk, enquadrada na lista de chamados
+  const app = $('#app'), lista = app.querySelector('.lista'), c = app.cloneNode(true);
+  const W = dest.clientWidth, H = dest.clientHeight, esc = Math.min(H / app.offsetHeight, W / (lista.offsetWidth + 40));
+  c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+  c.classList.add('clone'); c.style.width = app.offsetWidth + 'px'; c.style.margin = '0';
+  const dx = lista.getBoundingClientRect().left - app.getBoundingClientRect().left, x = Math.min(0, -(dx - 10) * esc);
+  c.style.transform = `translate(${x}px,0) scale(${esc})`;
+  dest.innerHTML = ''; dest.appendChild(c);
+}
+$('#cam').onclick = () => {
+  if (filme <= 0) return;
+  filme--; $('#rolo').textContent = filme; if (!filme) $('#cam').disabled = true;
+  const f = $('#flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  const pol = $('#pol'), flagra = !pego && bugNaTela();
+  retrato($('#foto'));
+  pol.className = 'pol on' + (flagra ? ' flagra' : '');
+  if (flagra) {
+    passo(3); pego = true;
+    $('#polTx').textContent = 'Flagra! Dois chamados iguais.'; $('#polSub').textContent = 'Uma criatura apareceu nesta foto…';
+    setTimeout(() => { $('#cap').classList.add('on'); requestAnimationFrame(() => retrato($('#mini'))); $('#fOk').focus(); }, 1500);
+  } else if (pego) {
+    $('#polTx').textContent = 'O Duplicador já está no seu bestiário.'; $('#polSub').textContent = `Sobraram ${filme} fotos no rolo de hoje.`;
+  } else {
+    $('#polTx').textContent = 'Nada de estranho nesta foto.'; $('#polSub').textContent = `A foto precisa mostrar o bug acontecendo. Sobraram ${filme} fotos no rolo de hoje.`;
+  }
+};
+$('#polF').onclick = () => { $('#pol').className = 'pol'; };
+$('#fOk').onclick = () => { location.href = 'bestiario.html'; };
+$('#fRe').onclick = () => { location.reload(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('#cap').classList.remove('on'); $('#pol').className = 'pol'; } });
+</script>
+</body></html>
