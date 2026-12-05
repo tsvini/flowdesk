@@ -45,6 +45,12 @@ const BUG = {
   periodo: REGR.has('periodo'),  // volta o bug do Desafio 1: "últimos 7 dias" deixa hoje de fora
   layout: REGR.has('layout'),    // no celular, o botão "+ Novo chamado" some da lista de chamados
 };
+// bestiário de bugs (js/bestiario.js): escondido até o lançamento. ?bestiario=1 liga neste navegador, ?bestiario=0 desliga.
+// Ligado: o bestiário entra no lugar da caça (menu e início) e a câmera de evidência aparece em todas as telas.
+const BEST = (() => { try { if (qs.has('bestiario')) localStorage.setItem('fd:bestiario-on', qs.get('bestiario') === '1' ? '1' : ''); return localStorage.getItem('fd:bestiario-on') === '1'; } catch (e) { return false; } })();
+const BS_TOTAL = 39;  // criaturas comuns e raras do js/bestiario.js (os 3 lendários do mês ficam à parte)
+const APP_V = (document.currentScript && (document.currentScript.src.split('v=')[1] || '')) || '';
+const bsCapturados = () => Object.keys((LS.get('fd:bestiario:' + sessao(), null) || {}).cap || {}).length;
 // caça aos bugs: endereço do Worker (vazio = temporada ainda não aberta)
 const CACA_API = 'https://flowdesk-caca-bugs.tsvini111.workers.dev';  // caça aos bugs aberta (temporada 1)
 // ajuste fino por contexto (compatibilidade entre telas)
@@ -726,7 +732,7 @@ const ICONE = {
   seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   sino: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
 };
-ICONE.missoes = ICONE.trofeu; ICONE.efetivacao = ICONE.card;
+ICONE.missoes = ICONE.trofeu; ICONE.efetivacao = ICONE.card; ICONE.bestiario = ICONE.bug;
 ICONE.pipeline = '<path d="M4 6h6v4H4zM14 14h6v4h-6zM7 10v4a3 3 0 0 0 3 3h4M17 14v-4a3 3 0 0 0-3-3h-4"/>';
 ICONE.servidor = '<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/>';
 ICONE.incidente = '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>';
@@ -736,6 +742,7 @@ ICONE.regressivo = '<path d="M20 11a8 8 0 0 0-14.6-4.5M4 13a8 8 0 0 0 14.6 4.5"/
 const ico = (k, c = '') => SVG(ICONE[k], c);
 const placarCache = () => LS.get('fd:placar', null);
 function casca(pagina, conteudo) {
+  if (BEST && !document.querySelector('link[href*="css/bestiario.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/bestiario.css?v=' + APP_V; document.head.appendChild(l); }
   if (REGR.has('foco')) document.body.classList.add('sem-foco'); // módulo 8: alguém achou a borda do foco feia e tirou
   if (M8) document.body.classList.add('m8');
   const c = contas()[sessao()] || { nome: '' }, d = dados();
@@ -749,7 +756,7 @@ function casca(pagina, conteudo) {
   document.body.innerHTML = `<div class="app"><aside class="side">${MARCA}<nav aria-label="Menu">
     ${it('dashboard.html', 'Início', 'dashboard')}${it('missoes.html', 'Missões', 'missoes', mAt ? `<span class="menu-tag">${mAt.id === 'd1' ? 'D1' : mAt.id === 'd2' ? 'D2' : mAt.aula}</span>` : '')}${it('quadro.html', 'Quadro', 'quadro')}
     ${subCard}
-    ${(d.conquistas || []).includes('ep20') ? it('regressivo.html', 'Regressivo', 'regressivo') : ''}${(d.conquistas || []).includes('ep28') ? it('pipeline.html', 'Pipeline', 'pipeline') : ''}${(d.conquistas || []).includes('ep36') ? it('servidor.html', 'Servidor', 'servidor') : ''}${(d.conquistas || []).includes('ep44') ? it('incidente.html', 'Incidente', 'incidente') : ''}${(d.conquistas || []).includes('ep51') ? it('acessibilidade.html', 'Acessibilidade', 'acessibilidade') : ''}${(d.conquistas || []).includes('ep59') ? it('ia.html', 'IA', 'ia') : ''}${it('chamados.html', 'Chamados', 'chamados')}${it('chat.html', 'FlowChat', 'chat', naoLidas)}${it('caca.html', 'Caça aos bugs', 'caca', `<span class="caca-n">${achados}/3</span>`)}${it('efetivacao.html', 'Carreira', 'efetivacao', efet ? '' : `<span class="tranca" title="Libera no Desafio 1">${ico('cadeado')}D1</span>`)}</nav>
+    ${(d.conquistas || []).includes('ep20') ? it('regressivo.html', 'Regressivo', 'regressivo') : ''}${(d.conquistas || []).includes('ep28') ? it('pipeline.html', 'Pipeline', 'pipeline') : ''}${(d.conquistas || []).includes('ep36') ? it('servidor.html', 'Servidor', 'servidor') : ''}${(d.conquistas || []).includes('ep44') ? it('incidente.html', 'Incidente', 'incidente') : ''}${(d.conquistas || []).includes('ep51') ? it('acessibilidade.html', 'Acessibilidade', 'acessibilidade') : ''}${(d.conquistas || []).includes('ep59') ? it('ia.html', 'IA', 'ia') : ''}${it('chamados.html', 'Chamados', 'chamados')}${it('chat.html', 'FlowChat', 'chat', naoLidas)}${BEST ? it('bestiario.html', 'Bestiário', 'bestiario', `<span class="caca-n" data-test="bestiario-n">${bsCapturados()}/${BS_TOTAL}</span>`) : it('caca.html', 'Caça aos bugs', 'caca', `<span class="caca-n">${achados}/3</span>`)}${it('efetivacao.html', 'Carreira', 'efetivacao', efet ? '' : `<span class="tranca" title="Libera no Desafio 1">${ico('cadeado')}D1</span>`)}</nav>
     <div class="side-fim">${cardMissao()}<nav class="sec-nav">${it('configuracoes.html', 'Configurações', 'configuracoes')}</nav>
     <div class="eu"><span class="vc">${esc((c.nome || 'VC').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase())}</span><div><b data-test="usuario-logado">${esc(c.nome)}</b><span data-test="nivel">${nivelAtual()}</span></div><button data-test="sair">Sair</button></div></div></aside>
     <main class="main"><header class="barra"><div class="barra-c"><span class="barra-k">CARREIRA</span>${trilha(d)}<span class="xp" data-test="xp">${(d.conquistas || []).includes('d2') ? `${xpDe(d)} XP · pleno` : `${xpDe(d)} / ${ehJunior(d) ? XP_PLENO : XP_JUNIOR} XP`}</span></div>${pillVersao()}</header><div class="conteudo">${conteudo}</div></main></div>`;
@@ -758,7 +765,8 @@ function casca(pagina, conteudo) {
   relogioD1();
   poeVoltar();
   festaCarreira();
-  if (CACA_API && pg !== 'caca') fetch(`${CACA_API}/placar`).then((r) => r.json()).then((p) => LS.set('fd:placar', { bugs: p.bugs, temporada: p.temporada, encerrada: p.encerrada })).catch(() => {});
+  if (BEST && pg !== 'bestiario') { if (window.bsCamera) window.bsCamera(); else if (!document.querySelector('script[src*="js/bestiario.js"]')) { const sc = document.createElement('script'); sc.src = 'js/bestiario.js?v=' + APP_V; document.head.appendChild(sc); } }
+  if (CACA_API && !BEST && pg !== 'caca') fetch(`${CACA_API}/placar`).then((r) => r.json()).then((p) => LS.set('fd:placar', { bugs: p.bugs, temporada: p.temporada, encerrada: p.encerrada })).catch(() => {});
 }
 function sair() { if (!BUG.rascunho) LS.del(RASCUNHO); LS.del('fd:sessao'); location.href = 'index.html'; }
 // subiu de nível (júnior ou pleno): a trilha comemora uma vez e lembra do cartão pro LinkedIn (fictício, do curso)
@@ -918,7 +926,8 @@ PAGINAS.dashboard = () => {
       <section class="painel"><div class="ph"><h3>Seu time</h3><a href="chat.html">FlowChat</a></div><div class="time" data-test="time">${TIME.filter(([p]) => p !== 'vinicius').map(([p]) => `<a class="pes" href="chat.html"><img src="img/av_${p}.png" alt=""><div><b>${PESSOAS[p].nome} <i>${PESSOAS[p].papel.toUpperCase()}</i></b><span>${esc(linhaTime[p])}</span></div></a>`).join('')}</div></section>
       <div class="g3"><section class="painel"><div class="ph"><h3>Sua semana</h3></div><div class="nums"><div><b>${(d.planos['FD-101'] || []).length}</b><span>cenários escritos</span></div><div><b class="r">${_c('lista') ? bugsDe(d).filter((b) => b.coluna !== 'concluido').length : bugsDe(d).length}</b><span>bugs achados</span></div><div><b class="o">${(d.conquistas || []).length}</b><span>conquistas</span></div></div></section>
       <section class="painel"><div class="ph"><h3>Com você agora</h3></div>${meus.length ? meus.map(cardFace).join('') : '<p class="dica">Nenhum card com você agora. A próxima tarefa chega com a próxima aula.</p>'}</section>
-      <a class="painel caca-mini" href="caca.html" data-test="caca-resumo"><div class="ck">CAÇA AOS BUGS · ${mesNome}</div><h3>3 bugs escondidos</h3><p>Os 3 primeiros a achar ganham o Vida de QA 2.</p><div class="cs">${bugs.map((b) => b.ganhador ? `<span class="on">#${b.n} ${esc(b.ganhador)}</span>` : `<span>#${b.n} livre</span>`).join('')}</div></a></div>
+      ${BEST ? `<a class="painel bs-mini" href="bestiario.html" data-test="bestiario-resumo"><div class="bs-mk">BESTIÁRIO DE BUGS</div><h3>${bsCapturados()} de ${BS_TOTAL} criaturas</h3><p>Viu um bug? Aperte a câmera com ele na tela. A foto vira a prova.</p><div class="bs-mbar"><i style="width:${100 * bsCapturados() / BS_TOTAL}%"></i></div></a>`
+        : `<a class="painel caca-mini" href="caca.html" data-test="caca-resumo"><div class="ck">CAÇA AOS BUGS · ${mesNome}</div><h3>3 bugs escondidos</h3><p>Os 3 primeiros a achar ganham o Vida de QA 2.</p><div class="cs">${bugs.map((b) => b.ganhador ? `<span class="on">#${b.n} ${esc(b.ganhador)}</span>` : `<span>#${b.n} livre</span>`).join('')}</div></a>`}</div>
     </div>`);
 };
 
@@ -1074,7 +1083,7 @@ PAGINAS['novo-chamado'] = () => {
   $('#titulo').oninput = () => { $('#cont').textContent = $('#titulo').value.length + '/100'; if ($('#titulo').maxLength === 80 && $('#titulo').value.length >= 80) _pv('t80'); };
   const validaArquivo = (f) => {
     if (!FORMATOS.includes(extensao(f.name))) return 'Formato não aceito. Envie PDF, PNG ou JPG';
-    if (BUG.anexo5mbExato ? f.size >= LIMITE_ANEXO : f.size > LIMITE_ANEXO) return 'O arquivo passa do limite de 5 MB';
+    if (BUG.anexo5mbExato ? f.size >= LIMITE_ANEXO : f.size > LIMITE_ANEXO) { if (f.size === LIMITE_ANEXO) try { sessionStorage.setItem('fd:best-5mb', String(Date.now())); } catch (e) { /* sem sessionStorage */ } return 'O arquivo passa do limite de 5 MB'; }
     return '';
   };
   $('#anexo').onchange = () => {
@@ -1885,6 +1894,7 @@ PAGINAS.configuracoes = () => {
 const iniciais = (n) => n.split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
 const dataHora = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 PAGINAS.caca = () => {
+  if (BEST) return location.replace('bestiario.html');
   const c = contas()[sessao()], mes = new Date().toLocaleDateString('pt-BR', { month: 'long' });
   const aberta = !!CACA_API;
   const meus = LS.get(('fd:caca-envios:' + sessao()), []);
@@ -1999,6 +2009,8 @@ const M4 = {
 };
 const REVISAO = [['pos', 'Clica no botão pela posição na tela (.btn, segundo da lista)', 1], ['tres', 'Um passo que cria, abre e confere de uma vez', 1], ['wait', 'Espera fixa de 2 segundos', 1], ['dep', 'O segundo cenário depende do primeiro', 1],
   ['pt', 'Escreveu o Gherkin em português', 0], ['shot', 'Não tira print em cada passo', 0], ['nome', 'O nome dos cenários é curto demais', 0]];
+// bestiário: a página mora no js/bestiario.js (o bestiario.html carrega ele antes deste arquivo)
+PAGINAS.bestiario = () => (BEST && window.paginaBestiario ? window.paginaBestiario() : location.replace('dashboard.html'));
 PAGINAS.regressivo = () => {
   const d = dados(); d.m4 = d.m4 || {};
   const liberado = (d.conquistas || []).includes('ep20');
