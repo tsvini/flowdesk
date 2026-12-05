@@ -308,6 +308,11 @@
       <section class="bs-lend" aria-labelledby="bsLendT"><div class="bs-la"><div class="bs-ltx"><div class="bs-lk" id="bsMes"></div><h2 id="bsLendT">3 lendários escondidos no FlowDesk</h2><p>Capturou os 3 primeiro? Ganha o Vida de QA 2 de graça.</p><div class="bs-tempo" id="bsTempo"></div></div>
         <div class="bs-tres">${[1, 2, 3].map((k) => `<div class="bs-lslot" aria-label="Lendário ${k}, bloqueado"><span class="bs-q">?</span>${CAD}</div>`).join('')}</div></div>
         <div class="bs-hall"><h3>HALL DOS LENDÁRIOS</h3><div class="bs-hvazio"><span class="bs-av">?</span><span>Ninguém ainda. O primeiro a capturar os 3 lendários do mês aparece aqui.</span></div></div></section>
+      <section class="bs-ganha" aria-label="O que você ganha caçando" data-test="bestiario-recompensas">
+        <div class="bs-gc" style="--g:var(--raro)"><span class="bs-gi">${CAD}</span><div><h3>Pistas dos lendários</h3><p>Cada raro que você pega libera uma pista de onde estão os lendários do mês.</p><div class="bs-gp">${[1, 2, 3].map(() => '<i></i>').join('')}<em>0 de 3 pistas</em></div></div></div>
+        <div class="bs-gc bs-mit" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div><h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns e raros.</p><div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.</span></div></div></div>
+        <div class="bs-gc" style="--g:var(--comum)"><span class="bs-gi">${CAD}</span><div><h3>Cartão de caçador</h3><p>Tudo que você capturou, com as fotos como prova, num cartão pra compartilhar no LinkedIn.</p><span class="bs-gb" aria-disabled="true">Libera no primeiro raro</span></div></div>
+      </section>
       <div class="bs-prog" id="bsProg"></div>
       <div class="bs-fam" id="bsFam" role="group" aria-label="Famílias"></div>
       <div class="bs-corpo"><div><div class="bs-agr"><span>Agrupar por</span><span class="bs-seg"><button type="button" data-g="fam" aria-pressed="true">Família</button><button type="button" data-g="rar" aria-pressed="false">Raridade</button></span></div><div id="bsGrid"></div></div>
@@ -325,16 +330,16 @@
       if (t) abre(t.dataset.s);
       else if (fb) { filtro = fb.dataset.f; pintaTudo(); }
       else if (gb) { grupo = gb.dataset.g; qq('[data-g]').forEach((x) => x.setAttribute('aria-pressed', String(x === gb))); pintaTudo(); }
-      else if (ev.target.closest('.bs-vidb')) grande(ev.target.closest('.bs-vidb').querySelector('video').getAttribute('src'));
+      else if (ev.target.closest('.bs-vidb')) { const v = ev.target.closest('.bs-vidb').querySelector('video'); grande(v.getAttribute('src'), v.currentTime); }
       else if (ev.target.closest('.bs-fx')) q('#bsDet').classList.remove('on');
     });
     document.addEventListener('keydown', (ev) => { if (ev.key !== 'Escape') return; if (q('#bsGr')) q('#bsGr').remove(); else q('#bsDet').classList.remove('on'); });
   }
-  function grande(src) {
+  function grande(src, t = 0) {
     const o = document.createElement('div'); o.className = 'bs-gr'; o.id = 'bsGr'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'O bug em ação');
     o.innerHTML = `<div class="bs-grb"><button type="button" class="bs-fx" aria-label="Fechar">✕</button><video src="${src}" autoplay muted loop playsinline></video></div>`;
     o.onclick = (ev) => { if (ev.target === o || ev.target.closest('.bs-fx')) o.remove(); };
-    document.body.appendChild(o); q('.bs-fx', o).focus();
+    document.body.appendChild(o); const v = q('video', o); v.currentTime = t; v.play().catch(() => {}); q('.bs-fx', o).focus();
   }
   function abre(slug) {
     atual = slug; const e = estado();
