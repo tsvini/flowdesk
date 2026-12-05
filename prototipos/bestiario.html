@@ -70,7 +70,7 @@ h1{font:700 40px/1.05 SG,Inter;margin-top:6px}
 .t .gemc{position:absolute;top:7px;right:7px;width:9px;height:9px;transform:rotate(45deg);border-radius:2px;background:var(--r)}
 .t.bloq{background:#0a0910;border-color:color-mix(in srgb,var(--r) 40%,#2b2740)}
 .t.bloq .ph{background:#000;box-shadow:0 0 0 1px #1a1726}
-.t.bloq img,.det.bloq img,.lslot img{filter:brightness(0)}
+.t.bloq img,.det.bloq img,.lslot img{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.35)) drop-shadow(0 0 7px color-mix(in srgb,var(--r) 55%,transparent))}
 .t.bloq .nm{color:#55506e;letter-spacing:.12em}
 .t.bloq .gemc{top:auto;bottom:30px;right:8px}
 .cad{width:20px;height:20px;border-radius:6px;background:#1a1726;border:1px solid #3a3452;display:grid;place-items:center}
@@ -105,7 +105,7 @@ h1{font:700 40px/1.05 SG,Inter;margin-top:6px}
 .cap .raios{position:absolute;inset:-30%;opacity:0;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--r) 40%,transparent) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 62%);mask:radial-gradient(circle,#000 20%,transparent 62%)}
 .cap .bicho{position:relative;width:62%;aspect-ratio:1;display:grid;place-items:center}
 .cap .bicho .ph{width:100%;height:100%;border-radius:46% 54% 40% 60%/55% 45% 55% 45%;background:#000;transition:background .5s}
-.cap .bicho img{width:100%;height:100%;object-fit:contain;filter:brightness(0);transition:filter .6s}
+.cap .bicho img{width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 2px rgba(255,255,255,.4));transition:filter .6s}
 .cap .flash{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff 0,color-mix(in srgb,var(--r) 70%,transparent) 30%,transparent 65%);opacity:0}
 .cap .rotc{margin-top:14px;font:700 13px JBM;letter-spacing:.14em;color:var(--r);opacity:0}
 .cap h2{font:700 34px/1.1 SG,Inter;margin-top:6px;opacity:0;transform:translateY(8px)}
@@ -192,7 +192,7 @@ const CAD = '<span class="cad" aria-hidden="true"><svg viewBox="0 0 16 16"><path
 const FAM = { limites:'Limites', dados:'Dados', tempo:'Tempo', concorrencia:'Concorrência', acesso:'Acesso', tela:'Tela', contrato:'Contrato', a11y:'Acessibilidade', perf:'Performance', teste:'Teste', ia:'IA' };
 const RAR = { c:['Comum','var(--comum)','o curso mostra',5], r:['Raro','var(--raro)','ninguém mostra',15], l:['Lendário','var(--lend)','do mês',50] };
 // arte de cada criatura: quando existir, entra aqui pelo nome (o bloqueado vira a silhueta preta da própria arte)
-const ARTE = {};
+const ARTE = { 'O Duplicador': '../img/bestiario/duplicador.webp', 'A Porta dos Fundos': '../img/bestiario/porta-dos-fundos.webp', 'O Ladrão de Hoje': '../img/bestiario/ladrao-de-hoje.webp' };
 const B = [
  ['O Fantasma em Branco','limites','c','EP03','Aceita título feito só de espaços. O chamado nasce sem nome.','Em campo obrigatório que confere se está vazio, mas não tira os espaços antes.','Testa o campo com espaços, não só vazio.'],
  ['O Fiscal da Fronteira','limites','c','EP04','Recusa o anexo de exatamente 5 MB, que a regra aceita.','No limite: um "maior ou igual" onde devia ser "maior".','Testa o valor exato do limite, um abaixo e um acima.'],
@@ -299,7 +299,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('.t'), fb = e.target.closest('.fam button'), sc = e.target.closest('[data-cap]');
   if (t) { det(+t.dataset.i); $('#det').classList.add('on'); }
   else if (fb) { filtro = fb.dataset.f; pinta(); }
-  else if (sc) { const tipo = sc.dataset.cap; captura(tipo === 'c' ? 4 : tipo === 'r' ? 8 : 39); }
+  else if (sc) { const tipo = sc.dataset.cap; captura(tipo === 'c' ? 3 : tipo === 'r' ? 8 : 39); }
   else if (e.target.closest('.fx')) $('#det').classList.remove('on');
   else if (e.target.id === 'capVer') { const i = +e.target.dataset.i; fechaCap(); if (B[i][2] !== 'l') { det(i); $('#det').classList.add('on'); } }
   else if (e.target.id === 'capFecha') fechaCap();
