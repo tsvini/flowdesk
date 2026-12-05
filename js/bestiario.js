@@ -294,7 +294,7 @@
     const h = decodeURIComponent(location.hash.slice(1)); const e = estado();
     atual = POR[h] ? h : (Object.keys(e.cap)[0] || lista()[0][0]);
     pintaTudo();
-    if (POR[h]) { abre(h); }
+    if (POR[h]) { abre(h); const t = q(`.bs-t[data-s="${h}"]`); if (t && innerWidth > 1020) t.scrollIntoView({ block: 'center' }); }
     q('.bs').addEventListener('click', (ev) => {
       const t = ev.target.closest('.bs-t'), fb = ev.target.closest('.bs-fb'), gb = ev.target.closest('[data-g]');
       if (t) abre(t.dataset.s);
