@@ -73,6 +73,11 @@ h1{font:700 40px/1.05 SG,Inter;margin-top:6px}
 .t.bloq img,.det.bloq img,.lslot img{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.35)) drop-shadow(0 0 7px color-mix(in srgb,var(--r) 55%,transparent))}
 .t.bloq .nm{color:#55506e;letter-spacing:.12em}
 .t.bloq .gemc{top:auto;bottom:30px;right:8px}
+.t.leg{background:radial-gradient(circle at 50% 55%,rgba(245,184,28,.16),#0b0904 72%);border-color:#8a6a12}
+.t .q,.lslot .q{font:700 46px SG,Inter;color:rgba(245,184,28,.45);text-shadow:0 0 18px rgba(245,184,28,.35)}
+.lslot .q{font-size:34px}
+.det .qd{font:700 90px SG,Inter;color:rgba(245,184,28,.4);text-shadow:0 0 30px rgba(245,184,28,.35)}
+.t.leg .nm{color:#8f7a3c}
 .cad{width:20px;height:20px;border-radius:6px;background:#1a1726;border:1px solid #3a3452;display:grid;place-items:center}
 .cad svg{width:11px;height:11px;fill:#8b87a3}
 .t .cad{position:absolute;top:5px;right:5px}
@@ -346,6 +351,14 @@ const ARTE = {
   'O Sumiço do Celular': '../img/bestiario/sumico-do-celular.webp',
   'O Pisca-Pisca': '../img/bestiario/pisca-pisca.webp',
   'A Porta dos Fundos': '../img/bestiario/porta-dos-fundos.webp',
+  'O Filtro Distraído': '../img/bestiario/filtro-distraido.webp',
+  'O Esquecido': '../img/bestiario/esquecido.webp',
+  'O Viajante do Fuso': '../img/bestiario/viajante-do-fuso.webp',
+  'O Apagador': '../img/bestiario/apagador.webp',
+  'O Rebaixador': '../img/bestiario/rebaixador.webp',
+  'O Cliente Fantasma': '../img/bestiario/cliente-fantasma.webp',
+  'O Trocador de Nomes': '../img/bestiario/trocador-de-nomes.webp',
+  'A Lesma': '../img/bestiario/lesma.webp',
 };
 const B = [
  ['O Fantasma em Branco','limites','c','EP03','Aceita título feito só de espaços. O chamado nasce sem nome.','Em campo obrigatório que confere se está vazio, mas não tira os espaços antes.','Testa o campo com espaços, não só vazio.'],
@@ -362,7 +375,7 @@ const B = [
  ['O Pisca-Pisca','teste','c','EP27','O teste às vezes passa e às vezes falha, sem ninguém mudar nada.','Em teste que espera tempo fixo ou depende da ordem.','Espera pelo que a tela mostra, nunca por um tempo fixo.',1],
  ['O Preguiçoso','dados','r','Noite do regressivo · módulo 4','A descrição deixa de ser obrigatória: o chamado entra sem descrição.','Numa regra que ninguém testou de novo depois que passou.','Cada regra do card tem um cenário no regressivo.',0,1],
  ['O Impostor','dados','r','Noite do regressivo · módulo 4','O chamado novo nasce "Em andamento" em vez de "Aberto".','No que o teste não confere: só olhou se o chamado foi criado.','Confere o status inicial, não só que o chamado existe.',0,1],
- ['O Camaleão do Fuso','tempo','c','EP34','Passa na sua máquina e quebra no servidor: o servidor está em outro fuso horário.','Em data e hora sem fuso definido.','Fixa o fuso no teste e confere datas perto da meia-noite.',1],
+ ['O Viajante do Fuso','tempo','c','EP34','Passa na sua máquina e quebra no servidor: o servidor está em outro fuso horário.','Em data e hora sem fuso definido.','Fixa o fuso no teste e confere datas perto da meia-noite.',1],
  ['O Apagador','contrato','c','Módulo 6','O chamado volta do servidor sem o nome do cliente.','Na resposta do servidor que ninguém conferiu campo por campo.','Confere cada campo da resposta, não só o código 200.'],
  ['O Rebaixador','contrato','c','EP40','Prioridade que o servidor não conhece vira "baixa", calado. O sábado da Panificadora Sol.','Onde o servidor aceita qualquer valor em vez de recusar.','Manda um valor desconhecido e confere que o servidor recusa e avisa.'],
  ['O Cliente Fantasma','dados','c','EP41','O servidor aceita chamado de um cliente que não existe.','Em validação que só existe na tela.','Pela API, manda um cliente inventado e confere o 400.'],
@@ -387,9 +400,9 @@ const B = [
  ['O Comilão','limites','r','Desafio 2','O servidor aceita foto de qualquer tamanho. A tela barra, a API não.','Na porta dos fundos.','O limite da tela também é testado no servidor.'],
  ['A Câmera Muda','a11y','r','Desafio 2','No celular, o botão de foto não tem nome pro leitor de tela.','Em ícone sem nome numa tela pequena.','Leitor de tela também no celular.'],
  ['O Pesadão','perf','r','Desafio 2','Com fotos grandes, a tela do chamado leva mais de 5 segundos pra abrir.','Em imagem desenhada no tamanho original.','Mede o tempo da tela com o caso pesado, não só o leve.'],
- ['???','limites','l','Caça da temporada','Lendária da temporada. Só existe uma charada.','','',0,0],
- ['???','acesso','l','Caça da temporada','Lendária da temporada. Só existe uma charada.','','',0,0],
- ['???','tempo','l','Caça da temporada','Lendária da temporada. Só existe uma charada.','','',0,0],
+ ['???','','l','Caça da temporada','','','',0,0],
+ ['???','','l','Caça da temporada','','','',0,0],
+ ['???','','l','Caça da temporada','','','',0,0],
 ];
 const ICO = {
   todos: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -418,7 +431,7 @@ function cabeca() {
   const fim = new Date(ano, agora.getMonth() + 1, 1), dias = Math.ceil((fim - agora) / 864e5);
   $('#mesTx').textContent = `LENDÁRIOS DE ${mes.toUpperCase()} ${ano}`;
   $('#tempo').textContent = `Somem em ${dias} ${dias === 1 ? 'dia' : 'dias'}. No dia 1º chegam 3 novos.`;
-  $('#tres').innerHTML = [0,1,2].map((k) => `<div class="lslot" aria-label="Lendário ${k + 1}, bloqueado">${k === 0 && ARTE_LEND ? `<img src="${ARTE_LEND}" alt="" style="width:84%;height:84%;object-fit:contain">` : '<span class="ph"></span>'}${CAD}</div>`).join('');
+  $('#tres').innerHTML = [0,1,2].map((k) => `<div class="lslot" aria-label="Lendário ${k + 1}, bloqueado"><span class="q">?</span>${CAD}</div>`).join('');
 }
 function pinta() {
   const tot = (t) => B.filter((b) => b[2] === t).length, peg = (t) => B.filter((b, i) => b[2] === t && vis(i)).length;
@@ -431,15 +444,19 @@ function pinta() {
   const fb = (k, nome, a, c) => `<button type="button" class="fb ${a === c ? 'cheia' : ''}" data-f="${k === 'todos' ? '' : k}" aria-pressed="${(k === 'todos' && !filtro) || filtro === k}"><span class="ic">${svg(k)}</span><span class="tx2"><span class="n2">${nome}</span><span class="pg"><i><b style="width:${100 * a / c}%"></b></i><em>${a}/${c}</em></span></span></button>`;
   $('#fam').innerHTML = fb('todos', 'Todas', pegAll, totAll) + Object.entries(FAM).map(([k, n]) => fb(k, n, ach[k] || 0, cont[k] || 0)).join('');
   const quadro = (i) => { const b = B[i], v = vis(i), ns = { c: 1, r: 2, l: 3 }[b[2]];
+    if (b[2] === 'l') return `<button type="button" class="t bloq leg ${i === atual ? 'sel' : ''}" style="--r:var(--lend)" data-i="${i}" aria-label="Lendário desconhecido"><span class="q">?</span><span class="st"><i class="on"></i><i class="on"></i><i class="on"></i></span>${CAD}<span class="nm">???</span></button>`;
     const st = [0,1,2].map((k) => `<i class="${ns > k ? 'on' : ''}"></i>`).join('');
     return `<button type="button" class="t ${v ? '' : 'bloq'} ${i === atual ? 'sel' : ''}" style="--r:${RAR[b[2]][1]}" data-i="${i}" aria-label="${v ? b[0] : 'Bloqueado'}, ${RAR[b[2]][0]}, ${FAM[b[1]]}">
       ${corpo(i)}<span class="st">${st}</span>${v ? '' : CAD}<span class="gemc"></span>
       <span class="nm">${v ? b[0] : '???'}</span></button>`; };
   const idx = B.map((b, i) => i).filter((i) => B[i][2] !== 'l' && (!filtro || B[i][1] === filtro));
+  const lend = filtro ? [] : B.map((b, i) => i).filter((i) => B[i][2] === 'l');
+  const mesL = new Date().toLocaleDateString('pt-BR', { month: 'long' });
   const ordem = (a, c) => (B[a][2] === B[c][2] ? 0 : B[a][2] === 'c' ? -1 : 1); // comuns primeiro
   let grupos;
-  if (grupo === 'rar') grupos = ['c', 'r'].map((t) => ({ titulo: RAR[t][0] + 's', cab: `<span class="gm" style="--c:${RAR[t][1]}"></span>`, itens: idx.filter((i) => B[i][2] === t) }));
-  else grupos = Object.keys(FAM).map((k) => ({ titulo: FAM[k], cab: svg(k), itens: idx.filter((i) => B[i][1] === k).sort(ordem) }));
+  const secL = { titulo: `Lendários de ${mesL}`, cab: '<span class="gm" style="--c:var(--lend)"></span>', itens: lend };
+  if (grupo === 'rar') grupos = ['c', 'r'].map((t) => ({ titulo: RAR[t][0] + 's', cab: `<span class="gm" style="--c:${RAR[t][1]}"></span>`, itens: idx.filter((i) => B[i][2] === t) })).concat([secL]);
+  else grupos = Object.keys(FAM).map((k) => ({ titulo: FAM[k], cab: svg(k), itens: idx.filter((i) => B[i][1] === k).sort(ordem) })).concat([secL]);
   $('#grid').innerHTML = grupos.filter((g) => g.itens.length).map((g) => { const a = g.itens.filter(vis).length;
     return `<section class="sec"><h3>${g.cab}${g.titulo} <em>${a}/${g.itens.length}</em></h3><div class="tiles">${g.itens.map(quadro).join('')}</div></section>`; }).join('');
   $('#leg').textContent = rev ? 'Revisão: tudo aberto. "novo" = bug que ainda não existe no FlowDesk. ' : 'Exemplo de um aluno no meio do módulo 6. Clique em qualquer quadro.';
@@ -447,6 +464,15 @@ function pinta() {
 }
 function det(i) {
   atual = i;
+  if (B[i][2] === 'l') {
+    const d = $('#det'); d.className = 'det bloq' + (d.classList.contains('on') ? ' on' : ''); d.style.setProperty('--r', 'var(--lend)');
+    d.innerHTML = `<button type="button" class="fx" aria-label="Fechar">✕</button><div class="arte"><span class="qd">?</span></div>
+      <div class="dc"><span class="rot"><span class="gemi"></span>LENDÁRIO · 50 pontos</span><h2>???</h2><div class="ln">Família desconhecida. Onde: ninguém sabe.</div>
+      <div class="st" style="display:flex;gap:4px;margin:-4px 0 12px"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div class="est trava"><h3>Nenhuma pista</h3><p>Ninguém sabe o que é.</p></div></div>`;
+    document.querySelectorAll('.t').forEach((x) => x.classList.toggle('sel', +x.dataset.i === i));
+    return;
+  }
   const [nm, f, t, ond, e1, e2, e3, conf, nova] = B[i], v = vis(i);
   const d = $('#det'); d.className = 'det ' + (v ? '' : 'bloq') + (d.classList.contains('on') ? ' on' : ''); d.style.setProperty('--r', RAR[t][1]);
   // capturou no flagra: a ficha abre inteira. Bloqueado: só a pista de onde ela se esconde.
