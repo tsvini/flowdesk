@@ -67,9 +67,10 @@ const pesoDe = (d, b) => ((d && d.conquistas) || []).length * 10 + Object.keys((
 const guardaConta = (e, mudanca) => { const cs = contas(); cs[e] = { ...(cs[e] || {}), ...mudanca }; LS.set('fd:contas', cs); };
 // liga a conta deste navegador à nuvem: cria lá com a mesma senha, ou entra se ela já existir
 async function nuvemLiga(e) {
-  const c = contas()[e]; if (!c || !c.senha || c.token || c.nuvem === 'ocupado' || SO_LOCAL.includes(e)) return;
+  const c = contas()[e]; if (!c || !(c.senha || c.chave) || c.token || c.nuvem === 'ocupado' || SO_LOCAL.includes(e)) return;
   try {
-    const chave = await chaveDe(e, c.senha);
+    const chave = c.chave || await chaveDe(e, c.senha);
+    if (c.senha) { const cs = contas(); delete cs[e].senha; cs[e].chave = chave; LS.set('fd:contas', cs); }  // a senha não fica mais guardada em texto
     let r = await nuvemPede('/conta/criar', { email: e, chave });
     if (r.status === 409) {
       r = await nuvemPede('/conta/entrar', { email: e, chave });
@@ -896,7 +897,7 @@ PAGINAS.login = () => {
     <form id="fCriar" novalidate hidden><span class="lg-chip">PRIMEIRO DIA</span><h1>Criar conta</h1><p class="sub">Seu primeiro acesso ao FlowDesk. ${NUVEM ? 'Use o seu e-mail: com ele e a senha, o seu progresso aparece em qualquer computador.' : 'Use dados de mentira: fica tudo salvo só neste navegador.'}</p>
       <div class="campo"><label for="nome">Seu nome</label><input class="in" id="nome" data-test="cadastro-nome" autocomplete="name"></div>
       <div class="campo"><label for="cemail">E-mail</label><input class="in" id="cemail" type="email" data-test="cadastro-email" autocomplete="username"></div>
-      <div class="campo"><label for="csenha">Senha <small>(mínimo 6 caracteres)</small></label><input class="in" id="csenha" type="password" data-test="cadastro-senha" autocomplete="new-password"></div>
+      <div class="campo"><label for="csenha">Senha <small>(mínimo 6 caracteres)</small></label><input class="in" id="csenha" type="password" data-test="cadastro-senha" autocomplete="new-password">${NUVEM ? '<div class="dica" data-test="dica-senha" style="margin-top:6px">Crie uma senha só pro FlowDesk. Não use a senha do seu e-mail.</div>' : ''}</div>
       <button class="btn cheio" data-test="cadastro-criar">Criar conta e entrar</button>
       <div class="troca">Já tem conta? <button type="button" data-test="ir-entrar">Entrar</button></div></form>
     <p class="aviso">Site de treino do curso <b>Vida de QA</b>.</p></div>
@@ -912,17 +913,25 @@ PAGINAS.login = () => {
     if (!e) return erroCampo('email', 'Preencha o e-mail');
     if (!s) return erroCampo('senha', 'Preencha a senha');
     const c = contas()[e];
-    if (c && c.senha === s) { LS.set('fd:sessao', e); location.href = volta; return; }
+    if (c && c.senha !== undefined && c.senha === s) { LS.set('fd:sessao', e); location.href = volta; return; }
+    if (c && c.chave && window.crypto && crypto.subtle) {  // conta com a senha guardada só como chave derivada
+      return chaveDe(e, s).then((k) => { if (k === c.chave) { LS.set('fd:sessao', e); location.href = volta; } else if (NUVEM) entraNuvem(); else erroCampo('senha', 'E-mail ou senha incorretos'); });
+    }
     if (!NUVEM || SO_LOCAL.includes(e)) return erroCampo('senha', 'E-mail ou senha incorretos');
+    entraNuvem();
+    function entraNuvem() {
     // conta que não está neste navegador: procura na nuvem e traz tudo
     const bt = $('[data-test=login-entrar]'); bt.disabled = true;
-    chaveDe(e, s).then((chave) => nuvemPede('/conta/entrar', { email: e, chave })).then((r) => {
+    let chave = '';
+    chaveDe(e, s).then((k) => { chave = k; return nuvemPede('/conta/entrar', { email: e, chave }); }).then((r) => {
       bt.disabled = false;
       if (!r.ok) return erroCampo('senha', r.status === 429 ? r.j.erro : 'E-mail ou senha incorretos');
-      guardaConta(e, { nome: (r.j.conta && r.j.conta.nome) || 'Aluno', senha: s, criadaEm: (r.j.conta && r.j.conta.criadaEm) || agora(), token: r.j.token, nuvem: 'ok' });
+      const cs = contas(); if (cs[e]) delete cs[e].senha; LS.set('fd:contas', cs);
+      guardaConta(e, { nome: (r.j.conta && r.j.conta.nome) || 'Aluno', chave, criadaEm: (r.j.conta && r.j.conta.criadaEm) || agora(), token: r.j.token, nuvem: 'ok' });
       LS.set('fd:dados:' + e, r.j.dados || semente()); if (r.j.bestiario) LS.set('fd:bestiario:' + e, r.j.bestiario);
       LS.set('fd:sessao', e); if (r.j.dados) recado('Progresso recuperado. Bem-vindo de volta!'); location.href = volta;
     }).catch(() => { bt.disabled = false; erroCampo('senha', 'Sem conexão. Confere a internet e tenta de novo.'); });
+    }
   };
   $('#fCriar').onsubmit = (ev) => {
     ev.preventDefault(); limpaErros();
@@ -932,10 +941,11 @@ PAGINAS.login = () => {
     if (!e) { erroCampo('cemail', 'Preencha o e-mail'); ok = false; } else if (!emailOk(e)) { erroCampo('cemail', 'E-mail inválido'); ok = false; } else if (contas()[e]) { erroCampo('cemail', 'Já existe uma conta com esse e-mail'); ok = false; }
     if (s.length < 6) { erroCampo('csenha', 'A senha precisa ter pelo menos 6 caracteres'); ok = false; }
     if (!ok) return;
-    const cria = (token) => { guardaConta(e, { nome: n, senha: s, criadaEm: agora(), ...(token ? { token, nuvem: 'ok' } : {}) }); LS.set('fd:sessao', e); LS.set('fd:dados:' + e, semente()); recado('Conta criada. Bem-vindo ao FlowDesk!'); location.href = volta; };
+    let chave = '';
+    const cria = (token) => { guardaConta(e, { nome: n, ...(chave ? { chave } : { senha: s }), criadaEm: agora(), ...(token ? { token, nuvem: 'ok' } : {}) }); LS.set('fd:sessao', e); LS.set('fd:dados:' + e, semente()); recado('Conta criada. Bem-vindo ao FlowDesk!'); location.href = volta; };
     if (!NUVEM || SO_LOCAL.includes(e)) return cria();
     const bt = $('[data-test=cadastro-criar]'); bt.disabled = true;
-    chaveDe(e, s).then((chave) => nuvemPede('/conta/criar', { email: e, chave })).then((r) => {
+    chaveDe(e, s).then((k) => { chave = k; return nuvemPede('/conta/criar', { email: e, chave }); }).then((r) => {
       bt.disabled = false;
       if (r.status === 409) return erroCampo('cemail', 'Já existe uma conta com esse e-mail');
       cria(r.ok ? r.j.token : null);  // sem nuvem agora: cria aqui e liga depois
