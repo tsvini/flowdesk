@@ -11,7 +11,7 @@
   const COR_R = { c: '#dfe6ef', r: '#3b9eff', l: '#f5b81c' };
   // [slug (= nome da arte), nome, família, raridade, onde aparece, o que faz, onde se esconde (= pista), como pegar de vez]
   const B = [
-    ['fantasma-em-branco', 'O Fantasma em Branco', 'limites', 'c', 'EP03', 'Aceita título feito só de espaços. O chamado nasce sem nome.', 'Em campo obrigatório que confere se está vazio, mas não tira os espaços antes.', 'Testa o campo com espaços, não só vazio.'],
+    ['fantasma-em-branco', 'O Fantasma em Branco', 'limites', 'c', 'EP08', 'Aceita título feito só de espaços. O chamado nasce sem nome.', 'Em campo obrigatório que confere se está vazio, mas não tira os espaços antes.', 'Testa o campo com espaços, não só vazio.'],
     ['fiscal-da-fronteira', 'O Fiscal da Fronteira', 'limites', 'c', 'EP04', 'Recusa o anexo de exatamente 5 MB, que a regra aceita.', 'No limite: um "maior ou igual" onde devia ser "maior".', 'Testa o valor exato do limite, um abaixo e um acima.'],
     ['ressuscitado', 'O Ressuscitado', 'limites', 'c', 'EP12', 'Volta junto com uma correção: o título de 100 caracteres, que era aceito, passa a ser recusado.', 'Perto de todo conserto recente.', 'Depois de cada conserto, roda de novo os limites que já passavam.'],
     ['duplicador', 'O Duplicador', 'concorrencia', 'c', 'EP15 · EP23', 'Com rede lenta, dois cliques criam dois chamados.', 'No botão que só trava depois que o servidor responde.', 'Deixa a rede lenta, clica duas vezes e conta os chamados.'],
