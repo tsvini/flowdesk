@@ -51,22 +51,43 @@ const BEST = (() => { try { if (qs.has('bestiario')) localStorage.setItem('fd:be
 const BS_TOTAL = 39;  // criaturas comuns e raras do js/bestiario.js (os 3 lendários do mês ficam à parte)
 const APP_V = (document.currentScript && (document.currentScript.src.split('v=')[1] || '')) || '';
 const bsCapturados = () => Object.keys((LS.get('fd:bestiario:' + sessao(), null) || {}).cap || {}).length;
-// progresso na nuvem (servidor-progresso/, Cloudflare grátis): cada conta ganha um código de progresso e o FlowDesk salva sozinho.
-// Com o código, o aluno continua em outro navegador. Fora do Cypress e dos testes automáticos (pra não encher o servidor).
+// progresso na nuvem (servidor-progresso/, Cloudflare grátis): a conta (e-mail e senha) também existe no servidor, e o FlowDesk salva sozinho.
+// Entrando com o mesmo e-mail e senha em outro computador, tudo volta. A senha nunca sai do navegador: vai só a chave derivada (PBKDF2).
 const NUVEM_URL = 'https://flowdesk-progresso.tsvini111.workers.dev';
-const NUVEM = BEST && !window.Cypress && !navigator.webdriver && /^https?:$/.test(location.protocol);
-const codigoNuvem = () => (contas()[sessao()] || {}).codigo || '';
+const NUVEM = BEST && !window.Cypress && !navigator.webdriver && /^https?:$/.test(location.protocol) && !!(window.crypto && crypto.subtle);
+const SO_LOCAL = ['lucas@flowdesk.com', 'aluno@teste.com'];  // contas de teste do time: ficam só no navegador
+const contaNuvem = () => contas()[sessao()] || {};
+async function chaveDe(email, senha) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('flowdesk|' + email.trim().toLowerCase()), iterations: 100000 }, k, 256);
+  return [...new Uint8Array(bits)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+async function nuvemPede(rota, corpo) { const r = await fetch(NUVEM_URL + rota, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(corpo) }); let j = {}; try { j = await r.json(); } catch (x) { /* resposta vazia */ } return { status: r.status, ok: r.ok, j }; }
+const pesoDe = (d, b) => ((d && d.conquistas) || []).length * 10 + Object.keys((b && b.cap) || {}).length;
+const guardaConta = (e, mudanca) => { const cs = contas(); cs[e] = { ...(cs[e] || {}), ...mudanca }; LS.set('fd:contas', cs); };
+// liga a conta deste navegador à nuvem: cria lá com a mesma senha, ou entra se ela já existir
+async function nuvemLiga(e) {
+  const c = contas()[e]; if (!c || !c.senha || c.token || c.nuvem === 'ocupado' || SO_LOCAL.includes(e)) return;
+  try {
+    const chave = await chaveDe(e, c.senha);
+    let r = await nuvemPede('/conta/criar', { email: e, chave });
+    if (r.status === 409) {
+      r = await nuvemPede('/conta/entrar', { email: e, chave });
+      if (!r.ok) { guardaConta(e, { nuvem: r.status === 401 ? 'ocupado' : undefined }); return; }
+      // a mesma conta já tinha progresso na nuvem: fica o que estiver mais adiantado
+      if (pesoDe(r.j.dados, r.j.bestiario) > pesoDe(LS.get('fd:dados:' + e, null), LS.get('fd:bestiario:' + e, null))) { if (r.j.dados) LS.set('fd:dados:' + e, r.j.dados); if (r.j.bestiario) LS.set('fd:bestiario:' + e, r.j.bestiario); D = null; }
+    }
+    if (r.ok && r.j.token) guardaConta(e, { token: r.j.token, nuvem: 'ok' });
+  } catch (x) { /* sem conexão: tenta de novo na próxima vez */ }
+}
 let _nuvemT = null;
 function nuvemSalva(ja) { if (!NUVEM || !sessao()) return; clearTimeout(_nuvemT); _nuvemT = setTimeout(() => { _nuvemT = null; nuvemEnvia(); }, ja ? 50 : 15000); }
 async function nuvemEnvia(beacon) {
-  const e = sessao(), c = contas()[e]; if (!NUVEM || !c) return;
-  if (!c.codigo) {
-    if (beacon) return;
-    try { const j = await (await fetch(NUVEM_URL + '/novo', { method: 'POST' })).json(); if (!j.codigo) return; const cs = contas(); cs[e].codigo = j.codigo; LS.set('fd:contas', cs); } catch (x) { return; }
-  }
-  const corpo = JSON.stringify({ c: contas()[e].codigo, conta: { nome: c.nome, email: e, criadaEm: c.criadaEm }, dados: LS.get('fd:dados:' + e, null), bestiario: LS.get('fd:bestiario:' + e, null) });
-  if (beacon && navigator.sendBeacon) { navigator.sendBeacon(NUVEM_URL + '/progresso', new Blob([corpo], { type: 'text/plain' })); return; }
-  fetch(NUVEM_URL + '/progresso', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: corpo, keepalive: corpo.length < 60000 }).catch(() => {});
+  const e = sessao(); if (!NUVEM || !contas()[e] || SO_LOCAL.includes(e)) return;
+  if (!contas()[e].token) { if (beacon) return; await nuvemLiga(e); if (!contas()[e].token) return; }
+  const c = contas()[e], corpo = JSON.stringify({ t: c.token, conta: { nome: c.nome, criadaEm: c.criadaEm }, dados: LS.get('fd:dados:' + e, null), bestiario: LS.get('fd:bestiario:' + e, null) });
+  if (beacon && navigator.sendBeacon) { navigator.sendBeacon(NUVEM_URL + '/conta/salvar', new Blob([corpo], { type: 'text/plain' })); return; }
+  try { const r = await fetch(NUVEM_URL + '/conta/salvar', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: corpo, keepalive: corpo.length < 60000 }); if (r.status === 401) guardaConta(e, { token: undefined }); } catch (x) { /* sem conexão */ }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && _nuvemT) { clearTimeout(_nuvemT); _nuvemT = null; nuvemEnvia(true); } });
 // caça aos bugs: endereço do Worker (vazio = temporada ainda não aberta)
@@ -783,7 +804,7 @@ function casca(pagina, conteudo) {
   relogioD1();
   poeVoltar();
   festaCarreira();
-  if (NUVEM) nuvemSalva(!codigoNuvem());
+  if (NUVEM) nuvemSalva(!contaNuvem().token);
   if (BEST && pg !== 'bestiario') { if (window.bsCamera) window.bsCamera(); else if (!document.querySelector('script[src*="js/bestiario.js"]')) { const sc = document.createElement('script'); sc.src = 'js/bestiario.js?v=' + APP_V; document.head.appendChild(sc); } }
   if (CACA_API && !BEST && pg !== 'caca') fetch(`${CACA_API}/placar`).then((r) => r.json()).then((p) => LS.set('fd:placar', { bugs: p.bugs, temporada: p.temporada, encerrada: p.encerrada })).catch(() => {});
 }
@@ -863,7 +884,7 @@ PAGINAS.login = () => {
       <div class="lg-tit"><h1>Seu primeiro dia como QA começa aqui.</h1><div class="lg-trilha"><span class="on">Estagiário</span>${seta}<span>Júnior</span>${seta}<span class="fut">Pleno</span></div></div>
       <div class="lg-palco"><div class="lg-luz" aria-hidden="true"></div><video src="img/anim/time_acena.webm?v=1794859585" poster="img/anim/time_acena.png?v=1794859585" autoplay muted loop playsinline aria-label="O time do FlowDesk acenando: Rafael, Gabriela, Vinícius, Lucas e Beatriz"></video></div></section>
     <section class="lg-form"><div class="login">
-    <form id="fEntrar" novalidate><span class="lg-chip">SPRINT ${VERSAO} · HOMOLOGAÇÃO</span><h1>Bem-vindo de volta</h1><p class="sub">O time já está te esperando. ${NUVEM ? 'Use dados de mentira. Seu progresso fica neste navegador e na nuvem do FlowDesk.' : 'Use dados de mentira: fica tudo salvo só neste navegador.'}</p>
+    <form id="fEntrar" novalidate><span class="lg-chip">SPRINT ${VERSAO} · HOMOLOGAÇÃO</span><h1>Bem-vindo de volta</h1><p class="sub">O time já está te esperando. ${NUVEM ? 'Entre com o seu e-mail e senha: o seu progresso fica salvo e aparece em qualquer computador.' : 'Use dados de mentira: fica tudo salvo só neste navegador.'}</p>
       <div class="campo"><label for="email">E-mail</label><input class="in" id="email" type="email" data-test="login-email" autocomplete="username" placeholder="voce@empresa.com"></div>
       <div class="campo"><label for="senha">Senha</label><input class="in" id="senha" type="password" data-test="login-senha" autocomplete="current-password" placeholder="Sua senha"></div>
       ${contas()['lucas@flowdesk.com'] ? '<p class="conta-teste" data-test="conta-teste">Conta de teste do time: <b>lucas@flowdesk.com</b> · senha <b>123456</b></p>' : ''}
@@ -871,13 +892,8 @@ PAGINAS.login = () => {
       <button class="btn cheio" data-test="login-entrar">Entrar</button>
       <div class="ou"><span></span>primeira vez?<span></span></div>
       <button type="button" class="btn sec cheio" data-test="ir-criar-conta">Criar minha conta</button>
-      ${NUVEM ? '<div class="troca"><button type="button" data-test="ir-recuperar">Já usei o FlowDesk em outro computador</button></div>' : ''}</form>
-    <form id="fRec" novalidate hidden><span class="lg-chip">CONTINUAR DE ONDE PAROU</span><h1>Código de progresso</h1><p class="sub">Está em Configurações, no computador onde você já usava o FlowDesk.</p>
-      <div class="campo"><label for="rcod">Código</label><input class="in" id="rcod" data-test="recuperar-codigo" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase;font-family:'JetBrains Mono',monospace"></div>
-      <div class="campo"><label for="rsenha">Crie uma senha pra este navegador <small>(mínimo 6 caracteres)</small></label><input class="in" id="rsenha" type="password" data-test="recuperar-senha" autocomplete="new-password"></div>
-      <button class="btn cheio" data-test="recuperar-entrar">Continuar</button>
-      <div class="troca"><button type="button" data-test="rec-voltar">Voltar</button></div></form>
-    <form id="fCriar" novalidate hidden><span class="lg-chip">PRIMEIRO DIA</span><h1>Criar conta</h1><p class="sub">Seu primeiro acesso ao FlowDesk. ${NUVEM ? 'Use dados de mentira. Seu progresso fica neste navegador e na nuvem do FlowDesk.' : 'Use dados de mentira: fica tudo salvo só neste navegador.'}</p>
+</form>
+    <form id="fCriar" novalidate hidden><span class="lg-chip">PRIMEIRO DIA</span><h1>Criar conta</h1><p class="sub">Seu primeiro acesso ao FlowDesk. ${NUVEM ? 'Use o seu e-mail: com ele e a senha, o seu progresso aparece em qualquer computador.' : 'Use dados de mentira: fica tudo salvo só neste navegador.'}</p>
       <div class="campo"><label for="nome">Seu nome</label><input class="in" id="nome" data-test="cadastro-nome" autocomplete="name"></div>
       <div class="campo"><label for="cemail">E-mail</label><input class="in" id="cemail" type="email" data-test="cadastro-email" autocomplete="username"></div>
       <div class="campo"><label for="csenha">Senha <small>(mínimo 6 caracteres)</small></label><input class="in" id="csenha" type="password" data-test="cadastro-senha" autocomplete="new-password"></div>
@@ -886,24 +902,7 @@ PAGINAS.login = () => {
     <p class="aviso">Site de treino do curso <b>Vida de QA</b>.</p></div>
     <div class="lg-feat"><div>${ico('plano')}<b>Plano de testes</b><span>Do card ao cenário</span></div><div>${ico('gherkin')}<b>Gherkin</b><span>Dado, Quando, Então</span></div><div>${ico('caca')}<b>Bugs reais</b><span>Escondidos no sistema</span></div></div></section>
   </div>`;
-  const troca = (criar) => { $('#fEntrar').hidden = criar; $('#fCriar').hidden = !criar; $('#fRec').hidden = true; limpaErros(); };
-  if ($('[data-test=ir-recuperar]')) $('[data-test=ir-recuperar]').onclick = () => { $('#fEntrar').hidden = true; $('#fCriar').hidden = true; $('#fRec').hidden = false; limpaErros(); $('#rcod').focus(); };
-  $('[data-test=rec-voltar]').onclick = () => troca(false);
-  $('#fRec').onsubmit = async (ev) => {
-    ev.preventDefault(); limpaErros();
-    const cod = $('#rcod').value.toUpperCase().replace(/[^0-9A-Z]/g, ''), s = $('#rsenha').value;
-    if (cod.length !== 16) return erroCampo('rcod', 'O código tem 16 letras e números');
-    if (s.length < 6) return erroCampo('rsenha', 'A senha precisa ter pelo menos 6 caracteres');
-    const bt = $('[data-test=recuperar-entrar]'); bt.disabled = true;
-    try {
-      const r = await fetch(NUVEM_URL + '/progresso?c=' + cod), j = await r.json();
-      if (!r.ok || !j.conta || !j.conta.email) { bt.disabled = false; return erroCampo('rcod', r.status === 404 || r.ok ? 'Não achei esse código. Confere as letras.' : (j.erro || 'Não deu agora. Tenta de novo.')); }
-      const e = String(j.conta.email).toLowerCase(), cs = contas();
-      cs[e] = { nome: j.conta.nome || 'Aluno', senha: s, criadaEm: j.conta.criadaEm || agora(), codigo: cod.match(/.{4}/g).join('-') }; LS.set('fd:contas', cs);
-      if (j.dados) LS.set('fd:dados:' + e, j.dados); if (j.bestiario) LS.set('fd:bestiario:' + e, j.bestiario);
-      LS.set('fd:sessao', e); recado('Progresso recuperado. Bem-vindo de volta!'); location.href = volta;
-    } catch (x) { bt.disabled = false; erroCampo('rcod', 'Sem conexão com a nuvem. Tenta de novo.'); }
-  };
+  const troca = (criar) => { $('#fEntrar').hidden = criar; $('#fCriar').hidden = !criar; limpaErros(); };
   $('[data-test=ir-criar-conta]').onclick = () => troca(true);
   $('[data-test=ir-entrar]').onclick = () => troca(false);
   const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -913,8 +912,17 @@ PAGINAS.login = () => {
     if (!e) return erroCampo('email', 'Preencha o e-mail');
     if (!s) return erroCampo('senha', 'Preencha a senha');
     const c = contas()[e];
-    if (!c || c.senha !== s) return erroCampo('senha', 'E-mail ou senha incorretos');
-    LS.set('fd:sessao', e); location.href = volta;
+    if (c && c.senha === s) { LS.set('fd:sessao', e); location.href = volta; return; }
+    if (!NUVEM || SO_LOCAL.includes(e)) return erroCampo('senha', 'E-mail ou senha incorretos');
+    // conta que não está neste navegador: procura na nuvem e traz tudo
+    const bt = $('[data-test=login-entrar]'); bt.disabled = true;
+    chaveDe(e, s).then((chave) => nuvemPede('/conta/entrar', { email: e, chave })).then((r) => {
+      bt.disabled = false;
+      if (!r.ok) return erroCampo('senha', r.status === 429 ? r.j.erro : 'E-mail ou senha incorretos');
+      guardaConta(e, { nome: (r.j.conta && r.j.conta.nome) || 'Aluno', senha: s, criadaEm: (r.j.conta && r.j.conta.criadaEm) || agora(), token: r.j.token, nuvem: 'ok' });
+      LS.set('fd:dados:' + e, r.j.dados || semente()); if (r.j.bestiario) LS.set('fd:bestiario:' + e, r.j.bestiario);
+      LS.set('fd:sessao', e); if (r.j.dados) recado('Progresso recuperado. Bem-vindo de volta!'); location.href = volta;
+    }).catch(() => { bt.disabled = false; erroCampo('senha', 'Sem conexão. Confere a internet e tenta de novo.'); });
   };
   $('#fCriar').onsubmit = (ev) => {
     ev.preventDefault(); limpaErros();
@@ -924,9 +932,14 @@ PAGINAS.login = () => {
     if (!e) { erroCampo('cemail', 'Preencha o e-mail'); ok = false; } else if (!emailOk(e)) { erroCampo('cemail', 'E-mail inválido'); ok = false; } else if (contas()[e]) { erroCampo('cemail', 'Já existe uma conta com esse e-mail'); ok = false; }
     if (s.length < 6) { erroCampo('csenha', 'A senha precisa ter pelo menos 6 caracteres'); ok = false; }
     if (!ok) return;
-    const cs = contas(); cs[e] = { nome: n, senha: s, criadaEm: agora() }; LS.set('fd:contas', cs);
-    LS.set('fd:sessao', e); LS.set('fd:dados:' + e, semente());
-    recado('Conta criada. Bem-vindo ao FlowDesk!'); location.href = volta;
+    const cria = (token) => { guardaConta(e, { nome: n, senha: s, criadaEm: agora(), ...(token ? { token, nuvem: 'ok' } : {}) }); LS.set('fd:sessao', e); LS.set('fd:dados:' + e, semente()); recado('Conta criada. Bem-vindo ao FlowDesk!'); location.href = volta; };
+    if (!NUVEM || SO_LOCAL.includes(e)) return cria();
+    const bt = $('[data-test=cadastro-criar]'); bt.disabled = true;
+    chaveDe(e, s).then((chave) => nuvemPede('/conta/criar', { email: e, chave })).then((r) => {
+      bt.disabled = false;
+      if (r.status === 409) return erroCampo('cemail', 'Já existe uma conta com esse e-mail');
+      cria(r.ok ? r.j.token : null);  // sem nuvem agora: cria aqui e liga depois
+    }).catch(() => cria(null));
   };
 };
 
@@ -1896,8 +1909,10 @@ PAGINAS.configuracoes = () => {
       <div class="campo"><label>E-mail</label><input class="in" value="${esc(sessao())}" disabled></div>
       <div class="campo" style="margin-bottom:0"><label>Sua carreira</label>${trilha()}<div class="dica">${xpDe()} XP · ${nivelAtual()}. O XP vem das missões de cada prática.</div></div></div>
     <div class="fcard sprint-auto" style="margin-top:18px" data-test="sprint-atual"><div class="sa-n">${VERSAO}</div><div><h3>Sprint ${VERSAO} · homologação</h3><p class="dica">${VERSAO === 14 ? 'A sprint muda sozinha: quando você terminar a missão do EP08, a Gabriela sobe a <b>Sprint 15</b> com as correções.' : VERSAO === 15 ? 'Você está na Sprint 15, com as correções da Gabriela. Quando terminar a missão do EP12, sobe a <b>Sprint 16</b>.' : 'Você está na Sprint 16, com a correção da regressão.'}</p></div></div>
-    ${NUVEM ? `<div class="fcard" style="margin-top:18px" data-test="nuvem"><h3 style="font-size:17px;margin-bottom:6px">Seu progresso na nuvem</h3><p class="dica" style="margin-bottom:12px">O FlowDesk salva sozinho. Pra continuar em outro computador, anote este código. Lá, na tela de entrar, clique em <b>Já usei o FlowDesk em outro computador</b>.</p>
-      ${codigoNuvem() ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><code data-test="nuvem-codigo" style="font:700 22px 'JetBrains Mono',monospace;letter-spacing:.06em;padding:10px 16px;border-radius:12px;background:#0d0b16;border:1px solid #3b2f6b">${esc(codigoNuvem())}</code><button class="btn sec" id="copiaCod" data-test="nuvem-copiar">Copiar</button></div>` : '<p class="dica" data-test="nuvem-gerando">Gerando o seu código… abra esta página de novo daqui a pouco.</p>'}</div>` : ''}
+    ${NUVEM && !SO_LOCAL.includes(sessao()) ? `<div class="fcard" style="margin-top:18px" data-test="nuvem"><h3 style="font-size:17px;margin-bottom:6px">Seu progresso na nuvem</h3>
+      ${contaNuvem().token ? `<p class="dica" data-test="nuvem-ok">O FlowDesk salva sozinho. Em outro computador, é só entrar com <b>${esc(sessao())}</b> e a sua senha.</p>`
+        : contaNuvem().nuvem === 'ocupado' ? '<p class="dica" data-test="nuvem-ocupado">Esse e-mail já tem uma conta na nuvem com outra senha. Aqui o progresso fica só neste navegador. Pra salvar na nuvem, crie uma conta com o seu e-mail.</p>'
+        : '<p class="dica" data-test="nuvem-ligando">Ligando a sua conta à nuvem… abra esta página de novo daqui a pouco.</p>'}</div>` : ''}
     <div class="fcard" style="margin-top:18px"><h3 style="font-size:17px;margin-bottom:6px">Levar o progresso pra outro computador</h3><p class="dica" style="margin-bottom:12px">Baixe um arquivo com tudo o que você fez. No outro computador, crie a conta e importe o arquivo.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sec" id="exporta" data-test="exportar-progresso">Exportar progresso</button><label class="btn sec" for="importa" style="cursor:pointer">Importar progresso<input type="file" id="importa" accept=".json,application/json" data-test="importar-progresso" hidden></label></div></div>
     <div class="fcard" style="margin-top:18px;border-color:#5b1d24"><h3 style="font-size:17px;margin-bottom:6px">Recomeçar do zero</h3><p class="dica" style="margin-bottom:12px">Apaga os chamados, cards, cenários e mensagens que você criou e volta tudo pro começo do curso. A sua conta continua.</p>
@@ -1930,7 +1945,6 @@ PAGINAS.configuracoes = () => {
   $('#zera').onclick = () => { $('#conf').hidden = false; };
   $('#zeraNao').onclick = () => { $('#conf').hidden = true; };
   $('#zeraSim').onclick = () => { LS.set(chaveDados(), semente()); recado('Tudo zerado. Bom recomeço!'); location.href = 'dashboard.html'; };
-  if ($('#copiaCod')) $('#copiaCod').onclick = () => { navigator.clipboard.writeText(codigoNuvem()).then(() => toast('Código copiado'), () => {}); };
 };
 
 // ---------- caça aos bugs ----------

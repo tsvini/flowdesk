@@ -11,3 +11,15 @@ CREATE TABLE IF NOT EXISTS limite (
   vezes INTEGER NOT NULL,
   PRIMARY KEY (quem)
 );
+-- Contas de aluno (e-mail e senha). O e-mail fica só como hash, e a senha chega já derivada no navegador (PBKDF2) e ganha sal aqui.
+CREATE TABLE IF NOT EXISTS contas (
+  email_h TEXT PRIMARY KEY,        -- SHA-256 do e-mail em minúsculas
+  sal TEXT NOT NULL,
+  senha_h TEXT NOT NULL,           -- SHA-256(sal + chave derivada no navegador)
+  criado INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessoes (
+  token_h TEXT PRIMARY KEY,        -- SHA-256 do token da sessão (o token mesmo fica só no navegador do aluno)
+  email_h TEXT NOT NULL,
+  criado INTEGER NOT NULL
+);
