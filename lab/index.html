@@ -292,13 +292,13 @@ const fmt=(d,o)=>new Intl.DateTimeFormat('pt-BR',Object.assign({timeZone:'Americ
 function aplica(arr,live,quando){arr.forEach((c,i)=>{const f=FIL[i];const cu=c.cur||c.current;f.t=arred(cu[CAMPO_TEMP?CAMPO_TEMP[f.id]:'temperature_2m']);f.code=cu.weather_code;f.clima=clima(cu.weather_code);f.hum=cu.relative_humidity_2m;f.vento=Math.round(cu.wind_speed_10m);
   const d=c.daily;f.hist=d.time.map((t,k)=>({data:t,clima:clima(d.weather_code[k]),max:arred(d.temperature_2m_max[k]),min:arred(d.temperature_2m_min[k])}))});
   const hh=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(quando);
-  fonte=live?`Dados reais da Open-Meteo, atualizados agora (${hh})`:`Dados reais da Open-Meteo de ${hh} (sem conexão com a API agora, mostrando o último dado salvo)`;
+  fonte=live?`Dados reais da MET Norway (CC BY 4.0), atualizados agora (${hh})`:`Dados reais da MET Norway (CC BY 4.0) de ${hh} (sem conexão com a API agora, mostrando o último dado salvo)`;
   if(VERSAO==='sexta')fonte+=' · painel v2.4';
   if(VERSAO==='refatoracao')fonte+=' · painel v2.5';
   estado=live?'ao-vivo':'salvo';dataDoDado=quando}
 aplica(SNAP.dados,false,new Date(SNAP.em));
 if(corr('carregando'))estado='carregando';
-async function buscaAoVivo(){try{const lat=FIL.map(f=>f.lat).join(','),lon=FIL.map(f=>f.lon).join(',');const base=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto`;
+async function buscaAoVivo(){try{const lat=FIL.map(f=>f.lat).join(','),lon=FIL.map(f=>f.lon).join(',');const base=`https://flowdesk-clima.tsvini111.workers.dev/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto`;
   const [a,b]=await Promise.all([fetch(base+'&current=temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m').then(r=>r.json()),fetch(base+'&daily=weather_code,temperature_2m_max,temperature_2m_min&past_days=2&forecast_days=4').then(r=>r.json())]);
   aplica(a.map((c,i)=>({current:c.current,daily:b[i].daily})),true,new Date());falhou=false;desenhaMapa()}
   catch(e){falhou=true;if(estado==='carregando')estado='salvo';if(corr('sem-conexao')||corr('carregando'))desenhaMapa()}}
@@ -335,10 +335,10 @@ function desenhaMapa(){
   const leg=Object.entries(NOME_CLIMA).map(([k,v])=>`<span class="lg c-${k}">${icone(k,false)}${v}</span>`).join('')+'<span class="lg lg-prev">Previsão</span>';
   document.getElementById('lista').innerHTML=`<div class="hist"><div class="hcab"><div><h2>Clima · 2 dias atrás e 3 dias à frente</h2><p>Máxima de cada dia. Clique num dia pra ver a sala naquele dia</p></div><div class="leg">${leg}</div></div><div class="lin cab"><span class="cid">Filial</span>${dias.map(d=>`<span class="dd">${d}</span>`).join('')}</div>${linhas}</div>`;
   const quandoTx=dataDoDado?`${fmt(dataDoDado,{day:'2-digit',month:'2-digit'})} às ${fmt(dataDoDado,{hour:'2-digit',minute:'2-digit'})}`:'';
-  document.getElementById('fonte').textContent=carregando?'Buscando dados ao vivo da Open-Meteo…':(corr('sem-conexao')&&falhou)?`Dados reais da Open-Meteo de ${quandoTx} (sem conexão com a API agora, mostrando o último dado salvo)`:fonte;
+  document.getElementById('fonte').textContent=carregando?'Buscando dados ao vivo da MET Norway…':(corr('sem-conexao')&&falhou)?`Dados reais da MET Norway (CC BY 4.0) de ${quandoTx} (sem conexão com a API agora, mostrando o último dado salvo)`:fonte;
   // aviso grande: só nas versões corrigidas
   const av=document.getElementById('avApi');
-  if(carregando){av.hidden=false;av.className='av-api av-load';av.dataset.estado='carregando';av.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg><div><b>Buscando o clima ao vivo</b><span>Os números aparecem assim que a Open-Meteo responder.</span></div>'}
+  if(carregando){av.hidden=false;av.className='av-api av-load';av.dataset.estado='carregando';av.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg><div><b>Buscando o clima ao vivo</b><span>Os números aparecem assim que a API do clima responder.</span></div>'}
   else if(corr('sem-conexao')&&falhou){av.hidden=false;av.className='av-api av-off';av.dataset.estado='sem-conexao';av.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#FFB547" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Sem conexão com a fonte do clima</b><span>Mostrando os dados salvos de ${quandoTx}. Eles podem não ser o clima de agora. O painel tenta de novo a cada 15 minutos.</span></div>`}
   else{av.hidden=true;av.innerHTML='';delete av.dataset.estado}
 

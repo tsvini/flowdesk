@@ -83,7 +83,7 @@ const N2 = (() => {
       ['Pin de Londres achado pelo papel', "getByRole('button', { name: 'Londres' }) (EP05A)", (s) => /getByRole\(\s*['"]button['"]\s*,\s*\{[^}]*name\s*:\s*(['"]|\/\^?)Londres/.test(codigo(s))],
     ] },
     { mod: 1, ep: 'EP15', titulo: 'A tela mente', itens: [
-      ['Tela conferida contra a API', 'waitForResponse ouvindo a Open-Meteo', (s) => /waitForResponse/.test(codigo(s)) && /(open-meteo|forecast)/i.test(codigo(s))],
+      ['Tela conferida contra a API', 'waitForResponse ouvindo a API do clima', (s) => /waitForResponse/.test(codigo(s)) && /(open-meteo|forecast)/i.test(codigo(s))],
       ['Resposta tratada como unknown', 'E uma função que confere o tipo de verdade (x is T)', (s) => /\bunknown\b/.test(codigo(s)) && /\)\s*:\s*\w+\s+is\s+[A-Z]\w*/.test(codigo(s))],
       ['Teste de contrato', 'toMatchObject com expect.any(Number)', (s) => /toMatchObject/.test(codigo(s)) && /expect\.any\(\s*Number\s*\)/.test(codigo(s))],
     ] },
