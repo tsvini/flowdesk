@@ -51,8 +51,8 @@
     ['camera-muda', 'A Câmera Muda', 'a11y', 'r', 'Desafio 2', 'No celular, o botão de foto não tem nome pro leitor de tela.', 'Em ícone sem nome numa tela pequena.', 'Leitor de tela também no celular.'],
     ['pesadao', 'O Pesadão', 'perf', 'r', 'Desafio 2', 'Com fotos grandes, a tela do chamado leva mais de 5 segundos pra abrir.', 'Em imagem desenhada no tamanho original.', 'Mede o tempo da tela com o caso pesado, não só o leve.'],
   ];
-  // só o Preguiçoso ainda está sem arte: até chegar, a silhueta é a forma genérica
-  const SEM_ARTE = new Set(['preguicoso']);
+  // criatura sem arte ainda: a silhueta é a forma genérica
+  const SEM_ARTE = new Set([]);
   const POR = Object.fromEntries(B.map((b) => [b[0], b]));
   // comum é bug que o curso já mostrou: acende sozinho quando o aluno passa da aula onde ele aparece, com o vídeo do bug
   const REPLAY = new Set(['duplicador']);  // vídeos curtos em img/bestiario/replay/<slug>.mp4
