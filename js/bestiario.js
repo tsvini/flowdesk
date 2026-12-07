@@ -397,7 +397,7 @@
     const txt = [['O que ele faz', e1], ['Onde se esconde', e2], ['Como pegar de vez', e3]].map(([h, tx]) => `<div class="bs-est"><h3>${h}</h3><p>${esc(tx)}</p></div>`).join('');
     const blocos = ok
       ? (cap.via === 'aula'
-          ? `<div class="bs-est"><h3>O bug em ação</h3>${REPLAY.has(slug) ? `<button type="button" class="bs-vidb" aria-label="Ver o vídeo maior"><video class="bs-vid" src="${IMG}replay/${slug}.mp4?v=2" autoplay muted loop playsinline data-test="bestiario-video"></video></button>` : ''}<span class="bs-quando">Você viu esse bug no ${esc(ond.split(' · ')[0])}</span></div>` + txt
+          ? `<div class="bs-est"><h3>O bug em ação</h3>${REPLAY.has(slug) ? `<button type="button" class="bs-vidb" aria-label="Ver o vídeo maior"><video class="bs-vid" src="${IMG}replay/${slug}.mp4?v=3" autoplay muted loop playsinline data-test="bestiario-video"></video></button>` : ''}<span class="bs-quando">Você viu esse bug no ${esc(ond.split(' · ')[0])}</span></div>` + txt
           : txt + `<div class="bs-est"><h3>Sua evidência</h3>${cap.foto ? '<div class="bs-foto" id="bsEvi" data-test="bestiario-evidencia"></div>' : '<p>Capturado sem foto.</p>'}<span class="bs-quando">Capturado em ${dataBR(cap.quando)}</span></div>`)
       : t === 'c'
         ? `<div class="bs-est bs-trava"><h3>Ainda não apareceu</h3><p>Esse bug aparece no ${esc(ond.split(' · ')[0])}. Ele acende aqui quando você chegar nessa aula.</p></div>`
