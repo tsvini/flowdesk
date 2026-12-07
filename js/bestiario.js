@@ -10,6 +10,21 @@
   const RAR = { c: ['Comum', 'var(--comum)', 5], r: ['Raro', 'var(--raro)', 15], l: ['Lendário', 'var(--lend)', 50] };
   const COR_R = { c: '#dfe6ef', r: '#3b9eff', l: '#f5b81c' };
   // [slug (= nome da arte), nome, família, raridade, onde aparece, o que faz, onde se esconde (= pista), como pegar de vez]
+  // pista do raro trancado: só o habitat (tela e condição). O que causa o bug só abre depois da captura.
+  const HABITAT = {
+    'filtro-distraido': 'Mora nos filtros da lista de chamados. Sozinho, ele se comporta.',
+    'ladrao-de-hoje': 'Mora no filtro de data. Ele rouba alguma coisa, e não é do passado.',
+    'esquecido': 'Mora na lista de chamados. Promete uma coisa e cumpre quase toda.',
+    'preguicoso': 'Aparece na noite do regressivo. Mora no formulário de chamado novo.',
+    'impostor': 'Aparece na noite do regressivo. Mora no chamado que acabou de nascer.',
+    'desobediente': 'Aparece na noite do regressivo. Não mora na tela.',
+    'mentiroso-de-status': 'Aparece na noite do regressivo. Fala uma coisa e faz outra.',
+    'zumbi-da-sessao': 'Aparece na noite do regressivo. Não morre quando você vai embora.',
+    'sem-descricao': 'Aparece na noite do regressivo. Mora no relatório, e só quem escuta a tela percebe.',
+    'comilao': 'Mora no anexo de foto. A tela tem regra, ele não.',
+    'camera-muda': 'Só aparece no celular. Quem escuta a tela fica sem resposta.',
+    'pesadao': 'Mora no chamado com fotos. Tem paciência?',
+  };
   const B = [
     ['fantasma-em-branco', 'O Fantasma em Branco', 'limites', 'c', 'EP08', 'Aceita título feito só de espaços. O chamado nasce sem nome.', 'Em campo obrigatório que confere se está vazio, mas não tira os espaços antes.', 'Testa o campo com espaços, não só vazio.'],
     ['fiscal-da-fronteira', 'O Fiscal da Fronteira', 'limites', 'c', 'EP04', 'Recusa o anexo de exatamente 5 MB, que a regra aceita.', 'No limite: um "maior ou igual" onde devia ser "maior".', 'Testa o valor exato do limite, um abaixo e um acima.'],
@@ -386,7 +401,7 @@
           : txt + `<div class="bs-est"><h3>Sua evidência</h3>${cap.foto ? '<div class="bs-foto" id="bsEvi" data-test="bestiario-evidencia"></div>' : '<p>Capturado sem foto.</p>'}<span class="bs-quando">Capturado em ${dataBR(cap.quando)}</span></div>`)
       : t === 'c'
         ? `<div class="bs-est bs-trava"><h3>Ainda não apareceu</h3><p>Esse bug aparece no ${esc(ond.split(' · ')[0])}. Ele acende aqui quando você chegar nessa aula.</p></div>`
-        : `<div class="bs-est bs-pista"><h3>Pista</h3><p>${esc(e2)}</p></div><div class="bs-est bs-trava"><h3>O que ele faz</h3><p>Abre quando você pegar no flagra.</p></div>`;
+        : `<div class="bs-est bs-pista"><h3>Pista</h3><p data-test="bestiario-pista">${esc(HABITAT[slug] || 'Ninguém sabe onde ele mora.')}</p></div><div class="bs-est bs-trava"><h3>O que ele faz</h3><p>Abre quando você pegar no flagra.</p></div>`;
     d.innerHTML = `<button type="button" class="bs-fx" aria-label="Fechar">✕</button><div class="bs-arte">${corpo(slug)}</div>
       <div class="bs-dc"><span class="bs-rot"><span class="bs-gemi"></span>${RAR[t][0].toUpperCase()} · ${FAM[f]} · ${RAR[t][2]} pontos</span>
         <h2 data-test="bestiario-nome">${ok ? nm : '???'}</h2><div class="bs-ln">${ok || t === 'c' ? 'Onde: ' + ond : 'Onde: ninguém mostra. Explore o FlowDesk.'}</div>
