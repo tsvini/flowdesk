@@ -48,9 +48,15 @@ const BUG = {
 // bestiário de bugs (js/bestiario.js): escondido até o lançamento. ?bestiario=1 liga neste navegador, ?bestiario=0 desliga.
 // Ligado: o bestiário entra no lugar da caça (menu e início) e a câmera de evidência aparece em todas as telas.
 const BEST = (() => { try { if (qs.has('bestiario')) localStorage.setItem('fd:bestiario-on', qs.get('bestiario') === '1' ? '1' : ''); return localStorage.getItem('fd:bestiario-on') === '1'; } catch (e) { return false; } })();
-const BS_TOTAL = 39;  // criaturas comuns e raras do js/bestiario.js (os 3 lendários do mês ficam à parte)
+const BS_TOTAL = 33;  // criaturas comuns e raras do js/bestiario.js (os 3 lendários do mês e os 6 chefões dos desafios ficam à parte)
+const BS_CHEFOES = ['filtro-distraido', 'ladrao-de-hoje', 'esquecido', 'comilao', 'camera-muda', 'pesadao'];
+// o Bosstiário (chefões) abre no Desafio 1; o Bestiário, no EP22 (começo do módulo 4)
+const bsBossLib = (d = dados()) => !!d && (d.conquistas || []).includes('ep14');
+const bsBestLib = (d = dados()) => !!d && (d.conquistas || []).includes('ep20');
 const APP_V = (document.currentScript && (document.currentScript.src.split('v=')[1] || '')) || '';
-const bsCapturados = () => Object.keys((LS.get('fd:bestiario:' + sessao(), null) || {}).cap || {}).length;
+const bsCap = () => (LS.get('fd:bestiario:' + sessao(), null) || {}).cap || {};
+const bsCapturados = () => Object.keys(bsCap()).filter((k) => !BS_CHEFOES.includes(k)).length;
+const bsChefoes = () => BS_CHEFOES.filter((k) => bsCap()[k]).length;
 // progresso na nuvem (servidor-progresso/, Cloudflare grátis): a conta (e-mail e senha) também existe no servidor, e o FlowDesk salva sozinho.
 // Entrando com o mesmo e-mail e senha em outro computador, tudo volta. A senha nunca sai do navegador: vai só a chave derivada (PBKDF2).
 const NUVEM_URL = 'https://flowdesk-progresso.tsvini111.workers.dev';
@@ -796,7 +802,7 @@ function casca(pagina, conteudo) {
   document.body.innerHTML = `<div class="app"><aside class="side">${MARCA}<nav aria-label="Menu">
     ${it('dashboard.html', 'Início', 'dashboard')}${it('missoes.html', 'Missões', 'missoes', mAt ? `<span class="menu-tag">${mAt.id === 'd1' ? 'D1' : mAt.id === 'd2' ? 'D2' : mAt.aula}</span>` : '')}${it('quadro.html', 'Quadro', 'quadro')}
     ${subCard}
-    ${(d.conquistas || []).includes('ep20') ? it('regressivo.html', 'Regressivo', 'regressivo') : ''}${(d.conquistas || []).includes('ep28') ? it('pipeline.html', 'Pipeline', 'pipeline') : ''}${(d.conquistas || []).includes('ep36') ? it('servidor.html', 'Servidor', 'servidor') : ''}${(d.conquistas || []).includes('ep44') ? it('incidente.html', 'Incidente', 'incidente') : ''}${(d.conquistas || []).includes('ep51') ? it('acessibilidade.html', 'Acessibilidade', 'acessibilidade') : ''}${(d.conquistas || []).includes('ep59') ? it('ia.html', 'IA', 'ia') : ''}${it('chamados.html', 'Chamados', 'chamados')}${it('chat.html', 'FlowChat', 'chat', naoLidas)}${BEST ? it('bestiario.html', 'Bestiário', 'bestiario', `<span class="caca-n" data-test="bestiario-n">${bsCapturados()}/${BS_TOTAL}</span>`) : it('caca.html', 'Caça aos bugs', 'caca', `<span class="caca-n">${achados}/3</span>`)}${it('efetivacao.html', 'Carreira', 'efetivacao', efet ? '' : `<span class="tranca" title="Libera no Desafio 1">${ico('cadeado')}D1</span>`)}</nav>
+    ${(d.conquistas || []).includes('ep20') ? it('regressivo.html', 'Regressivo', 'regressivo') : ''}${(d.conquistas || []).includes('ep28') ? it('pipeline.html', 'Pipeline', 'pipeline') : ''}${(d.conquistas || []).includes('ep36') ? it('servidor.html', 'Servidor', 'servidor') : ''}${(d.conquistas || []).includes('ep44') ? it('incidente.html', 'Incidente', 'incidente') : ''}${(d.conquistas || []).includes('ep51') ? it('acessibilidade.html', 'Acessibilidade', 'acessibilidade') : ''}${(d.conquistas || []).includes('ep59') ? it('ia.html', 'IA', 'ia') : ''}${it('chamados.html', 'Chamados', 'chamados')}${it('chat.html', 'FlowChat', 'chat', naoLidas)}${BEST ? (bsBossLib(d) ? it('bestiario.html', bsBestLib(d) ? 'Bestiário' : 'Bosstiário', 'bestiario', `<span class="caca-n" data-test="bestiario-n">${bsBestLib(d) ? `${bsCapturados()}/${BS_TOTAL}` : `${bsChefoes()}/${BS_CHEFOES.length}`}</span>`) : '') : it('caca.html', 'Caça aos bugs', 'caca', `<span class="caca-n">${achados}/3</span>`)}${it('efetivacao.html', 'Carreira', 'efetivacao', efet ? '' : `<span class="tranca" title="Libera no Desafio 1">${ico('cadeado')}D1</span>`)}</nav>
     <div class="side-fim">${cardMissao()}<nav class="sec-nav">${it('configuracoes.html', 'Configurações', 'configuracoes')}</nav>
     <div class="eu"><span class="vc">${esc((c.nome || 'VC').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase())}</span><div><b data-test="usuario-logado">${esc(c.nome)}</b><span data-test="nivel">${nivelAtual()}</span></div><button data-test="sair">Sair</button></div></div></aside>
     <main class="main"><header class="barra"><div class="barra-c"><span class="barra-k">CARREIRA</span>${trilha(d)}<span class="xp" data-test="xp">${(d.conquistas || []).includes('d2') ? `${xpDe(d)} XP · pleno` : `${xpDe(d)} / ${ehJunior(d) ? XP_PLENO : XP_JUNIOR} XP`}</span></div>${pillVersao()}</header><div class="conteudo">${conteudo}</div></main></div>`;
@@ -806,7 +812,7 @@ function casca(pagina, conteudo) {
   poeVoltar();
   festaCarreira();
   if (NUVEM) nuvemSalva(!contaNuvem().token);
-  if (BEST && pg !== 'bestiario') { if (window.bsCamera) window.bsCamera(); else if (!document.querySelector('script[src*="js/bestiario.js"]')) { const sc = document.createElement('script'); sc.src = 'js/bestiario.js?v=' + APP_V; document.head.appendChild(sc); } }
+  if (BEST && bsBossLib() && pg !== 'bestiario') { if (window.bsCamera) window.bsCamera(); else if (!document.querySelector('script[src*="js/bestiario.js"]')) { const sc = document.createElement('script'); sc.src = 'js/bestiario.js?v=' + APP_V; document.head.appendChild(sc); } }
   if (CACA_API && !BEST && pg !== 'caca') fetch(`${CACA_API}/placar`).then((r) => r.json()).then((p) => LS.set('fd:placar', { bugs: p.bugs, temporada: p.temporada, encerrada: p.encerrada })).catch(() => {});
 }
 function sair() { if (!BUG.rascunho) LS.del(RASCUNHO); LS.del('fd:sessao'); location.href = 'index.html'; }
@@ -991,7 +997,8 @@ PAGINAS.dashboard = () => {
       <section class="painel"><div class="ph"><h3>Seu time</h3><a href="chat.html">FlowChat</a></div><div class="time" data-test="time">${TIME.filter(([p]) => p !== 'vinicius').map(([p]) => `<a class="pes" href="chat.html"><img src="img/av_${p}.png" alt=""><div><b>${PESSOAS[p].nome} <i>${PESSOAS[p].papel.toUpperCase()}</i></b><span>${esc(linhaTime[p])}</span></div></a>`).join('')}</div></section>
       <div class="g3"><section class="painel"><div class="ph"><h3>Sua semana</h3></div><div class="nums"><div><b>${(d.planos['FD-101'] || []).length}</b><span>cenários escritos</span></div><div><b class="r">${_c('lista') ? bugsDe(d).filter((b) => b.coluna !== 'concluido').length : bugsDe(d).length}</b><span>bugs achados</span></div><div><b class="o">${(d.conquistas || []).length}</b><span>conquistas</span></div></div></section>
       <section class="painel"><div class="ph"><h3>Com você agora</h3></div>${meus.length ? meus.map(cardFace).join('') : '<p class="dica">Nenhum card com você agora. A próxima tarefa chega com a próxima aula.</p>'}</section>
-      ${BEST ? `<a class="painel bs-mini" href="bestiario.html" data-test="bestiario-resumo"><div class="bs-mk">BESTIÁRIO DE BUGS</div><h3>${bsCapturados()} de ${BS_TOTAL} criaturas</h3><p>Viu um bug? Aperte a câmera com ele na tela. A foto vira a prova.</p><div class="bs-mbar"><i style="width:${100 * bsCapturados() / BS_TOTAL}%"></i></div></a>`
+      ${BEST ? (!bsBossLib(d) ? '' : bsBestLib(d) ? `<a class="painel bs-mini" href="bestiario.html" data-test="bestiario-resumo"><div class="bs-mk">BESTIÁRIO DE BUGS</div><h3>${bsCapturados()} de ${BS_TOTAL} criaturas</h3><p>Viu um bug? Aperte a câmera com ele na tela. A foto vira a prova.</p><div class="bs-mbar"><i style="width:${100 * bsCapturados() / BS_TOTAL}%"></i></div></a>`
+        : `<a class="painel bs-mini bs-mini-b" href="bestiario.html#chefoes" data-test="bestiario-resumo"><div class="bs-mk">BOSSTIÁRIO</div><h3>${bsChefoes()} de ${BS_CHEFOES.length} chefões</h3><p>Achou o bug do desafio? Aperte a câmera com ele na tela. O chefão é seu.</p><div class="bs-mbar"><i style="width:${100 * bsChefoes() / BS_CHEFOES.length}%"></i></div></a>`)
         : `<a class="painel caca-mini" href="caca.html" data-test="caca-resumo"><div class="ck">CAÇA AOS BUGS · ${mesNome}</div><h3>3 bugs escondidos</h3><p>Os 3 primeiros a achar ganham o Vida de QA 2.</p><div class="cs">${bugs.map((b) => b.ganhador ? `<span class="on">#${b.n} ${esc(b.ganhador)}</span>` : `<span>#${b.n} livre</span>`).join('')}</div></a>`}</div>
     </div>`);
 };

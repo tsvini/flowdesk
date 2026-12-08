@@ -7,8 +7,11 @@
   const IMG = 'img/bestiario/';
   const FILME = 12;  // fotos por dia, por conta
   const FAM = { limites: 'Limites', dados: 'Dados', tempo: 'Tempo', concorrencia: 'Concorrência', acesso: 'Acesso', tela: 'Tela', contrato: 'Contrato', a11y: 'Acessibilidade', perf: 'Performance', teste: 'Teste', ia: 'IA' };
-  const RAR = { c: ['Comum', 'var(--comum)', 5], r: ['Raro', 'var(--raro)', 15], l: ['Lendário', 'var(--lend)', 50] };
-  const COR_R = { c: '#dfe6ef', r: '#3b9eff', l: '#f5b81c' };
+  const RAR = { c: ['Comum', 'var(--comum)', 5], r: ['Raro', 'var(--raro)', 15], b: ['Chefão', 'var(--chefao)', 30], l: ['Lendário', 'var(--lend)', 50] };
+  const COR_R = { c: '#dfe6ef', r: '#3b9eff', b: '#ff5a2e', l: '#f5b81c' };
+  // chefões: os bugs dos desafios. Cada desafio tem um covil com três portais (o lugar onde o bug gosta de ficar)
+  const PORTAL = { 'filtro-distraido': [1, 'COMBINAÇÃO'], 'ladrao-de-hoje': [1, 'BORDA'], 'esquecido': [1, 'O QUE SOBRA'], comilao: [2, 'SERVIDOR'], 'camera-muda': [2, 'LEITOR DE TELA'], pesadao: [2, 'TEMPO'] };
+  const COVIL = { 1: ['Desafio 1', 'O covil do FD-118'], 2: ['Desafio 2', 'O covil do FD-130'] };
   // [slug (= nome da arte), nome, família, raridade, onde aparece, o que faz, onde se esconde (= pista), como pegar de vez]
   // pista do raro trancado: só o habitat (tela e condição). O que causa o bug só abre depois da captura.
   const HABITAT = {
@@ -33,9 +36,9 @@
     ['devorador-de-acentos', 'O Devorador de Acentos', 'dados', 'c', 'EP17', 'Você busca uma palavra com acento e não acha o chamado que está lá.', 'Onde dois lados tratam o mesmo texto de jeitos diferentes: o servidor tira o acento do título, mas não da busca.', 'Busca com acento, sem acento e com maiúscula.'],
     ['cortador-de-emoji', 'O Cortador de Emoji', 'dados', 'c', 'EP18', 'Uma busca longa com emoji quebra a tela.', 'Onde o texto é cortado por tamanho sem olhar o caractere: o corte parte o emoji no meio.', 'Testa texto longo com emoji bem na posição do corte.'],
     ['bisbilhoteiro', 'O Bisbilhoteiro', 'acesso', 'c', 'EP19 · EP24', 'Uma pessoa sai, outra entra no mesmo navegador, e o rascunho da primeira aparece.', 'No que fica guardado no navegador e não é apagado ao sair.', 'Dois usuários no mesmo navegador: um sai, o outro entra e confere que nada vazou.'],
-    ['filtro-distraido', 'O Filtro Distraído', 'dados', 'r', 'Desafio 1', 'Cliente e status juntos: o filtro ignora o cliente.', 'Na combinação de filtros, nunca num filtro sozinho.', 'Testa filtros combinados, não só um de cada vez.'],
-    ['ladrao-de-hoje', 'O Ladrão de Hoje', 'tempo', 'r', 'Desafio 1 · EP25', '"Últimos 7 dias" deixa os chamados de hoje de fora.', 'Na conta de período que corta o dia atual.', 'O teste manda no relógio e confere que hoje está dentro do período.'],
-    ['esquecido', 'O Esquecido', 'dados', 'r', 'Desafio 1', '"Limpar filtros" limpa tudo, menos a busca.', 'Em botão que promete limpar tudo.', 'Depois de limpar, confere cada campo, um por um.'],
+    ['filtro-distraido', 'O Filtro Distraído', 'dados', 'b', 'Desafio 1', 'Cliente e status juntos: o filtro ignora o cliente.', 'Na combinação de filtros, nunca num filtro sozinho.', 'Testa filtros combinados, não só um de cada vez.'],
+    ['ladrao-de-hoje', 'O Ladrão de Hoje', 'tempo', 'b', 'Desafio 1 · EP25', '"Últimos 7 dias" deixa os chamados de hoje de fora.', 'Na conta de período que corta o dia atual.', 'O teste manda no relógio e confere que hoje está dentro do período.'],
+    ['esquecido', 'O Esquecido', 'dados', 'b', 'Desafio 1', '"Limpar filtros" limpa tudo, menos a busca.', 'Em botão que promete limpar tudo.', 'Depois de limpar, confere cada campo, um por um.'],
     ['sumico-do-celular', 'O Sumiço do Celular', 'tela', 'c', 'EP26', 'No celular, o botão "+ Novo chamado" some da lista.', 'Numa largura de tela só.', 'O mesmo cenário em desktop, tablet e celular.'],
     ['pisca-pisca', 'O Pisca-Pisca', 'teste', 'c', 'EP27', 'O teste às vezes passa e às vezes falha, sem ninguém mudar nada.', 'Em teste que espera tempo fixo ou depende da ordem.', 'Espera pelo que a tela mostra, nunca por um tempo fixo.'],
     ['preguicoso', 'O Preguiçoso', 'dados', 'r', 'Noite do regressivo · módulo 4', 'A descrição deixa de ser obrigatória: o chamado entra sem descrição.', 'Numa regra que ninguém testou de novo depois que passou.', 'Cada regra do card tem um cenário no regressivo.'],
@@ -62,9 +65,9 @@
     ['alucinacao', 'A Alucinação', 'ia', 'c', 'EP62', 'O caso de teste que a IA escreveu cobra uma regra que não está no card.', 'Em texto bem escrito que ninguém comparou com o card.', 'Cada linha que a IA escreve, você confere com o card.'],
     ['verde-oco', 'O Verde Oco', 'teste', 'c', 'EP63', 'O teste passa verde, até com o bug ligado. Não testa nada.', 'Em teste que nunca foi visto vermelho.', 'Liga o bug e confere que o teste fica vermelho.'],
     ['vazador', 'O Vazador', 'ia', 'c', 'EP64', 'Um log com dados de cliente quase vai parar numa ferramenta de IA.', 'No que você cola sem olhar.', 'O que não é seu não vai pra IA.'],
-    ['comilao', 'O Comilão', 'limites', 'r', 'Desafio 2', 'O servidor aceita foto de qualquer tamanho. A tela barra, a API não.', 'Na porta dos fundos.', 'O limite da tela também é testado no servidor.'],
-    ['camera-muda', 'A Câmera Muda', 'a11y', 'r', 'Desafio 2', 'No celular, o botão de foto não tem nome pro leitor de tela.', 'Em ícone sem nome numa tela pequena.', 'Leitor de tela também no celular.'],
-    ['pesadao', 'O Pesadão', 'perf', 'r', 'Desafio 2', 'Com fotos grandes, a tela do chamado leva mais de 5 segundos pra abrir.', 'Em imagem desenhada no tamanho original.', 'Mede o tempo da tela com o caso pesado, não só o leve.'],
+    ['comilao', 'O Comilão', 'limites', 'b', 'Desafio 2', 'O servidor aceita foto de qualquer tamanho. A tela barra, a API não.', 'Na porta dos fundos.', 'O limite da tela também é testado no servidor.'],
+    ['camera-muda', 'A Câmera Muda', 'a11y', 'b', 'Desafio 2', 'No celular, o botão de foto não tem nome pro leitor de tela.', 'Em ícone sem nome numa tela pequena.', 'Leitor de tela também no celular.'],
+    ['pesadao', 'O Pesadão', 'perf', 'b', 'Desafio 2', 'Com fotos grandes, a tela do chamado leva mais de 5 segundos pra abrir.', 'Em imagem desenhada no tamanho original.', 'Mede o tempo da tela com o caso pesado, não só o leve.'],
   ];
   // criatura sem arte ainda: a silhueta é a forma genérica
   const SEM_ARTE = new Set([]);
@@ -89,6 +92,8 @@
   };
   const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
   const corpo = (slug) => (SEM_ARTE.has(slug) ? '<span class="bs-ph"></span>' : `<img src="${IMG}${slug}.webp" alt="">`);
+  const sombra = (slug) => `<img class="bs-sombra" src="${IMG}sombra-${slug}.webp" alt="">`;
+  const ehChefao = (slug) => !!POR[slug] && POR[slug][3] === 'b';
   const q = (s, el = document) => el.querySelector(s);
   const qq = (s, el = document) => [...el.querySelectorAll(s)];
 
@@ -100,14 +105,20 @@
   const restam = (e = estado()) => (e.filme.dia === hojeK() ? Math.max(0, FILME - e.filme.usadas) : FILME);
   const gasta = (e) => { if (e.filme.dia !== hojeK()) e.filme = { dia: hojeK(), usadas: 0 }; e.filme.usadas++; };
   const pego = (slug, e = estado()) => !!e.cap[slug];
+  const conq = () => { const d = typeof dados === 'function' ? dados() : null; return (d && d.conquistas) || []; };
+  const bossLib = () => conq().includes('ep14');   // o Bosstiário abre no Desafio 1
+  const bestLib = () => conq().includes('ep20');   // o Bestiário abre no EP22, no começo do módulo 4
+  const d2Lib = () => conq().includes('ep65');     // o covil do Desafio 2
+  const chefoes = () => B.filter((b) => b[3] === 'b');
   const aulaFeita = () => { const d = typeof dados === 'function' ? dados() : null; return Math.max(0, ...((d && d.conquistas) || []).map((c) => (/^ep\d+$/.test(c) ? +c.slice(2) : 0))); };
   function acendeComuns() {
     const e = estado(), feita = aulaFeita(); let n = 0;
     B.forEach((b) => { const ep = epDe(b[4]); if (b[3] === 'c' && ep && ep <= feita && !e.cap[b[0]]) { e.cap[b[0]] = { quando: agora(), via: 'aula', foto: null, visto: false }; n++; } });
     if (n) { guarda(e); if (typeof nuvemSalva === 'function') nuvemSalva(); }
-    const tot = Object.keys(e.cap).length, T = typeof BS_TOTAL === 'number' ? BS_TOTAL : B.length;
+    // antes do EP22 a conta é só dos chefões; depois, das criaturas do bestiário (comuns e raros)
+    const L = bestLib() ? lista() : chefoes(), tot = L.filter((b) => e.cap[b[0]]).length, T = L.length;
     const cn = q('[data-test=bestiario-n]'); if (cn) cn.textContent = tot + '/' + T;
-    const mi = q('[data-test=bestiario-resumo]'); if (mi) { const h = q('h3', mi), br = q('.bs-mbar i', mi); if (h) h.textContent = `${tot} de ${T} criaturas`; if (br) br.style.width = 100 * tot / T + '%'; }
+    const mi = q('[data-test=bestiario-resumo]'); if (mi) { const h = q('h3', mi), br = q('.bs-mbar i', mi); if (h) h.textContent = bestLib() ? `${tot} de ${T} criaturas` : `${tot} de ${T} chefões`; if (br) br.style.width = 100 * tot / T + '%'; }
   }
   function capturar(slug, foto, via) {
     const e = estado(); if (!POR[slug] || e.cap[slug]) return false;
@@ -270,9 +281,10 @@
     const [, nm, f, t] = POR[slug], c = q('#bsCap'); volta = document.activeElement;
     c.style.setProperty('--r', RAR[t][1]); c.className = 'bs-cap on bs-r-' + t;
     q('#bsCapBicho').innerHTML = corpo(slug);
-    q('#bsCapRot').textContent = `NOVA CRIATURA · ${RAR[t][0].toUpperCase()}`;
+    q('#bsCapRot').textContent = t === 'b' ? 'CHEFÃO DERROTADO' : `NOVA CRIATURA · ${RAR[t][0].toUpperCase()}`;
+    q('#bsCapVer').textContent = t === 'b' ? 'Ver no Bosstiário' : 'Ver no bestiário';
     q('#bsCapNome').textContent = nm;
-    q('#bsCapSub').textContent = `${FAM[f]} · +${RAR[t][2]} pontos de caçador. A ficha dele já está aberta, com a sua foto.`;
+    q('#bsCapSub').textContent = t === 'b' ? `${COVIL[PORTAL[slug][0]][0]} · portal ${PORTAL[slug][1]} · +${RAR[t][2]} pontos de caçador. A ficha dele já está aberta, com a sua foto.` : `${FAM[f]} · +${RAR[t][2]} pontos de caçador. A ficha dele já está aberta, com a sua foto.`;
     q('#bsCapVer').dataset.s = slug;
     void c.offsetWidth; c.classList.add('bs-go'); setTimeout(() => q('#bsCapVer').focus(), 1700);
   }
@@ -300,10 +312,10 @@
     const mostra = (foto) => { pol.className = 'bs-pol on' + (achou ? ' bs-flagra' : ''); q('#bsFoto').innerHTML = ''; requestAnimationFrame(() => pintaFoto(q('#bsFoto'), foto, 190)); };
     if (achou) {
       capturar(achou.d.slug, achou.f, 'camera'); marcaNaTela(ultimaMarca);
-      mostra(achou.f); q('#bsPolTx').textContent = achou.d.fala; q('#bsPolSub').textContent = 'Uma criatura apareceu nesta foto…';
-      setTimeout(() => { pol.className = 'bs-pol'; misterio(POR[achou.d.slug][3], corpo(achou.d.slug), () => captura(achou.d.slug)); }, 1600);
+      mostra(achou.f); q('#bsPolTx').textContent = achou.d.fala; q('#bsPolSub').textContent = ehChefao(achou.d.slug) ? 'Um chefão apareceu nesta foto…' : 'Uma criatura apareceu nesta foto…';
+      setTimeout(() => { pol.className = 'bs-pol'; misterio(POR[achou.d.slug][3], ehChefao(achou.d.slug) ? sombra(achou.d.slug) : corpo(achou.d.slug), () => captura(achou.d.slug)); }, 1600);
     } else if (jaTem) {
-      mostra(jaTem.f); q('#bsPolTx').textContent = `${POR[jaTem.d.slug][1]} já está no seu bestiário.`; q('#bsPolSub').textContent = resto;
+      mostra(jaTem.f); q('#bsPolTx').textContent = `${POR[jaTem.d.slug][1]} já está no seu ${ehChefao(jaTem.d.slug) ? 'Bosstiário' : 'bestiário'}.`; q('#bsPolSub').textContent = resto;
     } else {
       // foto comum: o pedaço da tela que está no meio, do tamanho de um painel
       let alvo = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
@@ -314,35 +326,83 @@
 
   // ---------- a página do bestiário ----------
   let grupo = 'fam', filtro = '', atual = null;
-  const lista = () => B.filter((b) => b[3] !== 'l');
+  const lista = () => B.filter((b) => b[3] !== 'l' && b[3] !== 'b');
   const mesNome = () => new Date().toLocaleDateString('pt-BR', { month: 'long' });
-  function paginaBestiario() {
+  // a página tem duas abas: o Bosstiário (chefões dos desafios, abre no Desafio 1) e o Bestiário (abre no EP22)
+  let aba = 'best';
+  const SVG_CHEFE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.4 0-8 3.1-8 7.4 0 2.3 1 4.1 2.6 5.3V19a1 1 0 0 0 1 1h1.4v-2h2v2h2v-2h2v2h1.4a1 1 0 0 0 1-1v-3.3c1.6-1.2 2.6-3 2.6-5.3C20 6.1 16.4 3 12 3zM8.6 9.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm6.8 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>';
+  function abas() {
+    const e = estado(), nb = chefoes().filter((b) => e.cap[b[0]]).length, L = lista(), nl = L.filter((b) => e.cap[b[0]]).length;
+    return `<div class="bs-abas" role="tablist" aria-label="Coleções">
+      <button type="button" role="tab" class="bs-aba bs-aba-b" data-aba="boss" aria-selected="${aba === 'boss'}" data-test="aba-bosstiario">${SVG_CHEFE}<span>Bosstiário</span><em>${nb}/${chefoes().length}</em></button>
+      <button type="button" role="tab" class="bs-aba" data-aba="best" aria-selected="${aba === 'best'}" ${bestLib() ? '' : 'aria-disabled="true"'} data-test="aba-bestiario">${svg('todos')}<span>Bestiário</span><em>${bestLib() ? `${nl}/${L.length}` : `${CAD} libera no EP22`}</em></button></div>`;
+  }
+  function htmlBoss() {
+    const e = estado(), C = chefoes(), n = C.filter((b) => e.cap[b[0]]).length, pts = C.reduce((s2, b) => s2 + (e.cap[b[0]] ? RAR.b[2] : 0), 0);
+    return `<section class="bb-hero" style="--covil:url(${new URL(IMG + 'covil.webp', location.href).href})"><div class="bb-htx"><div class="bb-k">BOSSTIÁRIO</div><h1>Os chefões dos desafios</h1>
+        <p>Cada desafio tem um covil com três portais. Em cada portal mora um chefão: o bug escondido no lugar onde ele gosta de ficar.</p>
+        <div class="bs-como bb-como"><span><b>1</b>Ache o bug do desafio</span><span><b>2</b>Aperte a câmera com ele na tela</span><span><b>3</b>O chefão é seu</span></div></div>
+        <div class="bb-placar" data-test="bosstiario-placar"><b>${n}</b><small>de ${C.length} chefões</small><em>${pts} pontos de caçador</em></div></section>
+      <div class="bs-corpo"><div id="bbGrid"></div><aside class="bs-det" id="bsDet" aria-live="polite"></aside></div>`;
+  }
+  function pintaBoss() {
+    const g = q('#bbGrid'); if (!g) return; const e = estado();
+    g.innerHTML = [1, 2].map((k) => {
+      const C = chefoes().filter((b) => PORTAL[b[0]][0] === k), aberto = k === 1 || d2Lib(), n = C.filter((b) => e.cap[b[0]]).length;
+      const card = (b) => { const ok = !!e.cap[b[0]], nv = ok && !e.cap[b[0]].visto;
+        return `<button type="button" class="bb-p ${ok ? 'bb-ok' : ''} ${nv ? 'bs-novo' : ''} ${b[0] === atual ? 'bs-sel' : ''}" data-s="${b[0]}" data-test="chefao-${b[0]}" ${aberto ? '' : 'disabled'} aria-label="${ok ? b[1] : 'Chefão desconhecido'}, portal ${PORTAL[b[0]][1]}" style="--r:var(--chefao)">
+          <span class="bb-portal">${PORTAL[b[0]][1]}</span><span class="bb-fig">${ok ? corpo(b[0]) : sombra(b[0])}</span>
+          <span class="bb-nm">${ok ? esc(b[1]) : '???'}</span><span class="bb-pista">${ok ? `Derrotado em ${dataBR(e.cap[b[0]].quando).split(" ")[0]}` : aberto ? esc(HABITAT[b[0]] || '') : 'Libera no Desafio 2'}</span></button>`; };
+      return `<section class="bb-cov ${aberto ? '' : 'bb-fecha'}" data-test="covil-${k}"><h3><span class="bs-gm" style="--c:var(--chefao)"></span>${COVIL[k][0]} · ${COVIL[k][1]} <em>${n}/${C.length}</em></h3>
+        <div class="bb-portais">${C.map(card).join('')}</div>${aberto ? '' : `<p class="bb-trava">${CAD}O covil do Desafio 2 abre no fim do módulo 9.</p>`}</section>`;
+    }).join('');
+    ficha(e);
+  }
+  function montaAba(h) {
+    const corpoAba = q('#bsAba');
+    if (aba === 'boss') {
+      corpoAba.innerHTML = htmlBoss();
+      const e = estado(); atual = ehChefao(h) ? h : (chefoes().find((b) => e.cap[b[0]]) || chefoes()[0])[0];
+      pintaBoss(); if (ehChefao(h)) abre(h);
+      return;
+    }
     const n = restam();
-    casca('bestiario', `<div class="bs">${topo('Bestiário de bugs', 'Cada bug que você pega no flagra vira uma criatura aqui. A foto da câmera é a prova.')}
+    corpoAba.innerHTML = `${topo('Bestiário de bugs', 'Cada bug que você pega no flagra vira uma criatura aqui. A foto da câmera é a prova.')}
       <div class="bs-como"><span><b>1</b>Achou algo estranho no FlowDesk?</span><span><b>2</b>Aperte a câmera com o bug na tela</span><span><b>3</b>A foto mostrou o bug? A criatura é sua</span><span class="bs-rolo-tx" data-test="bestiario-rolo">${n} ${n === 1 ? 'foto' : 'fotos'} no rolo de hoje</span></div>
       <section class="bs-lend" aria-labelledby="bsLendT"><div class="bs-la"><div class="bs-ltx"><div class="bs-lk" id="bsMes"></div><h2 id="bsLendT">3 lendários escondidos no FlowDesk</h2><p>Quem pegar um lendário primeiro ganha o Vida de QA 2 de graça. São 3 ganhadores por mês.</p><div class="bs-tempo" id="bsTempo"></div></div>
         <div class="bs-tres">${[1, 2, 3].map((k) => `<div class="bs-lslot" aria-label="Lendário ${k}, bloqueado"><span class="bs-q">?</span>${CAD}</div>`).join('')}</div></div>
         <div class="bs-hall"><h3>HALL DOS LENDÁRIOS</h3><div class="bs-hvazio"><span class="bs-av">?</span><span>Ninguém ainda. Quem pegar um lendário primeiro fica aqui até o fim do mês.</span></div></div></section>
       <section class="bs-ganha" aria-label="O que você ganha caçando" data-test="bestiario-recompensas">
         <div class="bs-gc" style="--g:var(--raro)"><span class="bs-gi">${CAD}</span><div><h3>Pistas dos lendários</h3><p>Cada raro que você pega libera uma pista de onde estão os lendários do mês.</p><div class="bs-gp">${[1, 2, 3].map(() => '<i></i>').join('')}<em>0 de 3 pistas</em></div></div></div>
-        <div class="bs-gc bs-mit" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div><h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns e raros.</p><div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.</span></div></div></div>
+        <div class="bs-gc bs-mit" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div><h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns, raros e chefões.</p><div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.</span></div></div></div>
         <div class="bs-gc" style="--g:var(--comum)"><span class="bs-gi">${CAD}</span><div><h3>Cartão de caçador</h3><p>Tudo que você capturou, com as fotos como prova, num cartão pra compartilhar no LinkedIn.</p><span class="bs-gb" aria-disabled="true">Libera no primeiro raro</span></div></div>
       </section>
       <div class="bs-prog" id="bsProg"></div>
       <div class="bs-fam" id="bsFam" role="group" aria-label="Famílias"></div>
       <div class="bs-corpo"><div><div class="bs-agr"><span>Agrupar por</span><span class="bs-seg"><button type="button" data-g="fam" aria-pressed="true">Família</button><button type="button" data-g="rar" aria-pressed="false">Raridade</button></span></div><div id="bsGrid"></div></div>
-        <aside class="bs-det" id="bsDet" aria-live="polite"></aside></div></div>`);
+        <aside class="bs-det" id="bsDet" aria-live="polite"></aside></div>`;
     // sem mês nem contagem de dias: a tela aparece nos vídeos do curso e não pode ficar velha
     q('#bsMes').textContent = 'LENDÁRIOS DO MÊS';
     q('#bsTempo').textContent = 'Somem no fim do mês. No dia 1º chegam 3 novos.';
-    overlays(); acendeComuns();
-    const h = decodeURIComponent(location.hash.slice(1)); const e = estado();
-    atual = POR[h] ? h : (Object.keys(e.cap)[0] || lista()[0][0]);
+    const e = estado();
+    atual = POR[h] && !ehChefao(h) ? h : (Object.keys(e.cap).find((k) => POR[k] && !ehChefao(k)) || lista()[0][0]);
     pintaTudo();
-    if (POR[h]) { abre(h); const t = q(`.bs-t[data-s="${h}"]`); if (t && innerWidth > 1020) t.scrollIntoView({ block: 'center' }); }
+    if (POR[h] && !ehChefao(h)) { abre(h); const t = q(`.bs-t[data-s="${h}"]`); if (t && innerWidth > 1020) t.scrollIntoView({ block: 'center' }); }
+  }
+  function paginaBestiario() {
+    if (!bossLib()) return location.replace('dashboard.html');
+    const h = decodeURIComponent(location.hash.slice(1));
+    aba = h === 'chefoes' || ehChefao(h) || !bestLib() ? 'boss' : 'best';
+    casca('bestiario', `<div class="bs"><div id="bsAbas"></div><div id="bsAba"></div></div>`);
+    q('#bsAbas').innerHTML = abas();
+    overlays(); acendeComuns(); montaAba(h);
+    document.title = (aba === 'boss' ? 'Bosstiário' : 'Bestiário') + ' · FlowDesk';
     q('.bs').addEventListener('click', (ev) => {
-      const t = ev.target.closest('.bs-t'), fb = ev.target.closest('.bs-fb'), gb = ev.target.closest('[data-g]');
-      if (t) abre(t.dataset.s);
+      const ab = ev.target.closest('.bs-aba'), t = ev.target.closest('.bs-t,.bb-p'), fb = ev.target.closest('.bs-fb'), gb = ev.target.closest('[data-g]');
+      if (ab) {
+        if (ab.getAttribute('aria-disabled') === 'true') return toast('O Bestiário abre no EP22. Até lá, os chefões dos desafios ficam aqui no Bosstiário.');
+        if (ab.dataset.aba === aba) return; aba = ab.dataset.aba; q('#bsAbas').innerHTML = abas(); montaAba(''); document.title = (aba === 'boss' ? 'Bosstiário' : 'Bestiário') + ' · FlowDesk'; history.replaceState(null, '', aba === 'boss' ? '#chefoes' : location.pathname);
+      } else if (t) abre(t.dataset.s);
       else if (fb) { filtro = fb.dataset.f; pintaTudo(); }
       else if (gb) { grupo = gb.dataset.g; qq('[data-g]').forEach((x) => x.setAttribute('aria-pressed', String(x === gb))); pintaTudo(); }
       else if (ev.target.closest('.bs-vidb')) { const v = ev.target.closest('.bs-vidb').querySelector('video'); grande(v.getAttribute('src'), v.currentTime); }
@@ -362,6 +422,8 @@
     pintaTudo(); q('#bsDet').classList.add('on');
   }
   function pintaTudo() {
+    if (q('#bsAbas')) q('#bsAbas').innerHTML = abas();
+    if (aba === 'boss') return pintaBoss();
     if (!q('#bsGrid')) return;
     const e = estado(), v = (b) => !!e.cap[b[0]], L = lista();
     const tot = (t) => L.filter((b) => b[3] === t).length, peg = (t) => L.filter((b) => b[3] === t && v(b)).length;
@@ -402,10 +464,10 @@
       : t === 'c'
         ? `<div class="bs-est bs-trava"><h3>Ainda não apareceu</h3><p>Esse bug aparece no ${esc(ond.split(' · ')[0])}. Ele acende aqui quando você chegar nessa aula.</p></div>`
         : `<div class="bs-est bs-pista"><h3>Pista</h3><p data-test="bestiario-pista">${esc(HABITAT[slug] || 'Ninguém sabe onde ele mora.')}</p></div><div class="bs-est bs-trava"><h3>O que ele faz</h3><p>Abre quando você pegar no flagra.</p></div>`;
-    d.innerHTML = `<button type="button" class="bs-fx" aria-label="Fechar">✕</button><div class="bs-arte">${corpo(slug)}</div>
+    d.innerHTML = `<button type="button" class="bs-fx" aria-label="Fechar">✕</button><div class="bs-arte">${!ok && t === 'b' ? sombra(slug) : corpo(slug)}</div>
       <div class="bs-dc"><span class="bs-rot"><span class="bs-gemi"></span>${RAR[t][0].toUpperCase()} · ${FAM[f]} · ${RAR[t][2]} pontos</span>
-        <h2 data-test="bestiario-nome">${ok ? nm : '???'}</h2><div class="bs-ln">${ok || t === 'c' ? 'Onde: ' + ond : 'Onde: ninguém mostra. Explore o FlowDesk.'}</div>
-        <div class="bs-stl" title="Dificuldade">${[0, 1, 2].map((k) => `<i class="${{ c: 1, r: 2, l: 3 }[t] > k ? 'on' : ''}"></i>`).join('')}</div>${blocos}</div>`;
+        <h2 data-test="bestiario-nome">${ok ? nm : '???'}</h2><div class="bs-ln">${t === 'b' ? `Onde: ${COVIL[PORTAL[slug][0]][0]}, portal ${PORTAL[slug][1]}` : ok || t === 'c' ? 'Onde: ' + ond : 'Onde: ninguém mostra. Explore o FlowDesk.'}</div>
+        <div class="bs-stl" title="Dificuldade">${[0, 1, 2].map((k) => `<i class="${{ c: 1, r: 2, b: 3, l: 3 }[t] > k ? 'on' : ''}"></i>`).join('')}</div>${blocos}</div>`;
     if (ok && cap.foto) requestAnimationFrame(() => pintaFoto(q('#bsEvi'), cap.foto));
   }
 
