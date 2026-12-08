@@ -4,23 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vida de QA</title>
+<meta name="claude:search" content="Página de venda de um curso de QA em formato de jogo 2D, com o time de uma empresa fictícia, carreira de estagiário a pleno e um bestiário de bugs colecionáveis. Dá pra testar a câmera que captura um bug numa tela de chamados, pegar um inseto solto no topo e ver as notas dos cursos na Udemy. Visual escuro e roxo, estilo vitrine de jogo.">
 <link rel="icon" href="img/icon.png">
 <meta name="description" content="Curso em formato de jogo 2D: você entra no time da FlowDesk, acha bugs de verdade e vai de estagiário a pleno com Cypress.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Vida de QA: seu primeiro emprego de QA começa no episódio 1">
+<meta property="og:title" content="Vida de QA: seu primeiro emprego de QA começa no episódio 1 · já na Udemy">
 <meta property="og:description" content="Curso em formato de jogo 2D. De estagiário a pleno, com Cypress de verdade.">
-<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og.jpg">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="artifact-thumbnail" href="img/og.jpg">
+<link rel="artifact-thumbnail" href="img/og-udemy.jpg">
 
 <style>
 /* VOICE: o amigo QA sênior te chamando pro time, direto e animado
    IDEA: a página é o seu crachá da FlowDesk, que muda de estagiário pra júnior e pleno
    PICTURE: o time 2D acenando no escritório, com o seu crachá pendurado no cordão
    COLOUR and TYPE: noite FlowDesk #0B0C12, roxo #7C3AED só em botão e detalhe, lilás #A78BFA, verde aprovado; Space Grotesk + Inter
-   LAYOUT: cena larga no topo, carreira com crachá fixo, quadro FlowDesk, caça aos bugs, cartões, Vida de QA 2, lançamento */
+   LAYOUT: cena larga no topo (com o Pisca-Pisca solto), carreira com crachá fixo, bestiário com a câmera, quadro FlowDesk, cartões, Vida de QA 2, na Udemy, dúvidas, próximos cursos, outros cursos com nota */
 @font-face{font-family:Inter;font-weight:400;src:url(fontes/inter-regular.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:600;src:url(fontes/inter-semibold.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:700 900;src:url(fontes/inter-bold.woff2) format('woff2')}
@@ -154,13 +155,182 @@ nav .btn{height:44px;padding:0 20px;font-size:15px;border-radius:99px;box-shadow
 .cardf.qa em{color:var(--lil)}
 .voa{position:absolute;transition:transform 1.1s cubic-bezier(.6,0,.3,1),box-shadow .3s}
 .voa.erguido{box-shadow:0 18px 30px rgba(0,0,0,.55)}
-/* caça */
-.caca{background:linear-gradient(180deg,transparent,#120c24 30%,#120c24 70%,transparent)}
-.caca .wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;align-items:center}
-.slots{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0}
-.slot{flex:1 1 150px;border:1.5px dashed #4b3596;border-radius:14px;padding:18px;text-align:center;color:var(--mut);font-size:14px}
-.slot b{display:block;font:700 30px SG,sans-serif;color:var(--tx);margin-bottom:4px}
-.caca video{width:100%;height:auto}
+/* selos do topo */
+.chips-topo{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.chips-topo .selo{margin:0;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.selo.vivo{border-color:#1f6b45;color:#86efac;background:rgba(34,197,94,.08)}
+.selo.vivo i{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulsa 2s infinite}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.selo.ouro{border-color:#7a5a12;color:#fcd34d;background:rgba(245,184,28,.08)}
+a.selo.ouro:hover{border-color:#f5b81c}
+.selo.ouro svg{width:14px;height:14px}
+/* o Pisca-Pisca solto no topo */
+.hero-tx{position:relative}
+.voo{position:absolute;z-index:6;left:calc(100% + 10px);width:310px;top:290px;height:280px;pointer-events:none}
+.pisca{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;padding:0;border:0;background:none;cursor:crosshair;pointer-events:auto;opacity:0;animation:piscaEntra .8s 2.2s forwards,piscaVoa 16s 2.2s ease-in-out infinite}
+.pisca img{width:100%;height:100%;display:block;animation:piscaBrilha 3.4s steps(1) infinite,piscaBoia 1.6s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(248,113,113,.55))}
+.pisca:focus-visible{outline:3px solid var(--lil);outline-offset:4px;border-radius:50%}
+.pisca.pego{pointer-events:none;animation:piscaSome .5s forwards}
+@keyframes piscaEntra{to{opacity:1}}
+@keyframes piscaVoa{0%,100%{left:30%;top:40%}18%{left:62%;top:12%}36%{left:88%;top:46%}54%{left:70%;top:86%}72%{left:40%;top:70%}86%{left:16%;top:30%}}
+@keyframes piscaBrilha{0%{opacity:1}61%{opacity:.25}63%{opacity:1}66%{opacity:.3}68%{opacity:1}}
+@keyframes piscaBoia{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes piscaSome{0%{transform:scale(1);opacity:1}40%{transform:scale(1.35);opacity:1}100%{transform:scale(.2);opacity:0}}
+.flash{position:fixed;inset:0;z-index:90;background:#fff;opacity:0;pointer-events:none}
+.flash.on{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.faisca{position:absolute;z-index:7;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:faisca .9s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes faisca{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4)}}
+/* bestiário */
+.bs{position:relative;--comum:#dfe6ef;--raro:#3b9eff;--lend:#f5b81c;--mit:#e879f9;background:radial-gradient(900px 520px at 8% 0%,rgba(245,184,28,.07),transparent 60%),radial-gradient(1000px 640px at 92% 55%,rgba(124,58,237,.17),transparent 65%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bs-cab h2{max-width:23ch}.bs-cab .lead{max-width:62ch}
+.bs-cab .selo{margin-bottom:16px}
+.passos{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;list-style:none}
+.passos li{display:inline-flex;align-items:center;gap:10px;padding:7px 15px 7px 7px;border-radius:99px;border:1px solid var(--line);background:var(--p1);font-size:15px;color:#d7d9e4}
+.passos b{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:rgba(124,58,237,.25);color:var(--lil);font:700 13px SG,sans-serif}
+.bs-palco{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,.62fr);gap:22px;margin-top:40px;align-items:stretch}
+/* a tela de chamados com o bug */
+.bs-demo{position:relative;display:flex;flex-direction:column}
+.bs-demo .barra-top b{margin-left:auto;font:600 12px Inter,sans-serif;color:var(--mut)}
+.bs-tela{position:relative;flex:1;display:flex;flex-direction:column;padding:18px}
+.bs-pe{display:flex;align-items:center;gap:16px;margin-top:auto;padding-top:16px}
+.bs-tela h4{font:700 20px SG,sans-serif}
+.bs-tela .sub{color:var(--mut);font-size:13px;margin:2px 0 14px}
+.bs-tab{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.bs-l{display:grid;grid-template-columns:56px minmax(0,1fr) 160px 70px;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.bs-l:first-child{border-top:0;color:var(--mut);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--p2)}
+.bs-l .n{color:var(--mut);font-variant-numeric:tabular-nums}
+.bs-l .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bs-l .t em{font-style:normal;font-size:10.5px;font-weight:700;color:#3a2a05;background:#fcd34d;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.bs-l .c{display:flex;align-items:center;gap:7px;color:#cfd1dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bs-l .c b{font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.bs-l .c i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2a1f45;color:#c4b5fd;font:700 9px Inter,sans-serif;font-style:normal}
+.bs-l .s{display:flex;align-items:center;gap:6px;font-weight:600}
+.bs-l .s::before{content:"";width:7px;height:7px;border-radius:50%;background:#a78bfa}
+.bs-quadro{position:absolute;left:-3px;right:-3px;top:38px;height:82px;border:2px solid #a78bfa;border-radius:10px;box-shadow:0 0 0 4px rgba(124,58,237,.18),0 0 30px rgba(124,58,237,.35);opacity:0;transform:scale(1.04);transition:opacity .3s,transform .3s;pointer-events:none}
+.bs-quadro span{position:absolute;left:10px;top:-13px;padding:3px 10px;border-radius:6px;background:#a78bfa;color:#1a1033;font:800 10.5px Inter,sans-serif;letter-spacing:.08em}
+.bs-demo.foto .bs-quadro{opacity:1;transform:none}
+.bs-cam{flex:none;margin-left:auto;display:flex;align-items:center;gap:10px}
+.bs-cam small{padding:6px 12px;border-radius:99px;border:1px solid #7a5a12;background:rgba(245,184,28,.08);color:#fcd34d;font-size:12.5px;font-weight:700;white-space:nowrap}
+.bs-cam small span{color:var(--mut);font-weight:600}
+.bs-btcam{position:relative;width:62px;height:62px;border-radius:50%;border:2px solid #c4b5fd;background:radial-gradient(circle at 50% 35%,#8b5cf6,#5b21b6);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px rgba(124,58,237,.55),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s}
+.bs-btcam svg{width:28px;height:28px}
+.bs-btcam:hover{transform:scale(1.07)}
+.bs-btcam:active{transform:scale(.94)}
+.bs-btcam::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(196,181,253,.7);animation:chama 1.8s ease-out infinite}
+.bs-demo.foto .bs-btcam::after,.bs-btcam:disabled::after{display:none}
+.bs-btcam:disabled{cursor:default;opacity:.75;transform:none}
+@keyframes chama{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.bs-dica{flex:1;color:var(--lil);font-size:14px;line-height:1.45}
+.bs-demo.foto .bs-dica{visibility:hidden}
+.bs-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;border-radius:16px}
+.bs-demo.disparo .bs-flash{animation:flash .45s ease-out}
+.bs-polar{position:absolute;z-index:2;right:18px;bottom:96px;width:250px;padding:10px 10px 12px;border-radius:10px;background:#f4f2fa;color:#1d1830;box-shadow:0 24px 50px rgba(0,0,0,.6);transform:translateY(20px) rotate(4deg) scale(.9);opacity:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s;pointer-events:none}
+.bs-demo.foto .bs-polar{opacity:1;transform:rotate(-2deg)}
+.bs-polar .mini{position:relative;height:66px;border-radius:5px;background:#1b1a28;padding:9px 8px;display:grid;gap:6px}
+.bs-polar .mini i{display:block;height:20px;border-radius:4px;border:1.5px solid #f87171;background:repeating-linear-gradient(90deg,#3a3758 0 40px,transparent 40px 52px,#6a5a20 52px 82px,transparent 82px 100%)}
+.bs-polar .mini b{position:absolute;right:6px;top:6px;transform:rotate(8deg);border:2px solid #dc2626;color:#dc2626;font:800 11px Inter,sans-serif;letter-spacing:.1em;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.85)}
+.bs-polar p{font-weight:700;font-size:13.5px;line-height:1.35;margin-top:9px}
+.bs-polar small{display:block;color:#6b6585;font-size:12px;margin-top:3px}
+/* ficha da criatura */
+.bs-ficha{--r:var(--comum);position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,#14111f,#0f0e17);border:1.5px solid color-mix(in srgb,var(--r) 55%,#26283C);border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5);transition:border-color .4s}
+.bs-arte{position:relative;aspect-ratio:16/11;display:grid;place-items:center;overflow:hidden;background:radial-gradient(60% 70% at 50% 60%,color-mix(in srgb,var(--r) 22%,transparent),transparent 70%),#0c0b13;border-bottom:1px solid var(--line)}
+.bs-arte::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--r) 30%,transparent) 0 8deg,transparent 8deg 22deg);opacity:0;transition:opacity .6s;animation:gira 24s linear infinite}
+.bs-ficha.viva .bs-arte::before{opacity:.35}
+@keyframes gira{to{transform:rotate(360deg)}}
+.bs-arte img{position:relative;width:74%;height:88%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.25));transition:filter .6s}
+.bs-arte img.sil{filter:drop-shadow(0 0 1px rgba(255,255,255,.25))}
+.bs-ficha.viva .bs-arte img{filter:drop-shadow(0 18px 24px rgba(0,0,0,.55))}
+.bs-ficha.surgiu .bs-arte img{animation:surge .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes surge{0%{transform:scale(.6)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.bs-arte video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.bs-arte .q{position:relative;font:700 92px/1 SG,sans-serif;color:var(--r);text-shadow:0 0 30px color-mix(in srgb,var(--r) 60%,transparent)}
+.bs-dc{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.bs-rot{display:flex;align-items:center;gap:8px;font:700 11.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;color:var(--r);text-transform:uppercase}
+.bs-rot i{flex:none;width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:var(--r);box-shadow:0 0 8px var(--r)}
+.bs-dc h3{font-size:24px}
+.bs-dc .onde{color:var(--mut);font-size:14px}
+.bs-dc p{color:#cfd1dc;font-size:15px;line-height:1.5}
+.bs-dc .tranca{border:1px dashed #33354d;border-radius:10px;padding:10px 12px;color:var(--mut);font-size:14px}
+.bs-ver{align-self:flex-start;margin-top:auto;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:99px;border:1.5px solid #4b3596;background:transparent;color:var(--tx);font:600 14px Inter,sans-serif;cursor:pointer}
+.bs-ver:hover{border-color:#8b6cf0}
+.bs-ver svg{width:12px;height:12px}
+/* o livro de criaturas */
+.bs-livro{margin-top:22px;background:linear-gradient(180deg,#12101c,#0e0d15);border:1px solid var(--line);border-radius:18px;padding:20px 22px 22px}
+.bs-topo{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-bottom:16px}
+.bs-topo .mk{font:700 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;color:var(--lend)}
+.bs-topo .cont{font:700 15px SG,sans-serif}
+.bs-topo .cont span{color:var(--mut);font:600 13px Inter,sans-serif;margin-left:4px}
+.bs-topo .pts{margin-left:auto;display:flex;align-items:baseline;gap:6px;font:700 22px SG,sans-serif}
+.bs-topo .pts small{font:600 13px Inter,sans-serif;color:var(--mut)}
+.bs-tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.bs-t{--r:var(--comum);position:relative;aspect-ratio:1;border-radius:12px;border:2px solid color-mix(in srgb,var(--r) 70%,#1c1b29);background:radial-gradient(70% 70% at 50% 60%,color-mix(in srgb,var(--r) 16%,#14121e),#0d0c14 80%);display:grid;place-items:center;padding:0;cursor:pointer;overflow:hidden;transition:transform .18s,box-shadow .18s}
+.bs-t:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--r) 60%,transparent)}
+.bs-t.sel{box-shadow:0 0 0 3px color-mix(in srgb,var(--r) 45%,transparent),0 0 24px color-mix(in srgb,var(--r) 40%,transparent)}
+.bs-t img{width:70%;height:70%;object-fit:contain;margin-bottom:20%}
+.bs-t:not(.bloq) img{width:64%;height:64%;margin-bottom:26%}
+.bs-t.bloq img{filter:brightness(0)}
+.bs-t img.sil{filter:none}
+.bs-t .st{position:absolute;left:7px;top:5px;font-size:10px;letter-spacing:1px;color:var(--r)}
+.bs-t .st u{text-decoration:none;color:#3a3b52}
+.bs-t .cad{position:absolute;right:6px;top:6px;width:18px;height:18px;border-radius:5px;background:#2a2b3d;display:grid;place-items:center}
+.bs-t .cad svg{width:10px;height:10px;fill:#8b8ea6}
+.bs-t .nm{position:absolute;left:4px;right:4px;bottom:5px;font:700 10.5px/1.15 Inter,sans-serif;color:var(--tx);text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bs-t.bloq .nm{color:#6b6e8a;letter-spacing:.15em}
+.bs-t .q{font:700 40px/1 SG,sans-serif;color:var(--r);margin-bottom:14%;text-shadow:0 0 16px color-mix(in srgb,var(--r) 60%,transparent)}
+.bs-t.lend{--r:var(--lend)}
+.bs-t.raro{--r:var(--raro)}
+@property --ma{syntax:'<angle>';inherits:false;initial-value:0deg}
+.bs-t.mit{--r:var(--mit);border-color:transparent;background:radial-gradient(70% 70% at 50% 60%,#3a1440,#0d0c14 80%) padding-box,conic-gradient(from var(--ma),#e879f9,#7c3aed,#22d3ee,#f5b81c,#e879f9) border-box;animation:mitGira 4s linear infinite}
+@keyframes mitGira{to{--ma:360deg}}
+.bs-t.alvo::after{content:"";position:absolute;inset:3px;border-radius:9px;border:2px dashed color-mix(in srgb,var(--r) 70%,transparent);animation:alvo 1.6s ease-in-out infinite}
+@keyframes alvo{50%{opacity:.25}}
+.bs-t.novo{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:none}}
+.bs-leg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.bs-leg div{--r:var(--comum);border-top:2px solid color-mix(in srgb,var(--r) 70%,transparent);padding-top:10px}
+.bs-leg b{display:flex;align-items:center;gap:8px;font-size:15px}
+.bs-leg b i{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:var(--r);box-shadow:0 0 8px var(--r)}
+.bs-leg b span{color:var(--mut);font-weight:600}
+.bs-leg p{color:var(--mut);font-size:14px;line-height:1.45;margin-top:4px}
+.bs-fim{display:none;margin-top:16px;padding:12px 16px;border-radius:12px;background:rgba(124,58,237,.12);border:1px solid #4b3596;color:var(--tx);font-size:15px}
+.bs-fim.on{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.bs-fim a{font-weight:700}
+.bs-tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.bs-c{--g:var(--lend);position:relative;padding:22px;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--g) 9%,#12131c),#12131c 70%);border:1px solid color-mix(in srgb,var(--g) 35%,#26283C);overflow:hidden}
+.bs-c::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--g),transparent)}
+.bs-c .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--g) 16%,transparent);color:var(--g);margin-bottom:14px}
+.bs-c .ic svg{width:24px;height:24px}
+.bs-c h3{margin-bottom:8px}
+.bs-c p{color:var(--mut);font-size:15px;line-height:1.5}
+.bs-c .hall{margin-top:14px;padding:10px 12px;border:1px dashed color-mix(in srgb,var(--g) 45%,transparent);border-radius:10px;font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:var(--g)}
+.bs-c .hall span{display:block;font:500 13px Inter,sans-serif;letter-spacing:0;color:var(--mut);margin-top:4px}
+.bs-c.mit{--g:var(--mit)}
+.bs-c.cac{--g:#a78bfa}
+/* na udemy */
+.udemy{background:radial-gradient(800px 420px at 30% 0%,#24164a,transparent 70%)}
+.udemy .wrap{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:52px;align-items:center}
+.capa{position:relative;display:block;border-radius:18px;overflow:hidden;border:1px solid #3b2a6e;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 6px rgba(124,58,237,.08);transition:transform .25s}
+.capa:hover{transform:translateY(-4px)}
+.capa img{display:block;width:100%;height:auto}
+.capa .tag{position:absolute;left:14px;top:14px;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:rgba(11,12,18,.82);backdrop-filter:blur(6px);border:1px solid #1f6b45;color:#86efac;font-size:13px;font-weight:700}
+.capa .tag i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.udemy h2{font-size:clamp(28px,3.4vw,40px)}
+.att{display:flex;gap:12px;margin:22px 0 0;padding:14px 16px;border-radius:14px;border:1px solid #7a5a12;background:rgba(245,184,28,.06);font-size:15px;color:#e8e2cf;line-height:1.5}
+.att svg{flex:none;width:22px;height:22px;color:#fcd34d;margin-top:1px}
+.att b{color:#fff}
+/* nota da udemy */
+.nota{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px;color:var(--mut)}
+.nota[hidden]{display:none}
+.nota b{color:#fbbf24;font:700 17px SG,sans-serif}
+.estrelas{position:relative;display:inline-block;width:86px;height:16px;flex:none}
+.estrelas svg{position:absolute;inset:0;width:86px;height:16px}
+.estrelas .cheia{position:absolute;inset:0;overflow:hidden}
+.estrelas path{fill:currentColor}
+.fatos .nota{font-size:15px}
+.fatos .nota b{font-size:15px}
+.udemy .nota{margin-top:16px}
+@media(max-width:420px){.nota .al{display:none}}
 /* cartão */
 .cartao{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:56px;align-items:center}
 .cartao img{width:100%;border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.5)}
@@ -189,9 +359,15 @@ summary::after{content:"+";color:var(--lil);font-size:24px;line-height:1;transit
 details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--mut);margin-top:10px}
 .cursos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
-.curso{display:block;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:24px;text-decoration:none;color:var(--tx);transition:border-color .2s}
-.curso:hover{border-color:#4b3596}
-.curso span{color:var(--mut);font-size:15px;display:block;margin-top:6px}
+.curso{display:flex;flex-direction:column;background:var(--p1);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--tx);transition:border-color .2s,transform .2s}
+.curso:hover{border-color:#4b3596;transform:translateY(-3px)}
+.curso .cimg{aspect-ratio:16/9;background:#0d0e16 center/cover no-repeat;border-bottom:1px solid var(--line)}
+.curso .cimg[hidden]{display:none}
+.curso .cx{padding:22px 24px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.curso .cx>span{color:var(--mut);font-size:15px;display:block}
+.curso .cx>.nota{display:flex}
+.curso .cx>.nota[hidden]{display:none}
+.curso .ir{margin-top:auto;padding-top:8px;color:var(--lil);font-weight:700;font-size:15px}
 footer{border-top:1px solid var(--line);padding:56px 0 26px;color:var(--mut);font-size:15px;background:linear-gradient(180deg,#0d0e16,var(--bg))}
 .rodape{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:40px}
 .r-marca p{margin-top:16px;max-width:42ch;line-height:1.6}
@@ -199,10 +375,12 @@ footer h4{color:var(--tx);font-size:15px;margin-bottom:12px}
 footer .rodape a:not(.marca){display:block;color:var(--mut);text-decoration:none;padding:4px 0}
 footer .rodape a:not(.marca):hover{color:var(--tx)}
 .r-base{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
-.bicho{background:none;border:0;cursor:pointer;padding:6px;opacity:.35;transition:opacity .2s}
-.bicho:hover{opacity:1}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,240%);visibility:hidden;background:var(--p2);border:1px solid #4b3596;border-radius:14px;padding:14px 20px;z-index:50;box-shadow:0 20px 50px rgba(0,0,0,.6);transition:transform .4s cubic-bezier(.3,1.4,.5,1);max-width:calc(100% - 32px);font-size:15px}
 .toast.on{transform:translate(-50%,0);visibility:visible}
+.toast{display:flex;align-items:center;gap:14px;width:max-content}
+.toast img{width:46px;height:46px;flex:none;object-fit:contain}
+.toast button{flex:none;height:36px;padding:0 14px;border-radius:99px;border:0;background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:#fff;font:700 14px Inter,sans-serif;cursor:pointer}
+@media(max-width:600px){.toast{flex-wrap:wrap;width:auto;left:16px;right:16px;transform:translate(0,240%)}.toast.on{transform:none}.toast span{flex:1 1 180px}.toast button{margin-left:auto}}
 /* playwright nível 2 */
 .pw2{background:radial-gradient(900px 480px at 70% 20%,#1b1238,transparent 70%);border-top:1px solid var(--line)}
 .pw2-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:'cab palco' 'form palco';column-gap:48px;row-gap:26px;align-items:end}
@@ -307,26 +485,37 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 @media(max-width:860px){.pw2-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'cab' 'palco' 'form';row-gap:0}.pw2-texto{margin-bottom:26px}.pw2-palco{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.pw2-balao{align-self:center;margin:0;animation:none}.pw2-cena{flex:none;width:150px;height:196px;border-radius:18px}.pw2-balao::after{right:-11px;bottom:auto;top:50%;margin-top:-9px;transform:rotate(-45deg) skew(8deg,8deg)}.pw2-vin{width:132px;flex:none}}
 @media(max-width:420px){.pw2-cena{width:128px;height:168px}.pw2-thumb{width:78px}.pw2-btxt b{font-size:15px}.pw2-balao{gap:9px;padding:8px 12px 8px 8px}.pw2-vin{width:112px}}
 @media(max-width:600px){.pw2-campo{flex-direction:column}.pw2-campo .btn{justify-content:center}.pw2-form{padding:20px}}
-@media(max-width:1000px){.time-grid{grid-template-columns:repeat(3,minmax(0,1fr))}nav .links{display:none}nav .btn{margin-left:auto}}
-@media(max-width:860px){.rodape{grid-template-columns:repeat(2,minmax(0,1fr))}.r-marca{grid-column:1/-1}.hero .wrap,.fd,.cartao,.caca .wrap,.vq2 .wrap{grid-template-columns:minmax(0,1fr)}.vq2 .wrap{gap:30px}.hero .cordao{display:none}.carreira .wrap{grid-template-columns:minmax(0,1fr);gap:0}.fixo{display:none}.caca video{max-width:260px;margin:0 auto;display:block}.fatos{padding-bottom:10px}}
-@media(max-width:600px){.time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quadro{grid-template-columns:repeat(2,minmax(0,1fr))}.cursos{grid-template-columns:minmax(0,1fr)}.cracha{width:190px}nav .btn{padding:0 14px}.marca small{display:none}.so-pc{display:none}.so-cel{display:inline}}
+@media(max-width:1180px){.bs-palco{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}.bs-l{grid-template-columns:52px minmax(0,1fr) 140px 66px}}
+@media(max-width:1000px){.time-grid{grid-template-columns:repeat(3,minmax(0,1fr))}nav .links{display:none}nav .btn{margin-left:auto}.bs-leg{grid-template-columns:repeat(2,minmax(0,1fr))}.bs-l{grid-template-columns:54px minmax(0,1fr) 74px}.bs-l .c{display:none}}
+@media(max-width:860px){.rodape{grid-template-columns:repeat(2,minmax(0,1fr))}.r-marca{grid-column:1/-1}.hero .wrap,.fd,.cartao,.vq2 .wrap,.udemy .wrap,.bs-palco{grid-template-columns:minmax(0,1fr)}.vq2 .wrap,.udemy .wrap{gap:30px}.hero .cordao{display:none}.carreira .wrap{grid-template-columns:minmax(0,1fr);gap:0}.fixo{display:none}.fatos{padding-bottom:10px}.bs-tres{grid-template-columns:minmax(0,1fr)}.bs-arte{aspect-ratio:16/9}
+  .voo{left:auto;right:0;width:110px;top:auto;bottom:70px;height:70px}.pisca{width:58px;height:58px;margin:-29px 0 0 -29px;animation-name:piscaEntra,piscaVoaM}}
+@keyframes piscaVoaM{0%,100%{left:55%;top:50%}25%{left:80%;top:20%}50%{left:62%;top:80%}75%{left:38%;top:35%}}
+@media(max-width:470px){.voo{width:96px;bottom:130px;height:110px}.pisca{width:52px;height:52px;margin:-26px 0 0 -26px}}
+@media(max-width:640px){.bs-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quadro{grid-template-columns:repeat(2,minmax(0,1fr))}.cursos{grid-template-columns:minmax(0,1fr)}.cracha{width:190px}nav .btn{padding:0 14px}.marca small{display:none}.so-pc{display:none}.so-cel{display:inline}
+  .bs-livro{padding:16px 14px}.bs-tiles{gap:8px}.bs-leg{grid-template-columns:minmax(0,1fr)}.bs-tela{padding:14px 12px}.bs-l{padding:9px 10px;gap:8px;grid-template-columns:46px minmax(0,1fr)}.bs-l .s,.bs-l .hs{display:none}.bs-l .t em{display:none}.bs-t .nm{display:none}.bs-t img,.bs-t:not(.bloq) img{width:80%;height:80%;margin:0}.bs-t .q{margin:0}
+  .bs-pe{flex-wrap:wrap}.bs-dica{flex-basis:100%}.bs-demo.foto .bs-dica{display:none}.bs-polar{right:12px;bottom:92px;width:220px}.bs-topo .pts{margin-left:0}.passos li{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
   <a class="marca" href="#topo"><span class="selo-logo"><img src="img/icon.png" alt=""></span><span><b>Vida de QA</b><small>Curso de QA na prática</small></span></a>
-  <div class="links"><a href="#time">O time</a><a href="#carreira">Carreira</a><a href="#flowdesk">FlowDesk</a><a href="#caca">Caça aos bugs</a><a href="#faq">Dúvidas</a><a class="pw2-link" href="#proximos"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4-2.4 8.1-2.4-8.1L1.5 12l8.1-2.4z" fill="currentColor"/></svg></i>Próximos cursos</a></div>
-  <a class="btn" href="#lancamento" data-curso><span class="so-pc">Em breve na Udemy</span><span class="so-cel">Em breve</span></a>
+  <div class="links"><a href="#time">O time</a><a href="#carreira">Carreira</a><a href="#bestiario">Bestiário</a><a href="#flowdesk">FlowDesk</a><a href="#faq">Dúvidas</a><a class="pw2-link" href="#proximos"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4-2.4 8.1-2.4-8.1L1.5 12l8.1-2.4z" fill="currentColor"/></svg></i>Próximos cursos</a></div>
+  <a class="btn" href="#na-udemy" data-curso><span class="so-pc">Fazer o curso</span><span class="so-cel">Fazer o curso</span></a>
 </div></nav>
 
 <header class="hero" id="topo"><div class="wrap">
-  <div>
-    <span class="selo" id="estreia">Curso pronto · em aprovação na Udemy</span>
+  <div class="hero-tx">
+    <div class="chips-topo">
+      <span class="selo vivo"><i aria-hidden="true"></i>No ar na Udemy</span>
+      <a class="selo ouro" href="#bestiario" data-atualizacao><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4-2.4 8.1-2.4-8.1L1.5 12l8.1-2.4z" fill="currentColor"/></svg><span class="so-pc">Atualização desta semana:</span><span class="so-cel">Novo:</span>bestiário de bugs</a>
+    </div>
     <h1>Seu primeiro emprego de QA começa no episódio 1</h1>
     <p class="lead">Um curso em formato de jogo 2D. Você entra no time da FlowDesk, lê os cards, conversa com dev e product owner, acha bugs de verdade e automatiza o regressivo com Cypress.</p>
-    <div class="ctas"><a class="btn" href="#lancamento" data-curso>Em breve na Udemy</a><a class="btn sec" href="#carreira">Ver o que tem no curso</a></div>
-    <div class="fatos"><span><b>4,3h</b> de vídeo</span><span><b>75</b> aulas</span><span><b>Cypress</b> com Gherkin e Cucumber</span><span><b>+70</b> alunos na turma beta</span></div>
+    <div class="ctas"><a class="btn" href="#na-udemy" data-curso>Fazer o curso na Udemy</a><a class="btn sec" href="#bestiario">Ver o bestiário</a></div>
+    <div class="fatos"><span class="nota" data-nota="vida-de-qa" hidden></span><span><b>4,3h</b> de vídeo</span><span><b>75</b> aulas</span><span><b>Cypress</b> com Gherkin e Cucumber</span><span><b>+70</b> alunos na turma beta</span></div>
+    <div class="voo"><button class="pisca" id="pisca" type="button" aria-label="Tem um bug solto aqui: o Pisca-Pisca. Clica pra capturar"><img src="img/bestiario/pisca-pisca.webp" alt="" width="512" height="512"></button></div>
   </div>
     <div class="cordao"><div class="cracha" id="cracha1">
       <div class="top"><span><img src="img/icon.png" alt="">FlowDesk</span>ID 0001</div>
@@ -363,10 +552,66 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
   </div>
 </div></section>
 
+<section class="band bs" id="bestiario"><div class="wrap">
+  <div class="bs-cab">
+    <span class="selo ouro" data-atualizacao>Novo · chega na atualização desta semana</span>
+    <h2>Todo bug que você pega vira uma criatura no seu bestiário</h2>
+    <p class="lead">No FlowDesk, achar bug virou caça. Viu algo estranho, aperta a câmera com o bug na tela. A foto é conferida na hora e vira a prova. A criatura é sua.</p>
+    <ol class="passos"><li><b>1</b>Achou algo estranho no FlowDesk?</li><li><b>2</b>Aperte a câmera com o bug na tela</li><li><b>3</b>A foto mostrou o bug? A criatura é sua</li></ol>
+  </div>
+
+  <div class="bs-palco">
+    <div class="janela bs-demo" id="bsDemo">
+      <div class="barra-top"><i></i><i></i><i></i><span>FlowDesk · Chamados</span><b>Tenta aqui</b></div>
+      <div class="bs-tela">
+        <h4>Chamados</h4>
+        <p class="sub">Pedidos de ajuda dos clientes do FlowDesk.</p>
+        <div class="bs-tab" role="table" aria-label="Lista de chamados com dois chamados iguais">
+          <div class="bs-l" role="row"><span role="columnheader">Nº</span><span role="columnheader">Título</span><span class="c" role="columnheader">Cliente</span><span class="hs" role="columnheader">Status</span></div>
+          <div class="bs-l" role="row"><span class="n">#1012</span><span class="t">Impressora da recepção parou<em>criado por você</em></span><span class="c"><i>PP</i><b>Padaria Pão Quente</b></span><span class="s">Aberto</span></div>
+          <div class="bs-l" role="row"><span class="n">#1011</span><span class="t">Impressora da recepção parou<em>criado por você</em></span><span class="c"><i>PP</i><b>Padaria Pão Quente</b></span><span class="s">Aberto</span></div>
+          <div class="bs-l" role="row"><span class="n">#1010</span><span class="t">Caixa dos fundos travou hoje 🔥 urgente</span><span class="c"><i>PP</i><b>Padaria Pão Quente</b></span><span class="s">Aberto</span></div>
+          <div class="bs-l" role="row"><span class="n">#1009</span><span class="t">Manutenção do forno da padaria</span><span class="c"><i>PP</i><b>Padaria Pão Quente</b></span><span class="s">Aberto</span></div>
+          <div class="bs-l" role="row"><span class="n">#1007</span><span class="t">Lentidão ao abrir a lista de chamados</span><span class="c"><i>MB</i><b>Mercado Bom Preço</b></span><span class="s">Aberto</span></div>
+          <div class="bs-quadro" aria-hidden="true"><span>A FOTO PEGOU ESTA PARTE</span></div>
+        </div>
+        <div class="bs-polar" aria-hidden="true"><div class="mini"><i></i><i></i><b>FLAGRA</b></div><p>Flagra! Dois chamados iguais, criados no mesmo segundo.</p><small>Uma criatura apareceu nesta foto…</small></div>
+        <div class="bs-pe"><p class="bs-dica" id="bsDica">Com a rede lenta, dois cliques criaram dois chamados. O bug está na tela: aperta a câmera.</p>
+        <div class="bs-cam"><small id="bsRolo">restam 12 <span>· 12 fotos por dia</span></small><button class="bs-btcam" id="bsCam" type="button" aria-label="Tirar a foto do bug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.8"/></svg></button></div></div>
+      </div>
+      <div class="bs-flash" aria-hidden="true"></div>
+    </div>
+
+    <article class="bs-ficha" id="bsFicha" aria-live="polite"></article>
+  </div>
+
+  <div class="bs-livro">
+    <div class="bs-topo">
+      <span class="mk">BESTIÁRIO DE BUGS</span>
+      <span class="cont"><span id="bsN">2</span> de 39 <span>criaturas</span></span>
+      <span class="pts"><span id="bsPts">10</span><small>pontos de caçador</small></span>
+    </div>
+    <div class="bs-tiles" id="bsTiles"></div>
+    <div class="bs-fim" id="bsFim"><span>Aqui foram só 4. No FlowDesk são 39, mais os lendários do mês e o mítico.</span><a href="https://tsvini.github.io/flowdesk/">Conhecer o FlowDesk</a></div>
+    <div class="bs-leg">
+      <div><b><i></i>Comuns <span>· 27</span></b><p>O curso mostra. Acendem sozinhos quando você passa da aula do bug.</p></div>
+      <div style="--r:var(--raro)"><b><i></i>Raros <span>· 12</span></b><p>Ninguém mostra. É você que caça, e cada um libera uma pista dos lendários.</p></div>
+      <div style="--r:var(--lend)"><b><i></i>Lendários <span>· 3 por mês</span></b><p>O primeiro a pegar cada um ganha o Vida de QA 2 de graça.</p></div>
+      <div style="--r:var(--mit)"><b><i></i>Mítico <span>· 1</span></b><p>Só aparece pra quem completar todos os comuns e raros.</p></div>
+    </div>
+  </div>
+
+  <div class="bs-tres">
+    <div class="bs-c"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/><path d="M5 19h14"/></svg></span><h3>Lendários do mês</h3><p>Todo dia 1º chegam 3 lendários novos no FlowDesk. Quem pegar um primeiro ganha o Vida de QA 2 de graça. São 3 ganhadores por mês.</p><div class="hall">HALL DOS LENDÁRIOS<span>O nome de quem pegou fica aqui até o fim do mês.</span></div></div>
+    <div class="bs-c mit"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/></svg></span><h3>O mítico</h3><p>A criatura mais difícil de todas. Nem a arte dele aparece antes da captura. Quem pega ganha o diploma mítico.</p><div class="hall">HALL DOS MÍTICOS<span>Quem pegar o mítico fica aqui pra sempre.</span></div></div>
+    <div class="bs-c cac"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.4"/><path d="M5.8 16.2c.7-1.6 1.8-2.4 3.2-2.4s2.5.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg></span><h3>Cartão de caçador</h3><p>Tudo que você capturou, com as fotos como prova, num cartão pra compartilhar no LinkedIn. Junto dos cartões de júnior e pleno.</p><div class="hall">LIBERA NO PRIMEIRO RARO</div></div>
+  </div>
+</div></section>
+
 <section class="band" id="flowdesk"><div class="wrap fd">
   <div>
     <h2>Você treina no mesmo sistema que aparece na aula</h2>
-    <p class="lead">O FlowDesk existe de verdade. Tudo que você vê no vídeo você faz no site: abre o card, executa os cenários, reporta o bug e move pra homologação.</p>
+    <p class="lead">O FlowDesk existe de verdade. Tudo que você vê no vídeo você faz no site: abre o card, executa os cenários, reporta o bug e move pra homologação. E agora caça as criaturas do bestiário no meio do caminho.</p>
     <p style="margin-top:26px"><a class="btn sec" href="https://tsvini.github.io/flowdesk/">Conhecer o FlowDesk</a></p>
   </div>
   <div class="janela" aria-hidden="true">
@@ -375,15 +620,6 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
   </div>
 </div></section>
 
-<section class="band caca" id="caca"><div class="wrap">
-  <div>
-    <h2>Tem 3 bugs escondidos no FlowDesk</h2>
-    <p class="lead">As dicas estão espalhadas pelo curso inteiro. O primeiro a achar e reportar cada um dos 3 bugs, com a prova no FlowDesk, ganha acesso grátis ao Vida de QA 2 quando ele lançar. São 3 vagas, uma por bug.</p>
-    <div class="slots"><div class="slot"><b>?</b>Bug 1 · sem dono</div><div class="slot"><b>?</b>Bug 2 · sem dono</div><div class="slot"><b>?</b>Bug 3 · sem dono</div></div>
-    <p style="color:var(--mut);font-size:15px">Um deles é bem chato de achar. Dica de graça: olho em tudo, até nesta página.</p>
-  </div>
-  <video src="img/vinicius_lupa_v2.webm" poster="img/vinicius_lupa_v2.png" autoplay muted loop playsinline aria-label="Vinícius procurando bugs com uma lupa"></video>
-</div></section>
 
 <section class="band"><div class="wrap cartao">
   <div class="pilha" id="pilha">
@@ -392,7 +628,7 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
   </div>
   <div>
     <h2>Cada promoção vira um cartão pra postar</h2>
-    <p class="lead">Passou no desafio, ganha o cartão com seu nome, os bugs que reportou e os cenários que executou, assinado pelo time. Um na efetivação pra júnior, outro na promoção pra pleno.</p>
+    <p class="lead">Passou no desafio, ganha o cartão com seu nome, os bugs que reportou e os cenários que executou, assinado pelo time. Um na efetivação pra júnior, outro na promoção pra pleno. E no bestiário, o cartão de caçador.</p>
     <div class="abas" role="tablist"><button role="tab" aria-selected="true" data-c="junior">Efetivação · júnior</button><button role="tab" aria-selected="false" data-c="pleno">Promoção · pleno</button></div>
   </div>
 </div></section>
@@ -402,16 +638,21 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
   <div>
     <p class="selo">Em produção</p>
     <h2>Depois vem o Vida de QA 2</h2>
-    <p class="lead">Do pleno ao sênior. Agora você tem uma estagiária pra guiar e decisões que ninguém toma por você. Quem achar primeiro um dos 3 bugs escondidos no FlowDesk ganha o curso de graça: uma vaga por bug.</p>
+    <p class="lead">Do pleno ao sênior, na era da IA. Agora você tem uma estagiária pra guiar e decisões que ninguém toma por você. E quem pegar primeiro um lendário do bestiário ganha o curso de graça: são 3 por mês.</p>
     <div class="ctas" style="margin:22px 0 0"><a class="btn sec" href="#vidadeqa2">Me avisa quando lançar</a></div>
   </div>
 </div></section>
 
-<section class="band beta centro" id="lancamento"><div class="wrap">
-  <span class="selo" id="estreia2">Em aprovação na Udemy</span>
-  <h2>O curso está pronto</h2>
-  <p class="lead">Mais de 70 alunos já estão na turma beta, pra fazer primeiro e ajudar com o feedback. Agora ele está em aprovação na Udemy. Assim que for aprovado, o link aparece aqui.</p>
-  <div class="ctas" style="justify-content:center;margin-top:30px"><a class="btn" href="#lancamento" data-curso>Em breve na Udemy</a><a class="btn sec" href="https://tsvini.github.io/flowdesk/">Conhecer o FlowDesk</a></div>
+<section class="band udemy" id="na-udemy"><div class="wrap">
+  <a class="capa" href="#na-udemy" data-curso><img src="img/udemy_capa.jpg" alt="Capa do curso Vida de QA na Udemy" width="1280" height="720" loading="lazy"></a>
+  <div>
+    <span class="selo vivo" style="display:inline-flex;align-items:center;gap:8px"><i aria-hidden="true"></i>Disponível agora</span>
+    <h2>Vida de QA: de Estagiário a Pleno com Cypress</h2>
+    <p class="lead">4,3h de vídeo, 75 aulas e o FlowDesk pra praticar junto. Mais de 70 alunos já estão na turma beta.</p>
+    <div class="nota" data-nota="vida-de-qa" hidden></div>
+    <div class="att" data-atualizacao><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4-2.4 8.1-2.4-8.1L1.5 12l8.1-2.4z"/></svg><span><b>Atualização desta semana:</b> o curso ganha o bestiário de bugs e as aulas de código refeitas.</span></div>
+    <div class="ctas" style="margin-top:26px"><a class="btn" href="#na-udemy" data-curso>Fazer o curso na Udemy</a><a class="btn sec" href="https://tsvini.github.io/flowdesk/">Conhecer o FlowDesk</a></div>
+  </div>
 </div></section>
 
 <section class="band" id="faq"><div class="wrap">
@@ -479,8 +720,8 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>Outros cursos do Vini QA</h2>
   <div class="cursos">
-    <a class="curso" href="https://www.udemy.com/courses/search/?q=cypress%20para%20leigos"><h3>Cypress para leigos</h3><span>Do zero, desde instalar o VS Code. Bom ponto de partida antes do Vida de QA.</span></a>
-    <a class="curso" href="https://www.udemy.com/courses/search/?q=playwright%20para%20leigos"><h3>Playwright para Leigos</h3><span>Testes automatizados do zero, subindo o nível até a parte avançada.</span></a>
+    <a class="curso" href="https://www.udemy.com/course/cypress-para-leigos-testes-automatizados-do-zero/" data-udemy="cypress" target="_blank" rel="noopener"><span class="cimg" data-img="cypress" hidden></span><div class="cx"><h3>Cypress para Leigos</h3><span class="nota" data-nota="cypress" hidden></span><span>Do zero, desde instalar o VS Code. Bom ponto de partida antes do Vida de QA.</span><span class="ir">Ver na Udemy →</span></div></a>
+    <a class="curso" href="https://www.udemy.com/course/playwright-para-leigos-testes-automatizados-do-zero/" data-udemy="playwright" target="_blank" rel="noopener"><span class="cimg" data-img="playwright" hidden></span><div class="cx"><h3>Playwright para Leigos</h3><span class="nota" data-nota="playwright" hidden></span><span>Testes automatizados do zero, subindo o nível até a parte avançada.</span><span class="ir">Ver na Udemy →</span></div></a>
   </div>
 </div></section>
 
@@ -490,15 +731,12 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
       <a class="marca" href="#topo"><span class="selo-logo"><img src="img/icon.png" alt=""></span><span><b>Vida de QA</b><small>Curso de QA na prática</small></span></a>
       <p>Criado por Vinícius Torales</p>
     </div>
-    <div><h4>Curso</h4><a href="#time">O time</a><a href="#carreira">Carreira</a><a href="#caca">Caça aos bugs</a><a href="#faq">Dúvidas</a></div>
+    <div><h4>Curso</h4><a href="#na-udemy" data-curso>Vida de QA na Udemy</a><a href="#time">O time</a><a href="#carreira">Carreira</a><a href="#bestiario">Bestiário</a><a href="#faq">Dúvidas</a></div>
     <div><h4>Prática</h4><a href="https://tsvini.github.io/flowdesk/">FlowDesk</a><a href="https://tsvini.github.io/flowdesk/lab/">FlowDesk Lab</a></div>
-    <div><h4>Outros cursos</h4><a href="https://www.udemy.com/courses/search/?q=cypress%20para%20leigos">Cypress para leigos</a><a href="https://www.udemy.com/courses/search/?q=playwright%20para%20leigos">Playwright para Leigos</a><a href="#vidadeqa2">Vida de QA 2 (em breve)</a><a href="#playwright2">Playwright Nível 2 (em breve)</a></div>
+    <div><h4>Outros cursos</h4><a href="https://www.udemy.com/course/cypress-para-leigos-testes-automatizados-do-zero/" data-udemy="cypress">Cypress para Leigos</a><a href="https://www.udemy.com/course/playwright-para-leigos-testes-automatizados-do-zero/" data-udemy="playwright">Playwright para Leigos</a><a href="#vidadeqa2">Vida de QA 2 (em breve)</a><a href="#playwright2">Playwright Nível 2 (em breve)</a></div>
   </div>
   <div class="r-base">
     <span>© 2026 Vinícius Torales. FlowDesk é uma empresa fictícia criada para o curso.</span>
-    <button class="bicho" id="bicho" aria-label="Um bug escondido">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M12 8V20M7 11 3 9M17 11l4-2M7 15H3M17 15h4M8 19l-3 2M16 19l3 2M9 6l-1-3M15 6l1-3"/></svg>
-    </button>
   </div>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -521,7 +759,7 @@ const etapas=[
  {c:'QA pleno',k:'pleno',h:'Pleno',t:'Decisões difíceis, sem resposta pronta. E no final, alguém novo chega no time.',l:['Testes de acessibilidade e performance','Usar IA em QA, com o lado bom e os cuidados','Defender sua decisão com dev, product owner e tech lead','Um final que puxa pro Vida de QA 2']}];
 document.getElementById('etapas').innerHTML=etapas.map((e,i)=>`<div class="etapa" data-n="${i+1}" data-c="${e.c}" data-k="${e.k}"><h3>${e.h}</h3><p class="lead">${e.t}</p><ul>${e.l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 const cargo2=document.getElementById('cargo2'),cr2=document.getElementById('cracha2'),ets=[...document.querySelectorAll('.etapa')];
-const secs=['time','carreira','flowdesk','caca','faq','proximos'].map(id=>document.getElementById(id)),navs=[...document.querySelectorAll('nav .links a')];
+const secs=['time','carreira','bestiario','flowdesk','faq','proximos'].map(id=>document.getElementById(id)),navs=[...document.querySelectorAll('nav .links a')];
 let pend=false;
 function atualiza(){pend=false;
   const meio=innerHeight*.5;let at=ets[0];
@@ -556,26 +794,131 @@ function moveCard(){
 }
 
 const faqs=[
- ['Preciso saber programar?','Pra parte de QA, não. Pra parte de Cypress ajuda já ter visto o básico. Se nunca mexeu, o Cypress para leigos te prepara.'],
+ ['Preciso saber programar?','Pra parte de QA, não. Pra parte de Cypress ajuda já ter visto o básico. Se nunca mexeu, o Cypress para Leigos te prepara.'],
  ['Onde fica o curso?','Na Udemy. A prática é no FlowDesk, que abre direto no navegador.'],
  ['Dá pra fazer pelo celular?','O curso é feito pra computador. Você vai codar no VS Code e usar o FlowDesk junto com as aulas.'],
- ['Quando lança?','O curso está pronto e em aprovação na Udemy. O link entra nesta página assim que ele for aprovado.'],
- ['Como funciona a caça aos bugs?','São 3 bugs escondidos no FlowDesk. Quem achar um, reportar com a prova e for o primeiro, ganha o Vida de QA 2 de graça quando lançar.'],
- ['O que é o Vida de QA 2?','A continuação, do pleno ao sênior. Ainda está em produção.']];
+ ['O que é o bestiário?','Cada tipo de bug vira uma criatura colecionável no FlowDesk. Os comuns acendem quando você passa da aula onde o bug aparece. Os raros você caça com a câmera, e a foto é a prova. Ele chega na atualização desta semana.'],
+ ['Como ganho o Vida de QA 2 de graça?','Pegando um lendário primeiro. Todo mês chegam 3 lendários novos no FlowDesk, e cada um tem um ganhador.'],
+ ['Meu progresso fica salvo?','Com a atualização, fica: você cria sua conta no FlowDesk com email e senha, e o progresso fica salvo nela.'],
+ ['O que é o Vida de QA 2?','A continuação, do pleno ao sênior na era da IA. Ainda está em produção.']];
 document.getElementById('faqs').innerHTML=faqs.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
 
 const toast=document.getElementById('toast');let tt;
-function avisa(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),4200)}
-document.getElementById('bicho').addEventListener('click',()=>avisa('Achou um bug! Esse aqui era só o treino. Os 3 de verdade estão no FlowDesk.'));
+function avisa(t,acao,img){toast.innerHTML='';if(img){const i=new Image();i.src=img;i.alt='';toast.appendChild(i)}
+  const sp=document.createElement('span');sp.textContent=t;toast.appendChild(sp);
+  if(acao){const bt=document.createElement('button');bt.type='button';bt.textContent=acao.t;bt.addEventListener('click',()=>{toast.classList.remove('on');acao.f()});toast.appendChild(bt)}
+  toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),acao?7000:4200)}
+// links dos cursos na Udemy: quando tiver o link de indicação (referralCode), é só trocar aqui
+const UDEMY={
+ 'vida-de-qa':'https://www.udemy.com/course/vida-de-qa/',
+ cypress:'https://www.udemy.com/course/cypress-para-leigos-testes-automatizados-do-zero/',
+ playwright:'https://www.udemy.com/course/playwright-para-leigos-testes-automatizados-do-zero/'};
+document.querySelectorAll('[data-curso]').forEach(a=>{a.href=UDEMY['vida-de-qa'];a.target='_blank';a.rel='noopener'});
+document.querySelectorAll('[data-udemy]').forEach(a=>{a.href=UDEMY[a.dataset.udemy];a.target='_blank';a.rel='noopener'});
+// enquanto a atualização não sai, os avisos dela aparecem. Quando sair, é só trocar pra false
+const ATUALIZANDO=true;
+if(!ATUALIZANDO)document.querySelectorAll('[data-atualizacao]').forEach(el=>el.remove());
 
-// quando o curso sair, é só colocar o link aqui
-const CURSO_URL='';
-if(CURSO_URL)document.querySelectorAll('[data-curso]').forEach(a=>{a.href=CURSO_URL;const t=a.querySelector('.so-pc');if(t){t.textContent='Fazer o curso na Udemy';a.querySelector('.so-cel').textContent='Fazer o curso'}else a.textContent='Fazer o curso na Udemy'});
+// notas da Udemy: o robô do GitHub (notas-udemy.yml) atualiza o notas.json sozinho
+const MIN_AVAL=1;
+const fmt=(n,d=0)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const EST='<svg viewBox="0 0 86 16" aria-hidden="true">'+[0,1,2,3,4].map(i=>`<path transform="translate(${i*17.5} 0)" d="M8 .8l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5L.8 6l5-.6z"/>`).join('')+'</svg>';
+fetch('notas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
+  const cs=(j&&j.cursos)||{};
+  document.querySelectorAll('[data-nota]').forEach(el=>{const c=cs[el.dataset.nota];if(!c||typeof c.nota!=='number'||!(c.avaliacoes>=MIN_AVAL))return;
+    const pct=Math.max(0,Math.min(100,c.nota/5*100));
+    el.innerHTML=`<b>${fmt(c.nota,1)}</b><span class="estrelas" role="img" aria-label="Nota ${fmt(c.nota,1)} de 5"><span style="color:#3a3b52">${EST}</span><span class="cheia" style="width:${pct}%;color:#fbbf24">${EST}</span></span><span>(${fmt(c.avaliacoes)} ${c.avaliacoes===1?'avaliação':'avaliações'})</span>`+(el.closest('.fatos')?'<span>na Udemy</span>':c.alunos?`<span class="al">· ${fmt(c.alunos)} alunos</span>`:'');
+    el.hidden=false});
+  // a capa dos cursos só aparece se todas carregarem, pra os cartões ficarem iguais
+  const caps=[...document.querySelectorAll('[data-img]')],urls=caps.map(el=>{const c=cs[el.dataset.img];return c&&c.imagem&&/^https:\/\/[a-z0-9.-]*udemycdn\.com\//.test(c.imagem)?c.imagem:''});
+  if(caps.length&&urls.every(Boolean))Promise.all(urls.map(u=>new Promise((ok,nao)=>{const i=new Image();i.onload=ok;i.onerror=nao;i.src=u}))).then(()=>caps.forEach((el,k)=>{el.style.backgroundImage=`url("${urls[k]}")`;el.hidden=false})).catch(()=>{});
+}).catch(()=>{});
 
 const pilha=document.getElementById('pilha'),abas=document.querySelectorAll('.abas button');
 function mostra(c){pilha.classList.toggle('pleno',c==='pleno');abas.forEach(b=>b.setAttribute('aria-selected',b.dataset.c===c))}
 abas.forEach(b=>b.addEventListener('click',()=>mostra(b.dataset.c)));
 pilha.addEventListener('click',()=>mostra(pilha.classList.contains('pleno')?'junior':'pleno'));
+// Bestiário: a câmera da tela de chamados pega o Duplicador, e o Pisca-Pisca está solto no topo da página
+const CAD='<span class="cad" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 1 1 8 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1zm2 0h4V5a2 2 0 1 0-4 0v2z"/></svg></span>';
+const RAR={c:['Comum','var(--comum)',5,1],r:['Raro','var(--raro)',15,2],l:['Lendário do mês','var(--lend)',50,3],m:['Mítico','var(--mit)',0,3]};
+// [slug, nome, família, raridade, onde aparece, o que faz (ou a pista), como aparece aqui: rev = revelado, cap = dá pra pegar aqui, sil = silhueta, q = ?]
+const BS=[
+ ['fantasma-em-branco','O Fantasma em Branco','Limites','c','EP08','Aceita título feito só de espaços. O chamado nasce sem nome.','rev'],
+ ['devorador-de-acentos','O Devorador de Acentos','Dados','c','EP17','Você busca uma palavra com acento e não acha o chamado que está lá.','rev'],
+ ['duplicador','O Duplicador','Concorrência','c','EP15 · EP23','Com rede lenta, dois cliques criam dois chamados.','cap'],
+ ['pisca-pisca','O Pisca-Pisca','Teste','c','EP27','O teste às vezes passa e às vezes falha, sem ninguém mudar nada.','cap'],
+ ['lesma','','Performance','c','Módulo 6','','sil'],
+ ['bisbilhoteiro','','Acesso','c','EP19 · EP24','','sil'],
+ ['alucinacao','','IA','c','EP62','','sil'],
+ ['verde-oco','','Teste','c','EP63','','sil'],
+ ['semaforo','','Acessibilidade','c','EP57','','sil'],
+ ['zumbi-da-sessao','','Acesso','r','','Aparece na noite do regressivo. Não morre quando você vai embora.','sil'],
+ ['impostor','','Dados','r','','Aparece na noite do regressivo. Mora no chamado que acabou de nascer.','sil'],
+ ['mentiroso-de-status','','Contrato','r','','Aparece na noite do regressivo. Fala uma coisa e faz outra.','sil'],
+ ['lend1','','','l','','','q'],['lend2','','','l','','','q'],['lend3','','','l','','','q'],
+ ['mitico','','','m','','','q']];
+const POR=Object.fromEntries(BS.map(b=>[b[0],b]));
+const LSK='vq:landing:bestiario';
+let pegos=new Set();try{pegos=new Set(JSON.parse(localStorage.getItem(LSK)||'[]').filter(x=>POR[x]))}catch(_){}
+const guardaPegos=()=>{try{localStorage.setItem(LSK,JSON.stringify([...pegos]))}catch(_){}};
+const vivo=b=>b[6]==='rev'||(b[6]==='cap'&&pegos.has(b[0]));
+const estrelas=r=>{const n=RAR[r][3];return '★'.repeat(n)+`<u>${'★'.repeat(3-n)}</u>`};
+const tiles=document.getElementById('bsTiles'),ficha=document.getElementById('bsFicha');
+let sel='duplicador';
+function desenhaTiles(novo){
+  tiles.innerHTML=BS.map(b=>{const v=vivo(b),r=b[3],cls=['bs-t',r==='r'?'raro':'',r==='l'?'lend':'',r==='m'?'mit':'',v?'':'bloq',b[0]===sel?'sel':'',b[0]===novo?'novo':'',b[6]==='cap'&&!v?'alvo':''].filter(Boolean).join(' ');
+    const corpo=b[6]==='q'?'<span class="q">?</span>':b[6]==='sil'?`<img class="sil" src="img/bestiario/sil-${b[0]}.webp" alt="">`:`<img src="img/bestiario/${b[0]}.webp" alt="">`;
+    const nome=v?b[1]:'???',rot=v?b[1]:(r==='l'?'Lendário desconhecido':r==='m'?'Mítico desconhecido':'Criatura desconhecida');
+    return `<button type="button" class="${cls}" data-s="${b[0]}" aria-label="${rot}" aria-pressed="${b[0]===sel}"><span class="st" aria-hidden="true">${estrelas(r)}</span>${v?'':CAD}${corpo}<span class="nm" aria-hidden="true">${nome}</span></button>`}).join('');
+  const n=2+[...pegos].filter(x=>POR[x][6]==='cap').length;
+  document.getElementById('bsN').textContent=n;document.getElementById('bsPts').textContent=n*5;
+  document.getElementById('bsFim').classList.toggle('on',pegos.has('duplicador')&&pegos.has('pisca-pisca'));
+}
+function desenhaFicha(surgiu){
+  const b=POR[sel],v=vivo(b),r=b[3],R=RAR[r];
+  ficha.style.setProperty('--r',R[1]);ficha.classList.toggle('viva',v);ficha.classList.remove('surgiu');
+  const fam=b[2]&&(v||r!=='l')?` · ${b[2]}`:'',pts=R[2]?` · ${R[2]} pontos`:'';
+  let arte,txt;
+  if(b[6]==='q'){arte='<span class="q">?</span>';
+    txt=r==='l'?'<p class="tranca">Escondido no FlowDesk. O primeiro a pegar ganha o Vida de QA 2 de graça. No fim do mês ele some, e no dia 1º chegam 3 novos.</p>'
+               :'<p class="tranca">Só aparece pra quem completar todos os comuns e raros. Nem a arte dele aparece antes disso.</p>'}
+  else if(b[6]==='sil'){arte=`<img class="sil" src="img/bestiario/sil-${b[0]}.webp" alt="">`;
+    txt=r==='r'?`<p class="onde">Ninguém mostra. Esse você caça no FlowDesk.</p><p class="tranca">Pista: ${b[5]}</p>`
+               :`<p class="onde">Aparece no ${b[4]}</p><p class="tranca">Ainda não apareceu. Ele acende sozinho quando você passa da aula dele.</p>`}
+  else{arte=`<img src="img/bestiario/${b[0]}.webp" alt="${v?b[1]:''}">`;
+    txt=v?`<p class="onde">Aparece no ${b[4]}</p><p>${b[5]}</p>`+(b[0]==='duplicador'?'<button type="button" class="bs-ver" id="bsVer"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Ver o flagra no FlowDesk</button>':'')
+         :`<p class="onde">Aparece no ${b[4]}</p><p class="tranca">${b[0]==='duplicador'?'Ele está na tela de chamados. Aperta a câmera com ele na tela.':'Está solto em algum lugar desta página. Procura lá no topo.'}</p>`}
+  ficha.innerHTML=`<div class="bs-arte">${arte}</div><div class="bs-dc"><span class="bs-rot"><i></i>${R[0]}${fam}${pts}</span><h3>${v?b[1]:'???'}</h3>${txt}</div>`;
+  if(surgiu){void ficha.offsetWidth;ficha.classList.add('surgiu')}
+  const ver=document.getElementById('bsVer');
+  if(ver)ver.addEventListener('click',()=>{const a=ficha.querySelector('.bs-arte');a.innerHTML='<video src="img/bestiario/duplicador-flagra.mp4" poster="img/bestiario/duplicador-flagra.jpg" autoplay muted playsinline controls aria-label="Vídeo do flagra do Duplicador no FlowDesk"></video>';ver.remove()});
+}
+function escolhe(s,rolar){sel=s;desenhaTiles();desenhaFicha();if(rolar&&matchMedia('(max-width:860px)').matches)ficha.scrollIntoView({behavior:'smooth',block:'center'})}
+tiles.addEventListener('click',e=>{const t=e.target.closest('.bs-t');if(t)escolhe(t.dataset.s,true)});
+function pega(s){if(pegos.has(s))return false;pegos.add(s);guardaPegos();return true}
+desenhaTiles();desenhaFicha();
+
+// a câmera da tela de chamados
+const demo=document.getElementById('bsDemo'),cam=document.getElementById('bsCam');
+function moldura(){const tab=demo.querySelector('.bs-tab'),rs=tab.querySelectorAll('.bs-l'),m=tab.querySelector('.bs-quadro');m.style.top=rs[1].offsetTop-2+'px';m.style.height=rs[2].offsetTop+rs[2].offsetHeight-rs[1].offsetTop+4+'px'}
+addEventListener('resize',()=>{if(demo.classList.contains('foto'))moldura()});
+function fotoFeita(){moldura();demo.classList.add('foto');cam.disabled=true;document.getElementById('bsRolo').innerHTML='restam 11 <span>· 12 fotos por dia</span>'}
+if(pegos.has('duplicador'))fotoFeita();
+cam.addEventListener('click',()=>{if(cam.disabled)return;
+  demo.classList.remove('disparo');void demo.offsetWidth;demo.classList.add('disparo');fotoFeita();
+  setTimeout(()=>{pega('duplicador');sel='duplicador';desenhaTiles('duplicador');desenhaFicha(true)},calmo()?0:1100)});
+
+// o Pisca-Pisca solto no topo
+const pisca=document.getElementById('pisca'),flash=document.createElement('div');flash.className='flash';document.body.appendChild(flash);
+if(pegos.has('pisca-pisca'))pisca.remove();
+else pisca.addEventListener('click',()=>{
+  if(!calmo()){flash.classList.remove('on');void flash.offsetWidth;flash.classList.add('on');
+    const h=document.getElementById('topo'),r=pisca.getBoundingClientRect(),H=h.getBoundingClientRect(),cx=r.left-H.left+r.width/2,cy=r.top-H.top+r.height/2;
+    for(let i=0;i<14;i++){const f=document.createElement('span');f.className='faisca';const a=i/14*Math.PI*2,d=50+Math.random()*50;f.style.left=cx+'px';f.style.top=cy+'px';f.style.background=['#f87171','#fbbf24','#c4b5fd','#fff'][i%4];f.style.setProperty('--dx',Math.cos(a)*d+'px');f.style.setProperty('--dy',Math.sin(a)*d+'px');h.appendChild(f);setTimeout(()=>f.remove(),1000)}}
+  pisca.classList.add('pego');setTimeout(()=>pisca.remove(),520);
+  pega('pisca-pisca');if(pegos.has('duplicador'))sel='pisca-pisca';desenhaTiles('pisca-pisca');desenhaFicha();
+  avisa('Flagra! Você pegou o Pisca-Pisca. No FlowDesk, a foto da câmera é a prova.',{t:'Ver no bestiário',f:()=>{sel='pisca-pisca';desenhaTiles();desenhaFicha();document.getElementById('bestiario').scrollIntoView({behavior:calmo()?'auto':'smooth'})}},'img/bestiario/pisca-pisca.webp')});
+
 // Próximos cursos: pAbas (Vida de QA 2 e Playwright Nível 2), balão que abre o episódio 0 do Playwright num popup,
 // e lista de aviso com o Vinícius reagindo ao clique no campo de email e ao clique no botão
 const AVISOS_URL='https://flowdesk-avisos.tsvini111.workers.dev';

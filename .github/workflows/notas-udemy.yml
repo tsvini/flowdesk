@@ -1,0 +1,40 @@
+name: Notas da Udemy (landing do Vida de QA)
+
+# Confere a nota, as avaliações e os alunos dos cursos na Udemy e publica vida-de-qa/notas.json.
+# A landing só lê esse arquivo: quem visita não consulta a Udemy.
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/scripts/notas-udemy.mjs'
+      - '.github/workflows/notas-udemy.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notas-udemy
+  cancel-in-progress: false
+
+jobs:
+  notas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Confere as notas
+        run: node .github/scripts/notas-udemy.mjs
+      - name: Publica as notas
+        run: |
+          if git diff --quiet -- vida-de-qa/notas.json && [ -z "$(git status --porcelain vida-de-qa/notas.json)" ]; then echo "Nada novo pra publicar."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vida-de-qa/notas.json
+          git commit -m "Notas da Udemy: atualizadas"
+          git pull --rebase
+          git push
