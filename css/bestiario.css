@@ -377,3 +377,7 @@ body.bs-on .toast{right:22px;bottom:100px}
 @media (max-width:560px){.bs-capB .bb-nome{font-size:22px}.bs-capB .bb-sub{font-size:14px;padding:0 10px}}
 .bb-p:not(.bb-ok) .bb-fig img.bb-portimg,.bb-p.bb-ok .bb-fig img.bb-portimg{animation:bbGira 70s linear infinite}
 .bb-p:nth-child(2):not(.bb-x) .bb-fig img.bb-portimg{animation-delay:-23s}.bb-p:nth-child(3):not(.bb-x) .bb-fig img.bb-portimg{animation-delay:-46s}
+/* relógio do desafio + câmera: o relógio sobe e fica em cima da câmera (antes a câmera cobria o relógio) */
+body.bs-on:has(.bs-cam) .relogio-d1{bottom:100px}
+body.bs-on:has(.bs-cam):has(.relogio-d1) .toast{bottom:178px}
+@media (max-width:560px){body.bs-on:has(.bs-cam) .relogio-d1{right:14px;bottom:82px;padding:6px 12px}body.bs-on:has(.bs-cam):has(.relogio-d1) .toast,body.bs-on:has(.bs-cam):has(.relogio-d1) .bs-pol{bottom:150px}}
