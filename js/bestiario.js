@@ -258,13 +258,70 @@
       <div class="bs-mis" id="bsMis" role="dialog" aria-modal="true" aria-label="Criatura capturada"><div class="bs-box"><div class="bs-palco"><div class="bs-halo"></div><div class="bs-aura"></div><div class="bs-bicho" id="bsMisBicho"></div></div><div class="bs-mtx">O QUE SERÁ?</div></div></div>
       <div class="bs-cap" id="bsCap" role="dialog" aria-modal="true" aria-labelledby="bsCapNome"><div class="bs-box"><div class="bs-palco"><div class="bs-raios"></div><div class="bs-anelc"></div><div class="bs-bicho" id="bsCapBicho"></div><div class="bs-cflash"></div></div>
         <div class="bs-rotc" id="bsCapRot"></div><h2 id="bsCapNome"></h2><p class="bs-csub" id="bsCapSub"></p>
-        <div class="bs-cbt"><button type="button" id="bsCapVer">Ver no bestiário</button><button type="button" class="bs-sec2" id="bsCapFecha">Continuar</button></div></div></div>`;
+        <div class="bs-cbt"><button type="button" id="bsCapVer">Ver no bestiário</button><button type="button" class="bs-sec2" id="bsCapFecha">Continuar</button></div></div></div>
+      <div class="bs-capB" id="bsCapB" role="dialog" aria-modal="true" aria-labelledby="bsBNome"><canvas id="bsBCv"></canvas><div class="bb-raios"></div><div class="bb-vinheta"></div>
+        <div class="bb-caixa"><div class="bb-palco"><img class="bb-port" src="${IMG}portal.webp" alt=""><div class="bb-onda"></div><div class="bb-onda bb-o2"></div><div class="bb-bicho" id="bsBBicho"></div>
+          <svg class="bb-racha" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50 L44 38 L47 30 L40 18"/><path d="M50 50 L61 44 L66 47 L80 40"/><path d="M50 50 L56 61 L53 70 L60 84"/><path d="M50 50 L38 55 L33 52 L20 58"/><path d="M50 50 L58 36 L64 30 L67 18"/><path d="M50 50 L42 63 L36 66 L31 80"/></svg>
+          <div class="bb-selo" aria-hidden="true">DERROTADO</div></div>
+          <div class="bb-rot" id="bsBRot"></div><div class="bb-tit" id="bsBTit" aria-label="Chefão"></div><h2 class="bb-nome" id="bsBNome"></h2>
+          <div class="bb-slots" id="bsBSlots" aria-hidden="true"></div><p class="bb-sub" id="bsBSub"></p>
+          <div class="bb-bt"><button type="button" id="bsBVer">Ver no Bosstiário</button><button type="button" class="bs-sec2" id="bsBFecha">Continuar</button></div></div>
+        <div class="bb-clarao"></div></div>`;
     document.body.appendChild(o);
     q('#bsPolF').onclick = () => { q('#bsPol').className = 'bs-pol'; };
     q('#bsCapFecha').onclick = fechaCap;
+    q('#bsBFecha').onclick = fechaB;
+    q('#bsBVer').onclick = () => { const s2 = q('#bsBVer').dataset.s; fechaB(); if (pagina() === 'bestiario') { if (aba !== 'boss') { aba = 'boss'; montaAba(s2); } abre(s2); } else location.href = 'bestiario.html#' + s2; };
     q('#bsCapVer').onclick = () => { const s = q('#bsCapVer').dataset.s; fechaCap(); if (pagina() === 'bestiario') { abre(s); } else location.href = 'bestiario.html#' + s; };
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (q('#bsCap').classList.contains('on')) fechaCap(); else q('#bsPol').className = 'bs-pol'; } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (q('#bsCapB').classList.contains('on')) fechaB(); else if (q('#bsCap').classList.contains('on')) fechaCap(); else q('#bsPol').className = 'bs-pol'; } });
   }
+  // ---------- captura do chefão: o portal abre, a sombra racha, explode e o chefão aparece ----------
+  let bRaf = 0, bT = [];
+  function brasas(cv, centro) {
+    const ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const P = [], ini = performance.now(), cores = ['#ffd166', '#ff7a1a', '#ff5a2e', '#fff1e0', '#ffb39e']; let estourou = false;
+    function passo(agora) {
+      const t = agora - ini, [cx, cy] = centro(); ctx.clearRect(0, 0, innerWidth, innerHeight);
+      if (t < 1850) { for (let k = 0; k < 7; k++) { const a = Math.random() * 6.28, R = Math.max(innerWidth, innerHeight) * (0.45 + Math.random() * 0.25); P.push({ x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, tipo: 'in', v: 2 + Math.random() * 3 }); } }
+      else if (!estourou) { estourou = true;
+        for (let k = 0; k < 190; k++) { const a = Math.random() * 6.28, v = 4 + Math.random() * 14; P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4, s: 2 + Math.random() * 6, c: Math.random() < 0.18 ? '#4a1f5e' : cores[k % cores.length], tipo: 'fora', vida: 1 }); } }
+      else if (Math.random() < 0.45) { const a = Math.random() * 6.28, R = 100 + Math.random() * 140; P.push({ x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, vy: -0.6 - Math.random() * 1.2, tipo: 'brasa', vida: 1, s: 1 + Math.random() * 2.5 }); }
+      for (let i = P.length - 1; i >= 0; i--) { const p = P[i];
+        if (p.tipo === 'in') { const dx = cx - p.x, dy = cy - p.y, d = Math.hypot(dx, dy); p.v *= 1.06; const nx = p.x + dx / d * p.v, ny = p.y + dy / d * p.v;
+          ctx.strokeStyle = 'rgba(255,120,60,' + Math.min(1, 160 / d) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(nx, ny); ctx.stroke(); p.x = nx; p.y = ny; if (d < 40) P.splice(i, 1); }
+        else if (p.tipo === 'fora') { p.vy += 0.2; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vida -= 0.006;
+          ctx.save(); ctx.globalAlpha = Math.max(0, p.vida); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.beginPath(); ctx.moveTo(0, -p.s); ctx.lineTo(p.s * 0.7, -p.s * 0.2); ctx.lineTo(p.s * 0.4, p.s); ctx.lineTo(-p.s * 0.6, p.s * 0.5); ctx.closePath(); ctx.fill(); ctx.restore();
+          if (p.vida <= 0 || p.y > innerHeight + 40) P.splice(i, 1); }
+        else { p.y += p.vy; p.vida -= 0.015; ctx.globalAlpha = Math.max(0, Math.sin(p.vida * Math.PI)); ctx.fillStyle = '#ffb36b'; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; if (p.vida <= 0) P.splice(i, 1); } }
+      bRaf = requestAnimationFrame(passo);
+    }
+    bRaf = requestAnimationFrame(passo);
+  }
+  function chefao(slug) {
+    const el = q('#bsCapB'), [, nm] = POR[slug], [k, portal] = PORTAL[slug], calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    volta = document.activeElement; bT.forEach(clearTimeout); bT = []; cancelAnimationFrame(bRaf);
+    const e = estado(), doCovil = chefoes().filter((b) => PORTAL[b[0]][0] === k), n = doCovil.filter((b) => e.cap[b[0]]).length;
+    q('#bsBBicho').innerHTML = sombra(slug) + `<img class="bb-cor" src="${IMG}${slug}.webp" alt="">`;
+    q('#bsBRot').textContent = `${COVIL[k][0].toUpperCase()} · PORTAL ${portal}`;
+    q('#bsBTit').innerHTML = [...'CHEFÃO'].map((ch, i) => `<span style="animation-delay:${i * 70}ms">${ch}</span>`).join('');
+    q('#bsBNome').textContent = nm;
+    q('#bsBSlots').innerHTML = doCovil.map((b) => `<span class="bb-sl ${e.cap[b[0]] && b[0] !== slug ? 'ok' : ''} ${b[0] === slug ? 'vai' : ''}"></span>`).join('');
+    q('#bsBSub').textContent = `${n} de ${doCovil.length} chefões do covil · +${RAR.b[2]} pontos de caçador`;
+    q('#bsBVer').dataset.s = slug;
+    el.className = 'bs-capB on';
+    if (calmo) { el.classList.add('f1', 'f2', 'f3', 'f4', 'f5', 'f6'); q('#bsBVer').focus(); return; }
+    void el.offsetWidth; brasas(q('#bsBCv'), () => { const r = q('#bsBBicho').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    const em = (ms, fn) => bT.push(setTimeout(fn, ms));
+    el.classList.add('f1');
+    em(1450, () => el.classList.add('f2'));
+    em(1900, () => el.classList.add('f3'));
+    em(2350, () => el.classList.add('f4'));
+    em(3150, () => el.classList.add('f5'));
+    em(3900, () => { el.classList.add('f6'); q('#bsBVer').focus(); });
+  }
+  function fechaB() { bT.forEach(clearTimeout); cancelAnimationFrame(bRaf); q('#bsCapB').className = 'bs-capB'; if (pagina() === 'bestiario') pintaTudo(); if (volta && volta.focus) volta.focus(); }
+
   // a cor gira entre as três raridades e para na de verdade
   function misterio(tipo, arte, depois) {
     const el = q('#bsMis'); misT.forEach(clearTimeout); misT = [];
@@ -313,7 +370,7 @@
     if (achou) {
       capturar(achou.d.slug, achou.f, 'camera'); marcaNaTela(ultimaMarca);
       mostra(achou.f); q('#bsPolTx').textContent = achou.d.fala; q('#bsPolSub').textContent = ehChefao(achou.d.slug) ? 'Um chefão apareceu nesta foto…' : 'Uma criatura apareceu nesta foto…';
-      setTimeout(() => { pol.className = 'bs-pol'; misterio(POR[achou.d.slug][3], ehChefao(achou.d.slug) ? sombra(achou.d.slug) : corpo(achou.d.slug), () => captura(achou.d.slug)); }, 1600);
+      setTimeout(() => { pol.className = 'bs-pol'; if (ehChefao(achou.d.slug)) chefao(achou.d.slug); else misterio(POR[achou.d.slug][3], corpo(achou.d.slug), () => captura(achou.d.slug)); }, 1600);
     } else if (jaTem) {
       mostra(jaTem.f); q('#bsPolTx').textContent = `${POR[jaTem.d.slug][1]} já está no seu ${ehChefao(jaTem.d.slug) ? 'Bosstiário' : 'bestiário'}.`; q('#bsPolSub').textContent = resto;
     } else {
@@ -351,7 +408,7 @@
       const C = chefoes().filter((b) => PORTAL[b[0]][0] === k), aberto = k === 1 || d2Lib(), n = C.filter((b) => e.cap[b[0]]).length;
       const card = (b) => { const ok = !!e.cap[b[0]], nv = ok && !e.cap[b[0]].visto;
         return `<button type="button" class="bb-p ${ok ? 'bb-ok' : ''} ${nv ? 'bs-novo' : ''} ${b[0] === atual ? 'bs-sel' : ''}" data-s="${b[0]}" data-test="chefao-${b[0]}" ${aberto ? '' : 'disabled'} aria-label="${ok ? b[1] : 'Chefão desconhecido'}, portal ${PORTAL[b[0]][1]}" style="--r:var(--chefao)">
-          <span class="bb-portal">${PORTAL[b[0]][1]}</span><span class="bb-fig">${ok ? corpo(b[0]) : sombra(b[0])}</span>
+          <span class="bb-portal">${PORTAL[b[0]][1]}</span><span class="bb-fig"><img class="bb-portimg" src="${IMG}portal.webp" alt="">${ok ? corpo(b[0]) : sombra(b[0])}</span>
           <span class="bb-nm">${ok ? esc(b[1]) : '???'}</span><span class="bb-pista">${ok ? `Derrotado em ${dataBR(e.cap[b[0]].quando).split(" ")[0]}` : aberto ? esc(HABITAT[b[0]] || '') : 'Libera no Desafio 2'}</span></button>`; };
       return `<section class="bb-cov ${aberto ? '' : 'bb-fecha'}" data-test="covil-${k}"><h3><span class="bs-gm" style="--c:var(--chefao)"></span>${COVIL[k][0]} · ${COVIL[k][1]} <em>${n}/${C.length}</em></h3>
         <div class="bb-portais">${C.map(card).join('')}</div>${aberto ? '' : `<p class="bb-trava">${CAD}O covil do Desafio 2 abre no fim do módulo 9.</p>`}</section>`;
@@ -464,7 +521,7 @@
       : t === 'c'
         ? `<div class="bs-est bs-trava"><h3>Ainda não apareceu</h3><p>Esse bug aparece no ${esc(ond.split(' · ')[0])}. Ele acende aqui quando você chegar nessa aula.</p></div>`
         : `<div class="bs-est bs-pista"><h3>Pista</h3><p data-test="bestiario-pista">${esc(HABITAT[slug] || 'Ninguém sabe onde ele mora.')}</p></div><div class="bs-est bs-trava"><h3>O que ele faz</h3><p>Abre quando você pegar no flagra.</p></div>`;
-    d.innerHTML = `<button type="button" class="bs-fx" aria-label="Fechar">✕</button><div class="bs-arte">${!ok && t === 'b' ? sombra(slug) : corpo(slug)}</div>
+    d.innerHTML = `<button type="button" class="bs-fx" aria-label="Fechar">✕</button><div class="bs-arte ${t === 'b' ? 'bb-arte' : ''}">${t === 'b' ? `<img class="bb-portimg" src="${IMG}portal.webp" alt="">` : ''}${!ok && t === 'b' ? sombra(slug) : corpo(slug)}</div>
       <div class="bs-dc"><span class="bs-rot"><span class="bs-gemi"></span>${RAR[t][0].toUpperCase()} · ${FAM[f]} · ${RAR[t][2]} pontos</span>
         <h2 data-test="bestiario-nome">${ok ? nm : '???'}</h2><div class="bs-ln">${t === 'b' ? `Onde: ${COVIL[PORTAL[slug][0]][0]}, portal ${PORTAL[slug][1]}` : ok || t === 'c' ? 'Onde: ' + ond : 'Onde: ninguém mostra. Explore o FlowDesk.'}</div>
         <div class="bs-stl" title="Dificuldade">${[0, 1, 2].map((k) => `<i class="${{ c: 1, r: 2, b: 3, l: 3 }[t] > k ? 'on' : ''}"></i>`).join('')}</div>${blocos}</div>`;
