@@ -265,12 +265,14 @@
           <div class="bb-selo" aria-hidden="true">DERROTADO</div></div>
           <div class="bb-rot" id="bsBRot"></div><div class="bb-tit" id="bsBTit" aria-label="Chefão"></div><h2 class="bb-nome" id="bsBNome"></h2>
           <div class="bb-slots" id="bsBSlots" aria-hidden="true"></div><p class="bb-sub" id="bsBSub"></p>
-          <div class="bb-bt"><button type="button" id="bsBVer">Ver no Bosstiário</button><button type="button" class="bs-sec2" id="bsBFecha">Continuar</button></div></div>
+          <div class="bb-bt"><button type="button" id="bsBRep" data-test="reportar-chefao" hidden>Reportar esse bug</button><button type="button" id="bsBVer">Ver no Bosstiário</button><button type="button" class="bs-sec2" id="bsBFecha">Continuar</button></div></div>
         <div class="bb-clarao"></div></div>`;
     document.body.appendChild(o);
     q('#bsPolF').onclick = () => { q('#bsPol').className = 'bs-pol'; };
     q('#bsCapFecha').onclick = fechaCap;
     q('#bsBFecha').onclick = fechaB;
+    // tirou a foto do chefão no meio de um desafio: o report do bug já abre com a foto como evidência e o card do desafio escolhido
+    q('#bsBRep').onclick = () => { fechaB(); novaTarefa(null, { foto: true, evid: 'foto-do-chefao.png' }); };
     q('#bsBVer').onclick = () => { const s2 = q('#bsBVer').dataset.s; fechaB(); if (pagina() === 'bestiario') { if (aba !== 'boss') { aba = 'boss'; montaAba(s2); } abre(s2); } else location.href = 'bestiario.html#' + s2; };
     q('#bsCapVer').onclick = () => { const s = q('#bsCapVer').dataset.s; fechaCap(); if (pagina() === 'bestiario') { abre(s); } else location.href = 'bestiario.html#' + s; };
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (q('#bsCapB').classList.contains('on')) fechaB(); else if (q('#bsCap').classList.contains('on')) fechaCap(); else q('#bsPol').className = 'bs-pol'; } });
@@ -309,8 +311,11 @@
     q('#bsBSlots').innerHTML = doCovil.map((b) => `<span class="bb-sl ${e.cap[b[0]] && b[0] !== slug ? 'ok' : ''} ${b[0] === slug ? 'vai' : ''}"></span>`).join('');
     q('#bsBSub').textContent = `${n} de ${doCovil.length} chefões do covil · +${RAR.b[2]} pontos de caçador`;
     q('#bsBVer').dataset.s = slug;
+    const cv = cardDaVez(dados()), rep = q('#bsBRep'); rep.hidden = !(cv === 'FD-118' || cv === 'FD-130');
+    if (!rep.hidden) { rep.textContent = `Reportar esse bug no ${cv}`; q('#bsBVer').className = 'bs-sec2'; } else q('#bsBVer').className = '';
+    const foco = () => (rep.hidden ? q('#bsBVer') : rep).focus();
     el.className = 'bs-capB on';
-    if (calmo) { el.classList.add('f1', 'f2', 'f3', 'f4', 'f5', 'f6'); q('#bsBVer').focus(); return; }
+    if (calmo) { el.classList.add('f1', 'f2', 'f3', 'f4', 'f5', 'f6'); foco(); return; }
     void el.offsetWidth; brasas(q('#bsBCv'), () => { const r = q('#bsBBicho').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     const em = (ms, fn) => bT.push(setTimeout(fn, ms));
     el.classList.add('f1');
@@ -318,7 +323,7 @@
     em(1900, () => el.classList.add('f3'));
     em(2350, () => el.classList.add('f4'));
     em(3150, () => el.classList.add('f5'));
-    em(3900, () => { el.classList.add('f6'); q('#bsBVer').focus(); });
+    em(3900, () => { el.classList.add('f6'); foco(); });
   }
   function fechaB() { bT.forEach(clearTimeout); cancelAnimationFrame(bRaf); q('#bsCapB').className = 'bs-capB'; if (pagina() === 'bestiario') pintaTudo(); if (volta && volta.focus) volta.focus(); }
 

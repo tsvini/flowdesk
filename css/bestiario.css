@@ -381,3 +381,5 @@ body.bs-on .toast{right:22px;bottom:100px}
 body.bs-on:has(.bs-cam) .relogio-d1{bottom:100px}
 body.bs-on:has(.bs-cam):has(.relogio-d1) .toast{bottom:178px}
 @media (max-width:560px){body.bs-on:has(.bs-cam) .relogio-d1{right:14px;bottom:82px;padding:6px 12px}body.bs-on:has(.bs-cam):has(.relogio-d1) .toast,body.bs-on:has(.bs-cam):has(.relogio-d1) .bs-pol{bottom:150px}}
+/* com um formulário aberto (ex.: o report do bug que vem da foto do chefão), a câmera sai da frente */
+body:has(.modal-fundo) .bs-cam{display:none}
