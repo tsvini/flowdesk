@@ -83,7 +83,7 @@
     ['disfarcado', 'O Disfarçado', 'acesso', 'r', 'Selvagem · Configurações e Início', 'Um nome com marcação, tipo <i>Ana</i>, vira itálico na saudação do Início em vez de aparecer como texto.', 'Em texto digitado pela pessoa que a tela mostra sem tratar.', 'Testa campos de texto com marcação e símbolos: tem que aparecer exatamente o que foi digitado.'],
   ];
   // criatura sem arte ainda: a silhueta é a forma genérica
-  const SEM_ARTE = new Set(['vigesimo-primeiro', 'atropelador', 'relogio-parado', 'intrometido', 'contador-atrasado', 'disfarcado']);
+  const SEM_ARTE = new Set([]);
   const POR = Object.fromEntries(B.map((b) => [b[0], b]));
   // comum é bug que o curso já mostrou: acende sozinho quando o aluno passa da aula onde ele aparece, com o vídeo do bug
   const REPLAY = new Set(['duplicador']);  // vídeos curtos em img/bestiario/replay/<slug>.mp4
