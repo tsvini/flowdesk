@@ -243,6 +243,14 @@
       const esperado = [...dados().chamados].sort((a, c) => c.id - a.id).slice(0, 20).map((c) => c.id);
       const vis = qq('#linhas tr[data-href]').map((tr) => Number((tr.dataset.href.match(/id=(\d+)/) || [])[1]));
       return naTela(tabela()) && vis.length < esperado.length ? retrato([q('.ch-filtros .busca'), q('.ch-f2'), tabela()], { marca: [q('#busca')], linhas: new Set([0, 1, 2, 3]), cols: [0, 1, 3] }) : null; } },
+    // Desafio 2: a Câmera Muda (no celular, o botão de foto é só um ícone, sem nome) e o Pesadão (fotos grandes travam a tela do chamado)
+    { slug: 'camera-muda', fala: 'Flagra! No celular, o botão de foto é só um ícone. Quem escuta a tela não sabe o que ele faz.', ve() {
+      if (pagina() !== 'novo-chamado' || innerWidth > 640) return null; const b = q('#fotoAdd'); if (!b || !naTela(b)) return null;
+      const tx = q('.foto-tx', b), nome = (b.getAttribute('aria-label') || b.getAttribute('title') || '').trim() || (tx && getComputedStyle(tx).display !== 'none' ? tx.textContent.trim() : '');
+      return nome ? null : retrato([q('[data-test=campo-fotos]')], { marca: [b] }); } },
+    { slug: 'pesadao', fala: 'Flagra! Fotos grandes, e a tela do chamado demorou segundos pra aparecer.', ve() {
+      if (pagina() !== 'chamado' || !(window.__fdLenta > 6)) return null; const s2 = q('[data-test=chamado-fotos]');
+      return s2 && naTela(s2) ? retrato([s2.closest('.sec') || s2], { marca: [s2] }) : null; } },
     { slug: 'sumico-do-celular', fala: 'Flagra! No celular, o botão de novo chamado sumiu.', ve() {
       if (pagina() !== 'chamados' || !BUG.layout || innerWidth > 600) return null; const b = q('[data-test=novo-chamado]');
       return b && !b.getClientRects().length && naTela(q('.ch-topo')) ? retrato([q('.ch-topo'), q('.ch-filtros .busca')], { marca: [q('.ch-topo')] }) : null; } },
@@ -300,7 +308,7 @@
     }
     bRaf = requestAnimationFrame(passo);
   }
-  function chefao(slug) {
+  function chefao(slug, op = {}) {
     const el = q('#bsCapB'), [, nm] = POR[slug], [k, portal] = PORTAL[slug], calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
     volta = document.activeElement; bT.forEach(clearTimeout); bT = []; cancelAnimationFrame(bRaf);
     const e = estado(), doCovil = chefoes().filter((b) => PORTAL[b[0]][0] === k), n = doCovil.filter((b) => e.cap[b[0]]).length;
@@ -311,7 +319,7 @@
     q('#bsBSlots').innerHTML = doCovil.map((b) => `<span class="bb-sl ${e.cap[b[0]] && b[0] !== slug ? 'ok' : ''} ${b[0] === slug ? 'vai' : ''}"></span>`).join('');
     q('#bsBSub').textContent = `${n} de ${doCovil.length} chefões do covil · +${RAR.b[2]} pontos de caçador`;
     q('#bsBVer').dataset.s = slug;
-    const cv = cardDaVez(dados()), rep = q('#bsBRep'); rep.hidden = !(cv === 'FD-118' || cv === 'FD-130');
+    const cv = cardDaVez(dados()), rep = q('#bsBRep'); rep.hidden = !!op.semReport || !(cv === 'FD-118' || cv === 'FD-130') || jaReportou(slug);
     if (!rep.hidden) { rep.textContent = `Reportar esse bug no ${cv}`; q('#bsBVer').className = 'bs-sec2'; } else q('#bsBVer').className = '';
     const foco = () => (rep.hidden ? q('#bsBVer') : rep).focus();
     el.className = 'bs-capB on';
@@ -327,11 +335,16 @@
   }
   // report do bug a partir do chefão fotografado: abre o formulário com a foto como evidência e o card do desafio escolhido
   function reporta(slug) { novaTarefa(() => { if (pagina() === 'bestiario') pintaTudo(); }, { foto: true, evid: 'foto-do-chefao.png', chefao: slug }); }
+  const BUG_DO = { 'filtro-distraido': ['d1', 'combina'], 'ladrao-de-hoje': ['d1', 'hoje'], esquecido: ['d1', 'limpar'], comilao: ['d2', 'api'], 'camera-muda': ['d2', 'nome'], pesadao: ['d2', 'tempo'] };
+  const casaBug = (slug, t) => { const [dz, k] = BUG_DO[slug] || []; if (dz === 'd1' && typeof D1_BUGS !== 'undefined') { const b = D1_BUGS.find((x) => x[0] === k); return !!b && b[1].test(t); } if (dz === 'd2' && typeof D2_BUGS !== 'undefined') { const b = D2_BUGS.find((x) => x[0] === k); return !!b && b[1].test(t) && b[2].test(t); } return false; };
+  function jaReportou(slug) { const cv = cardDoCovil(slug); return dados().cards.find((c) => c.tipo === 'bug' && (c.chefao === slug || (c.relacionado === cv && casaBug(slug, textoBug(c))))) || null; }
+  // o Comilão não aparece na tela: quando o report prova o bug (201 com foto de mais de 5 MB), ele é derrotado ali mesmo, e o report vira a foto
+  window.bsFlagraRelato = (slug, el) => { if (pego(slug)) return; const f = el ? retrato([el]) : null; if (!capturar(slug, f, 'report')) return; misterio('b', sombra(slug), () => chefao(slug, { semReport: true })); };
   const cardDoCovil = (slug) => (PORTAL[slug] ? (PORTAL[slug][0] === 1 ? 'FD-118' : 'FD-130') : null);
   // segunda chance: se o aluno fechou a captura sem reportar, a ficha do chefão (Bosstiário) mostra o botão enquanto o desafio estiver aberto
   function noDesafio(slug) {
     const cv = cardDaVez(dados()); if (!cv || cv !== cardDoCovil(slug)) return '';
-    const rep = dados().cards.find((c) => c.tipo === 'bug' && c.chefao === slug);
+    const rep = jaReportou(slug);
     return `<div class="bs-est bs-nodes"><h3>No desafio</h3>${rep ? `<p data-test="ficha-reportado">Reportado no ${esc(rep.id)}, ligado ao ${cv}.</p>` : `<p>A foto não vale ponto. O que conta é o bug reportado no ${cv}.</p><button type="button" class="bs-rep" data-s="${slug}" data-test="ficha-reportar">Reportar esse bug no ${cv}</button>`}</div>`;
   }
   function fechaB() { bT.forEach(clearTimeout); cancelAnimationFrame(bRaf); q('#bsCapB').className = 'bs-capB'; if (pagina() === 'bestiario') pintaTudo(); if (volta && volta.focus) volta.focus(); }

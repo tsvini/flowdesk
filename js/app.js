@@ -1321,7 +1321,7 @@ function novaTarefa(depois, ctx) {
       d.cards.push({ id, titulo: v('tTitulo'), coluna: 'afazer', resp: 'rafael', tipo: 'melhoria', prioridade: v('tPrio'), relacionado: v('tCard'), descricao: v('tDesc'), criterios: [], ok: [], comentarios: [], criadoEm: agora() });
     }
     if (bug && ctx) { const l = d.planos[ctx.card] || []; if (l[ctx.i]) l[ctx.i].bug = id; }
-    salvar(); fecha(); toast(`${id} criado${bug ? ' e enviado pra Gabriela' : ''}`); if (depois) depois(id); confereMissoes();
+    salvar(); fecha(); toast(`${id} criado${bug ? ' e enviado pra Gabriela' : ''}`); if (depois) depois(id); confereMissoes(); if (bug) d2ConfereRelato(d.cards.find((x) => x.id === id));
   };
 }
 
@@ -2617,7 +2617,7 @@ function ligaDesafio2(d, refaz) {
     const dd = dados(); dd.d2 = dd.d2 || {}; dd.d2.slots = dd.d2.slots || []; let id = dd.d2.slots[k], c = id && dd.cards.find((x) => x.id === id);
     if (!c) { id = 'BUG-' + String(dd.proximoBug++).padStart(2, '0'); c = { id, coluna: 'afazer', resp: 'gabriela', tipo: 'bug', prioridade: 'Alta', relacionado: 'FD-130', cenario: '', evidencia: '', criterios: [], ok: [], comentarios: [], criadoEm: agora() }; dd.cards.push(c); dd.d2.slots[k] = id; (dd.chat.bugs = dd.chat.bugs || []).push({ de: 'voce', tx: `Abri o ${id}: ${v('d2bt')}`, quando: agora() }); }
     Object.assign(c, { titulo: v('d2bt'), passos: v('d2bp'), esperado: v('d2be'), obtido: v('d2bo') }); if (arq) c.evidencia = arq.name;
-    salvar(); refaz();
+    salvar(); refaz(); d2ConfereRelato(c, document.querySelector(`[data-test=d2-bug-${k + 1}]`));
   }; });
   if ($('#d2Fim')) $('#d2Fim').onclick = () => {
     const bt = $('#d2Fim'); if (!bt.dataset.ok) { bt.dataset.ok = 1; bt.textContent = 'Confirmar entrega'; bt.setAttribute('data-test', 'confirmar-entrega2'); return; }
@@ -2631,9 +2631,16 @@ function ligaDesafio2(d, refaz) {
 // tela do chamado com fotos: desenha as fotos no tamanho original (bug do FD-130). Fotos grandes travam a tela antes de aparecer.
 // o que o aluno fez de verdade no site (o bug só conta na nota do D2 se ele reproduziu)
 const provaD2 = (k) => { const d = dados(); if (!d) return; d.d2 = d.d2 || {}; d.d2.provas = d.d2.provas || {}; if (!d.d2.provas[k]) { d.d2.provas[k] = agora(); salvar(); } };
+// D2: o Comilão mora no servidor (fora da tela). A prova é o report: bug do FD-130 que reproduziu o 201 com foto de mais de 5 MB derrota o chefão
+const mbTexto = (t) => Math.max(0, ...[...t.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:mb|mega)/gi)].map((m) => parseFloat(m[1].replace(',', '.'))), ...[...t.matchAll(/\b(\d{7,})\b/g)].map((m) => +m[1] / 1048576));
+function d2ConfereRelato(b, el) {
+  if (!b || b.relacionado !== 'FD-130' || !b.evidencia) return; const t = textoBug(b), [, a1, a2] = D2_BUGS[0];
+  if (!(a1.test(t) && a2.test(t) && /\b201\b|created|aceit/i.test(t) && mbTexto(t) > 5)) return;
+  b.chefao = b.chefao || 'comilao'; salvar(); if (typeof window.bsFlagraRelato === 'function') window.bsFlagraRelato('comilao', el);
+}
 function fotosPesadas(x) {
   const mb = (x.fotos || []).reduce((s, f) => s + (f.tamanho || 0), 0) / 1048576;
-  if (mb > 6) { provaD2('lenta'); const fim = performance.now() + mb * 420; while (performance.now() < fim) { /* desenhando a foto inteira */ } }
+  if (mb > 6) { provaD2('lenta'); window.__fdLenta = mb; const fim = performance.now() + mb * 420; while (performance.now() < fim) { /* desenhando a foto inteira */ } }
 }
 
 // ---------- link da aula (aula.html?ep=16) ----------
