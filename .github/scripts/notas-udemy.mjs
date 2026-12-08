@@ -37,7 +37,8 @@ async function pelaPagina(slug) {
   if (ag) {
     const nota = num((ag[1].match(/"ratingValue"\s*:\s*"?([\d.]+)/) || [])[1]);
     const avaliacoes = num((ag[1].match(/"ratingCount"\s*:\s*"?(\d+)/) || [])[1]);
-    if (nota !== null) return { nota, avaliacoes, alunos: null, fonte: 'pagina' };
+    const alunos = num(((h.match(/([\d.,]+)\s*(?:students|alunos|estudantes)/i) || [])[1] || '').replace(/[.,]/g, ''));
+    if (nota !== null) return { nota, avaliacoes, alunos, fonte: 'pagina' };
   }
   throw new Error('pagina sem nota');
 }

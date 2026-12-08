@@ -1,4 +1,29 @@
 {
-  "atualizado": null,
-  "cursos": {}
+  "cursos": {
+    "vida-de-qa": {
+      "slug": "vida-de-qa",
+      "nota": null,
+      "avaliacoes": 0,
+      "alunos": 1,
+      "fonte": "pagina",
+      "conferido": "2026-12-08T01:40:00.000Z"
+    },
+    "cypress": {
+      "slug": "cypress-para-leigos-testes-automatizados-do-zero",
+      "nota": 4.8,
+      "avaliacoes": 28,
+      "alunos": 210,
+      "fonte": "pagina",
+      "conferido": "2026-12-08T01:40:00.000Z"
+    },
+    "playwright": {
+      "slug": "playwright-para-leigos-testes-automatizados-do-zero",
+      "nota": 4.9,
+      "avaliacoes": 18,
+      "alunos": 149,
+      "fonte": "pagina",
+      "conferido": "2026-12-08T01:40:00.000Z"
+    }
+  },
+  "atualizado": "2026-12-08T01:40:00.000Z"
 }
