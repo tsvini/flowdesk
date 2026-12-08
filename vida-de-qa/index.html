@@ -471,6 +471,26 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 .ep-link{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;color:#fcd34d;font:700 14px Inter,sans-serif;cursor:pointer}
 .ep-link svg{width:12px;height:12px}
 .ep-link:hover{text-decoration:underline;text-underline-offset:3px}
+.cupom{position:relative;display:grid;gap:8px;margin-top:4px;padding:12px 14px;border-radius:12px;border:1.5px dashed #7c5ae6;background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(124,58,237,.05) 70%)}
+.cupom[hidden]{display:none}
+.cupom::before,.cupom::after{content:"";position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--p1);border:1.5px dashed #7c5ae6}
+.cupom::before{left:-8px}.cupom::after{right:-8px}
+.cp-preco{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.cp-preco b{font:700 22px SG,sans-serif;color:#fff}
+.cp-preco s{color:var(--mut);font-size:14px}
+.cp-preco em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:700;color:#fcd34d}
+.cp-cod{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--lil)}
+.cp-cod code{font:700 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;letter-spacing:.04em;user-select:all;white-space:nowrap}
+.cp-cod{flex-wrap:wrap}
+.cp-copia{white-space:nowrap}
+@media(max-width:420px){.cp-cod>span{display:none}.cp-cod code{font-size:12.5px}}
+.cp-copia{margin-left:auto;height:30px;padding:0 12px;border-radius:99px;border:1px solid #6d4fd6;background:rgba(124,58,237,.18);color:#ede9fe;font:700 12.5px Inter,sans-serif;cursor:pointer}
+.cp-copia:hover{background:rgba(124,58,237,.35)}
+.cupom-chip{display:inline-flex;align-items:center;gap:10px;margin-top:14px;padding:9px 16px 9px 12px;border-radius:99px;border:1.5px dashed #7c5ae6;background:linear-gradient(135deg,rgba(124,58,237,.24),rgba(124,58,237,.07));color:#fff;font:700 14.5px Inter,sans-serif;cursor:pointer;text-align:left;transition:border-color .2s,transform .2s}
+.cupom-chip[hidden]{display:none}
+.cupom-chip:hover{border-color:#c4b5fd;transform:translateY(-1px)}
+.cupom-chip svg{width:20px;height:20px;flex:none;color:#c4b5fd}
+.cupom-chip b{color:var(--lil)}
 .pontos{display:flex;justify-content:center;gap:4px}
 .pontos button{width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
 .pontos button::before{content:"";width:8px;height:8px;border-radius:99px;background:#3a3b52;transition:width .25s,background .25s}
@@ -577,7 +597,7 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 
 <section class="band vitrine" id="cursos"><div class="wrap">
   <div class="cab-linha">
-    <div><h2>Todos os cursos</h2><p class="lead">Dois estão saindo do forno. Assiste o episódio 0 e entra na lista pra ganhar cupom no lançamento.</p></div>
+    <div><h2>Todos os cursos</h2><p class="lead">Dois estão saindo do forno. Assiste o episódio 0 e entra na lista pra ganhar cupom no lançamento.</p><button class="cupom-chip" id="cupomChip" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 14.5l5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9.7" cy="9.7" r="1.2" fill="currentColor"/><circle cx="14.3" cy="14.3" r="1.2" fill="currentColor"/></svg><span id="cupomChipTx"></span><b aria-hidden="true">→</b></button></div>
     <div class="setas"><button class="seta" type="button" data-dir="-1" aria-label="Cursos anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="seta" type="button" data-dir="1" aria-label="Mais cursos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </div>
   <div class="trilho" id="trilho" tabindex="0" role="region" aria-label="Todos os cursos">
@@ -603,12 +623,14 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
       <div class="cc-capa"><img src="img/capa-cypress.jpg" alt="" loading="lazy"><span class="st ud">Na Udemy</span></div>
       <div class="cc-tx"><h3>Cypress para Leigos</h3><p>Do zero, desde instalar o VS Code. Bom ponto de partida antes do Vida de QA.</p>
         <div class="cc-meta"><span class="nota" data-nota="cypress" hidden></span></div>
+        <div class="cupom" data-cupom="cypress" hidden></div>
         <div class="cc-acoes"><a class="btn" href="#cursos" data-udemy="cypress">Ver na Udemy<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></div>
     </article>
     <article class="cc" id="playwright">
       <div class="cc-capa"><img src="img/capa-playwright.jpg" alt="" loading="lazy"><span class="st ud">Na Udemy</span></div>
       <div class="cc-tx"><h3>Playwright para Leigos</h3><p>Testes automatizados do zero, subindo o nível até a parte avançada.</p>
         <div class="cc-meta"><span class="nota" data-nota="playwright" hidden></span></div>
+        <div class="cupom" data-cupom="playwright" hidden></div>
         <div class="cc-acoes"><a class="btn" href="#cursos" data-udemy="playwright">Ver na Udemy<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></div>
     </article>
   </div>
@@ -841,13 +863,29 @@ function avisa(t,acao,img){toast.innerHTML='';if(img){const i=new Image();i.src=
   const sp=document.createElement('span');sp.textContent=t;toast.appendChild(sp);
   if(acao){const bt=document.createElement('button');bt.type='button';bt.textContent=acao.t;bt.addEventListener('click',()=>{toast.classList.remove('on');acao.f()});toast.appendChild(bt)}
   toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),acao?7000:4200)}
-// links dos cursos na Udemy: quando tiver o link de indicação (referralCode), é só trocar aqui
+// links dos cursos na Udemy: o link de indicação de cada curso (venda por ele rende 97% pra você)
 const UDEMY={
- 'vida-de-qa':'https://www.udemy.com/course/vida-de-qa/',
- cypress:'https://www.udemy.com/course/cypress-para-leigos-testes-automatizados-do-zero/',
- playwright:'https://www.udemy.com/course/playwright-para-leigos-testes-automatizados-do-zero/'};
-document.querySelectorAll('[data-curso]').forEach(a=>{a.href=UDEMY['vida-de-qa'];a.target='_blank';a.rel='noopener'});
-document.querySelectorAll('[data-udemy]').forEach(a=>{a.href=UDEMY[a.dataset.udemy];a.target='_blank';a.rel='noopener'});
+ 'vida-de-qa':'https://www.udemy.com/course/vida-de-qa/?referralCode=E377AB184BEEBACC7A12',
+ cypress:'https://www.udemy.com/course/cypress-para-leigos-testes-automatizados-do-zero/?referralCode=B33B2FA158B649E272C1',
+ playwright:'https://www.udemy.com/course/playwright-para-leigos-testes-automatizados-do-zero/?referralCode=52D989C663DD4F764096'};
+// cupons: enquanto valem, o botão já abre a Udemy com o desconto. Quando vencem, somem sozinhos e o botão volta pro link de indicação
+const CUPONS={
+ cypress:{codigo:'CYPRESS-DEZ26',preco:'R$ 24,90',cheio:'R$ 79,90',ate:'2027-01-07T17:58:00-08:00',curso:'cypress-para-leigos-testes-automatizados-do-zero'},
+ playwright:{codigo:'PLAYWRIGHT-DEZ26',preco:'R$ 24,90',cheio:'R$ 79,90',ate:'2027-01-07T17:59:00-08:00',curso:'playwright-para-leigos-testes-automatizados-do-zero'}};
+const cupomVale=k=>CUPONS[k]&&Date.now()<new Date(CUPONS[k].ate).getTime();
+const linkDe=k=>cupomVale(k)?`https://www.udemy.com/course/${CUPONS[k].curso}/?couponCode=${CUPONS[k].codigo}`:UDEMY[k];
+document.querySelectorAll('[data-curso]').forEach(a=>{a.href=linkDe('vida-de-qa');a.target='_blank';a.rel='noopener'});
+document.querySelectorAll('[data-udemy]').forEach(a=>{const k=a.dataset.udemy;a.href=linkDe(k);a.target='_blank';a.rel='noopener';if(cupomVale(k)&&a.classList.contains('btn'))a.firstChild.textContent='Comprar com o cupom'});
+const diaMes=d=>new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+function quandoAcaba(d){const dias=Math.ceil((new Date(d)-Date.now())/864e5);return dias<=1?'acaba hoje':dias<=7?`acaba em ${dias} dias`:`até ${diaMes(d)}`}
+const validos=Object.keys(CUPONS).filter(cupomVale);
+document.querySelectorAll('[data-cupom]').forEach(el=>{const k=el.dataset.cupom,c=CUPONS[k];if(!cupomVale(k))return;
+  el.innerHTML=`<span class="cp-preco"><b>${c.preco}</b><s>${c.cheio}</s><em>${quandoAcaba(c.ate)}</em></span><span class="cp-cod"><span>Cupom</span><code>${c.codigo}</code><button type="button" class="cp-copia" aria-label="Copiar o cupom ${c.codigo}">Copiar</button></span>`;
+  el.hidden=false;
+  el.querySelector('.cp-copia').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(c.codigo);b.textContent='Copiado ✓'}catch(_){const r=document.createRange();r.selectNodeContents(el.querySelector('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selecionado'}setTimeout(()=>{b.textContent='Copiar'},2000)})});
+if(validos.length){const chip=document.getElementById('cupomChip'),c=CUPONS[validos[0]];
+  document.getElementById('cupomChipTx').textContent=(validos.length>1?'Cypress e Playwright para Leigos':validos[0]==='cypress'?'Cypress para Leigos':'Playwright para Leigos')+` por ${c.preco} com cupom, ${quandoAcaba(c.ate)}`;
+  chip.hidden=false;chip.addEventListener('click',()=>{document.getElementById(validos[0]).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'})})}
 // enquanto a atualização não sai, os avisos dela aparecem. Quando sair, é só trocar pra false
 const ATUALIZANDO=true;
 if(!ATUALIZANDO)document.querySelectorAll('[data-atualizacao]').forEach(el=>el.remove());
