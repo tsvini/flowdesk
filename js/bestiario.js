@@ -370,7 +370,7 @@
     if (achou) {
       capturar(achou.d.slug, achou.f, 'camera'); marcaNaTela(ultimaMarca);
       mostra(achou.f); q('#bsPolTx').textContent = achou.d.fala; q('#bsPolSub').textContent = ehChefao(achou.d.slug) ? 'Um chefão apareceu nesta foto…' : 'Uma criatura apareceu nesta foto…';
-      setTimeout(() => { pol.className = 'bs-pol'; if (ehChefao(achou.d.slug)) chefao(achou.d.slug); else misterio(POR[achou.d.slug][3], corpo(achou.d.slug), () => captura(achou.d.slug)); }, 1600);
+      setTimeout(() => { pol.className = 'bs-pol'; if (ehChefao(achou.d.slug)) misterio('b', sombra(achou.d.slug), () => chefao(achou.d.slug)); else misterio(POR[achou.d.slug][3], corpo(achou.d.slug), () => captura(achou.d.slug)); }, 1600);
     } else if (jaTem) {
       mostra(jaTem.f); q('#bsPolTx').textContent = `${POR[jaTem.d.slug][1]} já está no seu ${ehChefao(jaTem.d.slug) ? 'Bosstiário' : 'bestiário'}.`; q('#bsPolSub').textContent = resto;
     } else {
