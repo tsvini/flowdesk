@@ -324,11 +324,13 @@ function depoisDoEp10() {
   d.conquistas.push('ep10');
   return d;
 }
+// os nomes dos prints que a aula do EP12 anexa
+const EVID_EP12 = { 0: 'cenario-01-caminho-feliz.png', 1: 'cenario-02-sem-titulo.png', 3: 'cenario-04-titulo-100-recusado.png', 5: 'cenario-06-pdf-5mb.png', 6: 'cenario-07-pdf-5-1mb.png', 7: 'cenario-08-exe.png', 8: 'cenario-09-so-espacos.png' };
 function depoisDoEp12() {
   const d = depoisDoEp10(), l = d.planos['FD-101'], sel = [0, 1, 3, 4, 5, 6, 7, 8];  // os 8 do EP12: só o 3 (descrição) fica fora
-  l.forEach((c, i) => { if (!sel.includes(i)) return; c.hist = [{ r: 1, v: 14, exec: c.exec, evid: c.evid, ...(c.bug ? { bug: c.bug } : {}) }]; delete c.bug; c.exec = i === 3 ? 'falhou' : i === 4 ? 'bloqueado' : 'passou'; c.evid = i === 4 ? '' : `rodada2-${evNome(i)}`; if (i === 3) { c.jaFalhou = true; c.bug = 'BUG-03'; } });
+  l.forEach((c, i) => { if (!sel.includes(i)) return; c.hist = [{ r: 1, v: 14, exec: c.exec, evid: c.evid, ...(c.bug ? { bug: c.bug } : {}) }]; delete c.bug; c.exec = i === 3 ? 'falhou' : i === 4 ? 'bloqueado' : 'passou'; c.evid = i === 4 ? '' : EVID_EP12[i] || `rodada2-${evNome(i)}`; if (i === 3) { c.jaFalhou = true; c.bug = 'BUG-03'; } });
   d.rodadas = { 'FD-101': { n: 2, versao: 15, data: agora(), sel } };
-  d.cards.push({ id: 'BUG-03', titulo: 'Título com exatamente 100 caracteres é recusado', coluna: 'afazer', resp: 'gabriela', tipo: 'bug', prioridade: 'Alta', relacionado: 'FD-101', cenario: 'Título com 100 caracteres', passos: '1. Abrir Novo chamado\n2. Colar um título com 100 caracteres\n3. Preencher a descrição\n4. Clicar em Criar chamado', esperado: 'Aceita e cria o chamado', obtido: 'Aparece "Título deve ter até 100 caracteres", mesmo com 100. Com 99 caracteres, cria normal', evidencia: 'rodada2-cenario-04.png', regressao: true, funcionava: 14, quebrou: 15, criterios: [], ok: [], comentarios: [], criadoEm: agora() });
+  d.cards.push({ id: 'BUG-03', titulo: 'Título com exatamente 100 caracteres é recusado', coluna: 'afazer', resp: 'gabriela', tipo: 'bug', prioridade: 'Alta', relacionado: 'FD-101', cenario: 'Título com 100 caracteres', passos: '1. Abrir a tela Novo chamado\n2. Colar um título com 100 caracteres\n3. Preencher a descrição\n4. Clicar em Criar chamado', esperado: 'Aceita e cria o chamado', obtido: 'Aparece "Título deve ter até 100 caracteres"', evidencia: 'cenario-04-titulo-100-recusado.png', regressao: true, funcionava: 14, quebrou: 15, criterios: [], ok: [], comentarios: [], criadoEm: agora() });
   d.proximoBug = 4;
   d.chat.releases.push({ de: 'voce', tx: 'Beatriz, a regressão achou um bug no título, já está no BUG-03. Não recomendo subir a Sprint 15 assim.', quando: agora() }, { de: 'beatriz', tx: 'Segura a release então. Gabi, prioridade no BUG-03.', quando: agora() });
   d.conquistas.push('ep12');
@@ -1501,7 +1503,7 @@ function montaGherkin(A, card, contagens) {
       + (r.cenarios.length ? r.cenarios.map((c) => { const p = probs(c); return `<div class="gk-cen ${p.length ? 'mal' : 'ok'}" data-test="gherkin-cenario"><div class="n"><b>${p.length ? '!' : '✓'}</b>${esc(c.nome)}</div>${p.map((x) => `<div class="p">${x}</div>`).join('')}</div>`; }).join('')
         : '<div class="gk-vazio">Nenhum cenário ainda. Comece com <b>Cenário:</b> e o nome dele.</div>')
       + (r.soltas.length ? `<div class="ex">Linha ${r.soltas[0]} sem palavra-chave do Gherkin (Dado, Quando, Então, E…)</div>` : '');
-    contagens(); confereMissoes();
+    contagens(); clearTimeout(atualiza.t); atualiza.t = setTimeout(confereMissoes, 2500);  // a conquista espera o aluno parar de digitar
   };
   const sincroniza = () => { cor.scrollTop = ta.scrollTop; cor.scrollLeft = ta.scrollLeft; nums.scrollTop = ta.scrollTop; };
   ta.addEventListener('input', atualiza); ta.addEventListener('scroll', sincroniza);
