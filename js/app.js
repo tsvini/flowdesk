@@ -48,7 +48,7 @@ const BUG = {
 // bestiário de bugs (js/bestiario.js): escondido até o lançamento. ?bestiario=1 liga neste navegador, ?bestiario=0 desliga.
 // Ligado: o bestiário entra no lugar da caça (menu e início) e a câmera de evidência aparece em todas as telas.
 const BEST = (() => { try { if (qs.has('bestiario')) localStorage.setItem('fd:bestiario-on', qs.get('bestiario') === '1' ? '1' : ''); return localStorage.getItem('fd:bestiario-on') === '1'; } catch (e) { return false; } })();
-const BS_TOTAL = 33;  // criaturas comuns e raras do js/bestiario.js (os 3 lendários do mês e os 6 chefões dos desafios ficam à parte)
+const BS_TOTAL = 39;  // criaturas comuns e raras do js/bestiario.js (os 3 lendários do mês e os 6 chefões dos desafios ficam à parte)
 const BS_CHEFOES = ['filtro-distraido', 'ladrao-de-hoje', 'esquecido', 'comilao', 'camera-muda', 'pesadao'];
 // o Bosstiário (chefões) abre no Desafio 1; o Bestiário, no EP22 (começo do módulo 4)
 const bsBossLib = (d = dados()) => !!d && (d.conquistas || []).includes('ep14');
@@ -990,7 +990,7 @@ PAGINAS.dashboard = () => {
   const linhaTime = { rafael: 'Dúvida de regra é com ele', gabriela: ultGabi ? `“${ultGabi.tx.replace(/\s*\p{Extended_Pictographic}/gu, '')}”` : 'Desenvolve o FD-101', lucas: 'Daily às 9h15', beatriz: 'Review na sexta, 16h', vinicius: 'Seu mentor, pode perguntar' };
   const pc = placarCache(), bugs = pc ? pc.bugs : [1, 2, 3].map((n) => ({ n, ganhador: null }));
   const mesNome = new Date().toLocaleDateString('pt-BR', { month: 'long' }).toUpperCase();
-  casca('dashboard', `<section class="saud"><div><div class="dia" data-test="data-hoje">${hoje.charAt(0).toUpperCase() + hoje.slice(1)}</div><h1 data-test="titulo-pagina">${oi}, ${esc(c.nome.split(' ')[0])}.</h1></div>
+  casca('dashboard', `<section class="saud"><div><div class="dia" data-test="data-hoje">${hoje.charAt(0).toUpperCase() + hoje.slice(1)}</div><h1 data-test="titulo-pagina">${oi}, ${esc(c.nome.split(' ')[0]).replace(/&lt;(\/?)(b|i|u|s|em|strong)&gt;/gi, '<$1$2>')}.</h1></div>
       ${fala('vinicius', 'VINÍCIUS · SEU MENTOR', msg)}</section>
     <div class="grade">
       <div class="g2">${hero}</div>
@@ -1054,14 +1054,14 @@ PAGINAS.chamados = () => {
     const bb = b || fantasma;
     const l = [...fonte].sort((a, c) => c.id - a.id).filter((x) => (!f || x.status === f) && x.titulo.toLowerCase().includes(bb) && extraOk(x, f));
     // a lista mostra 20 por vez; com regressao=lista-lenta ela desenha tudo de uma vez e formata cada linha do jeito caro
-    const lenta = REGR.has('lista-lenta'), vis = lenta ? l : l.slice(0, mostrar);
+    const lenta = REGR.has('lista-lenta'), vis = lenta ? l : l.slice(0, mostrar); window.__fdLista = { total: l.length, vis: vis.length };
     const caro = () => { const t0 = performance.now(); while (performance.now() - t0 < 2.35); };
     $('#linhas').innerHTML = vis.length ? vis.map((x) => { if (lenta) caro(); const [bg, cor] = corCliente(x.cliente);
       const chip = x.criadoPor === 'Você' ? '<span class="por-voce">criado por você</span>' : x.id === 1008 ? '<span class="exemplo">o problema do FD-101</span>' : '';
       return `<tr data-test="linha-chamado" data-href="chamado.html?id=${x.id}"><td class="num">#${x.id}</td><td><div class="tt"><a href="chamado.html?id=${x.id}" data-test="link-chamado">${esc(x.titulo) || '<i style="color:#5b5f78">(sem título)</i>'}</a>${chip}</div></td>
         <td><span class="cli"><span class="cli-i" style="background:${bg};color:${cor}">${esc(iniciais(x.cliente))}</span>${esc(x.cliente)}</span></td>
         <td><span class="stp" data-test="status" style="--c:${COR_ST[x.status] || '#a78bfa'}"><i></i><span class="stx">${x.status}</span></span></td><td class="quando" title="${dataBR(x.criadoEm)}">${relativo(x.criadoEm)}</td></tr>`; }).join('')
-      + (l.length > vis.length ? `<tr><td colspan="5" class="mais"><button type="button" class="btn sec peq" id="maisCh" data-test="mostrar-mais">Mostrar mais 20 · ${(l.length - vis.length).toLocaleString('pt-BR')} restantes</button></td></tr>` : '')
+      + (l.length - vis.length > 1 ? `<tr><td colspan="5" class="mais"><button type="button" class="btn sec peq" id="maisCh" data-test="mostrar-mais">Mostrar mais 20 · ${(l.length - vis.length).toLocaleString('pt-BR')} restantes</button></td></tr>` : '')
       : '<tr><td colspan="5" class="vazio" data-test="lista-vazia">Nenhum chamado encontrado</td></tr>';
     $$('#linhas tr[data-href]').forEach((tr) => { tr.onclick = (ev) => { if (!ev.target.closest('a')) location.href = tr.dataset.href; }; });
     if ($('#maisCh')) $('#maisCh').onclick = () => { mostrar += 20; pinta(); };
@@ -1215,6 +1215,8 @@ PAGINAS.chamado = () => {
     <div class="sec"><div class="k">Histórico</div><div class="hist" data-test="historico">${x.historico.map((h) => `<div>${dataBR(h.quando)} · ${esc(h.tx)}</div>`).join('')}</div></div>`);
   $('#salvaSt').onclick = () => {
     const s = $('#novoSt').value; if (s === x.status) return toast('O chamado já está com esse status', true);
+    const salvo = ((LS.get(chaveDados(), null) || {}).chamados || []).find((c) => c.id === x.id);
+    if (salvo && Array.isArray(salvo.historico) && salvo.historico.length > x.historico.length) x.historico = salvo.historico;
     x.historico.push({ quando: agora(), tx: `Status mudou de ${x.status} para ${s}` }); x.status = s; salvar();
     recado('Status atualizado para ' + s); location.reload();
   };
@@ -1712,7 +1714,7 @@ PAGINAS.missoes = () => {
 PAGINAS.clientes = () => {
   const d = dados();
   casca('clientes', topo('Clientes', 'Empresas que usam o FlowDesk') + `<table class="tabela"><thead><tr><th>CLIENTE</th><th>CONTATO</th><th>PLANO</th><th>CHAMADOS</th></tr></thead><tbody>
-    ${CLIENTES.map((c) => `<tr data-test="linha-cliente"><td><b>${c.nome}</b></td><td>${c.contato}</td><td>${c.plano}</td><td>${d.chamados.filter((x) => x.cliente === c.nome).length}</td></tr>`).join('')}</tbody></table>`);
+    ${CLIENTES.map((c) => `<tr data-test="linha-cliente"><td><b>${c.nome}</b></td><td>${c.contato}</td><td>${c.plano}</td><td data-test="cliente-chamados">${d.chamados.filter((x) => x.cliente === c.nome && x.criadoPor !== 'Você').length}</td></tr>`).join('')}</tbody></table>`);
 };
 
 // respostas do time no FlowChat (roteiro simples por palavra-chave, pra o chat não parecer vazio)
@@ -1761,7 +1763,7 @@ PAGINAS.chat = () => {
       <aside class="quem"><div class="t">Quem é quem</div>${TIME.map(([p, tx]) => `<div class="pes"><img src="img/av_${p}.png" alt=""><div><b>${PESSOAS[p].nome} <i>${PESSOAS[p].papel}</i></b><span>${tx}</span></div></div>`).join('')}</aside></div>`);
   }
 
-  const canal = d.chat[qs.get('canal')] ? qs.get('canal') : 'time-produto', l = d.chat[canal];
+  const canal = d.chat[qs.get('canal')] ? qs.get('canal') : 'time-produto', l = d.chat[canal], abriu = agora();
   d.perguntadas = d.perguntadas || [];
   const msgHtml = (m) => `<div class="msg ${m.de === 'voce' ? 'eu' : ''}" data-test="mensagem">${m.de === 'voce' ? '<span class="vc">VC</span>' : `<img src="img/av_${m.de}.png" alt="">`}<div><div class="who">${PESSOAS[m.de].nome}<i>${PESSOAS[m.de].papel}</i><small>${horaChat(m.quando)}</small></div><div class="tx">${esc(m.tx)}</div></div></div>`;
   const prontas = () => (PERGUNTAS[canal] || []).map((q, i) => d.perguntadas.includes(canal + i) ? '' : `<button type="button" class="pq" data-pq="${i}" data-test="pergunta-pronta"><img src="img/av_${q[0]}.png" alt="">${esc(q[1])}</button>`).join('');
@@ -1775,7 +1777,7 @@ PAGINAS.chat = () => {
   const desce = () => { $('#lista').scrollTop = 1e9; };
   const pintaProntas = () => { const h = prontas(); $('#pqs').innerHTML = h; $('#prontas').hidden = !h.trim(); ligaProntas(); };
   const conversa = (t, r) => {
-    const m = { de: 'voce', tx: t, quando: agora() }; l.push(m); salvar(); $('#lista').insertAdjacentHTML('beforeend', msgHtml(m)); desce();
+    const m = { de: 'voce', tx: t, quando: abriu }; l.push(m); salvar(); $('#lista').insertAdjacentHTML('beforeend', msgHtml(m)); desce();
     setTimeout(() => { $('#dig').hidden = false; $('#dig').textContent = `${PESSOAS[r.de].nome} está digitando…`; }, 700);
     setTimeout(() => { $('#dig').hidden = true; const rm = { ...r, quando: agora() }; l.push(rm); salvar(); $('#lista').insertAdjacentHTML('beforeend', msgHtml(rm)); desce(); confereMissoes(); }, 2400);
   };

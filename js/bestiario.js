@@ -27,6 +27,12 @@
     'comilao': 'Mora no anexo de foto. A tela tem regra, ele não.',
     'camera-muda': 'Só aparece no celular. Quem escuta a tela fica sem resposta.',
     'pesadao': 'Mora no chamado com fotos. Tem paciência?',
+    'vigesimo-primeiro': 'Mora no fim da lista de chamados. Conta até vinte e para.',
+    'atropelador': 'Mora no chamado. Gosta quando você está em dois lugares ao mesmo tempo.',
+    'relogio-parado': 'Mora no FlowChat. Só quem tem paciência vê.',
+    'intrometido': 'Só aparece no celular, no FlowChat. Alguém fica na frente de quem quer falar.',
+    'contador-atrasado': 'Mora na tela de Clientes. Ele não sabe que você existe.',
+    'disfarcado': 'Mora no seu nome. Se você escrever do jeito certo, ele obedece.',
   };
   const B = [
     ['fantasma-em-branco', 'O Fantasma em Branco', 'limites', 'c', 'EP08', 'Aceita título feito só de espaços. O chamado nasce sem nome.', 'Em campo obrigatório que confere se está vazio, mas não tira os espaços antes.', 'Testa o campo com espaços, não só vazio.'],
@@ -68,9 +74,16 @@
     ['comilao', 'O Comilão', 'limites', 'b', 'Desafio 2', 'O servidor aceita foto de qualquer tamanho. A tela barra, a API não.', 'Na porta dos fundos.', 'O limite da tela também é testado no servidor.'],
     ['camera-muda', 'A Câmera Muda', 'a11y', 'b', 'Desafio 2', 'No celular, o botão de foto não tem nome pro leitor de tela.', 'Em ícone sem nome numa tela pequena.', 'Leitor de tela também no celular.'],
     ['pesadao', 'O Pesadão', 'perf', 'b', 'Desafio 2', 'Com fotos grandes, a tela do chamado leva mais de 5 segundos pra abrir.', 'Em imagem desenhada no tamanho original.', 'Mede o tempo da tela com o caso pesado, não só o leve.'],
+    // raros selvagens: nenhuma aula mostra, o aluno acha explorando (a pista é só o habitat)
+    ['vigesimo-primeiro', 'O Vigésimo Primeiro', 'limites', 'r', 'Selvagem · lista de chamados', 'Quando o filtro dá exatamente 21 chamados, a lista mostra 20 e o botão "Mostrar mais" some. O último fica perdido.', 'Na conta da paginação: o botão só aparece quando sobra mais de um.', 'Testa a lista com 20, 21 e 41 resultados, não só com poucos ou com muitos.'],
+    ['atropelador', 'O Atropelador', 'concorrencia', 'r', 'Selvagem · tela do chamado', 'Com o chamado aberto em duas abas, a segunda mudança de status passa por cima da primeira. O histórico mostra duas mudanças saindo do mesmo status.', 'Em tela que salva o que carregou lá atrás, sem olhar o que mudou desde então.', 'Abre o mesmo registro em duas abas, muda nas duas e confere o que ficou salvo.'],
+    ['relogio-parado', 'O Relógio Parado', 'tempo', 'r', 'Selvagem · FlowChat', 'A sua mensagem leva a hora em que você abriu a conversa, não a hora em que mandou. Ela aparece mais cedo que a resposta que veio antes.', 'Em hora guardada uma vez só, quando a tela abre.', 'Fica um tempo na tela antes de agir e confere a hora de cada registro.'],
+    ['intrometido', 'O Intrometido', 'tela', 'r', 'Selvagem · FlowChat no celular', 'No celular, o painel "Quem é quem" fica por cima da caixa de mensagem e não dá pra escrever.', 'Numa largura de tela que ninguém abriu.', 'Toda tela também no celular, e usando de verdade, não só olhando.'],
+    ['contador-atrasado', 'O Contador Atrasado', 'dados', 'r', 'Selvagem · tela de Clientes', 'A coluna Chamados não conta os chamados que você criou. O número não bate com a lista filtrada pelo cliente.', 'Onde duas telas contam a mesma coisa de jeitos diferentes.', 'Compara o mesmo número em duas telas depois de criar um registro novo.'],
+    ['disfarcado', 'O Disfarçado', 'acesso', 'r', 'Selvagem · Configurações e Início', 'Um nome com marcação, tipo <i>Ana</i>, vira itálico na saudação do Início em vez de aparecer como texto.', 'Em texto digitado pela pessoa que a tela mostra sem tratar.', 'Testa campos de texto com marcação e símbolos: tem que aparecer exatamente o que foi digitado.'],
   ];
   // criatura sem arte ainda: a silhueta é a forma genérica
-  const SEM_ARTE = new Set([]);
+  const SEM_ARTE = new Set(['vigesimo-primeiro', 'atropelador', 'relogio-parado', 'intrometido', 'contador-atrasado', 'disfarcado']);
   const POR = Object.fromEntries(B.map((b) => [b[0], b]));
   // comum é bug que o curso já mostrou: acende sozinho quando o aluno passa da aula onde ele aparece, com o vídeo do bug
   const REPLAY = new Set(['duplicador']);  // vídeos curtos em img/bestiario/replay/<slug>.mp4
@@ -254,6 +267,34 @@
     { slug: 'sumico-do-celular', fala: 'Flagra! No celular, o botão de novo chamado sumiu.', ve() {
       if (pagina() !== 'chamados' || !BUG.layout || innerWidth > 600) return null; const b = q('[data-test=novo-chamado]');
       return b && !b.getClientRects().length && naTela(q('.ch-topo')) ? retrato([q('.ch-topo'), q('.ch-filtros .busca')], { marca: [q('.ch-topo')] }) : null; } },
+
+    // raros selvagens (só depois que o Bestiário abre, no EP22)
+    { slug: 'vigesimo-primeiro', fala: 'Flagra! Vinte e um chamados no filtro, e a lista só mostra vinte.', ve() {
+      if (!bestLib() || pagina() !== 'chamados') return null; const L = window.__fdLista, trs = qq('#linhas tr[data-href]');
+      if (!L || L.vis < 20 || L.total !== L.vis + 1 || trs.length !== L.vis || q('#maisCh')) return null;
+      const ult = trs[trs.length - 1]; return naTela(ult) ? retrato([tabela()], { marca: [ult], linhas: new Set([trs.length - 3, trs.length - 2, trs.length - 1]), cols: [0, 1, 4] }) : null; } },
+    { slug: 'atropelador', fala: 'Flagra! Duas mudanças saindo do mesmo status: uma aba passou por cima da outra.', ve() {
+      if (!bestLib() || pagina() !== 'chamado') return null; const hs = qq('[data-test=historico] > div');
+      for (let i = 1; i < hs.length; i++) { const a = hs[i - 1].textContent.match(/Status mudou de (.+?) para /), b = hs[i].textContent.match(/Status mudou de (.+?) para /);
+        if (a && b && a[1] === b[1] && naTela(hs[i])) return retrato([hs[i].closest('.sec')], { marca: [hs[i - 1], hs[i]] }); }
+      return null; } },
+    { slug: 'relogio-parado', fala: 'Flagra! A sua mensagem aparece mais cedo que a resposta que veio antes dela.', ve() {
+      if (!bestLib() || pagina() !== 'chat') return null; const d = dados(), cn = d.chat[qs.get('canal')] ? qs.get('canal') : 'time-produto', l = d.chat[cn] || [], els = qq('#lista .msg');
+      if (els.length !== l.length) return null; const min = (x) => Math.floor(new Date(x).getTime() / 60000);
+      for (let i = 1; i < l.length; i++) if (l[i].de === 'voce' && min(l[i].quando) < min(l[i - 1].quando) && naTela(els[i])) return retrato([els[i - 1], els[i]], { marca: [els[i]] });
+      return null; } },
+    { slug: 'intrometido', fala: 'Flagra! No celular, o painel do time cobre a caixa de mensagem.', ve() {
+      if (!bestLib() || pagina() !== 'chat' || innerWidth > 600) return null; const tx = q('#tx'), qm = q('.quem'); if (!tx || !qm || !naTela(qm)) return null;
+      const r = tx.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) return null; const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return el && qm.contains(el) ? retrato([q('.composer'), qm], { marca: [qm] }) : null; } },
+    { slug: 'contador-atrasado', fala: 'Flagra! A tela de Clientes não conta os chamados que você criou.', ve() {
+      if (!bestLib() || pagina() !== 'clientes') return null; const trs = qq('[data-test=linha-cliente]');
+      for (let i = 0; i < trs.length; i++) { const nm = (q('b', trs[i]) || {}).textContent, td = q('[data-test=cliente-chamados]', trs[i]); if (!nm || !td) continue;
+        const real = dados().chamados.filter((c) => c.cliente === nm).length; if (+td.textContent !== real && naTela(td)) return retrato([trs[i].closest('table')], { marca: [td], linhas: new Set([i]) }); }
+      return null; } },
+    { slug: 'disfarcado', fala: 'Flagra! O nome virou formatação em vez de aparecer como texto.', ve() {
+      if (!bestLib() || pagina() !== 'dashboard') return null; const h = q('[data-test=titulo-pagina]');
+      return h && naTela(h) && q('b,i,u,s,em,strong', h) ? retrato([q('.saud') || h], { marca: [h] }) : null; } },
   ];
 
   // ---------- overlays (mistério e captura) ----------

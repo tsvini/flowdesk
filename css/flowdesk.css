@@ -534,6 +534,7 @@ a.pes:hover{text-decoration:none;border-color:#3b2a6e;transform:translateX(3px)}
 .sv.on .sv-ep{background:#7c3aed;color:#fff;border-color:#7c3aed}
 @media (max-width:1240px) and (min-width:901px){.chatv{grid-template-columns:180px minmax(0,1fr)}.quem{display:none}}
 @media (max-width:900px){.chatv{grid-template-columns:1fr;height:auto;margin:0}.chatv .chan{flex-direction:row;flex-wrap:wrap}.quem{display:none}.vers{grid-template-columns:1fr}}
+@media (max-width:600px){.chatv .quem{display:block;position:fixed;left:0;right:0;bottom:0;max-height:44vh;z-index:40;border-left:0;border-top:1px solid var(--line2);border-radius:16px 16px 0 0;box-shadow:0 -16px 34px rgba(0,0,0,.55)}}
 .side{z-index:20}.missao-side .pop{z-index:80}
 
 /* =================== v3: visual novo (personagens, carreira, painéis) =================== */
