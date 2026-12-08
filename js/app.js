@@ -1314,7 +1314,7 @@ function novaTarefa(depois, ctx) {
     if (bug) {
       id = 'BUG-' + String(d.proximoBug++).padStart(2, '0'); const f = $('#tEvid').files[0];
       if (!v('tTitulo')) _pv('bugtit');
-      d.cards.push({ id, titulo: v('tTitulo'), coluna: 'afazer', resp: 'gabriela', tipo: 'bug', prioridade: v('tPrio'), relacionado: v('tCard'), cenario: (ctx && ctx.nome) || '', passos: v('tPassos'), esperado: v('tEsp'), obtido: v('tObt'), evidencia: f ? nomesArq($('#tEvid')) : (ctx && ctx.evid) || '', ...($('#tReg') && $('#tReg').checked ? { regressao: true, funcionava: +$('#tFun').value, quebrou: +$('#tQue').value } : {}), ...($('#tTec') && $('#tTec').value.trim() ? { tecnico: $('#tTec').value.trim() } : {}), criterios: [], ok: [], comentarios: [], criadoEm: agora() });
+      d.cards.push({ id, titulo: v('tTitulo'), coluna: 'afazer', resp: 'gabriela', tipo: 'bug', prioridade: v('tPrio'), relacionado: v('tCard'), ...(ctx && ctx.chefao ? { chefao: ctx.chefao } : {}), cenario: (ctx && ctx.nome) || '', passos: v('tPassos'), esperado: v('tEsp'), obtido: v('tObt'), evidencia: f ? nomesArq($('#tEvid')) : (ctx && ctx.evid) || '', ...($('#tReg') && $('#tReg').checked ? { regressao: true, funcionava: +$('#tFun').value, quebrou: +$('#tQue').value } : {}), ...($('#tTec') && $('#tTec').value.trim() ? { tecnico: $('#tTec').value.trim() } : {}), criterios: [], ok: [], comentarios: [], criadoEm: agora() });
       d.chat.bugs.push({ de: 'voce', tx: `Abri o ${id}: ${v('tTitulo')}`, quando: agora() });
     } else {
       d.proximoMelhoria = d.proximoMelhoria || 1; id = 'MEL-' + d.proximoMelhoria++;

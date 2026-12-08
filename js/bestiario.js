@@ -272,7 +272,7 @@
     q('#bsCapFecha').onclick = fechaCap;
     q('#bsBFecha').onclick = fechaB;
     // tirou a foto do chefão no meio de um desafio: o report do bug já abre com a foto como evidência e o card do desafio escolhido
-    q('#bsBRep').onclick = () => { fechaB(); novaTarefa(null, { foto: true, evid: 'foto-do-chefao.png' }); };
+    q('#bsBRep').onclick = () => { const s2 = q('#bsBVer').dataset.s; fechaB(); reporta(s2); };
     q('#bsBVer').onclick = () => { const s2 = q('#bsBVer').dataset.s; fechaB(); if (pagina() === 'bestiario') { if (aba !== 'boss') { aba = 'boss'; montaAba(s2); } abre(s2); } else location.href = 'bestiario.html#' + s2; };
     q('#bsCapVer').onclick = () => { const s = q('#bsCapVer').dataset.s; fechaCap(); if (pagina() === 'bestiario') { abre(s); } else location.href = 'bestiario.html#' + s; };
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (q('#bsCapB').classList.contains('on')) fechaB(); else if (q('#bsCap').classList.contains('on')) fechaCap(); else q('#bsPol').className = 'bs-pol'; } });
@@ -324,6 +324,15 @@
     em(2350, () => el.classList.add('f4'));
     em(3150, () => el.classList.add('f5'));
     em(3900, () => { el.classList.add('f6'); foco(); });
+  }
+  // report do bug a partir do chefão fotografado: abre o formulário com a foto como evidência e o card do desafio escolhido
+  function reporta(slug) { novaTarefa(() => { if (pagina() === 'bestiario') pintaTudo(); }, { foto: true, evid: 'foto-do-chefao.png', chefao: slug }); }
+  const cardDoCovil = (slug) => (PORTAL[slug] ? (PORTAL[slug][0] === 1 ? 'FD-118' : 'FD-130') : null);
+  // segunda chance: se o aluno fechou a captura sem reportar, a ficha do chefão (Bosstiário) mostra o botão enquanto o desafio estiver aberto
+  function noDesafio(slug) {
+    const cv = cardDaVez(dados()); if (!cv || cv !== cardDoCovil(slug)) return '';
+    const rep = dados().cards.find((c) => c.tipo === 'bug' && c.chefao === slug);
+    return `<div class="bs-est bs-nodes"><h3>No desafio</h3>${rep ? `<p data-test="ficha-reportado">Reportado no ${esc(rep.id)}, ligado ao ${cv}.</p>` : `<p>A foto não vale ponto. O que conta é o bug reportado no ${cv}.</p><button type="button" class="bs-rep" data-s="${slug}" data-test="ficha-reportar">Reportar esse bug no ${cv}</button>`}</div>`;
   }
   function fechaB() { bT.forEach(clearTimeout); cancelAnimationFrame(bRaf); q('#bsCapB').className = 'bs-capB'; if (pagina() === 'bestiario') pintaTudo(); if (volta && volta.focus) volta.focus(); }
 
@@ -522,7 +531,7 @@
     const blocos = ok
       ? (cap.via === 'aula'
           ? `<div class="bs-est"><h3>O bug em ação</h3>${REPLAY.has(slug) ? `<button type="button" class="bs-vidb" aria-label="Ver o vídeo maior"><video class="bs-vid" src="${IMG}replay/${slug}.mp4?v=3" autoplay muted loop playsinline data-test="bestiario-video"></video></button>` : ''}<span class="bs-quando">Você viu esse bug no ${esc(ond.split(' · ')[0])}</span></div>` + txt
-          : txt + `<div class="bs-est"><h3>Sua evidência</h3>${cap.foto ? '<div class="bs-foto" id="bsEvi" data-test="bestiario-evidencia"></div>' : '<p>Capturado sem foto.</p>'}<span class="bs-quando">Capturado em ${dataBR(cap.quando)}</span></div>`)
+          : txt + `<div class="bs-est"><h3>Sua evidência</h3>${cap.foto ? '<div class="bs-foto" id="bsEvi" data-test="bestiario-evidencia"></div>' : '<p>Capturado sem foto.</p>'}<span class="bs-quando">Capturado em ${dataBR(cap.quando)}</span></div>` + (t === 'b' ? noDesafio(slug) : ''))
       : t === 'c'
         ? `<div class="bs-est bs-trava"><h3>Ainda não apareceu</h3><p>Esse bug aparece no ${esc(ond.split(' · ')[0])}. Ele acende aqui quando você chegar nessa aula.</p></div>`
         : `<div class="bs-est bs-pista"><h3>Pista</h3><p data-test="bestiario-pista">${esc(HABITAT[slug] || 'Ninguém sabe onde ele mora.')}</p></div><div class="bs-est bs-trava"><h3>O que ele faz</h3><p>Abre quando você pegar no flagra.</p></div>`;
@@ -531,6 +540,7 @@
         <h2 data-test="bestiario-nome">${ok ? nm : '???'}</h2><div class="bs-ln">${t === 'b' ? `Onde: ${COVIL[PORTAL[slug][0]][0]}, portal ${PORTAL[slug][1]}` : ok || t === 'c' ? 'Onde: ' + ond : 'Onde: ninguém mostra. Explore o FlowDesk.'}</div>
         <div class="bs-stl" title="Dificuldade">${[0, 1, 2].map((k) => `<i class="${{ c: 1, r: 2, b: 3, l: 3 }[t] > k ? 'on' : ''}"></i>`).join('')}</div>${blocos}</div>`;
     if (ok && cap.foto) requestAnimationFrame(() => pintaFoto(q('#bsEvi'), cap.foto));
+    const br = d.querySelector('.bs-rep'); if (br) br.onclick = () => reporta(br.dataset.s);
   }
 
   // pro app.js: a página, a captura (missões que provam o bug vão usar) e a câmera
