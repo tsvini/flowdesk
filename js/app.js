@@ -325,12 +325,12 @@ function depoisDoEp10() {
   return d;
 }
 function depoisDoEp12() {
-  const d = depoisDoEp10(), l = d.planos['FD-101'], sel = [0, 1, 3, 4, 5, 6, 7];
+  const d = depoisDoEp10(), l = d.planos['FD-101'], sel = [0, 1, 3, 4, 5, 6, 7, 8];  // os 8 do EP12: só o 3 (descrição) fica fora
   l.forEach((c, i) => { if (!sel.includes(i)) return; c.hist = [{ r: 1, v: 14, exec: c.exec, evid: c.evid, ...(c.bug ? { bug: c.bug } : {}) }]; delete c.bug; c.exec = i === 3 ? 'falhou' : i === 4 ? 'bloqueado' : 'passou'; c.evid = i === 4 ? '' : `rodada2-${evNome(i)}`; if (i === 3) { c.jaFalhou = true; c.bug = 'BUG-03'; } });
   d.rodadas = { 'FD-101': { n: 2, versao: 15, data: agora(), sel } };
   d.cards.push({ id: 'BUG-03', titulo: 'Título com exatamente 100 caracteres é recusado', coluna: 'afazer', resp: 'gabriela', tipo: 'bug', prioridade: 'Alta', relacionado: 'FD-101', cenario: 'Título com 100 caracteres', passos: '1. Abrir Novo chamado\n2. Colar um título com 100 caracteres\n3. Preencher a descrição\n4. Clicar em Criar chamado', esperado: 'Aceita e cria o chamado', obtido: 'Aparece "Título deve ter até 100 caracteres", mesmo com 100. Com 99 caracteres, cria normal', evidencia: 'rodada2-cenario-04.png', regressao: true, funcionava: 14, quebrou: 15, criterios: [], ok: [], comentarios: [], criadoEm: agora() });
   d.proximoBug = 4;
-  d.chat['time-produto'].push({ de: 'voce', tx: 'Beatriz, a Sprint 15 corrigiu os dois bugs, mas quebrou o título de 100 caracteres. Abri o BUG-03. Não recomendo subir sem essa correção.', quando: agora() }, { de: 'beatriz', tx: 'Segura a release então. Gabi, prioridade no BUG-03.', quando: agora() });
+  d.chat.releases.push({ de: 'voce', tx: 'Beatriz, a regressão achou um bug no título, já está no BUG-03. Não recomendo subir a Sprint 15 assim.', quando: agora() }, { de: 'beatriz', tx: 'Segura a release então. Gabi, prioridade no BUG-03.', quando: agora() });
   d.conquistas.push('ep12');
   return d;
 }
@@ -1779,7 +1779,7 @@ PAGINAS.chat = () => {
   const conversa = (t, r) => {
     const m = { de: 'voce', tx: t, quando: abriu }; l.push(m); salvar(); $('#lista').insertAdjacentHTML('beforeend', msgHtml(m)); desce();
     setTimeout(() => { $('#dig').hidden = false; $('#dig').textContent = `${PESSOAS[r.de].nome} está digitando…`; }, 700);
-    setTimeout(() => { $('#dig').hidden = true; const rm = { ...r, quando: agora() }; l.push(rm); salvar(); $('#lista').insertAdjacentHTML('beforeend', msgHtml(rm)); desce(); confereMissoes(); }, 2400);
+    setTimeout(() => { $('#dig').hidden = true; const rm = { ...r, quando: agora() }; l.push(rm); salvar(); $('#lista').insertAdjacentHTML('beforeend', msgHtml(rm)); desce(); setTimeout(confereMissoes, 2500); }, 2400);
   };
   const ligaProntas = () => $$('[data-pq]').forEach((b) => { b.onclick = () => { const i = +b.dataset.pq, q = PERGUNTAS[canal][i]; d.perguntadas.push(canal + i); salvar(); pintaProntas(); conversa(q[1], { de: q[0], tx: q[2] }); }; });
   pintaProntas(); desce();
