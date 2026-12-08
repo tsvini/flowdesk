@@ -6,7 +6,8 @@
       "avaliacoes": 0,
       "alunos": 1,
       "fonte": "pagina",
-      "conferido": "2026-12-08T01:40:00.000Z"
+      "conferido": "2026-12-08T01:40:00.000Z",
+      "erro": "api 403 / pagina 403"
     },
     "cypress": {
       "slug": "cypress-para-leigos-testes-automatizados-do-zero",
@@ -14,7 +15,8 @@
       "avaliacoes": 28,
       "alunos": 210,
       "fonte": "pagina",
-      "conferido": "2026-12-08T01:40:00.000Z"
+      "conferido": "2026-12-08T01:40:00.000Z",
+      "erro": "api 403 / pagina 403"
     },
     "playwright": {
       "slug": "playwright-para-leigos-testes-automatizados-do-zero",
@@ -22,8 +24,9 @@
       "avaliacoes": 18,
       "alunos": 149,
       "fonte": "pagina",
-      "conferido": "2026-12-08T01:40:00.000Z"
+      "conferido": "2026-12-08T01:40:00.000Z",
+      "erro": "api 403 / pagina 403"
     }
   },
-  "atualizado": "2026-12-08T01:40:00.000Z"
+  "atualizado": "2026-12-08T02:08:23.510Z"
 }
