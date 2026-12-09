@@ -430,3 +430,30 @@ body:has(.bs-det) .modal-fundo{z-index:9600}
 .cc-av{display:flex}.cc-av img{width:30px;height:30px;border-radius:50%;border:2px solid #08070e;margin-left:-8px;background:#1c1638}
 .cc-sig span b{color:#c4b5fd}
 @media (max-width:700px){.bs-ccb{padding:18px}.bs-cch h2{font-size:21px}}
+/* lendários do mês: os 3 quadros viram botões, com as pistas abertas embaixo; o hall lista quem pegou primeiro */
+button.bs-lslot{cursor:pointer;padding:0;font:inherit;color:inherit}
+button.bs-lslot:hover,button.bs-lslot.bs-sel{border-color:#fde68a;box-shadow:0 0 0 3px rgba(245,184,28,.25)}
+button.bs-lslot:focus-visible{outline:2px solid #fde68a;outline-offset:3px}
+.bs-lslot img{position:relative;z-index:1;width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 0 10px rgba(245,184,28,.45))}
+.bs-lslot.bs-lpego{background:radial-gradient(circle at 50% 55%,rgba(245,184,28,.4),#140f04 72%)}
+.bs-lp{position:absolute;left:7px;bottom:7px;z-index:1;display:flex;gap:3px}
+.bs-lp i{width:7px;height:7px;border-radius:50%;background:#2a2108;border:1px solid #8a6a12}
+.bs-lp i.on{background:var(--lend);border-color:#fde68a}
+.bs-hl{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #4a3a10;border-radius:14px;background:rgba(245,184,28,.05)}
+.bs-hl+.bs-hl{margin-top:8px}
+.bs-hl .bs-av{width:40px;height:40px;border-radius:50%;border:2px solid var(--lend);flex:none;display:grid;place-items:center;font:700 17px var(--bsT);color:var(--lend)}
+.bs-hl b{display:block;color:#fff;font:600 14px Inter;overflow-wrap:anywhere}
+.bs-hl small{display:block;color:#bfae7d;font:500 12px/1.4 Inter}
+.bs-lpis{margin:6px 0 4px;padding:0;list-style:none;display:grid;gap:8px}
+.bs-lpis li{padding:9px 11px;border-radius:10px;border:1px solid #4a3a10;background:rgba(245,184,28,.06);color:#efe6c8;font:500 13.5px/1.45 Inter}
+.bs-lpis li b{display:block;font:600 11px var(--bsM);color:var(--lend);margin-bottom:2px}
+.bs-lpis li.bs-lfalta{border-style:dashed;color:#8f8566;background:transparent}
+.bs-premio{border-color:#8a6a12;background:linear-gradient(140deg,#231a06,#0d0b16)}
+.bs-premio h3{color:var(--lend)}
+.bs-premio b{font:700 15px var(--bsM);color:#fde68a;letter-spacing:.04em}
+.bs-gp{flex-wrap:wrap}
+.bs-gp i{width:18px}
+.bs-gp i.tem{background:#1d4a7a}
+.bs-gp em{flex-basis:100%;margin:4px 0 0}
+.bs-cap.bs-go.bs-r-l .bs-raios{animation:bsRaios 1.4s ease-out .5s forwards}
+.bs-premio b{white-space:nowrap}

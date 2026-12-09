@@ -2,8 +2,10 @@
 // O aluno não tem senha aqui: tem um código de progresso (ex.: FD7K-2M9Q-XA4T-PW3E). Quem tem o código continua de onde parou.
 // O código é aleatório (80 bits) e só o hash dele fica no banco.
 // Rotas: POST /novo · GET /progresso?c=CODIGO · POST /progresso {c, conta, dados, bestiario}
+// Lendários do mês: POST /lend/mes {t, raros} · POST /lend/pista {t, raros, k} · POST /lend/foto {t, raros, nome, snap}
 // Conta de aluno (e-mail e senha): POST /conta/criar {email, chave} · POST /conta/entrar {email, chave} · POST /conta/salvar {t, conta, dados, bestiario}
 // A "chave" é a senha já derivada no navegador (PBKDF2, 100 mil voltas): a senha nunca chega aqui. O e-mail fica só como hash.
+import { LEND, RAROS } from './lendarios.js';  // segredo: fica só no servidor (está no .gitignore)
 const ORIGENS = ['https://tsvini.github.io'];
 const MAX = 400 * 1024;  // 400 KB por aluno
 const ALFA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';  // sem 0/O, 1/I/L
@@ -57,6 +59,58 @@ async function contaRotas(u, req, env, h) {
   }
   return null;
 }
+// ---------- lendários do mês ----------
+// Cada raro que o aluno pegou vale 1 pista no mês (no máximo 9: 3 lendários x 3 charadas). Ele escolhe em qual lendário usar.
+// A foto chega como um retrato genérico da tela; só aqui se decide se o lendário está nela. O primeiro de cada lendário ganha um código.
+const mesSP = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 7);
+function conjunto() { const m = mesSP(), ks = Object.keys(LEND).sort(), ate = ks.filter((k) => k <= m); const k = ate.length ? ate[ate.length - 1] : ks[0]; return [k, LEND[k]]; }
+async function quem(env, t) { if (typeof t !== 'string' || t.length !== 48) return null; const s = await env.DB.prepare('SELECT email_h FROM sessoes WHERE token_h = ?1').bind(await sha(t)).first(); return s ? s.email_h : null; }
+const nomeOk = (x) => String(x || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30) || 'Caçador sem nome';
+const contaRaros = (r) => Math.min(9, new Set((Array.isArray(r) ? r : []).filter((x) => RAROS.includes(x))).size);
+function codigoPremio() { const r = crypto.getRandomValues(new Uint8Array(8)); let c = ''; for (const b of r) c += ALFA[b % ALFA.length]; return 'VQA2-' + c.slice(0, 4) + '-' + c.slice(4); }
+async function estadoLend(env, eh, raros) {
+  const [mes, L] = conjunto();
+  const todos = async (sql, ...v) => (await env.DB.prepare(sql).bind(...v).all()).results || [];
+  const ps = await todos('SELECT l, n FROM lend_pista WHERE email_h = ?1 AND mes = ?2', eh, mes);
+  const caps = await todos('SELECT l, quando, ordem, codigo FROM lend_cap WHERE email_h = ?1 AND mes = ?2', eh, mes);
+  const hall = await todos('SELECT l, COUNT(*) AS n FROM lend_cap WHERE mes = ?1 GROUP BY l', mes);
+  const prim = await todos('SELECT l, nome FROM lend_cap WHERE mes = ?1 AND ordem = 1', mes);
+  const nr = contaRaros(raros), usadas = ps.reduce((a, p) => a + p.n, 0);
+  return { mes, raros: nr, usadas, disponiveis: Math.max(0, nr - usadas), lend: L.map((x) => {
+    const p = ps.find((y) => y.l === x.id), c = caps.find((y) => y.l === x.id), h = hall.find((y) => y.l === x.id), pr = prim.find((y) => y.l === x.id);
+    return { k: x.k, pistas: x.charadas.slice(0, c ? 3 : p ? p.n : 0), cacadores: h ? h.n : 0, primeiro: pr ? pr.nome : null,
+      ...(c ? { cap: { id: x.id, nome: x.nome, fam: x.fam, fala: x.fala, oque: x.oque, arte: x.arte, quando: c.quando, ordem: c.ordem, codigo: c.codigo || null } } : {}) };
+  }) };
+}
+async function lendRotas(u, req, env, h) {
+  if (req.method !== 'POST' || !['/lend/mes', '/lend/pista', '/lend/foto'].includes(u.pathname)) return null;
+  if (!(await passa(env, req, 'lend', 2000))) return J({ erro: 'Muitos pedidos hoje.' }, 429, h);
+  const b = await lerCorpo(req), eh = await quem(env, b.t);
+  if (!eh) return J({ erro: 'Sessão inválida' }, 401, h);
+  const [mes, L] = conjunto();
+  if (u.pathname === '/lend/pista') {
+    const x = L.find((y) => y.k === Number(b.k)); if (!x) return J({ erro: 'Lendário não existe' }, 400, h);
+    const st = await estadoLend(env, eh, b.raros), eu = st.lend.find((y) => y.k === x.k);
+    if (eu.cap || eu.pistas.length >= 3) return J({ erro: 'Esse lendário já tem todas as pistas', ...st }, 409, h);
+    if (st.disponiveis <= 0) return J({ erro: 'Você não tem pista pra usar. Cada raro que você pega vale uma.', ...st }, 409, h);
+    await env.DB.prepare('INSERT INTO lend_pista (email_h, mes, l, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(email_h, mes, l) DO UPDATE SET n = n + 1').bind(eh, mes, x.id).run();
+  }
+  if (u.pathname === '/lend/foto') {
+    if (!(await passa(env, req, 'lfoto-' + eh, 60))) return J({ erro: 'Muitas fotos hoje.' }, 429, h);
+    const s = b.snap && typeof b.snap === 'object' ? b.snap : {};
+    const ja = ((await env.DB.prepare('SELECT l FROM lend_cap WHERE email_h = ?1 AND mes = ?2').bind(eh, mes).all()).results || []).map((r) => r.l);
+    let x = null; for (const y of L) { if (ja.includes(y.id)) continue; let ok = false; try { ok = !!y.ve(s); } catch (e) { ok = false; } if (ok) { x = y; break; } }
+    if (x) {
+      await env.DB.prepare('INSERT INTO lend_cap (mes, l, email_h, nome, quando, ordem, codigo) SELECT ?1, ?2, ?3, ?4, ?5, (SELECT COUNT(*) FROM lend_cap WHERE mes = ?1 AND l = ?2) + 1, NULL ON CONFLICT(mes, l, email_h) DO NOTHING')
+        .bind(mes, x.id, eh, nomeOk(b.nome), Date.now()).run();
+      const c = await env.DB.prepare('SELECT ordem, codigo FROM lend_cap WHERE mes = ?1 AND l = ?2 AND email_h = ?3').bind(mes, x.id, eh).first();
+      if (c && c.ordem === 1 && !c.codigo) await env.DB.prepare('UPDATE lend_cap SET codigo = ?4 WHERE mes = ?1 AND l = ?2 AND email_h = ?3').bind(mes, x.id, eh, codigoPremio()).run();
+    }
+    const st = await estadoLend(env, eh, b.raros);
+    return J({ pegou: x ? x.k : null, ...st }, 200, h);
+  }
+  return J(await estadoLend(env, eh, b.raros), 200, h);
+}
 export default {
   async fetch(req, env) {
     const o = req.headers.get('origin') || '', ok = ORIGENS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o), h = ok ? cors(o) : {};
@@ -65,6 +119,7 @@ export default {
     const u = new URL(req.url);
     try {
       if (u.pathname.startsWith('/conta/')) { const r = await contaRotas(u, req, env, h); if (r) return r; }
+      if (u.pathname.startsWith('/lend/')) { const r = await lendRotas(u, req, env, h); if (r) return r; }
       if (u.pathname === '/novo' && req.method === 'POST') {
         if (!(await passa(env, req, 'novo', 20))) return J({ erro: 'Muitas contas novas hoje. Tenta amanhã.' }, 429, h);
         const c = novoCodigo(), agora = Date.now();

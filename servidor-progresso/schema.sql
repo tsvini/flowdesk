@@ -23,3 +23,21 @@ CREATE TABLE IF NOT EXISTS sessoes (
   email_h TEXT NOT NULL,
   criado INTEGER NOT NULL
 );
+-- Lendários do mês: pistas que o aluno usou (cada raro vale uma) e as capturas. O primeiro de cada lendário ganha um código.
+CREATE TABLE IF NOT EXISTS lend_pista (
+  email_h TEXT NOT NULL,
+  mes TEXT NOT NULL,               -- os lendários de qual mês (ex.: 2026-12)
+  l TEXT NOT NULL,                 -- qual lendário
+  n INTEGER NOT NULL,              -- quantas charadas ele já abriu nesse lendário (até 3)
+  PRIMARY KEY (email_h, mes, l)
+);
+CREATE TABLE IF NOT EXISTS lend_cap (
+  mes TEXT NOT NULL,
+  l TEXT NOT NULL,
+  email_h TEXT NOT NULL,
+  nome TEXT NOT NULL,              -- o nome que aparece no hall
+  quando INTEGER NOT NULL,
+  ordem INTEGER NOT NULL,          -- 1 = pegou primeiro
+  codigo TEXT,                     -- só do primeiro: o código do prêmio
+  PRIMARY KEY (mes, l, email_h)
+);
