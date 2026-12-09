@@ -1,5 +1,5 @@
 // "Servidor" do FlowDesk (a partir da Sprint 17): responde em api/ como um backend de verdade.
-// Cada pedido passa antes pela rede de verdade (rede.json), então aparece na aba Rede e respeita a limitação de rede do navegador.
+// Cada pedido passa antes pela rede de verdade (rede.json), então respeita a limitação de rede do navegador.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 const pergunta = async (clientId, msg) => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', (e) => {
   if (i < 0 || u.origin !== self.location.origin) return;
   const rota = u.pathname.slice(i + 5);
   e.respondWith((async () => {
-    await fetch(new URL('rede.json?pedido=' + encodeURIComponent(e.request.method + ' ' + rota + u.search) + '&t=' + Date.now() + Math.random(), self.registration.scope), { cache: 'no-store' }).catch(() => {});
+    await fetch(new URL('rede.json?t=' + Date.now() + Math.random(), self.registration.scope), { cache: 'no-store' }).catch(() => {});
     await espera(220);
     if (rota === 'chamados' && e.request.method === 'POST') {
       const corpo = await e.request.json().catch(() => null);
