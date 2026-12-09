@@ -249,7 +249,7 @@ const usaApi = () => VERSAO >= 17 && 'serviceWorker' in navigator && /^https?:/.
 let _swPronto = null;
 function swPronto() {
   if (!_swPronto) _swPronto = (async () => {
-    await navigator.serviceWorker.register('sw.js?v=1796779452');
+    await navigator.serviceWorker.register('sw.js?v=1796779570');
     if (navigator.serviceWorker.controller) return true;
     await new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 4000); });
     return !!navigator.serviceWorker.controller;
@@ -555,7 +555,7 @@ const MISSOES = [
     ['Faça o rascunho aparecer pra outra conta', () => vazouRascunho()],
     ['Reporte o bug do rascunho', (d) => bugsGlobais(d).some((b) => /rascunho/i.test(textoBug(b)))],
     ['Com prioridade alta', (d) => bugsGlobais(d).some((b) => /rascunho/i.test(textoBug(b)) && /alta|cr[ií]tica|urgente/i.test(b.prioridade || ''))],
-    ['Com a chave do armazenamento em Console e Rede', (d) => bugsGlobais(d).some((b) => /rascunho/i.test(textoBug(b)) && /fd:rascunho|rascunho/i.test(b.tecnico || ''))],
+    ['Com a chave do armazenamento em Console e Network', (d) => bugsGlobais(d).some((b) => /rascunho/i.test(textoBug(b)) && /fd:rascunho|rascunho/i.test(b.tecnico || ''))],
   ] },
   // Módulo 4: o regressivo roda no Cypress do aluno, fora deste navegador. A prova é a saída do `npx cypress run` colada em regressivo.html
   ...[
@@ -1293,7 +1293,7 @@ function novaTarefa(depois, ctx) {
     ${ctx && !ctx.foto ? `<p class="liga" data-test="bug-cenario">Ligado ao cenário ${ctx.n} do plano: <b>${esc(ctx.nome)}</b></p>` : ''}${ctx && ctx.foto ? '<p class="liga" data-test="bug-foto">A foto do chefão já vai como evidência. Agora escreve o que você fez e o que viu.</p>' : ''}
     <div class="so-bug"><div class="campo"><label for="tPassos">Passos para reproduzir <i>*</i></label><textarea class="in" id="tPassos" data-test="bug-passos" placeholder="1. …&#10;2. …&#10;3. …">${ctx && ctx.passos ? esc(ctx.passos) : ''}</textarea></div>
       <div class="linha2"><div class="campo"><label for="tEsp">Resultado esperado <i>*</i></label><textarea class="in curto" id="tEsp" data-test="bug-esperado" rows="3">${ctx && ctx.esperado ? esc(ctx.esperado) : ''}</textarea></div><div class="campo"><label for="tObt">Resultado obtido <i>*</i></label><textarea class="in curto" id="tObt" data-test="bug-obtido" rows="3"></textarea></div></div>
-      ${VERSAO >= 17 ? `<div class="campo"><label for="tTec">Console e Rede <small>(opcional · erro do Console, pedido e resposta da Rede, chave do armazenamento)</small></label><textarea class="in" id="tTec" data-test="bug-tecnico" placeholder="Ex.: GET api/chamados?busca=... respondeu [] · URIError: URI malformed"></textarea></div>` : ''}
+      ${VERSAO >= 17 ? `<div class="campo"><label for="tTec">Console e Network <small>(opcional · erro do Console, pedido e resposta da aba Network, chave do armazenamento)</small></label><textarea class="in" id="tTec" data-test="bug-tecnico" placeholder="Ex.: GET api/chamados?busca=... respondeu [] · URIError: URI malformed"></textarea></div>` : ''}
       <div class="campo"><label for="tEvid">Evidência <i>*</i> <small>(print ou vídeo do que aconteceu)</small></label><label class="arquivo ${ctx && ctx.evid ? 'tem' : ''}" for="tEvid" id="tEvidBox"><input type="file" id="tEvid" data-test="bug-evidencia" multiple><span class="btn sec peq">${ctx && ctx.evid ? 'Trocar arquivo' : 'Escolher arquivo'}</span><span class="nome" id="nomeEv" data-test="bug-evidencia-nome">${ctx && ctx.evid ? `${esc(ctx.evid)} <em>· ${ctx.foto ? 'a foto da câmera' : 'veio do cenário ' + ctx.n}</em>` : 'Nenhum arquivo escolhido'}</span></label></div>
       ${VERSAO >= 15 ? `<label class="cr reg-ck" data-test="bug-regressao"><input type="checkbox" id="tReg"> É regressão: funcionava antes e parou</label>
       <div class="linha2" id="tRegC" hidden><div class="campo"><label for="tFun">Funcionava em</label><select class="in" id="tFun" data-test="bug-funcionava">${[13, 14, 15].filter((v) => v < VERSAO).map((v) => `<option value="${v}" ${v === VERSAO - 1 ? 'selected' : ''}>Sprint ${v}</option>`).join('')}</select></div><div class="campo"><label for="tQue">Quebrou em</label><select class="in" id="tQue" data-test="bug-quebrou"><option value="${VERSAO}">Sprint ${VERSAO}</option></select></div></div>` : ''}</div>
