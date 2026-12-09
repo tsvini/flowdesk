@@ -557,3 +557,9 @@ button.bs-lslot:focus-visible{outline:2px solid #fde68a;outline-offset:3px}
 .md-logo{position:absolute;left:4cqw;bottom:4cqw;display:flex;align-items:center;gap:.8cqw;font:700 1.9cqw var(--bsT);color:#fff}
 .md-logo img{width:2.4cqw;height:2.4cqw}
 @media (prefers-reduced-motion:reduce){.mt-hall,.mt-hall *,.md-dip *,.bs-qm{animation:none!important}}
+
+/* página do hall dos míticos */
+.mt-pg .mt-hall{margin-top:0}
+.mt-pgtop{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:22px}
+.mt-como .bs-gim{color:#fbbf24}
+@media (max-width:900px){.mt-pgtop{grid-template-columns:1fr}}

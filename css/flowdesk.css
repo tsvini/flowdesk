@@ -2090,3 +2090,16 @@ button.ws-f:hover{background:#1f1f2c}button.ws-f.on{background:#2a2540;color:#ff
 .ws-tabc.on{background:#2a2147!important;border-color:#4ade80!important;box-shadow:0 0 0 3px rgba(74,222,128,.12)!important}.ws-tabc.on .ws-tabci{background:#4ade80}.ws-tabc.on .ws-tabci svg{stroke:#06260f!important}
 @media (max-width:760px){.ws-tabs{flex-wrap:wrap}.ws-tabsa{flex:1 1 100%}.ws-tabc{flex:1 1 100%;justify-content:center;margin:6px 8px 8px!important;height:36px}}
 .ws-tabs .ws-tabc:hover{background:linear-gradient(180deg,#26203f,#1d1734)!important;filter:none!important;transform:none!important}
+
+/* hall dos míticos no menu: o único item com brilho próprio */
+@property --mmAng{syntax:'<angle>';inherits:false;initial-value:0deg}
+.side nav a.menu-mit{margin:8px 0 6px;color:#f5d0fe;background:linear-gradient(100deg,rgba(232,121,249,.16),rgba(124,58,237,.14) 55%,rgba(251,191,36,.12));isolation:isolate}
+.side nav a.menu-mit::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--mmAng),#e879f9,#fbbf24,#a78bfa,#e879f9);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:mmGira 6s linear infinite;pointer-events:none}
+.side nav a.menu-mit svg{stroke:#fbbf24;filter:drop-shadow(0 0 6px rgba(251,191,36,.55))}
+.side nav a.menu-mit span{background:linear-gradient(90deg,#f5d0fe,#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.side nav a.menu-mit:hover{background:linear-gradient(100deg,rgba(232,121,249,.26),rgba(124,58,237,.22) 55%,rgba(251,191,36,.2));box-shadow:0 0 18px rgba(232,121,249,.28)}
+.side nav a.menu-mit.on{background:linear-gradient(100deg,rgba(232,121,249,.32),rgba(124,58,237,.3) 55%,rgba(251,191,36,.24));box-shadow:0 0 22px rgba(232,121,249,.35)}
+.side nav a.menu-mit:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
+@keyframes mmGira{to{--mmAng:360deg}}
+@media (max-width:900px){.side nav a.menu-mit{margin:0}}
+@media (prefers-reduced-motion:reduce){.side nav a.menu-mit::before{animation:none}}

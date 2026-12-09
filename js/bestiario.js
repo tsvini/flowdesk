@@ -324,7 +324,7 @@
     q('#bsBRep').onclick = () => { const s2 = q('#bsBVer').dataset.s; fechaB(); reporta(s2); };
     q('#bsBVer').onclick = () => { const s2 = q('#bsBVer').dataset.s; fechaB(); if (pagina() === 'bestiario') { if (aba !== 'boss') { aba = 'boss'; montaAba(s2); } abre(s2); } else location.href = 'bestiario.html#' + s2; };
     q('#bsCapVer').onclick = () => { const s = q('#bsCapVer').dataset.s; fechaCap();
-      if (s === '!dip' || s === '!mit') { if (pagina() === 'bestiario' && q('#bsMitCard')) { if (s === '!dip') diplomaMit(); else q('#bsMitCard').scrollIntoView({ block: 'center', behavior: 'smooth' }); } else location.href = 'bestiario.html#' + (s === '!dip' ? 'diploma' : 'mitico'); return; }
+      if (s === '!dip' || s === '!mit') { if (q('#bsMitCard') && (pagina() === 'bestiario' || pagina() === 'hall')) { if (s === '!dip') diplomaMit(); else q('#bsMitCard').scrollIntoView({ block: 'center', behavior: 'smooth' }); } else location.href = 'bestiario.html#' + (s === '!dip' ? 'diploma' : 'mitico'); return; }
       if (pagina() === 'bestiario') { abre(s); } else location.href = 'bestiario.html#' + s; };
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (q('#bsCapB').classList.contains('on')) fechaB(); else if (q('#bsCap').classList.contains('on')) fechaCap(); else q('#bsPol').className = 'bs-pol'; } });
   }
@@ -574,7 +574,7 @@
   }
   function mitCarrega(depois) {
     if (!lendLiga()) return;
-    if (!mtVai) mtVai = mitPede('/mit/estado').catch(() => null).finally(() => { mtVai = null; if (MT && MT.novo) mitAcordou(); if (pagina() === 'bestiario') pintaMit(); if (depois) depois(); });
+    if (!mtVai) mtVai = mitPede('/mit/estado').catch(() => null).finally(() => { mtVai = null; if (MT && MT.novo) mitAcordou(); if (pagina() === 'bestiario' || pagina() === 'hall') pintaMit(); if (depois) depois(); });
   }
   // em qualquer página: quem acabou de completar o bestiário fica sabendo que o mítico acordou
   function mitConfere() { const e = estado(); if (lendLiga() && lendToken() && mitLocal(e) && !e.mitOk && !mtVai) mitCarrega(); }
@@ -604,7 +604,8 @@
     const tx = q('#bsMitTx'); if (!tx) return;
     const M = MT, nh = M ? M.total : 0, gi = q('#bsMitCard .bs-gi');
     if (gi) gi.innerHTML = M && M.cap ? '<b class="bs-gim">★</b>' : M && M.liberado ? '<b class="bs-gim">✦</b>' : CAD;
-    const mini = `<div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>${nh ? `${nh} ${nh === 1 ? 'caçador pegou' : 'caçadores pegaram'} o mítico. <button type="button" class="bs-mlink" data-mit="hall">Ver o hall</button>` : 'Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.'}</span></div>`;
+    const link = pagina() === 'hall' ? '' : ' <a class="bs-mlink" href="hall.html" data-test="ir-hall">Ver o hall</a>';
+    const mini = pagina() === 'hall' ? '' : `<div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>${nh ? `${nh} ${nh === 1 ? 'caçador pegou' : 'caçadores pegaram'} o mítico.` : 'Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.'}${link}</span></div>`;
     if (M && M.cap) tx.innerHTML = `<h3>${esc(M.cap.nome)}</h3><div class="bs-mcap"><img src="${M.cap.arte}" alt=""><p>Você é o caçador mítico nº ${M.cap.ordem}. Pegou em ${dataBR(M.cap.quando)}.</p></div><button type="button" class="bs-gb bs-gb-on" data-mit="dip" data-test="ver-diploma-mitico">Ver meu diploma</button>${mini}`;
     else if (M && M.liberado) tx.innerHTML = `<h3>O mítico acordou</h3><p>Ele está solto no FlowDesk. Cada verso é uma pista.</p><ol class="bs-versos" data-test="versos-mitico">${M.versos.map((v) => `<li>${esc(v)}</li>`).join('')}</ol><small class="bs-prox">${M.proximo ? `Próximo verso em ${M.proximo} ${M.proximo === 1 ? 'dia' : 'dias'}.` : 'Você já tem todos os versos.'}</small>${mini}`;
     else tx.innerHTML = `<h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns e raros.</p>${mini}`;
@@ -810,8 +811,7 @@
       <div class="bs-prog" id="bsProg"></div>
       <div class="bs-fam" id="bsFam" role="group" aria-label="Famílias"></div>
       <div class="bs-corpo"><div><div class="bs-agr"><span>Agrupar por</span><span class="bs-seg"><button type="button" data-g="fam" aria-pressed="true">Família</button><button type="button" data-g="rar" aria-pressed="false">Raridade</button></span></div><div id="bsGrid"></div></div>
-        <aside class="bs-det" id="bsDet" aria-live="polite"></aside></div>
-      <section class="mt-hall" id="bsMitHall" aria-labelledby="mtHallT"></section>`;
+        <aside class="bs-det" id="bsDet" aria-live="polite"></aside></div>`;
     // sem mês nem contagem de dias: a tela aparece nos vídeos do curso e não pode ficar velha
     q('#bsMes').textContent = 'LENDÁRIOS DO MÊS';
     const e = estado();
@@ -843,7 +843,6 @@
       else if (ev.target.closest('#bsCartAbre')) cartaoCacador();
       else if (ev.target.closest('#bsUsaPista')) usaPista(ev.target.closest('#bsUsaPista'));
       else if (ev.target.closest('[data-mit="dip"]')) diplomaMit();
-      else if (ev.target.closest('[data-mit="hall"]')) q('#bsMitHall').scrollIntoView({ block: 'start', behavior: 'smooth' });
       else if (ev.target.closest('.bs-fx')) q('#bsDet').classList.remove('on');
     });
     document.addEventListener('keydown', (ev) => { if (ev.key !== 'Escape') return; if (q('#bsCc')) q('#bsCc').remove(); else if (q('#bsGr')) q('#bsGr').remove(); else q('#bsDet').classList.remove('on'); });
@@ -974,6 +973,22 @@
 
   // pro app.js: a página, a captura (missões que provam o bug vão usar) e a câmera
   window.paginaBestiario = paginaBestiario;
+  // ---------- página do hall dos míticos (no menu, pra todo mundo: é a vitrine do mítico) ----------
+  function paginaHall() {
+    const e = estado(), L = lista(), n = L.filter((b) => e.cap[b[0]]).length, nc = L.filter((b) => b[3] === 'c').length, nr = L.filter((b) => b[3] === 'r').length;
+    const como = !bestLib() ? `O bestiário abre no EP22. Lá, cada bug que você pega no flagra vira uma criatura. Quem pegar os ${nc} comuns e os ${nr} raros libera o mítico.`
+      : mitLocal(e) ? 'Você já liberou o mítico. Os versos no card são as pistas: ele só aparece na foto certa.'
+      : `Pegue todos os comuns e raros do bestiário pra liberar o mítico. Você tem ${n} de ${L.length}.`;
+    casca('hall', `<div class="bs mt-pg"><section class="mt-hall" id="bsMitHall" aria-labelledby="mtHallT"></section>
+      <div class="mt-pgtop"><div class="bs-gc bs-mit" id="bsMitCard" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div id="bsMitTx"></div></div>
+        <div class="bs-gc mt-como" style="--g:#fbbf24"><span class="bs-gi"><b class="bs-gim">♛</b></span><div><h3>Como entrar no hall</h3><p>${como}</p>${bossLib() ? `<a class="bs-gb bs-gb-on" href="bestiario.html" data-test="hall-abrir-bestiario">Abrir o ${bestLib() ? 'bestiário' : 'bosstiário'}</a>` : ''}</div></div></div></div>`);
+    document.title = 'Hall dos míticos · FlowDesk';
+    overlays(); pintaMit();
+    q('.mt-pg').addEventListener('click', (ev) => { if (ev.target.closest('[data-mit="dip"]')) diplomaMit(); });
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && q('#bsCc')) q('#bsCc').remove(); });
+    mitCarrega(() => { if (location.hash === '#diploma' && MT && MT.cap) diplomaMit(); });
+  }
+  window.paginaHall = paginaHall;
   window.bsCapturar = capturar;
   window.bsCamera = poeCamera;
   window.bsCartao = cartaoCacador;
