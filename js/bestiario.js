@@ -568,7 +568,7 @@
     toast('Mandando a foto…');
     const r = await mandaFoto(arq); if (!r) return;
     if (r.j && typeof r.j.liberado === 'boolean') MT = r.j;
-    pintaMit(); toast('Pronto! Sua foto já está no hall.');
+    pintaMit(); if (r.aviso) toast(r.aviso, true); else toast('Pronto! Sua foto já está no hall.');
   }
   async function tiraRosto() {
     const r = await tiraFoto(); if (!r) return;

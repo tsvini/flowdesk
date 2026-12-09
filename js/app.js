@@ -792,10 +792,11 @@ async function cortaFoto(arq) {
 async function mandaFoto(arq) {
   let d; try { d = await cortaFoto(arq); } catch (x) { toast(x.message, true); return null; }
   const t = NUVEM ? contaNuvem().token : null;
-  if (!t) { LS.set(fotoK(), { v: Date.now(), d }); return { local: true }; }
+  LS.set(fotoK(), { v: Date.now(), d, nuvem: !t });   // fica neste navegador de qualquer jeito
+  if (!t) return { local: true };
   const r = await nuvemPede('/mit/rosto', { t, img: d }).catch(() => null);
-  if (!r || !r.ok) { toast((r && r.j && r.j.erro) || 'Não deu pra salvar a foto agora. Tenta de novo.', true); return null; }
-  LS.set(fotoK(), { v: r.j.foto || Date.now(), d }); return r;
+  if (!r || !r.ok) return { local: true, aviso: 'Foto salva neste navegador. A nuvem não respondeu, o FlowDesk tenta mandar de novo depois.' };
+  LS.set(fotoK(), { v: r.j.foto || Date.now(), d, nuvem: true }); return r;
 }
 async function tiraFoto() {
   const t = NUVEM ? contaNuvem().token : null;
@@ -805,10 +806,13 @@ async function tiraFoto() {
 // computador novo: puxa a foto da nuvem (no máximo 1 vez por dia, se aqui não tiver nenhuma)
 async function fotoDaNuvem() {
   try {
-    const t = NUVEM ? contaNuvem().token : null, k = 'fd:foto-ck:' + sessao(), hoje = new Date().toISOString().slice(0, 10);
-    if (!t || fotoLocal() || LS.get(k, '') === hoje) return; LS.set(k, hoje);
+    const t = NUVEM ? contaNuvem().token : null, k = 'fd:foto-ck:' + sessao(), hoje = new Date().toISOString().slice(0, 10), fl = fotoLocal();
+    if (!t) return;
+    // foto que ficou só aqui (a nuvem falhou): manda de novo
+    if (fl && fl.nuvem === false) { const r = await nuvemPede('/mit/rosto', { t, img: fl.d }); if (r && r.ok) LS.set(fotoK(), { v: r.j.foto || fl.v, d: fl.d, nuvem: true }); return; }
+    if (fl || LS.get(k, '') === hoje) return; LS.set(k, hoje);
     const r = await nuvemPede('/mit/rosto', { t, pegar: true });
-    if (r && r.ok && r.j && r.j.img) { LS.set(fotoK(), { v: r.j.quando, d: r.j.img }); const vc = document.querySelector('.side .eu .vc'); if (vc) vc.outerHTML = vcHtml(''); }
+    if (r && r.ok && r.j && r.j.img) { LS.set(fotoK(), { v: r.j.quando, d: r.j.img, nuvem: true }); const vc = document.querySelector('.side .eu .vc'); if (vc) vc.outerHTML = vcHtml(''); }
   } catch (x) { /* sem rede: tenta amanhã */ }
 }
 const avatar = (p) => p === 'voce' ? vcHtml('VC') : `<img class="av" src="img/av_${p}.png" alt="">`;
@@ -1997,7 +2001,7 @@ PAGINAS.configuracoes = () => {
     <div class="fcard" style="margin-top:18px;border-color:#5b1d24"><h3 style="font-size:17px;margin-bottom:6px">Recomeçar do zero</h3><p class="dica" style="margin-bottom:12px">Apaga os chamados, cards, cenários e mensagens que você criou e volta tudo pro começo do curso. A sua conta continua.</p>
       <button class="btn perigo" id="zera" data-test="recomecar">Recomeçar do zero</button>
       <div id="conf" hidden style="margin-top:12px"><b>Tem certeza?</b> Isso não tem volta. <button class="btn perigo peq" id="zeraSim" data-test="confirmar-recomecar">Sim, apagar tudo</button> <button class="btn sec peq" id="zeraNao">Cancelar</button></div></div>`);
-  $('#cfFoto').onchange = async () => { const f = $('#cfFoto').files[0]; $('#cfFoto').value = ''; if (!f) return; toast('Salvando a foto…'); if (await mandaFoto(f)) { recado('Foto salva'); location.reload(); } };
+  $('#cfFoto').onchange = async () => { const f = $('#cfFoto').files[0]; $('#cfFoto').value = ''; if (!f) return; toast('Salvando a foto…'); const r = await mandaFoto(f); if (r) { recado(r.aviso || 'Foto salva'); location.reload(); } };
   if ($('#cfFotoTira')) $('#cfFotoTira').onclick = async () => { if (await tiraFoto()) { recado('Foto tirada'); location.reload(); } };
   $('#salvaNome').onclick = () => { const n = $('#cfNome').value.trim(); if (!n) return toast('O nome não pode ficar vazio', true); c.nome = n; LS.set('fd:contas', cs); recado('Nome salvo'); location.reload(); };
   // pulou de aula pelo link do curso? dá pra voltar pro progresso de antes (a lista de saves saiu daqui: as aulas não pedem mais)
