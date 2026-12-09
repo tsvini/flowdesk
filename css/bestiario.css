@@ -496,8 +496,13 @@ button.bs-lslot:focus-visible{outline:2px solid #fde68a;outline-offset:3px}
 .mt-faixa{display:inline-block;margin-bottom:12px;padding:5px 18px;border-radius:99px;background:linear-gradient(90deg,#86198f,#c026d3,#f59e0b,#c026d3,#86198f);background-size:200% 100%;animation:mtBrilho 3s linear infinite;font:700 12px var(--bsM);letter-spacing:.3em;color:#fff;box-shadow:0 0 24px rgba(232,121,249,.6)}
 .mt-topo h2{margin:0;font:700 52px/1 var(--bsT);letter-spacing:.02em;background:linear-gradient(100deg,#f5d0fe 0%,#fff 30%,#fbbf24 50%,#fff 70%,#f5d0fe 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mtBrilho 4s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(232,121,249,.55))}
 .mt-topo p{margin:10px 0 0;color:#d8c7ee;font:500 15px/1.5 Inter}
-.mt-palco{position:relative;z-index:2;margin:18px auto 0;width:min(620px,100%);aspect-ratio:1280/420;border-radius:16px;overflow:hidden;-webkit-mask:radial-gradient(75% 90% at 50% 50%,#000 60%,transparent 100%);mask:radial-gradient(75% 90% at 50% 50%,#000 60%,transparent 100%)}
-.mt-palco video{width:100%;height:100%;object-fit:cover;display:block}
+.mt-palco{position:relative;z-index:2;margin:18px auto 0;width:min(620px,100%);aspect-ratio:1280/420}
+.mt-palco video{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+/* a bancada na frente do time: esconde o corte da cintura e dá um chão pra eles */
+.mt-bancada{position:absolute;left:4%;right:4%;bottom:-6px;height:13%;min-height:20px;border-radius:12px 12px 6px 6px;background:linear-gradient(180deg,#3a2466 0%,#24163f 38%,#160e2a 100%);border-top:1px solid rgba(253,224,71,.55);box-shadow:0 -1px 0 rgba(232,121,249,.6),0 -10px 24px -8px rgba(232,121,249,.55),0 14px 30px rgba(0,0,0,.55)}
+.mt-bancada:before{content:'';position:absolute;left:10%;right:10%;top:0;height:1px;background:linear-gradient(90deg,transparent,#fde68a,transparent);opacity:.9}
+.mt-bancada:after{content:'';position:absolute;left:-6%;right:-6%;top:100%;height:46px;border-radius:50%;background:radial-gradient(closest-side,rgba(232,121,249,.28),transparent);pointer-events:none}
+.mt-palco video{width:100%;height:100%;object-fit:cover;display:block;border-radius:16px 16px 0 0}
 .mt-legenda{position:relative;z-index:6;text-align:center;font:500 12.5px Inter;color:#9d93b8;margin-top:2px}
 .mt-chao{position:absolute;left:5%;right:5%;bottom:-120px;height:420px;z-index:1;border-radius:50%;background:radial-gradient(closest-side,rgba(232,121,249,.30),rgba(168,85,247,.12) 55%,transparent);animation:mtPulsa 3s ease-in-out infinite;pointer-events:none}
 .mt-praca{position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:26px 14px;margin-top:26px;padding:30px 10px 4px;border-top:1px solid rgba(232,121,249,.22)}

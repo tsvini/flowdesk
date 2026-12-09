@@ -654,8 +654,7 @@
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
     el.innerHTML = `<div class="mt-in"><canvas class="mt-fogos" aria-hidden="true"></canvas><canvas class="mt-trilha" aria-hidden="true"></canvas><canvas class="mt-dragao" aria-hidden="true"></canvas><span class="mt-luz mt-l1"></span><span class="mt-luz mt-l2"></span>
       <div class="mt-topo"><div class="mt-faixa">✦ LENDAS DO FLOWDESK ✦</div><h2 id="mtHallT">HALL DOS MÍTICOS</h2><p>Pegaram a criatura mais difícil do FlowDesk. O nome fica aqui pra sempre.</p></div>
-      <div class="mt-palco"><video src="img/anim/time_acena.webm" autoplay muted loop playsinline aria-hidden="true"></video></div>
-      <div class="mt-legenda">O time do FlowDesk saudando os caçadores</div>
+      <div class="mt-palco"><video src="img/anim/time_acena.webm" autoplay muted loop playsinline aria-hidden="true"></video><span class="mt-bancada" aria-hidden="true"></span></div>
       <div class="mt-chao"></div>
       <div class="mt-praca" data-test="hall-miticos">${H.map((x, i) => `<div class="mt-av ${x.ordem === 1 ? 'mt-n1' : ''} ${x.ordem === eu ? 'mt-eu' : ''}" style="--d:${((i * 0.37) % 3).toFixed(2)}s">${x.ordem === 1 ? '<span class="mt-coroa" aria-hidden="true">👑</span>' : ''}<span class="mt-balao"></span><div class="mt-boneco">${x.f ? `<img src="${x.ordem === eu && fotoMinha() ? fotoMinha() : rostoUrl(x.ordem, x.f)}" alt="" loading="lazy" data-i="${esc(iniciais(x.nome))}" onerror="const s=document.createElement('span');s.textContent=this.dataset.i;this.replaceWith(s)">` : `<span>${esc(iniciais(x.nome))}</span>`}</div><div class="mt-nome">${esc(x.nome)}</div><div class="mt-num">Nº ${x.ordem}</div><div class="mt-dt">${dataBR(x.quando)}</div></div>`).join('')}${eu ? '' : `<div class="mt-av mt-vaga"><span class="mt-balao"></span><div class="mt-boneco"><span>+</span></div><div class="mt-nome">Seu lugar</div><div class="mt-num">Nº ${H.length + 1}</div></div>`}</div></div>`;
     if (hallParar) hallParar();
@@ -687,10 +686,14 @@
     const confete = () => { const d = devicePixelRatio; for (let i = 0; i < 2; i++) P.push({ x: Math.random() * cv.width, y: -10, vx: (Math.random() - 0.5) * d, vy: (1 + Math.random() * 1.5) * d, vida: 1, c: sorteia(COR), t: 'c', r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.2 }); };
     // o voo: 22 quadros de asa (12 por segundo) e 13 de virar pra tela (10 por segundo), num sprite de 7 colunas
     const FW = 360, FH = 203, COLS = 7, NA = 22, NV = 13, FA = 12, FV = 10, CH = (NA / FA) * 2, VI = NV / FV, OL = 1.5;
-    let voo = null, nVoo = 0, prox = performance.now() + 2500, spr = null;
+    let voo = null, nVoo = 0, prox = performance.now() + 2500, spr = null, sombra = false;
+    // quem liberou vê o mítico colorido; quem não liberou vê só a sombra dele cruzando o hall (a arte colorida nunca fica no site)
     if (voa) mitSprite().then((im) => { spr = im; });
+    else { const im = new Image(); im.src = 'img/anim/mit_sombra.webp?v=' + (typeof APP_V !== 'undefined' ? APP_V : ''); im.decode().then(() => { spr = im; sombra = true; }).catch(() => {}); }
+    const SOMBRA = ['#7c3aed', '#a855f7', '#4c1d95', '#6d28d9'];
     const sai = (k) => 1 - (1 - k) * (1 - k), entra = (k) => k * k;
-    const qd = (i) => [(i % COLS) * FW, Math.floor(i / COLS) * FH];
+    const fw = () => (sombra ? 270 : FW), fh = () => (sombra ? 152 : FH);   // a sombra é um sprite menor, só com os quadros de asa
+    const qd = (i) => [(i % COLS) * fw(), Math.floor(i / COLS) * fh()];
     const novoVoo = (parar) => { const L = dc.clientWidth, w = Math.max(200, Math.min(420, L * 0.36)), h = (w * FH) / FW, y0 = Math.max(60, Math.min(dc.clientHeight * 0.28, 220)); voo = { t0: performance.now(), parar, L, w, h, y0, vistos: new Set(), olhou: false }; };
     const estadoVoo = (t) => {
       const v = voo, xc = v.L / 2 - v.w / 2, fora = v.L + 40, ini = -v.w - 40, asa = (s) => Math.floor(s * FA) % NA, ond = (s) => Math.sin((s * Math.PI * 2) / 1.83) * 20;
@@ -715,17 +718,17 @@
       for (const p of P) { if (p.t === 'f') { p.vx *= 0.97; p.vy = p.vy * 0.97 + 0.045 * d; p.vida -= 0.012; cx.globalAlpha = Math.max(0, p.vida); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 2.2 * d, 0, 7); cx.fill(); } else { p.r += p.vr; cx.globalAlpha = 0.9; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-3 * d, -1.5 * d, 6 * d, 3 * d); cx.restore(); } p.x += p.vx; p.y += p.vy; }
       cx.globalAlpha = 1;
       dx.clearRect(0, 0, dc.width, dc.height);
-      if (spr && !voo && agora > prox) { nVoo++; novoVoo(nVoo % 2 === 0); }
+      if (spr && !voo && agora > prox) { nVoo++; novoVoo(!sombra && nVoo % 2 === 0); }
       if (voo) {
         const e2 = estadoVoo((agora - voo.t0) / 1000);
         if (!e2) { voo = null; prox = agora + 20000 + Math.random() * 10000; }
         else {
           const [sx, sy] = qd(e2.f);
           if (e2.olha) { const g = dx.createRadialGradient((e2.x + voo.w / 2) * d, (e2.y + voo.h / 2) * d, 0, (e2.x + voo.w / 2) * d, (e2.y + voo.h / 2) * d, voo.w * 0.7 * d); g.addColorStop(0, 'rgba(251,191,36,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); dx.fillStyle = g; dx.fillRect(0, 0, dc.width, dc.height); }
-          dx.drawImage(spr, sx, sy, FW, FH, e2.x * d, e2.y * d, voo.w * d, voo.h * d);
-          if (e2.voando) for (let i = 0; i < 2; i++) T.push({ x: (e2.x + voo.w * (0.04 + Math.random() * 0.3)) * d, y: (e2.y + voo.h * (0.25 + Math.random() * 0.6)) * d, vx: -(0.4 + Math.random()) * d, vy: (Math.random() - 0.3) * 0.8 * d, vida: 1, c: sorteia(COR) });
+          dx.drawImage(spr, sx, sy, fw(), fh(), e2.x * d, e2.y * d, voo.w * d, voo.h * d);
+          if (e2.voando) for (let i = 0; i < 2; i++) T.push({ x: (e2.x + voo.w * (0.04 + Math.random() * 0.3)) * d, y: (e2.y + voo.h * (0.25 + Math.random() * 0.6)) * d, vx: -(0.4 + Math.random()) * d, vy: (Math.random() - 0.3) * 0.8 * d, vida: 1, c: sorteia(sombra ? SOMBRA : COR) });
           const cxv = e2.x + voo.w / 2, hr = hin.getBoundingClientRect();
-          for (const a of avs) { if (voo.vistos.has(a)) continue; const r = a.getBoundingClientRect(), ax = r.left + r.width / 2 - hr.left; if (Math.abs(ax - cxv) < 50) { voo.vistos.add(a); if (Math.random() < 0.55) reage(a, sorteia(['olha ele!', '😱', 'GG', '👑', 'o mítico!', 'tira foto!'])); } }
+          for (const a of avs) { if (voo.vistos.has(a)) continue; const r = a.getBoundingClientRect(), ax = r.left + r.width / 2 - hr.left; if (Math.abs(ax - cxv) < 50) { voo.vistos.add(a); if (Math.random() < 0.55) reage(a, sorteia(sombra ? ['o que foi isso?', '😱', '👀', 'vocês viram?', 'é ele!'] : ['olha ele!', '😱', 'GG', '👑', 'o mítico!', 'tira foto!'])); } }
           if (e2.olha && !voo.olhou) { voo.olhou = true; avs.slice().sort(() => Math.random() - 0.5).slice(0, 4).forEach((a, i) => setTimeout(() => reage(a, sorteia(['👑', 'GG', 'ele olhou pra mim!', '😍'])), i * 180)); }
         }
       }
