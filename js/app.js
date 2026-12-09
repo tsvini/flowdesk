@@ -249,7 +249,7 @@ const usaApi = () => VERSAO >= 17 && 'serviceWorker' in navigator && /^https?:/.
 let _swPronto = null;
 function swPronto() {
   if (!_swPronto) _swPronto = (async () => {
-    await navigator.serviceWorker.register('sw.js?v=1796787507');
+    await navigator.serviceWorker.register('sw.js?v=1796787508');
     if (navigator.serviceWorker.controller) return true;
     await new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 4000); });
     return !!navigator.serviceWorker.controller;
@@ -1044,7 +1044,7 @@ PAGINAS.chamados = () => {
   const gerados = Array.from({ length: MASSA }, (_, i) => ({ id: 5000 + i, titulo: ['Etiqueta da balança saiu errada', 'Leitor de código de barras parou', 'Nota fiscal não sai', 'Promoção não aplicou no caixa', 'Estoque com número negativo'][i % 5] + ` (${i + 1})`,
     cliente: 'Mercado Bom Preço', status: ['Aberto', 'Em andamento', 'Resolvido', 'Fechado'][i % 4], criadoEm: new Date(Date.now() - (i % 60) * 86400000 - (i % 24) * 3600000).toISOString(), criadoPor: 'Cliente' }));
   let fonte = SERV ? [] : [...dados().chamados, ...gerados], mostrar = 20;
-  const todos = dados().chamados, n = (st) => todos.filter((x) => !st || x.status === st).length;
+  const todos = dados().chamados, base = SERV ? todos : fonte, n = (st) => base.filter((x) => !st || x.status === st).length;
   const meus = todos.filter((x) => x.criadoPor === 'Você');
   const dica = meus.length
     ? `Você já criou ${meus.length === 1 ? 'um chamado' : meus.length + ' chamados'} aqui. Abre o seu e confere: título, descrição, anexo e status ficaram do jeito que o card pede?`
