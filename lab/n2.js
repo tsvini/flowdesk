@@ -102,6 +102,14 @@ const N2 = (() => {
       ['Acessibilidade com axe', '@axe-core/playwright no projeto', (s) => /@axe-core\/playwright/.test(texto(s, /(^|\/)package\.json$/) + codigo(s))],
       ['Teclado e movimento reduzido', 'keyboard.press e emulateMedia', (s) => /keyboard\.press\(/.test(codigo(s)) && /reducedMotion/.test(codigo(s))],
     ] },
+    { mod: 5, ep: 'EP42', titulo: 'A IA também mente', itens: [
+      ['Caderno carregado com segurança', 'O caderno do FlowBot no repositório e um x is que confere o formato', (s) => s.paths.some((p) => /flowbot\/caderno-[\w-]+\.json$/.test(p)) && /\)\s*:\s*x is \w+/.test(codigo(s))],
+      ['Função que confere os fatos', 'fatosConferem usada num teste', (s) => /fatosConferem\(/.test(codigo(s))],
+      ['Regra de recusa', 'recusaCerta rodando nos casos fora do assunto', (s) => /recusaCerta\(/.test(codigo(s))],
+      ['Regra pra liberar no código', 'Uma constante com o mínimo de 90% e zero erro crítico', (s) => /REGRA_PRA_LIBERAR/.test(codigo(s)) && /0\.9\b/.test(codigo(s))],
+      ['Login salvo, senha fora do código', 'storageState no config e a senha em process.env', (s) => /storageState/.test(cfg(s)) && /dependencies/.test(cfg(s)) && /process\.env\.\w+/.test(codigo(s))],
+      ['Dado de teste criado pela API e apagado', 'Uma fixture que cria com request e apaga no fim', (s) => /\.post\(/.test(codigo(s)) && /\.delete\(/.test(codigo(s)) && /\[teste\]/.test(codigo(s))],
+    ] },
     { mod: 6, ep: 'EP48', titulo: 'O robô das 7h', itens: [
       ['Agendado pras 7h de Brasília', "cron: '0 10 * * *' (o cron do GitHub é em UTC)", (s) => /cron:\s*['"]0 10 \* \* \*['"]/.test(workflows(s))],
       ['Botão de rodar agora', 'workflow_dispatch no workflow', (s) => /workflow_dispatch/.test(workflows(s))],
