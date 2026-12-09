@@ -642,7 +642,7 @@
       <div class="bs-mfoto"><span class="bs-mfv">${fotoMinha() ? `<img src="${fotoMinha()}" alt="Sua foto no hall">` : esc(iniciais(nomeHall()))}</span><div><b>Sua foto no hall</b><small>Ela aparece no hall dos míticos e no diploma.</small>
         <span class="bs-mfb"><label class="bs-gb bs-gb-on" data-test="foto-hall">${M.cap.foto ? 'Trocar foto' : 'Colocar minha foto'}<input type="file" accept="image/*" data-mit="foto" class="bs-mfi"></label>${M.cap.foto ? '<button type="button" class="bs-mlink" data-mit="tira" data-test="tirar-foto-hall">Tirar foto</button>' : ''}</span></div></div>${mini}`;
     else if (M && M.liberado) tx.innerHTML = `<h3>O mítico acordou</h3><p>Ele está solto no FlowDesk. Cada verso é uma pista.</p><ol class="bs-versos" data-test="versos-mitico">${M.versos.map((v) => `<li>${esc(v)}</li>`).join('')}</ol><small class="bs-prox">${M.proximo ? `Próximo verso em ${M.proximo} ${M.proximo === 1 ? 'dia' : 'dias'}.` : 'Você já tem todos os versos.'}</small>${mini}`;
-    else tx.innerHTML = `<h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns e raros.</p>${mini}`;
+    else tx.innerHTML = `<h3>O mítico</h3><p>A criatura mais difícil de todas. Completar os comuns e raros só acorda ele. Depois você ainda tem que decifrar as pistas e pegar ele na foto certa.</p>${mini}`;
     pintaHallMit();
   }
   // ---------- hall dos míticos: a praça com quem pegou, o time acenando e, pra quem liberou, o mítico passando ----------
@@ -846,7 +846,7 @@
         <div class="bs-hall"><h3>HALL DOS LENDÁRIOS</h3><div id="bsHall"></div></div></section>
       <section class="bs-ganha" aria-label="O que você ganha caçando" data-test="bestiario-recompensas">
         <div class="bs-gc" style="--g:var(--raro)"><span class="bs-gi">${CAD}</span><div><h3>Pistas dos lendários</h3><p>Cada raro que você pega vale uma charada de um lendário do mês. Com 9 raros, você abre todas.</p><div class="bs-gp" id="bsPistas"></div></div></div>
-        <div class="bs-gc bs-mit" id="bsMitCard" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div id="bsMitTx"><h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns e raros.</p><div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.</span></div></div></div>
+        <div class="bs-gc bs-mit" id="bsMitCard" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div id="bsMitTx"><h3>O mítico</h3><p>A criatura mais difícil de todas. Completar os comuns e raros só acorda ele. Depois você ainda tem que decifrar as pistas e pegar ele na foto certa.</p><div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.</span></div></div></div>
         <div class="bs-gc" style="--g:var(--comum)"><span class="bs-gi">${CAD}</span><div><h3>Cartão de caçador</h3><p>Tudo que você capturou, com as fotos como prova, num cartão pra compartilhar no LinkedIn.</p><span id="bsCartBt"><span class="bs-gb" aria-disabled="true">Libera no primeiro raro</span></span></div></div>
       </section>
       <div class="bs-prog" id="bsProg"></div>
@@ -1017,17 +1017,20 @@
   // ---------- página do hall dos míticos (no menu, pra todo mundo: é a vitrine do mítico) ----------
   function paginaHall() {
     const e = estado(), L = lista(), n = L.filter((b) => e.cap[b[0]]).length, nc = L.filter((b) => b[3] === 'c').length, nr = L.filter((b) => b[3] === 'r').length;
-    const como = !bestLib() ? `O bestiário abre no EP22. Lá, cada bug que você pega no flagra vira uma criatura. Quem pegar os ${nc} comuns e os ${nr} raros libera o mítico.`
-      : mitLocal(e) ? 'Você já liberou o mítico. Os versos no card são as pistas: ele só aparece na foto certa.'
-      : `Pegue todos os comuns e raros do bestiário pra liberar o mítico. Você tem ${n} de ${L.length}.`;
+    const como = !bestLib() ? `O bestiário abre no EP22. Lá, cada bug que você pega no flagra vira uma criatura. Completar os ${nc} comuns e os ${nr} raros só acorda o mítico. Aí começa a caçada: você recebe pistas e tem que achar e fotografar ele no FlowDesk.`
+      : mitLocal(e) ? 'O mítico acordou pra você. Agora é caçada: os versos no card são as pistas, e ele só aparece na foto certa.'
+      : `Complete os comuns e os raros do bestiário pra acordar o mítico. Você tem ${n} de ${L.length}. Aí começa a caçada: ele não vem de graça, você ainda tem que achar e fotografar.`;
     casca('hall', `<div class="bs mt-pg"><section class="mt-hall" id="bsMitHall" aria-labelledby="mtHallT"></section>
       <div class="mt-pgtop"><div class="bs-gc bs-mit" id="bsMitCard" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div id="bsMitTx"></div></div>
-        <div class="bs-gc mt-como" style="--g:#fbbf24"><span class="bs-gi"><b class="bs-gim">♛</b></span><div><h3>Como entrar no hall</h3><p>${como}</p>${bossLib() ? `<a class="bs-gb bs-gb-on" href="bestiario.html" data-test="hall-abrir-bestiario">Abrir o ${bestLib() ? 'bestiário' : 'bosstiário'}</a>` : ''}</div></div></div></div>`);
+        <div class="bs-gc mt-como" style="--g:#fbbf24"><span class="bs-gi"><b class="bs-gim">♛</b></span><div><h3>Como entrar no hall</h3><p id="mtComo">${como}</p>${bossLib() ? `<a class="bs-gb bs-gb-on" href="bestiario.html" data-test="hall-abrir-bestiario">Abrir o ${bestLib() ? 'bestiário' : 'bosstiário'}</a>` : ''}</div></div></div></div>`);
     document.title = 'Hall dos míticos · FlowDesk';
     overlays(); pintaMit();
     q('.mt-pg').addEventListener('click', (ev) => { if (ev.target.closest('[data-mit="dip"]')) diplomaMit(); });
     document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && q('#bsCc')) q('#bsCc').remove(); });
-    mitCarrega(() => { if (location.hash === '#diploma' && MT && MT.cap) diplomaMit(); });
+    mitCarrega(() => {
+      if (MT && MT.cap && q('#mtComo')) q('#mtComo').textContent = 'Você pegou o mítico e está no hall pra sempre. Coloque sua foto no card do mítico pra aparecer nele.';
+      if (location.hash === '#diploma' && MT && MT.cap) diplomaMit();
+    });
   }
   window.paginaHall = paginaHall;
   window.bsCapturar = capturar;
