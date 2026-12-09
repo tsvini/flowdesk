@@ -249,7 +249,7 @@ const usaApi = () => VERSAO >= 17 && 'serviceWorker' in navigator && /^https?:/.
 let _swPronto = null;
 function swPronto() {
   if (!_swPronto) _swPronto = (async () => {
-    await navigator.serviceWorker.register('sw.js?v=1796787506');
+    await navigator.serviceWorker.register('sw.js?v=1796787507');
     if (navigator.serviceWorker.controller) return true;
     await new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 4000); });
     return !!navigator.serviceWorker.controller;
@@ -1128,7 +1128,7 @@ PAGINAS['novo-chamado'] = () => {
           : `<label class="arquivo" for="anexo"><input type="file" id="anexo" data-test="anexo" accept=".pdf,.png,.jpg,.jpeg"><span class="btn sec peq">Escolher arquivo</span><span class="nome" id="nomeArq" data-test="nome-anexo">Nenhum arquivo escolhido</span><button type="button" class="icone" id="tiraArq" data-test="remover-anexo" hidden>Remover</button></label>`}</div>
         ${fotosLiberadas() ? `<div class="campo" data-test="campo-fotos"><div class="rot-an">Fotos <small>(opcional · JPG ou PNG, até 5 MB cada, no máximo 3)</small></div>
           <div class="fotos-l"><button type="button" class="btn sec peq foto-add" id="fotoAdd" data-test="adicionar-foto">${SVG('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}<span class="foto-tx">Adicionar foto</span></button><input type="file" id="fotos" data-test="fotos" accept="image/png,image/jpeg" multiple hidden><div class="fotos-mini" id="fotosL" data-test="lista-fotos"></div></div></div>` : ''}
-        <div class="fbtns"><a class="btn sec" href="chamados.html" data-test="cancelar">Cancelar</a><button class="btn nc-aviao" data-test="criar-chamado"${REGR.has('rotulo') || REGR.has('acessibilidade') ? '' : ' aria-label="Enviar chamado" title="Enviar chamado"'}>${SVG('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>')}</button></div>`
+        <div class="fbtns"><button class="btn nc-aviao" data-test="criar-chamado"${REGR.has('rotulo') || REGR.has('acessibilidade') ? '' : ' aria-label="Enviar chamado" title="Enviar chamado"'}>${SVG('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>')}</button><a class="btn sec" href="chamados.html" data-test="cancelar">Cancelar</a></div>`
       : `<div class="campo"><label for="cliente">Cliente</label><select class="in" id="cliente" data-test="cliente">${CLIENTES.map((c) => `<option>${c.nome}</option>`).join('')}</select></div>
       <div class="campo"><label>Anexo <small>(opcional · PDF, PNG ou JPG até 5 MB)</small></label>
         <label class="arquivo" for="anexo"><input type="file" id="anexo" data-test="anexo" accept=".pdf,.png,.jpg,.jpeg"><span class="btn sec peq">Escolher arquivo</span><span class="nome" id="nomeArq" data-test="nome-anexo">Nenhum arquivo escolhido</span><button type="button" class="icone" id="tiraArq" data-test="remover-anexo" hidden>Remover</button></label></div>
