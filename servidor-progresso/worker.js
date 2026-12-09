@@ -142,16 +142,22 @@ async function mitRotas(u, req, env, h) {
     return J({ voo: 'data:image/webp;base64,' + MIT.voo }, 200, h);
   }
   if (u.pathname === '/mit/rosto') {
-    // a foto do caçador no hall: só pra quem já pegou o mítico; o site manda pequena (192px, webp ou jpeg)
-    if (!r || !r.quando) return J({ erro: 'A foto no hall é pra quem pegou o mítico.' }, 403, h);
+    // a foto do aluno (Configurações). Qualquer conta guarda a sua; ela só fica pública no hall, e só pra quem pegou o mítico.
+    // O site manda pequena (192px, webp ou jpeg). {pegar:true} devolve a própria foto (computador novo).
+    if (b.pegar) { const f = await env.DB.prepare('SELECT img, quando FROM mit_foto WHERE email_h = ?1').bind(eh).first(); return J({ img: f ? f.img : null, quando: f ? f.quando : null }, 200, h); }
     if (!(await passa(env, req, 'mrosto-' + eh, 20))) return J({ erro: 'Muitas trocas de foto hoje. Tenta amanhã.' }, 429, h);
     if (b.tirar) await env.DB.prepare('DELETE FROM mit_foto WHERE email_h = ?1').bind(eh).run();
     else {
       const img = typeof b.img === 'string' ? b.img : '';
       if (img.length > 60000 || !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(img)) return J({ erro: 'Foto inválida.' }, 400, h);
+      // confere se é imagem de verdade: começo de JPEG (FF D8 FF) ou de WEBP (RIFF....WEBP)
+      let ini = ''; try { ini = atob(img.slice(img.indexOf(',') + 1, img.indexOf(',') + 17)); } catch (e) { ini = ''; }
+      const ehJpg = ini.charCodeAt(0) === 0xff && ini.charCodeAt(1) === 0xd8 && ini.charCodeAt(2) === 0xff, ehWebp = ini.slice(0, 4) === 'RIFF' && ini.slice(8, 12) === 'WEBP';
+      if (!ehJpg && !ehWebp) return J({ erro: 'Foto inválida.' }, 400, h);
       await env.DB.prepare('INSERT INTO mit_foto (email_h, img, quando) VALUES (?1, ?2, ?3) ON CONFLICT(email_h) DO UPDATE SET img = ?2, quando = ?3').bind(eh, img, Date.now()).run();
     }
-    return J(await estadoMit(env, eh, false), 200, h);
+    const fv = await env.DB.prepare('SELECT quando FROM mit_foto WHERE email_h = ?1').bind(eh).first();
+    return J({ ...(await estadoMit(env, eh, false)), foto: fv ? fv.quando : null }, 200, h);
   }
   if (u.pathname === '/mit/foto') {
     if (!r) return J({ erro: 'O mítico ainda não acordou pra você.', ...(await estadoMit(env, eh, false)) }, 403, h);

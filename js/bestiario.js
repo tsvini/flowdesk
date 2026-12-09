@@ -562,32 +562,18 @@
   // ---------- foto do caçador no hall ----------
   const rostoUrl = (o, v) => NUVEM_URL + '/mit/rosto/' + o + '?v=' + v;
   const nomeHall = () => { try { return contas()[sessao()].nome || ''; } catch (x) { return ''; } };
-  // a foto da própria pessoa fica guardada aqui também (pequena), pra aparecer na hora e entrar no diploma sem depender da rede
-  const fotoK = () => 'fd:mitfoto:' + sessao();   // fora do estado do bestiário, que vai pra nuvem a cada save
-  const fotoMinha = () => { const f = LS.get(fotoK(), null); return f && MT && MT.cap && f.v === MT.cap.foto ? f.d : (MT && MT.cap && MT.cap.foto ? rostoUrl(MT.cap.ordem, MT.cap.foto) : ''); };
-  async function cortaRosto(arq) {
-    if (!arq || !/^image\//.test(arq.type)) throw new Error('Escolhe uma imagem (JPG, PNG ou WEBP).');
-    if (arq.size > 20e6) throw new Error('Essa imagem é grande demais. Tenta uma de até 20 MB.');
-    let im; try { im = await createImageBitmap(arq); } catch (x) { im = null; }
-    if (!im) { im = new Image(); im.src = URL.createObjectURL(arq); try { await im.decode(); } catch (x) { throw new Error('Não consegui abrir essa imagem. Tenta um JPG ou PNG.'); } }
-    const w = im.width, h = im.height, l = Math.min(w, h), cv = document.createElement('canvas'), g = cv.getContext('2d');
-    cv.width = cv.height = 192; g.imageSmoothingQuality = 'high';
-    g.drawImage(im, (w - l) / 2, (h - l) * 0.3, l, l, 0, 0, 192, 192);   // retrato em pé: o rosto costuma ficar mais pra cima
-    let d = cv.toDataURL('image/webp', 0.82); if (!d.startsWith('data:image/webp')) d = cv.toDataURL('image/jpeg', 0.85);
-    return d;
-  }
+  // a foto é a mesma das Configurações (app.js guarda e manda pra nuvem); aqui só falta atualizar o hall
+  const fotoMinha = () => { const f = fotoLocal(); return f ? f.d : (MT && MT.cap && MT.cap.foto ? rostoUrl(MT.cap.ordem, MT.cap.foto) : ''); };
   async function mandaRosto(arq) {
-    let d; try { d = await cortaRosto(arq); } catch (x) { return toast(x.message, true); }
     toast('Mandando a foto…');
-    const r = await mitPede('/mit/rosto', { img: d }).catch(() => null);
-    if (!r || !r.ok) return toast((r && r.j && r.j.erro) || 'Não deu pra mandar a foto agora. Tenta de novo.', true);
-    LS.set(fotoK(), { v: MT.cap.foto, d });
+    const r = await mandaFoto(arq); if (!r) return;
+    if (r.j && typeof r.j.liberado === 'boolean') MT = r.j;
     pintaMit(); toast('Pronto! Sua foto já está no hall.');
   }
   async function tiraRosto() {
-    const r = await mitPede('/mit/rosto', { tirar: true }).catch(() => null);
-    if (!r || !r.ok) return toast((r && r.j && r.j.erro) || 'Não deu pra tirar a foto agora. Tenta de novo.', true);
-    try { localStorage.removeItem(fotoK()); } catch (x) { /* sem storage */ } pintaMit(); toast('Foto tirada do hall.');
+    const r = await tiraFoto(); if (!r) return;
+    if (r.j && typeof r.j.liberado === 'boolean') MT = r.j;
+    pintaMit(); toast('Foto tirada do hall.');
   }
   document.addEventListener('change', (ev) => { if (ev.target.matches && ev.target.matches('[data-mit="foto"]')) { mandaRosto(ev.target.files[0]); ev.target.value = ''; } });
   document.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('[data-mit="tira"]')) tiraRosto(); });
@@ -639,8 +625,8 @@
     const link = pagina() === 'hall' ? '' : ' <a class="bs-mlink" href="hall.html" data-test="ir-hall">Ver o hall</a>';
     const mini = pagina() === 'hall' ? '' : `<div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>${nh ? `${nh} ${nh === 1 ? 'caçador pegou' : 'caçadores pegaram'} o mítico.` : 'Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.'}${link}</span></div>`;
     if (M && M.cap) tx.innerHTML = `<h3>${esc(M.cap.nome)}</h3><div class="bs-mcap"><img src="${M.cap.arte}" alt=""><p>Você é o caçador mítico nº ${M.cap.ordem}. Pegou em ${dataBR(M.cap.quando)}.</p></div><button type="button" class="bs-gb bs-gb-on" data-mit="dip" data-test="ver-diploma-mitico">Ver meu diploma</button>
-      <div class="bs-mfoto"><span class="bs-mfv">${fotoMinha() ? `<img src="${fotoMinha()}" alt="Sua foto no hall">` : esc(iniciais(nomeHall()))}</span><div><b>Sua foto no hall</b><small>Ela aparece no hall dos míticos e no diploma.</small>
-        <span class="bs-mfb"><label class="bs-gb bs-gb-on" data-test="foto-hall">${M.cap.foto ? 'Trocar foto' : 'Colocar minha foto'}<input type="file" accept="image/*" data-mit="foto" class="bs-mfi"></label>${M.cap.foto ? '<button type="button" class="bs-mlink" data-mit="tira" data-test="tirar-foto-hall">Tirar foto</button>' : ''}</span></div></div>${mini}`;
+      <div class="bs-mfoto"><span class="bs-mfv">${fotoMinha() ? `<img src="${fotoMinha()}" alt="Sua foto no hall">` : esc(iniciais(nomeHall()))}</span><div><b>Sua foto no hall</b><small>É a mesma das Configurações. Aparece no hall dos míticos e no diploma.</small>
+        <span class="bs-mfb"><label class="bs-gb bs-gb-on" data-test="foto-hall">${fotoMinha() ? 'Trocar foto' : 'Colocar minha foto'}<input type="file" accept="image/*" data-mit="foto" class="bs-mfi"></label>${fotoMinha() ? '<button type="button" class="bs-mlink" data-mit="tira" data-test="tirar-foto-hall">Tirar foto</button>' : ''}</span></div></div>${mini}`;
     else if (M && M.liberado) tx.innerHTML = `<h3>O mítico acordou</h3><p>Ele está solto no FlowDesk. Cada verso é uma pista.</p><ol class="bs-versos" data-test="versos-mitico">${M.versos.map((v) => `<li>${esc(v)}</li>`).join('')}</ol><small class="bs-prox">${M.proximo ? `Próximo verso em ${M.proximo} ${M.proximo === 1 ? 'dia' : 'dias'}.` : 'Você já tem todos os versos.'}</small>${mini}`;
     else tx.innerHTML = `<h3>O mítico</h3><p>A criatura mais difícil de todas. Completar os comuns e raros só acorda ele. Depois você ainda tem que decifrar as pistas e pegar ele na foto certa.</p>${mini}`;
     pintaHallMit();

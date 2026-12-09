@@ -771,7 +771,47 @@ function trilha(d = dados()) {
 const chatLiberado = () => true;  // FlowChat liberado desde o primeiro acesso (o time já manda boas-vindas no EP00)
 
 // ---------- layout ----------
-const avatar = (p) => p === 'voce' ? '<span class="vc">VC</span>' : `<img class="av" src="img/av_${p}.png" alt="">`;
+// ---------- foto do aluno (Configurações) ----------
+// Fica neste navegador (pequena, 192px) e, com conta na nuvem, no servidor também.
+// Aparece no menu e nas mensagens dele. Pra outros alunos, só no hall dos míticos, e só pra quem pegou o mítico.
+const fotoK = () => 'fd:foto:' + sessao();
+const fotoLocal = () => { const f = LS.get(fotoK(), null); return f && typeof f.d === 'string' && f.d.startsWith('data:image/') ? f : null; };
+const vcHtml = (txt) => { const f = fotoLocal(); return f ? `<span class="vc vc-foto"><img src="${f.d}" alt=""></span>` : `<span class="vc">${txt}</span>`; };
+async function cortaFoto(arq) {
+  if (!arq || !/^image\//.test(arq.type)) throw new Error('Escolhe uma imagem (JPG, PNG ou WEBP).');
+  if (arq.size > 20e6) throw new Error('Essa imagem é grande demais. Tenta uma de até 20 MB.');
+  let im; try { im = await createImageBitmap(arq); } catch (x) { im = null; }
+  if (!im) { im = new Image(); im.src = URL.createObjectURL(arq); try { await im.decode(); } catch (x) { throw new Error('Não consegui abrir essa imagem. Tenta um JPG ou PNG.'); } }
+  const w = im.width, h = im.height, l = Math.min(w, h), cv = document.createElement('canvas'), g = cv.getContext('2d');
+  cv.width = cv.height = 192; g.imageSmoothingQuality = 'high';
+  g.drawImage(im, (w - l) / 2, (h - l) * 0.3, l, l, 0, 0, 192, 192);   // retrato em pé: o rosto costuma ficar mais pra cima
+  let d = cv.toDataURL('image/webp', 0.82); if (!d.startsWith('data:image/webp')) d = cv.toDataURL('image/jpeg', 0.85);
+  return d;
+}
+// devolve a resposta do servidor (ou {local:true} quando é só neste navegador); null se deu erro (o toast já avisou)
+async function mandaFoto(arq) {
+  let d; try { d = await cortaFoto(arq); } catch (x) { toast(x.message, true); return null; }
+  const t = NUVEM ? contaNuvem().token : null;
+  if (!t) { LS.set(fotoK(), { v: Date.now(), d }); return { local: true }; }
+  const r = await nuvemPede('/mit/rosto', { t, img: d }).catch(() => null);
+  if (!r || !r.ok) { toast((r && r.j && r.j.erro) || 'Não deu pra salvar a foto agora. Tenta de novo.', true); return null; }
+  LS.set(fotoK(), { v: r.j.foto || Date.now(), d }); return r;
+}
+async function tiraFoto() {
+  const t = NUVEM ? contaNuvem().token : null;
+  if (t) { const r = await nuvemPede('/mit/rosto', { t, tirar: true }).catch(() => null); if (!r || !r.ok) { toast((r && r.j && r.j.erro) || 'Não deu pra tirar a foto agora. Tenta de novo.', true); return null; } LS.del(fotoK()); return r; }
+  LS.del(fotoK()); return { local: true };
+}
+// computador novo: puxa a foto da nuvem (no máximo 1 vez por dia, se aqui não tiver nenhuma)
+async function fotoDaNuvem() {
+  try {
+    const t = NUVEM ? contaNuvem().token : null, k = 'fd:foto-ck:' + sessao(), hoje = new Date().toISOString().slice(0, 10);
+    if (!t || fotoLocal() || LS.get(k, '') === hoje) return; LS.set(k, hoje);
+    const r = await nuvemPede('/mit/rosto', { t, pegar: true });
+    if (r && r.ok && r.j && r.j.img) { LS.set(fotoK(), { v: r.j.quando, d: r.j.img }); const vc = document.querySelector('.side .eu .vc'); if (vc) vc.outerHTML = vcHtml(''); }
+  } catch (x) { /* sem rede: tenta amanhã */ }
+}
+const avatar = (p) => p === 'voce' ? vcHtml('VC') : `<img class="av" src="img/av_${p}.png" alt="">`;
 const LOGO = '<span class="logo-anim" aria-hidden="true"><img src="img/anim/logo_part1.png?v=1794859585" alt=""><img class="sobe" src="img/anim/logo_part0.png?v=1794859585" alt=""></span>';
 const MARCA = `<span class="marca">${LOGO}FlowDesk</span>`;
 const pillVersao = () => `<span class="versao" data-test="versao-sistema"><b>Sprint ${VERSAO}</b> · homologação</span>`;
@@ -820,7 +860,7 @@ function casca(pagina, conteudo) {
     ${subCard}
     ${(d.conquistas || []).includes('ep20') ? it('regressivo.html', 'Regressivo', 'regressivo') : ''}${(d.conquistas || []).includes('ep28') ? it('pipeline.html', 'Pipeline', 'pipeline') : ''}${(d.conquistas || []).includes('ep36') ? it('servidor.html', 'Servidor', 'servidor') : ''}${(d.conquistas || []).includes('ep44') ? it('incidente.html', 'Incidente', 'incidente') : ''}${(d.conquistas || []).includes('ep51') ? it('acessibilidade.html', 'Acessibilidade', 'acessibilidade') : ''}${(d.conquistas || []).includes('ep59') ? it('ia.html', 'IA', 'ia') : ''}${it('chamados.html', 'Chamados', 'chamados')}${it('chat.html', 'FlowChat', 'chat', naoLidas)}${BEST ? (bsBossLib(d) ? it('bestiario.html', bsBestLib(d) ? 'Bestiário' : 'Bosstiário', 'bestiario', `<span class="caca-n" data-test="bestiario-n">${bsBestLib(d) ? `${bsCapturados()}/${BS_TOTAL}` : `${bsChefoes()}/${BS_CHEFOES.length}`}</span>`) : '') : it('caca.html', 'Caça aos bugs', 'caca', `<span class="caca-n">${achados}/3</span>`)}${BEST ? `<a href="hall.html" data-test="menu-hall" class="menu-mit ${pg === 'hall' ? 'on' : ''}" title="Hall dos míticos">${ico('hall')}<span>Hall dos míticos</span></a>` : ''}${it('efetivacao.html', 'Carreira', 'efetivacao', efet ? '' : `<span class="tranca" title="Libera no Desafio 1">${ico('cadeado')}D1</span>`)}</nav>
     <div class="side-fim">${cardMissao()}<nav class="sec-nav">${it('configuracoes.html', 'Configurações', 'configuracoes')}</nav>
-    <div class="eu"><span class="vc">${esc((c.nome || 'VC').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase())}</span><div><b data-test="usuario-logado">${esc(c.nome)}</b><span data-test="nivel">${nivelAtual()}</span></div><button data-test="sair">Sair</button></div></div></aside>
+    <div class="eu">${vcHtml(esc((c.nome || 'VC').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase()))}<div><b data-test="usuario-logado">${esc(c.nome)}</b><span data-test="nivel">${nivelAtual()}</span></div><button data-test="sair">Sair</button></div></div></aside>
     <main class="main"><header class="barra"><div class="barra-c"><span class="barra-k">CARREIRA</span>${trilha(d)}<span class="xp" data-test="xp">${(d.conquistas || []).includes('d2') ? `${xpDe(d)} XP · pleno` : `${xpDe(d)} / ${ehJunior(d) ? XP_PLENO : XP_JUNIOR} XP`}</span></div>${pillVersao()}</header><div class="conteudo">${conteudo}</div></main></div>`;
   $('[data-test=sair]').onclick = sair;
   mostraRecado(); setTimeout(() => { confereMissoes(); const pend = (dados() || {}).conqPendente, m = pend && (MISSOES.find((x) => x.id === pend) || (pend === 'd1' ? D1_MISSAO : pend === 'd2' ? D2_MISSAO : null)); if (m && !$('.conq-fundo')) conquista(m); }, 300);
@@ -828,6 +868,7 @@ function casca(pagina, conteudo) {
   poeVoltar();
   festaCarreira();
   if (NUVEM) nuvemSalva(!contaNuvem().token);
+  if (NUVEM) setTimeout(fotoDaNuvem, 2500);
   if (BEST && bsBossLib() && pg !== 'bestiario') { if (window.bsCamera) window.bsCamera(); else if (!document.querySelector('script[src*="js/bestiario.js"]')) { const sc = document.createElement('script'); sc.src = 'js/bestiario.js?v=' + APP_V; document.head.appendChild(sc); } }
   if (CACA_API && !BEST && pg !== 'caca') fetch(`${CACA_API}/placar`).then((r) => r.json()).then((p) => LS.set('fd:placar', { bugs: p.bugs, temporada: p.temporada, encerrada: p.encerrada })).catch(() => {});
 }
@@ -1225,7 +1266,7 @@ PAGINAS.chamado = () => {
   casca('chamados', topo(`<span>#${x.id}</span> · <span style="color:var(--txt)" data-test="chamado-titulo">${esc(x.titulo) || '<i style="color:#5b5f78">(sem título)</i>'}</span>`, '', '<a href="chamados.html">Chamados</a> / #' + x.id) + `
     <div class="meta"><div class="mi"><div class="k">STATUS</div><div class="v"><span class="${stClasse(x.status)}" data-test="chamado-status">${x.status}</span></div></div>
       <div class="mi"><div class="k">CLIENTE</div><div class="v" data-test="chamado-cliente">${esc(x.cliente)}</div></div>
-      <div class="mi"><div class="k">CRIADO POR</div><div class="v">${x.criadoPor === 'Você' ? '<span class="vc">VC</span>Você' : esc(x.criadoPor)}</div></div>
+      <div class="mi"><div class="k">CRIADO POR</div><div class="v">${x.criadoPor === 'Você' ? vcHtml('VC') + 'Você' : esc(x.criadoPor)}</div></div>
       <div class="mi"><div class="k">CRIADO EM</div><div class="v">${dataBR(x.criadoEm)}</div></div></div>
     <div class="sec"><div class="k">Descrição</div><div class="v" data-test="chamado-descricao">${esc(x.descricao)}</div></div>
     <div class="sec"><div class="k">Anexo</div>${x.anexo ? `<div class="v" data-test="chamado-anexo">${ico('clipe', 'ic')}${esc(x.anexo.nome)} <span style="color:var(--mut)">(${tamanho(x.anexo.tamanho)})</span></div>` : '<div class="v nada" data-test="chamado-anexo">Nenhum anexo</div>'}</div>
@@ -1785,7 +1826,7 @@ PAGINAS.chat = () => {
 
   const canal = d.chat[qs.get('canal')] ? qs.get('canal') : 'time-produto', l = d.chat[canal], abriu = agora();
   d.perguntadas = d.perguntadas || [];
-  const msgHtml = (m) => `<div class="msg ${m.de === 'voce' ? 'eu' : ''}" data-test="mensagem">${m.de === 'voce' ? '<span class="vc">VC</span>' : `<img src="img/av_${m.de}.png" alt="">`}<div><div class="who">${PESSOAS[m.de].nome}<i>${PESSOAS[m.de].papel}</i><small>${horaChat(m.quando)}</small></div><div class="tx">${esc(m.tx)}</div></div></div>`;
+  const msgHtml = (m) => `<div class="msg ${m.de === 'voce' ? 'eu' : ''}" data-test="mensagem">${m.de === 'voce' ? vcHtml('VC') : `<img src="img/av_${m.de}.png" alt="">`}<div><div class="who">${PESSOAS[m.de].nome}<i>${PESSOAS[m.de].papel}</i><small>${horaChat(m.quando)}</small></div><div class="tx">${esc(m.tx)}</div></div></div>`;
   const prontas = () => (PERGUNTAS[canal] || []).map((q, i) => d.perguntadas.includes(canal + i) ? '' : `<button type="button" class="pq" data-pq="${i}" data-test="pergunta-pronta"><img src="img/av_${q[0]}.png" alt="">${esc(q[1])}</button>`).join('');
   casca('chat', `<div class="chatv"><div class="chan">
       <div class="t">Canais</div>${Object.keys(d.chat).map((k) => `<a href="chat.html?canal=${k}" class="${k === canal ? 'on' : ''}" data-test="canal-${k}"><span>#</span> ${k}</a>`).join('')}</div>
@@ -1943,6 +1984,9 @@ PAGINAS.configuracoes = () => {
     <div class="fcard"><div class="campo"><label for="cfNome">Seu nome</label><div style="display:flex;gap:10px"><input class="in" id="cfNome" value="${esc(c.nome)}" data-test="config-nome"><button class="btn" id="salvaNome" data-test="salvar-nome">Salvar</button></div></div>
       <div class="campo"><label>E-mail</label><input class="in" value="${esc(sessao())}" disabled></div>
       <div class="campo" style="margin-bottom:0"><label>Sua carreira</label>${trilha()}<div class="dica">${xpDe()} XP · ${nivelAtual()}. O XP vem das missões de cada prática.</div></div></div>
+    <div class="fcard cf-foto" style="margin-top:18px" data-test="config-foto"><span class="cf-fv">${fotoLocal() ? `<img src="${fotoLocal().d}" alt="Sua foto">` : esc((c.nome || 'VC').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase())}</span>
+      <div><h3 style="font-size:17px;margin-bottom:6px">Sua foto</h3><p class="dica">Aparece no menu e nas suas mensagens. Se você pegar o mítico, ela entra no hall dos míticos e no diploma. Só lá os outros alunos veem.</p>
+        <div class="cf-fb"><label class="btn sec peq" data-test="config-foto-colocar">${fotoLocal() ? 'Trocar foto' : 'Colocar foto'}<input type="file" id="cfFoto" accept="image/*" hidden></label>${fotoLocal() ? '<button class="btn sec peq" id="cfFotoTira" data-test="config-foto-tirar">Tirar foto</button>' : ''}</div></div></div>
     <div class="fcard sprint-auto" style="margin-top:18px" data-test="sprint-atual"><div class="sa-n">${VERSAO}</div><div><h3>Sprint ${VERSAO} · homologação</h3><p class="dica">${VERSAO === 14 ? 'A sprint muda sozinha: quando você terminar a missão do EP08, a Gabriela sobe a <b>Sprint 15</b> com as correções.' : VERSAO === 15 ? 'Você está na Sprint 15, com as correções da Gabriela. Quando terminar a missão do EP12, sobe a <b>Sprint 16</b>.' : 'Você está na Sprint 16, com a correção da regressão.'}</p></div></div>
     ${NUVEM && !SO_LOCAL.includes(sessao()) ? `<div class="fcard" style="margin-top:18px" data-test="nuvem"><h3 style="font-size:17px;margin-bottom:6px">Seu progresso na nuvem</h3>
       ${contaNuvem().token ? `<p class="dica" data-test="nuvem-ok">O FlowDesk salva sozinho. Em outro computador, é só entrar com <b>${esc(sessao())}</b> e a sua senha.</p>`
@@ -1953,6 +1997,8 @@ PAGINAS.configuracoes = () => {
     <div class="fcard" style="margin-top:18px;border-color:#5b1d24"><h3 style="font-size:17px;margin-bottom:6px">Recomeçar do zero</h3><p class="dica" style="margin-bottom:12px">Apaga os chamados, cards, cenários e mensagens que você criou e volta tudo pro começo do curso. A sua conta continua.</p>
       <button class="btn perigo" id="zera" data-test="recomecar">Recomeçar do zero</button>
       <div id="conf" hidden style="margin-top:12px"><b>Tem certeza?</b> Isso não tem volta. <button class="btn perigo peq" id="zeraSim" data-test="confirmar-recomecar">Sim, apagar tudo</button> <button class="btn sec peq" id="zeraNao">Cancelar</button></div></div>`);
+  $('#cfFoto').onchange = async () => { const f = $('#cfFoto').files[0]; $('#cfFoto').value = ''; if (!f) return; toast('Salvando a foto…'); if (await mandaFoto(f)) { recado('Foto salva'); location.reload(); } };
+  if ($('#cfFotoTira')) $('#cfFotoTira').onclick = async () => { if (await tiraFoto()) { recado('Foto tirada'); location.reload(); } };
   $('#salvaNome').onclick = () => { const n = $('#cfNome').value.trim(); if (!n) return toast('O nome não pode ficar vazio', true); c.nome = n; LS.set('fd:contas', cs); recado('Nome salvo'); location.reload(); };
   // pulou de aula pelo link do curso? dá pra voltar pro progresso de antes (a lista de saves saiu daqui: as aulas não pedem mais)
   const bk = LS.get('fd:backup:' + sessao(), null);

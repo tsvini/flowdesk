@@ -2103,3 +2103,14 @@ button.ws-f:hover{background:#1f1f2c}button.ws-f.on{background:#2a2540;color:#ff
 @keyframes mmGira{to{--mmAng:360deg}}
 @media (max-width:900px){.side nav a.menu-mit{margin:0}}
 @media (prefers-reduced-motion:reduce){.side nav a.menu-mit::before{animation:none}}
+
+/* foto do aluno: menu, mensagens e Configurações */
+.vc.vc-foto{padding:0;overflow:hidden;background:#2a1f55}
+.vc.vc-foto img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:none}
+.cf-foto{display:flex;gap:18px;align-items:center}
+.cf-fv{flex:none;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;padding:3px;background:conic-gradient(#a78bfa,#7c3aed,#c4b5fd,#a78bfa);font:800 22px Inter;color:#fff;overflow:hidden}
+.cf-fv img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.cf-fb{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.cf-fb label{cursor:pointer}
+.cf-fb label:focus-within{outline:2px solid #a78bfa;outline-offset:2px}
+@media (max-width:640px){.cf-foto{flex-direction:column;align-items:flex-start}}
