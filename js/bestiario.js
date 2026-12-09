@@ -7,8 +7,8 @@
   const IMG = 'img/bestiario/';
   const FILME = 12;  // fotos por dia, por conta
   const FAM = { limites: 'Limites', dados: 'Dados', tempo: 'Tempo', concorrencia: 'Concorrência', acesso: 'Acesso', tela: 'Tela', contrato: 'Contrato', a11y: 'Acessibilidade', perf: 'Performance', teste: 'Teste', ia: 'IA' };
-  const RAR = { c: ['Comum', 'var(--comum)', 5], r: ['Raro', 'var(--raro)', 15], b: ['Chefão', 'var(--chefao)', 30], l: ['Lendário', 'var(--lend)', 50] };
-  const COR_R = { c: '#dfe6ef', r: '#3b9eff', b: '#ff5a2e', l: '#f5b81c' };
+  const RAR = { c: ['Comum', 'var(--comum)', 5], r: ['Raro', 'var(--raro)', 15], b: ['Chefão', 'var(--chefao)', 30], l: ['Lendário', 'var(--lend)', 50], m: ['Mítico', '#e879f9', 100] };
+  const COR_R = { c: '#dfe6ef', r: '#3b9eff', b: '#ff5a2e', l: '#f5b81c', m: '#e879f9' };
   // chefões: os bugs dos desafios. Cada desafio tem um covil com três portais (o lugar onde o bug gosta de ficar)
   const PORTAL = { 'filtro-distraido': [1, 'COMBINAÇÃO'], 'ladrao-de-hoje': [1, 'BORDA'], 'esquecido': [1, 'O QUE SOBRA'], comilao: [2, 'SERVIDOR'], 'camera-muda': [2, 'LEITOR DE TELA'], pesadao: [2, 'TEMPO'] };
   const COVIL = { 1: ['Desafio 1', 'O covil do FD-118'], 2: ['Desafio 2', 'O covil do FD-130'] };
@@ -50,12 +50,12 @@
     ['preguicoso', 'O Preguiçoso', 'dados', 'r', 'Noite do regressivo · módulo 4', 'A descrição deixa de ser obrigatória: o chamado entra sem descrição.', 'Numa regra que ninguém testou de novo depois que passou.', 'Cada regra do card tem um cenário no regressivo.'],
     ['impostor', 'O Impostor', 'dados', 'r', 'Noite do regressivo · módulo 4', 'O chamado novo nasce "Em andamento" em vez de "Aberto".', 'No que o teste não confere: só olhou se o chamado foi criado.', 'Confere o status inicial, não só que o chamado existe.'],
     ['viajante-do-fuso', 'O Viajante do Fuso', 'tempo', 'c', 'EP34', 'Passa na sua máquina e quebra no servidor: o servidor está em outro fuso horário.', 'Em data e hora sem fuso definido.', 'Fixa o fuso no teste e confere datas perto da meia-noite.'],
-    ['apagador', 'O Apagador', 'contrato', 'c', 'Módulo 6', 'O chamado volta do servidor sem o nome do cliente.', 'Na resposta do servidor que ninguém conferiu campo por campo.', 'Confere cada campo da resposta, não só o código 200.'],
+    ['apagador', 'O Apagador', 'contrato', 'c', 'EP39', 'O chamado volta do servidor sem o nome do cliente.', 'Na resposta do servidor que ninguém conferiu campo por campo.', 'Confere cada campo da resposta, não só o código 200.'],
     ['rebaixador', 'O Rebaixador', 'contrato', 'c', 'EP40', 'Prioridade que o servidor não conhece vira "baixa", calado. O sábado da Panificadora Sol.', 'Onde o servidor aceita qualquer valor em vez de recusar.', 'Manda um valor desconhecido e confere que o servidor recusa e avisa.'],
     ['cliente-fantasma', 'O Cliente Fantasma', 'dados', 'c', 'EP41', 'O servidor aceita chamado de um cliente que não existe.', 'Em validação que só existe na tela.', 'Pela API, manda um cliente inventado e confere o 400.'],
     ['porta-dos-fundos', 'A Porta dos Fundos', 'acesso', 'c', 'EP42', 'A tela não mostra, mas pela API o servidor entrega o rascunho de outra pessoa.', 'Atrás da tela: a regra está no botão, não no servidor.', 'Testa quem pode ver o quê direto no servidor: 401, 403 e 200.'],
     ['trocador-de-nomes', 'O Trocador de Nomes', 'contrato', 'c', 'EP44', 'O campo "cliente" passa a se chamar "nomeCliente" e a tela quebra.', 'Em mudança que parece só arrumação.', 'Teste de contrato: o nome e o tipo de cada campo.'],
-    ['lesma', 'A Lesma', 'perf', 'c', 'Módulo 6', 'A lista de chamados demora quase 4 segundos pra chegar.', 'No servidor, onde a tela só espera.', 'Mede o tempo da resposta e tem um limite combinado.'],
+    ['lesma', 'A Lesma', 'perf', 'c', 'EP44', 'A lista de chamados demora quase 4 segundos pra chegar.', 'No servidor, onde a tela só espera.', 'Mede o tempo da resposta e tem um limite combinado.'],
     ['desobediente', 'O Desobediente', 'acesso', 'r', 'Noite do regressivo · módulo 6', 'Pela API, o servidor aceita chamado sem título. A tela barra, o servidor não.', 'Na porta dos fundos, de novo.', 'Toda regra da tela também é testada no servidor.'],
     ['mentiroso-de-status', 'O Mentiroso de Status', 'contrato', 'r', 'Noite do regressivo · módulo 6', 'O servidor recusa o pedido, mas responde 200 como se tivesse dado certo.', 'No teste que só lê a mensagem e não o código.', 'Confere o código da resposta e o corpo juntos.'],
     ['relogio-apressado', 'O Relógio Apressado', 'tempo', 'c', 'EP48', 'O login vence em 30 segundos em vez de 30 minutos.', 'Em número sem unidade: 30 de quê?', 'Confere quanto tempo o token vale de verdade.'],
@@ -323,7 +323,9 @@
     // tirou a foto do chefão no meio de um desafio: o report do bug já abre com a foto como evidência e o card do desafio escolhido
     q('#bsBRep').onclick = () => { const s2 = q('#bsBVer').dataset.s; fechaB(); reporta(s2); };
     q('#bsBVer').onclick = () => { const s2 = q('#bsBVer').dataset.s; fechaB(); if (pagina() === 'bestiario') { if (aba !== 'boss') { aba = 'boss'; montaAba(s2); } abre(s2); } else location.href = 'bestiario.html#' + s2; };
-    q('#bsCapVer').onclick = () => { const s = q('#bsCapVer').dataset.s; fechaCap(); if (pagina() === 'bestiario') { abre(s); } else location.href = 'bestiario.html#' + s; };
+    q('#bsCapVer').onclick = () => { const s = q('#bsCapVer').dataset.s; fechaCap();
+      if (s === '!dip' || s === '!mit') { if (pagina() === 'bestiario' && q('#bsMitCard')) { if (s === '!dip') diplomaMit(); else q('#bsMitCard').scrollIntoView({ block: 'center', behavior: 'smooth' }); } else location.href = 'bestiario.html#' + (s === '!dip' ? 'diploma' : 'mitico'); return; }
+      if (pagina() === 'bestiario') { abre(s); } else location.href = 'bestiario.html#' + s; };
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (q('#bsCapB').classList.contains('on')) fechaB(); else if (q('#bsCap').classList.contains('on')) fechaCap(); else q('#bsPol').className = 'bs-pol'; } });
   }
   // ---------- captura do chefão: o portal abre, a sombra racha, explode e o chefão aparece ----------
@@ -413,26 +415,31 @@
     q('#bsCapVer').dataset.s = slug;
     void c.offsetWidth; c.classList.add('bs-go'); setTimeout(() => q('#bsCapVer').focus(), 1700);
   }
-  function fechaCap() { q('#bsCap').className = 'bs-cap'; if (pagina() === 'bestiario') pintaTudo(); if (volta && volta.focus) volta.focus(); }
+  function fechaCap() { setTimeout(mitConfere, 400); q('#bsCap').className = 'bs-cap'; if (pagina() === 'bestiario') pintaTudo(); if (volta && volta.focus) volta.focus(); }
 
   // ---------- a câmera ----------
   const CAM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>';
   function poeCamera() {
     if (q('#bsCam') || !sessao()) return;
     acendeComuns();
-    overlays(); document.body.classList.add('bs-on');
+    overlays(); document.body.classList.add('bs-on'); setTimeout(mitConfere, 1200);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'bs-cam bs-o'; b.id = 'bsCam'; b.dataset.test = 'camera-evidencia';
     b.innerHTML = CAM_SVG + `<span class="bs-rolo" id="bsRolo"></span>`; document.body.appendChild(b);
-    const atualiza = () => { const n = restam(); q("#bsRolo").innerHTML = `<b>restam ${n}</b><span class="bs-rolo-d"> · 12 fotos por dia</span>`; b.setAttribute('aria-label', `Câmera de evidência: ${n} ${n === 1 ? 'foto' : 'fotos'} hoje`); b.title = 'Câmera de evidência'; b.setAttribute('aria-disabled', String(!n)); };
+    const atualiza = () => { const n = restam(); q("#bsRolo").innerHTML = `<b>restam ${n}</b><span class="bs-rolo-d"> · 12 fotos por dia</span>`; b.setAttribute('aria-label', `Câmera de evidência: ${n} ${n === 1 ? 'foto' : 'fotos'} hoje`); b.title = 'Câmera de evidência'; b.classList.toggle('bs-vazio', !n); /* sem filme a câmera ainda pega criatura e chefão novos: não fica desabilitada */ };
     atualiza(); b.onclick = () => { fotografa(); atualiza(); };
   }
+  // a câmera fica ocupada enquanto a foto revela (nada de gastar o rolo com cliques seguidos)
+  let fotoAte = 0;
   function fotografa() {
+    if (Date.now() < fotoAte) return;
     const e = estado();
-    if (!restam(e)) return toast('O rolo de hoje acabou. Amanhã tem mais 12 fotos.', true);
-    gasta(e); guarda(e);
-    const fl = q('#bsFlash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
     let achou = null, jaTem = null;
     for (const d of D) { let f = null; try { f = d.ve(); } catch (x) { f = null; } if (!f) continue; if (!pego(d.slug)) { achou = { d, f }; break; } if (!jaTem) jaTem = { d, f }; }
+    // foto certeira (pega uma criatura ou um chefão novo) não gasta filme e funciona até com o rolo vazio: o desafio nunca trava
+    if (!achou && !restam(e)) return toast('O rolo de hoje acabou. Amanhã tem mais 12 fotos. Foto que pega uma criatura nova não gasta filme.', true);
+    if (!achou) { gasta(e); guarda(e); }
+    fotoAte = Date.now() + 3500;
+    const fl = q('#bsFlash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
     const pol = q('#bsPol'), sobra = restam(), resto = `Sobraram ${sobra} ${sobra === 1 ? 'foto' : 'fotos'} no rolo de hoje.`;
     const mostra = (foto) => { pol.className = 'bs-pol on' + (achou ? ' bs-flagra' : ''); q('#bsFoto').innerHTML = ''; requestAnimationFrame(() => pintaFoto(q('#bsFoto'), foto, 190)); };
     if (achou) {
@@ -452,13 +459,25 @@
       const fim = () => { q('#bsPolTx').textContent = txN; q('#bsPolSub').textContent = subN; };
       if (!snap) return fim();
       // pode ter um lendário nesta foto: só o servidor sabe
-      q('#bsPolTx').textContent = 'Revelando a foto…'; q('#bsPolSub').textContent = '';
-      Promise.race([lendPede('/lend/foto', { snap, nome: contaNuvem().nome || '' }), new Promise((ok) => setTimeout(() => ok(null), 6000))]).then((r) => {
+      q('#bsPolTx').textContent = 'Revelando a foto…'; q('#bsPolSub').textContent = ''; fotoAte = Date.now() + 7000;
+      // a mesma foto vale pro lendário do mês e, pra quem já liberou, pro mítico
+      const nome = contaNuvem().nome || '', mitVale = mitLocal() && !estado().mitCap;
+      const espera = (pr) => Promise.race([pr, new Promise((ok) => setTimeout(() => ok(null), 6000))]).catch(() => null);
+      Promise.all([espera(lendPede('/lend/foto', { snap, nome })), mitVale ? espera(mitPede('/mit/foto', { snap, nome })) : null]).then(([r, rm]) => {
+        fotoAte = Date.now() + 1500;
         const k = r && r.ok && r.j && r.j.pegou, x = k && LD && LD.lend.find((y) => y.k === k);
-        if (!x || !x.cap) return fim();
-        pol.className = 'bs-pol on bs-flagra'; q('#bsPolTx').textContent = x.cap.fala; q('#bsPolSub').textContent = 'Um lendário apareceu nesta foto…';
-        setTimeout(() => { pol.className = 'bs-pol'; misterio('l', `<img src="${x.cap.arte}" alt="">`, () => capturaLend(x)); }, 1600);
-      }).catch(fim);
+        if (x && x.cap) {
+          pol.className = 'bs-pol on bs-flagra'; q('#bsPolTx').textContent = x.cap.fala; q('#bsPolSub').textContent = 'Um lendário apareceu nesta foto…';
+          setTimeout(() => { pol.className = 'bs-pol'; misterio('l', `<img src="${x.cap.arte}" alt="">`, () => capturaLend(x)); }, 1600); return;
+        }
+        const m = rm && rm.ok && rm.j;
+        if (m && m.pegou && m.cap) {
+          pol.className = 'bs-pol on bs-flagra bs-pmit'; q('#bsPolTx').textContent = m.cap.fala; q('#bsPolSub').textContent = 'O mítico apareceu nesta foto…';
+          setTimeout(() => { pol.className = 'bs-pol'; misterio('m', `<img src="${m.cap.arte}" alt="">`, () => capturaMit(m.cap)); }, 1600); return;
+        }
+        if (m && m.quente) { txN = 'O ar ficou estranho aqui…'; subN = 'Tem alguma coisa quase aparecendo nesta tela. ' + resto; }
+        fim();
+      });
     }
   }
 
@@ -533,6 +552,208 @@
       gp.innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${i < us ? 'on' : i < nr ? 'tem' : ''}"></i>`).join('') + `<em>${LD ? `${LD.disponiveis} pra usar · ${us} ${us === 1 ? 'usada' : 'usadas'}` : `${nr} ${nr === 1 ? 'pista' : 'pistas'}`}</em>`; }
   }
 
+  // ---------- o mítico ----------
+  // Libera com todos os comuns e raros. O servidor confere a lista, guarda quando liberou e solta 1 verso por semana (3 no total).
+  // A foto vale se juntar as 3 condições; com 2, o servidor só avisa que "o ar ficou estranho". Arte e voo vêm do servidor, só pra quem liberou.
+  let MT = null, mtVai = null, mtSpr = null;
+  const capList = (e = estado()) => lista().filter((b) => e.cap[b[0]]).map((b) => b[0]);
+  const mitLocal = (e = estado()) => lista().every((b) => e.cap[b[0]]);
+  const dataBR = (t) => new Date(t).toLocaleDateString('pt-BR');
+  const iniciais = (n) => String(n || '?').trim().split(/\s+/).map((p) => p[0] || '').slice(0, 2).join('').toUpperCase() || '?';
+  async function mitPede(rota, extra) {
+    if (!lendToken() && typeof nuvemEnvia === 'function') await nuvemEnvia();
+    const t = lendToken(); if (!t) return null;
+    const r = await nuvemPede(rota, { t, cap: capList(), ...(extra || {}) });
+    if (r.j && typeof r.j.liberado === 'boolean') {
+      MT = r.j; const e = estado(); let muda = false;
+      if (MT.liberado && !e.mitOk) { e.mitOk = true; muda = true; }
+      if (MT.cap && !e.mitCap) { e.mitCap = { ordem: MT.cap.ordem, quando: MT.cap.quando }; muda = true; }
+      if (muda) guarda(e);
+    }
+    return r;
+  }
+  function mitCarrega(depois) {
+    if (!lendLiga()) return;
+    if (!mtVai) mtVai = mitPede('/mit/estado').catch(() => null).finally(() => { mtVai = null; if (MT && MT.novo) mitAcordou(); if (pagina() === 'bestiario') pintaMit(); if (depois) depois(); });
+  }
+  // em qualquer página: quem acabou de completar o bestiário fica sabendo que o mítico acordou
+  function mitConfere() { const e = estado(); if (lendLiga() && lendToken() && mitLocal(e) && !e.mitOk && !mtVai) mitCarrega(); }
+  function mitAcordou() {
+    const cp = q('#bsCap'); if (!cp || !MT) return; if (cp.classList.contains('on')) { setTimeout(mitAcordou, 900); return; }
+    MT.novo = false; volta = document.activeElement;
+    cp.style.setProperty('--r', COR_R.m); cp.className = 'bs-cap on bs-r-l bs-r-m bs-acorda';
+    q('#bsCapBicho').innerHTML = '<span class="bs-q bs-qm">?</span>';
+    q('#bsCapRot').textContent = 'O MÍTICO ACORDOU';
+    q('#bsCapNome').textContent = 'Algo te observa no FlowDesk';
+    q('#bsCapSub').textContent = `Você pegou todos os comuns e raros. O primeiro verso já está no card do mítico: “${MT.versos[0] || ''}”`;
+    q('#bsCapVer').textContent = 'Ver o mítico'; q('#bsCapVer').dataset.s = '!mit';
+    void cp.offsetWidth; cp.classList.add('bs-go'); setTimeout(() => q('#bsCapVer').focus(), 1700);
+  }
+  function capturaMit(c) {
+    const e = estado(); e.mitCap = { ordem: c.ordem, quando: c.quando }; e.mitOk = true; guarda(e); if (typeof nuvemSalva === 'function') nuvemSalva(true);
+    const cp = q('#bsCap'); volta = document.activeElement;
+    cp.style.setProperty('--r', COR_R.m); cp.className = 'bs-cap on bs-r-l bs-r-m';
+    q('#bsCapBicho').innerHTML = `<img src="${c.arte}" alt="">`;
+    q('#bsCapRot').textContent = 'BUG MÍTICO CAPTURADO';
+    q('#bsCapNome').textContent = c.nome;
+    q('#bsCapSub').textContent = `Você é o caçador mítico nº ${c.ordem}. Seu nome está no hall dos míticos pra sempre. +${RAR.m[2]} pontos de caçador.`;
+    q('#bsCapVer').textContent = 'Ver meu diploma'; q('#bsCapVer').dataset.s = '!dip';
+    void cp.offsetWidth; cp.classList.add('bs-go'); setTimeout(() => q('#bsCapVer').focus(), 1700);
+  }
+  function pintaMit() {
+    const tx = q('#bsMitTx'); if (!tx) return;
+    const M = MT, nh = M ? M.total : 0, gi = q('#bsMitCard .bs-gi');
+    if (gi) gi.innerHTML = M && M.cap ? '<b class="bs-gim">★</b>' : M && M.liberado ? '<b class="bs-gim">✦</b>' : CAD;
+    const mini = `<div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>${nh ? `${nh} ${nh === 1 ? 'caçador pegou' : 'caçadores pegaram'} o mítico. <button type="button" class="bs-mlink" data-mit="hall">Ver o hall</button>` : 'Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.'}</span></div>`;
+    if (M && M.cap) tx.innerHTML = `<h3>${esc(M.cap.nome)}</h3><div class="bs-mcap"><img src="${M.cap.arte}" alt=""><p>Você é o caçador mítico nº ${M.cap.ordem}. Pegou em ${dataBR(M.cap.quando)}.</p></div><button type="button" class="bs-gb bs-gb-on" data-mit="dip" data-test="ver-diploma-mitico">Ver meu diploma</button>${mini}`;
+    else if (M && M.liberado) tx.innerHTML = `<h3>O mítico acordou</h3><p>Ele está solto no FlowDesk. Cada verso é uma pista.</p><ol class="bs-versos" data-test="versos-mitico">${M.versos.map((v) => `<li>${esc(v)}</li>`).join('')}</ol><small class="bs-prox">${M.proximo ? `Próximo verso em ${M.proximo} ${M.proximo === 1 ? 'dia' : 'dias'}.` : 'Você já tem todos os versos.'}</small>${mini}`;
+    else tx.innerHTML = `<h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns e raros.</p>${mini}`;
+    pintaHallMit();
+  }
+  // ---------- hall dos míticos: a praça com quem pegou, o time acenando e, pra quem liberou, o mítico passando ----------
+  let hallParar = null;
+  function pintaHallMit() {
+    const el = q('#bsMitHall'); if (!el) return;
+    const M = MT, H = (M && M.hall) || [], eu = M && M.cap ? M.cap.ordem : 0, voa = !!(M && M.liberado);
+    const sig = JSON.stringify([H.map((x) => x.ordem + x.nome), voa, eu]);
+    if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+    el.innerHTML = `<div class="mt-in"><canvas class="mt-fogos" aria-hidden="true"></canvas><canvas class="mt-trilha" aria-hidden="true"></canvas><canvas class="mt-dragao" aria-hidden="true"></canvas><span class="mt-luz mt-l1"></span><span class="mt-luz mt-l2"></span>
+      <div class="mt-topo"><div class="mt-faixa">✦ LENDAS DO FLOWDESK ✦</div><h2 id="mtHallT">HALL DOS MÍTICOS</h2><p>Pegaram a criatura mais difícil do FlowDesk. O nome fica aqui pra sempre.</p></div>
+      <div class="mt-palco"><video src="img/anim/time_acena.webm" autoplay muted loop playsinline aria-hidden="true"></video></div>
+      <div class="mt-legenda">O time do FlowDesk saudando os caçadores</div>
+      <div class="mt-chao"></div>
+      <div class="mt-praca" data-test="hall-miticos">${H.map((x, i) => `<div class="mt-av ${x.ordem === 1 ? 'mt-n1' : ''} ${x.ordem === eu ? 'mt-eu' : ''}" style="--d:${((i * 0.37) % 3).toFixed(2)}s">${x.ordem === 1 ? '<span class="mt-coroa" aria-hidden="true">👑</span>' : ''}<span class="mt-balao"></span><div class="mt-boneco"><span>${esc(iniciais(x.nome))}</span></div><div class="mt-nome">${esc(x.nome)}</div><div class="mt-num">Nº ${x.ordem}</div><div class="mt-dt">${dataBR(x.quando)}</div></div>`).join('')}${eu ? '' : `<div class="mt-av mt-vaga"><span class="mt-balao"></span><div class="mt-boneco"><span>+</span></div><div class="mt-nome">Seu lugar</div><div class="mt-num">Nº ${H.length + 1}</div></div>`}</div></div>`;
+    if (hallParar) hallParar();
+    hallParar = hallAnima(el, voa);
+  }
+  async function mitSprite() {
+    if (mtSpr) return mtSpr;
+    const K = '/fd-mit-voo-1'; let url = null;
+    try { const c = await caches.open('fd-mit'); const r = await c.match(K); if (r) url = await r.text(); } catch (x) { /* sem cache */ }
+    if (!url) { const r = await mitPede('/mit/voo').catch(() => null); url = r && r.ok && r.j && r.j.voo; if (!url) return null; try { const c = await caches.open('fd-mit'); await c.put(K, new Response(url)); } catch (x) { /* sem cache */ } }
+    const im = new Image(); im.src = url; try { await im.decode(); } catch (x) { return null; } mtSpr = im; return im;
+  }
+  function hallAnima(el, voa) {
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches, hin = q('.mt-in', el);
+    const avs = qq('.mt-av:not(.mt-vaga)', el), sorteia = (l) => l[Math.floor(Math.random() * l.length)];
+    for (let i = 0; i < 26; i++) { const p = document.createElement('i'); p.className = 'mt-part'; p.style.left = Math.random() * 100 + '%'; p.style.animationDuration = 5 + Math.random() * 6 + 's'; p.style.animationDelay = -Math.random() * 10 + 's'; hin.appendChild(p); }
+    if (reduz) return () => {};
+    let vivo = true, visivel = false, tA = 0;
+    const io = new IntersectionObserver((en) => { visivel = en[0].isIntersecting; }); io.observe(el);
+    const E = ['o/', 'GG', '\\o/', '🎉', 'vlw!', '👋', 'bora!'];
+    const reage = (a, texto) => { q('.mt-balao', a).textContent = texto; a.classList.add('mt-fala'); setTimeout(() => a.classList.remove('mt-fala'), 1800); a.classList.remove('mt-acena', 'mt-pula'); void a.offsetWidth; a.classList.add('mt-pula'); setTimeout(() => a.classList.remove('mt-pula'), 950); };
+    // fogos, confete e o mítico em canvas
+    const cv = q('.mt-fogos', el), cx = cv.getContext('2d'), dc = q('.mt-dragao', el), dx = dc.getContext('2d'), tc = q('.mt-trilha', el), tx = tc.getContext('2d');
+    const tam = () => { for (const c of [cv, dc, tc]) { c.width = c.clientWidth * devicePixelRatio; c.height = c.clientHeight * devicePixelRatio; } };
+    tam(); addEventListener('resize', tam);
+    const COR = ['#f0abfc', '#e879f9', '#fbbf24', '#fde68a', '#67e8f9', '#c4b5fd'];
+    let P = [], T = [], tF = 0, tC = 0;
+    const estoura = () => { const d = devicePixelRatio, x = cv.width * (0.12 + Math.random() * 0.76), y = cv.height * (0.08 + Math.random() * 0.3), c = sorteia(COR); for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2, v = (2 + Math.random() * 3) * d; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, c, t: 'f' }); } };
+    const confete = () => { const d = devicePixelRatio; for (let i = 0; i < 2; i++) P.push({ x: Math.random() * cv.width, y: -10, vx: (Math.random() - 0.5) * d, vy: (1 + Math.random() * 1.5) * d, vida: 1, c: sorteia(COR), t: 'c', r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.2 }); };
+    // o voo: 22 quadros de asa (12 por segundo) e 13 de virar pra tela (10 por segundo), num sprite de 7 colunas
+    const FW = 360, FH = 203, COLS = 7, NA = 22, NV = 13, FA = 12, FV = 10, CH = (NA / FA) * 2, VI = NV / FV, OL = 1.5;
+    let voo = null, nVoo = 0, prox = performance.now() + 2500, spr = null;
+    if (voa) mitSprite().then((im) => { spr = im; });
+    const sai = (k) => 1 - (1 - k) * (1 - k), entra = (k) => k * k;
+    const qd = (i) => [(i % COLS) * FW, Math.floor(i / COLS) * FH];
+    const novoVoo = (parar) => { const L = dc.clientWidth, w = Math.max(200, Math.min(420, L * 0.36)), h = (w * FH) / FW, y0 = Math.max(60, Math.min(dc.clientHeight * 0.28, 220)); voo = { t0: performance.now(), parar, L, w, h, y0, vistos: new Set(), olhou: false }; };
+    const estadoVoo = (t) => {
+      const v = voo, xc = v.L / 2 - v.w / 2, fora = v.L + 40, ini = -v.w - 40, asa = (s) => Math.floor(s * FA) % NA, ond = (s) => Math.sin((s * Math.PI * 2) / 1.83) * 20;
+      if (!v.parar) { const k = t / 7; if (k > 1) return null; return { x: ini + (fora - ini) * k, y: v.y0 + ond(t), f: asa(t), voando: true }; }
+      if (t < CH) { const k = sai(t / CH); return { x: ini + (xc - ini) * k, y: v.y0 + ond(t) * (1 - k * 0.7), f: asa(t), voando: true }; }
+      let s2 = t - CH;
+      if (s2 < VI) return { x: xc, y: v.y0, f: NA + Math.min(NV - 1, Math.floor(s2 * FV)), voando: false };
+      s2 -= VI; if (s2 < OL) return { x: xc, y: v.y0 + Math.sin(s2 * 4) * 3, f: NA + NV - 1, voando: false, olha: true };
+      s2 -= OL; if (s2 < VI) return { x: xc, y: v.y0, f: NA + NV - 1 - Math.min(NV - 1, Math.floor(s2 * FV)), voando: false };
+      s2 -= VI; if (s2 < CH) { const k = entra(s2 / CH); return { x: xc + (fora - xc) * k, y: v.y0 + ond(s2) * k, f: asa(s2), voando: true }; }
+      return null;
+    };
+    const quadro = (agora) => {
+      if (!vivo) return;
+      requestAnimationFrame(quadro);
+      if (!visivel) return;
+      const d = devicePixelRatio;
+      if (agora - tA > 650 && avs.length) { tA = agora; const a = sorteia(avs), r = Math.random(); if (r < 0.45) { q('.mt-balao', a).textContent = sorteia(E); a.classList.add('mt-fala'); setTimeout(() => a.classList.remove('mt-fala'), 1600); } const k = r < 0.7 ? 'mt-acena' : 'mt-pula'; a.classList.remove('mt-acena', 'mt-pula'); void a.offsetWidth; a.classList.add(k); setTimeout(() => a.classList.remove(k), 950); }
+      if (agora - tF > 1400) { tF = agora; estoura(); }
+      if (agora - tC > 120) { tC = agora; confete(); }
+      cx.clearRect(0, 0, cv.width, cv.height); P = P.filter((p) => p.vida > 0 && p.y < cv.height + 20);
+      for (const p of P) { if (p.t === 'f') { p.vx *= 0.97; p.vy = p.vy * 0.97 + 0.045 * d; p.vida -= 0.012; cx.globalAlpha = Math.max(0, p.vida); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 2.2 * d, 0, 7); cx.fill(); } else { p.r += p.vr; cx.globalAlpha = 0.9; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-3 * d, -1.5 * d, 6 * d, 3 * d); cx.restore(); } p.x += p.vx; p.y += p.vy; }
+      cx.globalAlpha = 1;
+      dx.clearRect(0, 0, dc.width, dc.height);
+      if (spr && !voo && agora > prox) { nVoo++; novoVoo(nVoo % 2 === 0); }
+      if (voo) {
+        const e2 = estadoVoo((agora - voo.t0) / 1000);
+        if (!e2) { voo = null; prox = agora + 20000 + Math.random() * 10000; }
+        else {
+          const [sx, sy] = qd(e2.f);
+          if (e2.olha) { const g = dx.createRadialGradient((e2.x + voo.w / 2) * d, (e2.y + voo.h / 2) * d, 0, (e2.x + voo.w / 2) * d, (e2.y + voo.h / 2) * d, voo.w * 0.7 * d); g.addColorStop(0, 'rgba(251,191,36,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); dx.fillStyle = g; dx.fillRect(0, 0, dc.width, dc.height); }
+          dx.drawImage(spr, sx, sy, FW, FH, e2.x * d, e2.y * d, voo.w * d, voo.h * d);
+          if (e2.voando) for (let i = 0; i < 2; i++) T.push({ x: (e2.x + voo.w * (0.04 + Math.random() * 0.3)) * d, y: (e2.y + voo.h * (0.25 + Math.random() * 0.6)) * d, vx: -(0.4 + Math.random()) * d, vy: (Math.random() - 0.3) * 0.8 * d, vida: 1, c: sorteia(COR) });
+          const cxv = e2.x + voo.w / 2, hr = hin.getBoundingClientRect();
+          for (const a of avs) { if (voo.vistos.has(a)) continue; const r = a.getBoundingClientRect(), ax = r.left + r.width / 2 - hr.left; if (Math.abs(ax - cxv) < 50) { voo.vistos.add(a); if (Math.random() < 0.55) reage(a, sorteia(['olha ele!', '😱', 'GG', '👑', 'o mítico!', 'tira foto!'])); } }
+          if (e2.olha && !voo.olhou) { voo.olhou = true; avs.slice().sort(() => Math.random() - 0.5).slice(0, 4).forEach((a, i) => setTimeout(() => reage(a, sorteia(['👑', 'GG', 'ele olhou pra mim!', '😍'])), i * 180)); }
+        }
+      }
+      tx.clearRect(0, 0, tc.width, tc.height); T = T.filter((p) => p.vida > 0);
+      for (const p of T) { p.x += p.vx; p.y += p.vy; p.vy += 0.015 * d; p.vida -= 0.018; const s3 = (1.2 + p.vida * 2.6) * d; tx.globalAlpha = Math.max(0, p.vida); tx.fillStyle = p.c; tx.beginPath(); tx.moveTo(p.x, p.y - s3); tx.lineTo(p.x + s3 * 0.45, p.y); tx.lineTo(p.x, p.y + s3); tx.lineTo(p.x - s3 * 0.45, p.y); tx.closePath(); tx.fill(); }
+      tx.globalAlpha = 1;
+    };
+    requestAnimationFrame(quadro);
+    return () => { vivo = false; io.disconnect(); removeEventListener('resize', tam); };
+  }
+  // ---------- diploma mítico (pra baixar e postar no LinkedIn) ----------
+  function diplomaMit() {
+    if (!MT || !MT.cap) return toast('O diploma aparece quando você pegar o mítico.', true);
+    const c = MT.cap, e = estado(), L = lista(), conta = (typeof contas === 'function' && contas()[sessao()]) || {}, tot = MT.total || c.ordem;
+    e.dipMit = e.dipMit || { nome: (e.cartao && e.cartao.nome) || conta.nome || '' };
+    const o = document.createElement('div'); o.className = 'bs-cc bs-o mt-dipo'; o.id = 'bsCc'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Diploma mítico');
+    o.innerHTML = `<div class="bs-ccb"><button type="button" class="bs-fx" aria-label="Fechar">✕</button>
+      <div class="bs-cch"><h2>Diploma mítico</h2><p>Você pegou o bug mais difícil do FlowDesk. Baixe e poste no LinkedIn.</p></div>
+      <div class="bs-ccp"><div class="bs-ccw md-w"><div class="md-dip" id="mdDip" data-test="diploma-mitico">
+        <div class="md-raios"></div><div class="md-grade"></div>
+        <span class="md-estr" style="left:3cqw;top:5cqw">✦</span><span class="md-estr" style="left:44cqw;top:47cqw;animation-delay:.8s">✦</span><span class="md-estr" style="left:95cqw;top:6cqw;animation-delay:.4s">✦</span><span class="md-estr" style="left:60cqw;top:4cqw;animation-delay:1.2s">✦</span>
+        <div class="md-moldura"></div>
+        <div class="md-criatura"><div class="md-arte"><img src="${c.arte}" alt=""></div><span class="md-rot">O MÍTICO</span></div>
+        <div class="md-dir"><span class="md-selo"><i></i>BUG MÍTICO</span>
+          <div class="md-quem"><span class="md-qn" id="mdNome"></span><span class="md-qd">Hall dos míticos · ${dataBR(c.quando)}</span></div>
+          <h3>Peguei o <em>bug mítico</em></h3>
+          <p class="md-sub">O bug mais difícil do FlowDesk. Só <b>${tot} ${tot === 1 ? 'caçador conseguiu' : 'caçadores conseguiram'}</b>.</p>
+          <div class="md-feitos"><div><b>${L.length}/${L.length}</b><span>criaturas no bestiário</span></div><div><b>Nº ${c.ordem}</b><span>no hall dos míticos</span></div></div></div>
+        <div class="md-medalha"><span>MÍTICO</span><b>★</b></div>
+        <div class="md-assina"><span class="md-avs"><img src="img/av_vinicius.png" alt=""><img src="img/av_gabriela.png" alt=""><img src="img/av_lucas.png" alt=""><img src="img/av_beatriz.png" alt=""></span><span>assinado pelo time do FlowDesk · curso <b>Vida de QA</b></span></div>
+        <div class="md-logo"><img src="img/icon.png" alt="">FlowDesk</div>
+      </div></div></div>
+      <div class="bs-ccc"><label class="campo"><span>Nome no diploma</span><input class="in" id="mdIn" maxlength="26" data-test="diploma-mitico-nome"></label>
+        <button type="button" class="btn" id="mdBaixa" data-test="baixar-diploma-mitico">Baixar diploma (PNG)</button>
+        <label class="campo"><span>Poste no LinkedIn também</span><textarea class="in" id="mdTx" rows="7"></textarea></label>
+        <div class="bs-ccbt"><button type="button" class="btn sec" id="mdCopia">Copiar texto</button><a class="btn sec" id="mdLi" target="_blank" rel="noopener">Abrir o LinkedIn</a></div>
+        <small>No LinkedIn, cole o texto e anexe a imagem que você baixou.</small></div></div>`;
+    document.body.appendChild(o);
+    const inp = q('#mdIn', o), tx = q('#mdTx', o);
+    inp.value = e.dipMit.nome;
+    const texto = () => `Peguei o bug mítico do FlowDesk 🐉\n\nCompletei os ${L.length} monstros do bestiário e cacei o mítico, o bug mais difícil do FlowDesk. Entrei no hall dos míticos como nº ${c.ordem}\n\nO FlowDesk é o sistema de prática do curso Vida de QA, do Vinícius Torales\n\n` + (typeof CURSO_URL !== 'undefined' && CURSO_URL ? `${CURSO_URL}\n\n` : '') + '#QA #testedesoftware #bugs';
+    const pinta = () => { q('#mdNome', o).textContent = e.dipMit.nome || 'Você'; if (!e.dipMit.txtEditado) tx.value = texto(); q('#mdLi', o).href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(tx.value); };
+    const ajusta = () => { const w = q('.bs-ccp', o).clientWidth, k = Math.min(1, w / 1200); q('.md-w', o).style.transform = `scale(${k})`; q('.bs-ccp', o).style.height = 630 * k + 'px'; };
+    if (e.dipMit.txt) tx.value = e.dipMit.txt;
+    inp.oninput = () => { e.dipMit.nome = inp.value; guarda(e); pinta(); };
+    tx.oninput = () => { e.dipMit.txt = tx.value; e.dipMit.txtEditado = true; guarda(e); pinta(); };
+    q('#mdCopia', o).onclick = async () => { try { await navigator.clipboard.writeText(tx.value); } catch (err) { tx.select(); document.execCommand('copy'); } toast('Texto copiado'); };
+    q('#mdBaixa', o).onclick = async () => {
+      const bt = q('#mdBaixa', o); bt.disabled = true; bt.textContent = 'Gerando…';
+      try {
+        if (!window.htmlToImage) await new Promise((ok, erro) => { const sc = document.createElement('script'); sc.src = 'js/vendor/html-to-image.js'; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc); });
+        await document.fonts.ready;
+        const url = await window.htmlToImage.toPng(q('#mdDip', o), { pixelRatio: 2, width: 1200, height: 630, cacheBust: true });
+        const a2 = document.createElement('a'); a2.href = url; a2.download = 'diploma-mitico-flowdesk.png'; a2.click();
+        toast('Diploma baixado. Agora é só postar!');
+      } catch (err) { toast('Não deu pra gerar a imagem. Tenta de novo.', true); }
+      bt.disabled = false; bt.textContent = 'Baixar diploma (PNG)';
+    };
+    const fecha = () => { o.remove(); removeEventListener('resize', ajusta); };
+    o.addEventListener('click', (ev) => { if (ev.target === o || ev.target.closest('.bs-fx')) fecha(); });
+    addEventListener('resize', ajusta); ajusta(); pinta(); q('.bs-fx', o).focus();
+  }
+
   // ---------- a página do bestiário ----------
   let grupo = 'fam', filtro = '', atual = null;
   const lista = () => B.filter((b) => b[3] !== 'l' && b[3] !== 'b');
@@ -583,13 +804,14 @@
         <div class="bs-hall"><h3>HALL DOS LENDÁRIOS</h3><div id="bsHall"></div></div></section>
       <section class="bs-ganha" aria-label="O que você ganha caçando" data-test="bestiario-recompensas">
         <div class="bs-gc" style="--g:var(--raro)"><span class="bs-gi">${CAD}</span><div><h3>Pistas dos lendários</h3><p>Cada raro que você pega vale uma charada de um lendário do mês. Com 9 raros, você abre todas.</p><div class="bs-gp" id="bsPistas"></div></div></div>
-        <div class="bs-gc bs-mit" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div><h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns e raros.</p><div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.</span></div></div></div>
+        <div class="bs-gc bs-mit" id="bsMitCard" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div id="bsMitTx"><h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns e raros.</p><div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.</span></div></div></div>
         <div class="bs-gc" style="--g:var(--comum)"><span class="bs-gi">${CAD}</span><div><h3>Cartão de caçador</h3><p>Tudo que você capturou, com as fotos como prova, num cartão pra compartilhar no LinkedIn.</p><span id="bsCartBt"><span class="bs-gb" aria-disabled="true">Libera no primeiro raro</span></span></div></div>
       </section>
       <div class="bs-prog" id="bsProg"></div>
       <div class="bs-fam" id="bsFam" role="group" aria-label="Famílias"></div>
       <div class="bs-corpo"><div><div class="bs-agr"><span>Agrupar por</span><span class="bs-seg"><button type="button" data-g="fam" aria-pressed="true">Família</button><button type="button" data-g="rar" aria-pressed="false">Raridade</button></span></div><div id="bsGrid"></div></div>
-        <aside class="bs-det" id="bsDet" aria-live="polite"></aside></div>`;
+        <aside class="bs-det" id="bsDet" aria-live="polite"></aside></div>
+      <section class="mt-hall" id="bsMitHall" aria-labelledby="mtHallT"></section>`;
     // sem mês nem contagem de dias: a tela aparece nos vídeos do curso e não pode ficar velha
     q('#bsMes').textContent = 'LENDÁRIOS DO MÊS';
     const e = estado();
@@ -599,6 +821,7 @@
     if (POR[h] && !ehChefao(h)) { abre(h); const t = q(`.bs-t[data-s="${h}"]`); if (t && innerWidth > 1020) t.scrollIntoView({ block: 'center' }); }
     if (/^\?[123]$/.test(h)) { abre(h); q('#bsLendT').scrollIntoView({ block: 'center' }); }
     lendCarrega();
+    mitCarrega(() => { if (h === 'diploma' && MT && MT.cap) diplomaMit(); else if (h === 'mitico' || h === 'diploma') q('#bsMitCard').scrollIntoView({ block: 'center' }); });
   }
   function paginaBestiario() {
     if (!bossLib()) return location.replace('dashboard.html');
@@ -619,6 +842,8 @@
       else if (ev.target.closest('.bs-vidb')) { const v = ev.target.closest('.bs-vidb').querySelector('video'); grande(v.getAttribute('src'), v.currentTime); }
       else if (ev.target.closest('#bsCartAbre')) cartaoCacador();
       else if (ev.target.closest('#bsUsaPista')) usaPista(ev.target.closest('#bsUsaPista'));
+      else if (ev.target.closest('[data-mit="dip"]')) diplomaMit();
+      else if (ev.target.closest('[data-mit="hall"]')) q('#bsMitHall').scrollIntoView({ block: 'start', behavior: 'smooth' });
       else if (ev.target.closest('.bs-fx')) q('#bsDet').classList.remove('on');
     });
     document.addEventListener('keydown', (ev) => { if (ev.key !== 'Escape') return; if (q('#bsCc')) q('#bsCc').remove(); else if (q('#bsGr')) q('#bsGr').remove(); else q('#bsDet').classList.remove('on'); });
@@ -691,10 +916,10 @@
     if (q('#bsAbas')) q('#bsAbas').innerHTML = abas();
     if (aba === 'boss') return pintaBoss();
     if (!q('#bsGrid')) return;
-    pintaLend();
+    pintaLend(); pintaMit();
     const e = estado(), v = (b) => !!e.cap[b[0]], L = lista(), LL = (LD && LD.lend) || [], nL = LL.filter((x) => x.cap).length;
     const tot = (t) => L.filter((b) => b[3] === t).length, peg = (t) => L.filter((b) => b[3] === t && v(b)).length;
-    const pts = L.reduce((s, b) => s + (v(b) ? RAR[b[3]][2] : 0), 0) + nL * RAR.l[2], pegAll = L.filter(v).length, C = 2 * Math.PI * 38;
+    const pts = L.reduce((s, b) => s + (v(b) ? RAR[b[3]][2] : 0), 0) + nL * RAR.l[2] + (e.mitCap ? RAR.m[2] : 0), pegAll = L.filter(v).length, C = 2 * Math.PI * 38;
     q('#bsProg').innerHTML = `<div class="bs-anel" aria-label="${pegAll} de ${L.length} criaturas"><svg viewBox="0 0 92 92"><defs><linearGradient id="bsGp" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient></defs><circle class="bs-fd" cx="46" cy="46" r="38"/><circle class="bs-vl" cx="46" cy="46" r="38" stroke-dasharray="${C * pegAll / L.length} ${C}"/></svg><b>${pegAll}<small>de ${L.length}</small></b></div>
       <div class="bs-barras">${['c', 'r', 'l'].map((t) => { const T = t === 'l' ? 3 : tot(t), P = t === 'l' ? nL : peg(t); return `<div class="bs-br" style="--c:${RAR[t][1]}"><span class="bs-gm"></span><span>${RAR[t][0]}s</span><span class="bs-tr"><i style="width:${T ? 100 * P / T : 0}%"></i></span><em>${P}/${T}</em></div>`; }).join('')}</div>
       <div class="bs-pts"><b data-test="bestiario-pontos">${pts}</b><small>pontos de caçador</small></div>`;

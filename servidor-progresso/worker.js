@@ -3,9 +3,10 @@
 // O código é aleatório (80 bits) e só o hash dele fica no banco.
 // Rotas: POST /novo · GET /progresso?c=CODIGO · POST /progresso {c, conta, dados, bestiario}
 // Lendários do mês: POST /lend/mes {t, raros} · POST /lend/pista {t, raros, k} · POST /lend/foto {t, raros, nome, snap}
+// O mítico: POST /mit/estado {t, cap} · POST /mit/voo {t, cap} · POST /mit/foto {t, cap, nome, snap}
 // Conta de aluno (e-mail e senha): POST /conta/criar {email, chave} · POST /conta/entrar {email, chave} · POST /conta/salvar {t, conta, dados, bestiario}
 // A "chave" é a senha já derivada no navegador (PBKDF2, 100 mil voltas): a senha nunca chega aqui. O e-mail fica só como hash.
-import { LEND, RAROS } from './lendarios.js';  // segredo: fica só no servidor (está no .gitignore)
+import { LEND, RAROS, MIT } from './lendarios.js';  // segredo: fica só no servidor (está no .gitignore)
 const ORIGENS = ['https://tsvini.github.io'];
 const MAX = 400 * 1024;  // 400 KB por aluno
 const ALFA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';  // sem 0/O, 1/I/L
@@ -111,6 +112,47 @@ async function lendRotas(u, req, env, h) {
   }
   return J(await estadoLend(env, eh, b.raros), 200, h);
 }
+// ---------- o mítico ----------
+// Libera quando o aluno tem todos os comuns e raros (ele manda a lista do que pegou). Ganha 1 verso ao liberar e mais 1 a cada 7 dias.
+// A foto precisa juntar as 3 condições; com 2 delas, o servidor só diz que "o ar ficou estranho". Hall dos míticos pra sempre.
+// A arte e o voo só saem daqui pra quem já liberou.
+const DIA = 86400e3;
+const capOk = (c) => { const s = new Set(Array.isArray(c) ? c : []); return MIT.comuns.every((x) => s.has(x)) && RAROS.every((x) => s.has(x)); };
+async function estadoMit(env, eh, novo) {
+  const r = await env.DB.prepare('SELECT liberado, quando, ordem FROM mit WHERE email_h = ?1').bind(eh).first();
+  const hall = (await env.DB.prepare('SELECT nome, quando, ordem FROM mit WHERE quando IS NOT NULL ORDER BY ordem LIMIT 60').all()).results || [];
+  const tot = await env.DB.prepare('SELECT COUNT(*) AS n FROM mit WHERE quando IS NOT NULL').first();
+  const out = { liberado: !!r, novo: !!novo, hall, total: tot ? tot.n : 0, versos: [], proximo: null, cap: null };
+  if (r) {
+    const dias = Math.floor((Date.now() - r.liberado) / DIA), nv = r.quando ? MIT.versos.length : Math.min(MIT.versos.length, 1 + Math.floor(dias / 7));
+    out.versos = MIT.versos.slice(0, nv); out.proximo = nv < MIT.versos.length ? 7 * nv - dias : null;
+    if (r.quando) out.cap = { nome: MIT.nome, fam: MIT.fam, fala: MIT.fala, oque: MIT.oque, arte: MIT.arte, quando: r.quando, ordem: r.ordem };
+  }
+  return out;
+}
+async function mitRotas(u, req, env, h) {
+  if (req.method !== 'POST' || !['/mit/estado', '/mit/voo', '/mit/foto'].includes(u.pathname)) return null;
+  if (!(await passa(env, req, 'mit', 2000))) return J({ erro: 'Muitos pedidos hoje.' }, 429, h);
+  const b = await lerCorpo(req), eh = await quem(env, b.t);
+  if (!eh) return J({ erro: 'Sessão inválida' }, 401, h);
+  let r = await env.DB.prepare('SELECT liberado, quando FROM mit WHERE email_h = ?1').bind(eh).first(), novo = false;
+  if (!r && capOk(b.cap)) { await env.DB.prepare('INSERT INTO mit (email_h, liberado) VALUES (?1, ?2) ON CONFLICT(email_h) DO NOTHING').bind(eh, Date.now()).run(); r = { liberado: Date.now(), quando: null }; novo = true; }
+  if (u.pathname === '/mit/voo') {
+    if (!r) return J({ erro: 'O mítico ainda não acordou pra você.' }, 403, h);
+    return J({ voo: 'data:image/webp;base64,' + MIT.voo }, 200, h);
+  }
+  if (u.pathname === '/mit/foto') {
+    if (!r) return J({ erro: 'O mítico ainda não acordou pra você.', ...(await estadoMit(env, eh, false)) }, 403, h);
+    if (r.quando) return J({ ja: true, ...(await estadoMit(env, eh, false)) }, 200, h);
+    if (!(await passa(env, req, 'mfoto-' + eh, 60))) return J({ erro: 'Muitas fotos hoje.' }, 429, h);
+    const s = b.snap && typeof b.snap === 'object' ? b.snap : {};
+    let c = [false, false, false]; try { c = MIT.conds(s, new Date().toISOString()).map(Boolean); } catch (e) { /* retrato estranho: não conta */ }
+    const nOk = c.filter(Boolean).length;
+    if (nOk === 3) await env.DB.prepare('UPDATE mit SET quando = ?2, nome = ?3, ordem = (SELECT COUNT(*) FROM mit WHERE quando IS NOT NULL) + 1 WHERE email_h = ?1 AND quando IS NULL').bind(eh, Date.now(), nomeOk(b.nome)).run();
+    return J({ pegou: nOk === 3, quente: nOk === 2, ...(await estadoMit(env, eh, novo)) }, 200, h);
+  }
+  return J(await estadoMit(env, eh, novo), 200, h);
+}
 export default {
   async fetch(req, env) {
     const o = req.headers.get('origin') || '', ok = ORIGENS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o), h = ok ? cors(o) : {};
@@ -120,6 +162,7 @@ export default {
     try {
       if (u.pathname.startsWith('/conta/')) { const r = await contaRotas(u, req, env, h); if (r) return r; }
       if (u.pathname.startsWith('/lend/')) { const r = await lendRotas(u, req, env, h); if (r) return r; }
+      if (u.pathname.startsWith('/mit/')) { const r = await mitRotas(u, req, env, h); if (r) return r; }
       if (u.pathname === '/novo' && req.method === 'POST') {
         if (!(await passa(env, req, 'novo', 20))) return J({ erro: 'Muitas contas novas hoje. Tenta amanhã.' }, 429, h);
         const c = novoCodigo(), agora = Date.now();

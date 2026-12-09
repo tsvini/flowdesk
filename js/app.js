@@ -1938,11 +1938,7 @@ PAGINAS.efetivacao = () => {
 PAGINAS.configuracoes = () => {
   const cs = contas(), c = cs[sessao()];
   casca('configuracoes', topo('Configurações') + `
-    <div class="fcard" id="cardSave" style="margin-bottom:18px"><h3 style="font-size:17px;margin-bottom:6px">Carregar save do curso</h3><p class="dica" style="margin-bottom:12px">Perdeu o progresso, trocou de computador ou pulou uma aula? Carregue o ponto do curso em que você está. O FlowDesk fica do jeito que o vídeo espera. <b>Isso substitui o que você tem agora.</b></p>
-      <div class="saves" id="saves">${SAVES_ORDEM().map((x, i) => `<button type="button" class="sv ${i === 0 ? 'on' : ''}" data-sv="${x.id}" data-test="save-${x.id}"><span class="sv-ep">${seloSave(x)}</span><b>${i === 0 ? x.nome : x.quando}</b><span>${i === 0 ? x.quando : x.nome}</span></button>`).join('')}</div>
-      <select class="exec-sel" id="cfSave" data-test="save-episodio" aria-label="Save do curso">${SAVES_ORDEM().map((x) => `<option value="${x.id}">${x.nome} · ${x.quando}</option>`).join('')}</select>
-      <div class="sv-barra" data-test="barra-save"><div class="sv-esc"><span>Escolhido</span><b id="svEsc"></b></div><button class="btn" id="carregaSave" data-test="carregar-save">Carregar este save</button>
-      <div id="confSave" hidden><b>Tem certeza?</b> O que você fez até agora vai ser trocado pelo save. <button class="btn peq" id="saveSim" data-test="confirmar-save">Sim, carregar</button> <button class="btn sec peq" id="saveNao">Cancelar</button></div></div></div>
+    <div id="cfVolta"></div>
     <div class="fcard"><div class="campo"><label for="cfNome">Seu nome</label><div style="display:flex;gap:10px"><input class="in" id="cfNome" value="${esc(c.nome)}" data-test="config-nome"><button class="btn" id="salvaNome" data-test="salvar-nome">Salvar</button></div></div>
       <div class="campo"><label>E-mail</label><input class="in" value="${esc(sessao())}" disabled></div>
       <div class="campo" style="margin-bottom:0"><label>Sua carreira</label>${trilha()}<div class="dica">${xpDe()} XP · ${nivelAtual()}. O XP vem das missões de cada prática.</div></div></div>
@@ -1957,15 +1953,10 @@ PAGINAS.configuracoes = () => {
       <button class="btn perigo" id="zera" data-test="recomecar">Recomeçar do zero</button>
       <div id="conf" hidden style="margin-top:12px"><b>Tem certeza?</b> Isso não tem volta. <button class="btn perigo peq" id="zeraSim" data-test="confirmar-recomecar">Sim, apagar tudo</button> <button class="btn sec peq" id="zeraNao">Cancelar</button></div></div>`);
   $('#salvaNome').onclick = () => { const n = $('#cfNome').value.trim(); if (!n) return toast('O nome não pode ficar vazio', true); c.nome = n; LS.set('fd:contas', cs); recado('Nome salvo'); location.reload(); };
-  const marcaSave = () => { $$('[data-sv]').forEach((b) => b.classList.toggle('on', b.dataset.sv === $('#cfSave').value)); const sv = SAVES.find((x) => x.id === $('#cfSave').value); $('#svEsc').textContent = `${seloSave(sv).replace(/<[^>]+>/g, '')} · ${sv.quando}`; $('#confSave').hidden = true; $('#carregaSave').hidden = false; };
-  $$('[data-sv]').forEach((b) => { b.onclick = () => { $('#cfSave').value = b.dataset.sv; marcaSave(); }; });
-  $('#cfSave').addEventListener('change', marcaSave); marcaSave();
-  $('#carregaSave').onclick = () => { $('#confSave').hidden = false; $('#carregaSave').hidden = true; };
+  // pulou de aula pelo link do curso? dá pra voltar pro progresso de antes (a lista de saves saiu daqui: as aulas não pedem mais)
   const bk = LS.get('fd:backup:' + sessao(), null);
-  if (bk && bk.dados) { const el = document.createElement('div'); el.className = 'aula-volta'; el.innerHTML = `<b>Você pulou de aula.</b> Quer voltar pro progresso que você tinha no ${esc(bk.aula)}? <button class="btn peq sec" data-test="desfazer-pulo">Voltar pro meu progresso</button>`; $('.sv-barra').after(el);
-    el.querySelector('button').onclick = () => { LS.set(chaveDados(), bk.dados); LS.del('fd:backup:' + sessao()); recado('Progresso de antes do pulo de volta'); location.href = 'dashboard.html'; }; }
-  $('#saveNao').onclick = () => { $('#confSave').hidden = true; $('#carregaSave').hidden = false; };
-  $('#saveSim').onclick = () => { const sv = SAVES.find((x) => x.id === $('#cfSave').value); LS.set(chaveDados(), { ...sv.monta(), saveDe: sv.id }); recado(`Save carregado: ${sv.nome}`); location.href = 'dashboard.html'; };
+  if (bk && bk.dados) { $('#cfVolta').innerHTML = `<div class="fcard aula-volta" style="margin-bottom:18px" data-test="voltar-pulo"><b>Você pulou de aula.</b> Quer voltar pro progresso que você tinha no ${esc(bk.aula)}? <button class="btn peq sec" data-test="desfazer-pulo">Voltar pro meu progresso</button></div>`;
+    $('#cfVolta button').onclick = () => { LS.set(chaveDados(), bk.dados); LS.del('fd:backup:' + sessao()); recado('Progresso de antes do pulo de volta'); location.href = 'dashboard.html'; }; }
   $('#exporta').onclick = () => {
     const arq = { app: 'flowdesk', formato: 1, nome: c.nome, exportadoEm: agora(), dados: dados() };
     const url = URL.createObjectURL(new Blob([JSON.stringify(arq, null, 1)], { type: 'application/json' }));

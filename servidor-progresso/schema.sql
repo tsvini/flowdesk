@@ -41,3 +41,11 @@ CREATE TABLE IF NOT EXISTS lend_cap (
   codigo TEXT,                     -- só do primeiro: o código do prêmio
   PRIMARY KEY (mes, l, email_h)
 );
+-- O mítico: quando o aluno liberou (todos os comuns e raros) e quando pegou. Hall dos míticos pra sempre, na ordem de captura.
+CREATE TABLE IF NOT EXISTS mit (
+  email_h TEXT PRIMARY KEY,
+  liberado INTEGER NOT NULL,       -- quando liberou (os versos contam daqui: 1 na hora, mais 1 a cada 7 dias)
+  quando INTEGER,                  -- quando pegou (vazio = ainda caçando)
+  ordem INTEGER,                   -- nº no hall dos míticos
+  nome TEXT                        -- o nome que aparece no hall
+);
