@@ -559,6 +559,38 @@
   const capList = (e = estado()) => lista().filter((b) => e.cap[b[0]]).map((b) => b[0]);
   const mitLocal = (e = estado()) => lista().every((b) => e.cap[b[0]]);
   const dataBR = (t) => new Date(t).toLocaleDateString('pt-BR');
+  // ---------- foto do caçador no hall ----------
+  const rostoUrl = (o, v) => NUVEM_URL + '/mit/rosto/' + o + '?v=' + v;
+  const nomeHall = () => { try { return contas()[sessao()].nome || ''; } catch (x) { return ''; } };
+  // a foto da própria pessoa fica guardada aqui também (pequena), pra aparecer na hora e entrar no diploma sem depender da rede
+  const fotoK = () => 'fd:mitfoto:' + sessao();   // fora do estado do bestiário, que vai pra nuvem a cada save
+  const fotoMinha = () => { const f = LS.get(fotoK(), null); return f && MT && MT.cap && f.v === MT.cap.foto ? f.d : (MT && MT.cap && MT.cap.foto ? rostoUrl(MT.cap.ordem, MT.cap.foto) : ''); };
+  async function cortaRosto(arq) {
+    if (!arq || !/^image\//.test(arq.type)) throw new Error('Escolhe uma imagem (JPG, PNG ou WEBP).');
+    if (arq.size > 20e6) throw new Error('Essa imagem é grande demais. Tenta uma de até 20 MB.');
+    let im; try { im = await createImageBitmap(arq); } catch (x) { im = null; }
+    if (!im) { im = new Image(); im.src = URL.createObjectURL(arq); try { await im.decode(); } catch (x) { throw new Error('Não consegui abrir essa imagem. Tenta um JPG ou PNG.'); } }
+    const w = im.width, h = im.height, l = Math.min(w, h), cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.width = cv.height = 192; g.imageSmoothingQuality = 'high';
+    g.drawImage(im, (w - l) / 2, (h - l) * 0.3, l, l, 0, 0, 192, 192);   // retrato em pé: o rosto costuma ficar mais pra cima
+    let d = cv.toDataURL('image/webp', 0.82); if (!d.startsWith('data:image/webp')) d = cv.toDataURL('image/jpeg', 0.85);
+    return d;
+  }
+  async function mandaRosto(arq) {
+    let d; try { d = await cortaRosto(arq); } catch (x) { return toast(x.message, true); }
+    toast('Mandando a foto…');
+    const r = await mitPede('/mit/rosto', { img: d }).catch(() => null);
+    if (!r || !r.ok) return toast((r && r.j && r.j.erro) || 'Não deu pra mandar a foto agora. Tenta de novo.', true);
+    LS.set(fotoK(), { v: MT.cap.foto, d });
+    pintaMit(); toast('Pronto! Sua foto já está no hall.');
+  }
+  async function tiraRosto() {
+    const r = await mitPede('/mit/rosto', { tirar: true }).catch(() => null);
+    if (!r || !r.ok) return toast((r && r.j && r.j.erro) || 'Não deu pra tirar a foto agora. Tenta de novo.', true);
+    try { localStorage.removeItem(fotoK()); } catch (x) { /* sem storage */ } pintaMit(); toast('Foto tirada do hall.');
+  }
+  document.addEventListener('change', (ev) => { if (ev.target.matches && ev.target.matches('[data-mit="foto"]')) { mandaRosto(ev.target.files[0]); ev.target.value = ''; } });
+  document.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('[data-mit="tira"]')) tiraRosto(); });
   const iniciais = (n) => String(n || '?').trim().split(/\s+/).map((p) => p[0] || '').slice(0, 2).join('').toUpperCase() || '?';
   async function mitPede(rota, extra) {
     if (!lendToken() && typeof nuvemEnvia === 'function') await nuvemEnvia();
@@ -606,7 +638,9 @@
     if (gi) gi.innerHTML = M && M.cap ? '<b class="bs-gim">★</b>' : M && M.liberado ? '<b class="bs-gim">✦</b>' : CAD;
     const link = pagina() === 'hall' ? '' : ' <a class="bs-mlink" href="hall.html" data-test="ir-hall">Ver o hall</a>';
     const mini = pagina() === 'hall' ? '' : `<div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>${nh ? `${nh} ${nh === 1 ? 'caçador pegou' : 'caçadores pegaram'} o mítico.` : 'Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.'}${link}</span></div>`;
-    if (M && M.cap) tx.innerHTML = `<h3>${esc(M.cap.nome)}</h3><div class="bs-mcap"><img src="${M.cap.arte}" alt=""><p>Você é o caçador mítico nº ${M.cap.ordem}. Pegou em ${dataBR(M.cap.quando)}.</p></div><button type="button" class="bs-gb bs-gb-on" data-mit="dip" data-test="ver-diploma-mitico">Ver meu diploma</button>${mini}`;
+    if (M && M.cap) tx.innerHTML = `<h3>${esc(M.cap.nome)}</h3><div class="bs-mcap"><img src="${M.cap.arte}" alt=""><p>Você é o caçador mítico nº ${M.cap.ordem}. Pegou em ${dataBR(M.cap.quando)}.</p></div><button type="button" class="bs-gb bs-gb-on" data-mit="dip" data-test="ver-diploma-mitico">Ver meu diploma</button>
+      <div class="bs-mfoto"><span class="bs-mfv">${fotoMinha() ? `<img src="${fotoMinha()}" alt="Sua foto no hall">` : esc(iniciais(nomeHall()))}</span><div><b>Sua foto no hall</b><small>Ela aparece no hall dos míticos e no diploma.</small>
+        <span class="bs-mfb"><label class="bs-gb bs-gb-on" data-test="foto-hall">${M.cap.foto ? 'Trocar foto' : 'Colocar minha foto'}<input type="file" accept="image/*" data-mit="foto" class="bs-mfi"></label>${M.cap.foto ? '<button type="button" class="bs-mlink" data-mit="tira" data-test="tirar-foto-hall">Tirar foto</button>' : ''}</span></div></div>${mini}`;
     else if (M && M.liberado) tx.innerHTML = `<h3>O mítico acordou</h3><p>Ele está solto no FlowDesk. Cada verso é uma pista.</p><ol class="bs-versos" data-test="versos-mitico">${M.versos.map((v) => `<li>${esc(v)}</li>`).join('')}</ol><small class="bs-prox">${M.proximo ? `Próximo verso em ${M.proximo} ${M.proximo === 1 ? 'dia' : 'dias'}.` : 'Você já tem todos os versos.'}</small>${mini}`;
     else tx.innerHTML = `<h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns e raros.</p>${mini}`;
     pintaHallMit();
@@ -616,14 +650,14 @@
   function pintaHallMit() {
     const el = q('#bsMitHall'); if (!el) return;
     const M = MT, H = (M && M.hall) || [], eu = M && M.cap ? M.cap.ordem : 0, voa = !!(M && M.liberado);
-    const sig = JSON.stringify([H.map((x) => x.ordem + x.nome), voa, eu]);
+    const sig = JSON.stringify([H.map((x) => x.ordem + x.nome + (x.f || '')), voa, eu]);
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
     el.innerHTML = `<div class="mt-in"><canvas class="mt-fogos" aria-hidden="true"></canvas><canvas class="mt-trilha" aria-hidden="true"></canvas><canvas class="mt-dragao" aria-hidden="true"></canvas><span class="mt-luz mt-l1"></span><span class="mt-luz mt-l2"></span>
       <div class="mt-topo"><div class="mt-faixa">✦ LENDAS DO FLOWDESK ✦</div><h2 id="mtHallT">HALL DOS MÍTICOS</h2><p>Pegaram a criatura mais difícil do FlowDesk. O nome fica aqui pra sempre.</p></div>
       <div class="mt-palco"><video src="img/anim/time_acena.webm" autoplay muted loop playsinline aria-hidden="true"></video></div>
       <div class="mt-legenda">O time do FlowDesk saudando os caçadores</div>
       <div class="mt-chao"></div>
-      <div class="mt-praca" data-test="hall-miticos">${H.map((x, i) => `<div class="mt-av ${x.ordem === 1 ? 'mt-n1' : ''} ${x.ordem === eu ? 'mt-eu' : ''}" style="--d:${((i * 0.37) % 3).toFixed(2)}s">${x.ordem === 1 ? '<span class="mt-coroa" aria-hidden="true">👑</span>' : ''}<span class="mt-balao"></span><div class="mt-boneco"><span>${esc(iniciais(x.nome))}</span></div><div class="mt-nome">${esc(x.nome)}</div><div class="mt-num">Nº ${x.ordem}</div><div class="mt-dt">${dataBR(x.quando)}</div></div>`).join('')}${eu ? '' : `<div class="mt-av mt-vaga"><span class="mt-balao"></span><div class="mt-boneco"><span>+</span></div><div class="mt-nome">Seu lugar</div><div class="mt-num">Nº ${H.length + 1}</div></div>`}</div></div>`;
+      <div class="mt-praca" data-test="hall-miticos">${H.map((x, i) => `<div class="mt-av ${x.ordem === 1 ? 'mt-n1' : ''} ${x.ordem === eu ? 'mt-eu' : ''}" style="--d:${((i * 0.37) % 3).toFixed(2)}s">${x.ordem === 1 ? '<span class="mt-coroa" aria-hidden="true">👑</span>' : ''}<span class="mt-balao"></span><div class="mt-boneco">${x.f ? `<img src="${x.ordem === eu && fotoMinha() ? fotoMinha() : rostoUrl(x.ordem, x.f)}" alt="" loading="lazy" data-i="${esc(iniciais(x.nome))}" onerror="const s=document.createElement('span');s.textContent=this.dataset.i;this.replaceWith(s)">` : `<span>${esc(iniciais(x.nome))}</span>`}</div><div class="mt-nome">${esc(x.nome)}</div><div class="mt-num">Nº ${x.ordem}</div><div class="mt-dt">${dataBR(x.quando)}</div></div>`).join('')}${eu ? '' : `<div class="mt-av mt-vaga"><span class="mt-balao"></span><div class="mt-boneco"><span>+</span></div><div class="mt-nome">Seu lugar</div><div class="mt-num">Nº ${H.length + 1}</div></div>`}</div></div>`;
     if (hallParar) hallParar();
     hallParar = hallAnima(el, voa);
   }
@@ -716,7 +750,7 @@
         <div class="md-moldura"></div>
         <div class="md-criatura"><div class="md-arte"><img src="${c.arte}" alt=""></div><span class="md-rot">O MÍTICO</span></div>
         <div class="md-dir"><span class="md-selo"><i></i>BUG MÍTICO</span>
-          <div class="md-quem"><span class="md-qn" id="mdNome"></span><span class="md-qd">Hall dos míticos · ${dataBR(c.quando)}</span></div>
+          <div class="md-quem"><span class="md-qf" id="mdFoto"></span><span class="md-qt"><span class="md-qn" id="mdNome"></span><span class="md-qd">Hall dos míticos · ${dataBR(c.quando)}</span></span></div>
           <h3>Peguei o <em>bug mítico</em></h3>
           <p class="md-sub">O bug mais difícil do FlowDesk. Só <b>${tot} ${tot === 1 ? 'caçador conseguiu' : 'caçadores conseguiram'}</b>.</p>
           <div class="md-feitos"><div><b>${L.length}/${L.length}</b><span>criaturas no bestiário</span></div><div><b>Nº ${c.ordem}</b><span>no hall dos míticos</span></div></div></div>
@@ -732,6 +766,10 @@
     document.body.appendChild(o);
     const inp = q('#mdIn', o), tx = q('#mdTx', o);
     inp.value = e.dipMit.nome;
+    // foto no diploma: precisa ser data: pra entrar no PNG
+    const fm = fotoMinha();
+    if (fm && fm.startsWith('data:')) q('#mdFoto', o).innerHTML = `<img src="${fm}" alt="">`;
+    else if (fm) fetch(fm).then((r) => (r.ok ? r.blob() : null)).then((bl) => { if (!bl) return; const fr = new FileReader(); fr.onload = () => { const d = String(fr.result); LS.set(fotoK(), { v: c.foto, d }); if (q('#mdFoto', o)) q('#mdFoto', o).innerHTML = `<img src="${d}" alt="">`; }; fr.readAsDataURL(bl); }).catch(() => {});
     const texto = () => `Peguei o bug mítico do FlowDesk 🐉\n\nCompletei os ${L.length} monstros do bestiário e cacei o mítico, o bug mais difícil do FlowDesk. Entrei no hall dos míticos como nº ${c.ordem}\n\nO FlowDesk é o sistema de prática do curso Vida de QA, do Vinícius Torales\n\n` + (typeof CURSO_URL !== 'undefined' && CURSO_URL ? `${CURSO_URL}\n\n` : '') + '#QA #testedesoftware #bugs';
     const pinta = () => { q('#mdNome', o).textContent = e.dipMit.nome || 'Você'; if (!e.dipMit.txtEditado) tx.value = texto(); q('#mdLi', o).href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(tx.value); };
     const ajusta = () => { const w = q('.bs-ccp', o).clientWidth, k = Math.min(1, w / 1200); q('.md-w', o).style.transform = `scale(${k})`; q('.bs-ccp', o).style.height = 630 * k + 'px'; };

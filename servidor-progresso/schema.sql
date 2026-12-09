@@ -49,3 +49,6 @@ CREATE TABLE IF NOT EXISTS mit (
   ordem INTEGER,                   -- nº no hall dos míticos
   nome TEXT                        -- o nome que aparece no hall
 );
+
+-- foto do caçador no hall dos míticos (192px, webp/jpeg em base64)
+CREATE TABLE IF NOT EXISTS mit_foto (email_h TEXT PRIMARY KEY, img TEXT NOT NULL, quando INTEGER NOT NULL);

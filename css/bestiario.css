@@ -563,3 +563,21 @@ button.bs-lslot:focus-visible{outline:2px solid #fde68a;outline-offset:3px}
 .mt-pgtop{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:22px}
 .mt-como .bs-gim{color:#fbbf24}
 @media (max-width:900px){.mt-pgtop{grid-template-columns:1fr}}
+
+/* foto do caçador: card, hall e diploma */
+.bs-mfoto{display:flex;gap:12px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(232,121,249,.06);border:1px solid rgba(232,121,249,.22)}
+.bs-mfoto b{display:block;font:700 13.5px Inter;color:#fff}
+.bs-mfoto small{display:block;font:500 12px/1.4 Inter;color:#b9b4cf}
+.bs-mfv{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;padding:2px;background:conic-gradient(#e879f9,#fbbf24,#a855f7,#e879f9);font:700 17px var(--bsT);color:#fff;overflow:hidden}
+.bs-mfv img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.bs-mfb{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.bs-mfb .bs-gb{margin-top:6px;position:relative}
+.bs-mfb .bs-mlink{margin-top:6px}
+.bs-mfi{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.bs-mfb label:focus-within{outline:2px solid #fbbf24;outline-offset:2px}
+.mt-boneco img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#160f2b}
+.md-quem{flex-direction:row;align-items:center;gap:1.4cqw}
+.md-qt{display:flex;flex-direction:column}
+.md-qf{flex:none;width:6.6cqw;height:6.6cqw;border-radius:50%;padding:.3cqw;background:conic-gradient(#e879f9,#fbbf24,#a855f7,#e879f9)}
+.md-qf:empty{display:none}
+.md-qf img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}

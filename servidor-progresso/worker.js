@@ -120,18 +120,18 @@ const DIA = 86400e3;
 const capOk = (c) => { const s = new Set(Array.isArray(c) ? c : []); return MIT.comuns.every((x) => s.has(x)) && RAROS.every((x) => s.has(x)); };
 async function estadoMit(env, eh, novo) {
   const r = await env.DB.prepare('SELECT liberado, quando, ordem FROM mit WHERE email_h = ?1').bind(eh).first();
-  const hall = (await env.DB.prepare('SELECT nome, quando, ordem FROM mit WHERE quando IS NOT NULL ORDER BY ordem LIMIT 60').all()).results || [];
+  const hall = (await env.DB.prepare('SELECT m.nome, m.quando, m.ordem, f.quando AS f FROM mit m LEFT JOIN mit_foto f ON f.email_h = m.email_h WHERE m.quando IS NOT NULL ORDER BY m.ordem LIMIT 60').all()).results || [];
   const tot = await env.DB.prepare('SELECT COUNT(*) AS n FROM mit WHERE quando IS NOT NULL').first();
   const out = { liberado: !!r, novo: !!novo, hall, total: tot ? tot.n : 0, versos: [], proximo: null, cap: null };
   if (r) {
     const dias = Math.floor((Date.now() - r.liberado) / DIA), nv = r.quando ? MIT.versos.length : Math.min(MIT.versos.length, 1 + Math.floor(dias / 7));
     out.versos = MIT.versos.slice(0, nv); out.proximo = nv < MIT.versos.length ? 7 * nv - dias : null;
-    if (r.quando) out.cap = { nome: MIT.nome, fam: MIT.fam, fala: MIT.fala, oque: MIT.oque, arte: MIT.arte, quando: r.quando, ordem: r.ordem };
+    if (r.quando) { const f = await env.DB.prepare('SELECT quando FROM mit_foto WHERE email_h = ?1').bind(eh).first(); out.cap = { nome: MIT.nome, fam: MIT.fam, fala: MIT.fala, oque: MIT.oque, arte: MIT.arte, quando: r.quando, ordem: r.ordem, foto: f ? f.quando : null }; }
   }
   return out;
 }
 async function mitRotas(u, req, env, h) {
-  if (req.method !== 'POST' || !['/mit/estado', '/mit/voo', '/mit/foto'].includes(u.pathname)) return null;
+  if (req.method !== 'POST' || !['/mit/estado', '/mit/voo', '/mit/foto', '/mit/rosto'].includes(u.pathname)) return null;
   if (!(await passa(env, req, 'mit', 2000))) return J({ erro: 'Muitos pedidos hoje.' }, 429, h);
   const b = await lerCorpo(req), eh = await quem(env, b.t);
   if (!eh) return J({ erro: 'Sessão inválida' }, 401, h);
@@ -140,6 +140,18 @@ async function mitRotas(u, req, env, h) {
   if (u.pathname === '/mit/voo') {
     if (!r) return J({ erro: 'O mítico ainda não acordou pra você.' }, 403, h);
     return J({ voo: 'data:image/webp;base64,' + MIT.voo }, 200, h);
+  }
+  if (u.pathname === '/mit/rosto') {
+    // a foto do caçador no hall: só pra quem já pegou o mítico; o site manda pequena (192px, webp ou jpeg)
+    if (!r || !r.quando) return J({ erro: 'A foto no hall é pra quem pegou o mítico.' }, 403, h);
+    if (!(await passa(env, req, 'mrosto-' + eh, 20))) return J({ erro: 'Muitas trocas de foto hoje. Tenta amanhã.' }, 429, h);
+    if (b.tirar) await env.DB.prepare('DELETE FROM mit_foto WHERE email_h = ?1').bind(eh).run();
+    else {
+      const img = typeof b.img === 'string' ? b.img : '';
+      if (img.length > 60000 || !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(img)) return J({ erro: 'Foto inválida.' }, 400, h);
+      await env.DB.prepare('INSERT INTO mit_foto (email_h, img, quando) VALUES (?1, ?2, ?3) ON CONFLICT(email_h) DO UPDATE SET img = ?2, quando = ?3').bind(eh, img, Date.now()).run();
+    }
+    return J(await estadoMit(env, eh, false), 200, h);
   }
   if (u.pathname === '/mit/foto') {
     if (!r) return J({ erro: 'O mítico ainda não acordou pra você.', ...(await estadoMit(env, eh, false)) }, 403, h);
@@ -153,8 +165,22 @@ async function mitRotas(u, req, env, h) {
   }
   return J(await estadoMit(env, eh, novo), 200, h);
 }
+// a foto do caçador é pública (o hall é público): sai como imagem, com cache na borda
+async function rosto(req, u, env) {
+  const cc = typeof caches !== 'undefined' ? caches.default : null;
+  if (cc) { const hit = await cc.match(req); if (hit) return hit; }
+  const o = parseInt(u.pathname.split('/').pop(), 10);
+  const f = o > 0 ? await env.DB.prepare('SELECT f.img FROM mit m JOIN mit_foto f ON f.email_h = m.email_h WHERE m.ordem = ?1 AND m.quando IS NOT NULL').bind(o).first() : null;
+  if (!f) return new Response('sem foto', { status: 404, headers: { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=60' } });
+  const [cab, b64] = f.img.split(','), bin = atob(b64), by = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i);
+  const res = new Response(by, { headers: { 'content-type': cab.slice(5, cab.indexOf(';')), 'access-control-allow-origin': '*', 'cache-control': u.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=300' } });
+  if (cc) await cc.put(req, res.clone());
+  return res;
+}
 export default {
   async fetch(req, env) {
+    if (req.method === 'GET') { const u0 = new URL(req.url); if (/^\/mit\/rosto\/\d+$/.test(u0.pathname)) return rosto(req, u0, env); }
     const o = req.headers.get('origin') || '', ok = ORIGENS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o), h = ok ? cors(o) : {};
     if (req.method === 'OPTIONS') return new Response(null, { status: ok ? 204 : 403, headers: h });
     if (!ok) return J({ erro: 'origem não permitida' }, 403, h);
