@@ -605,6 +605,7 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
       <div class="cc-capa"><img src="img/udemy_capa.jpg" alt="" loading="lazy"><span class="st vivo"><i aria-hidden="true"></i>No ar na Udemy</span></div>
       <div class="cc-tx"><small class="vc">Você está aqui</small><h3>Vida de QA</h3><p>De estagiário a pleno com Cypress, num curso em formato de jogo 2D.</p>
         <div class="cc-meta"><span class="nota" data-nota="vida-de-qa" hidden></span><span>4,3h · 75 aulas</span></div>
+        <div class="cupom" data-cupom="vida-de-qa" hidden></div>
         <div class="cc-acoes"><a class="btn" href="#na-udemy" data-curso>Fazer o curso<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></div>
     </article>
     <article class="cc prod" id="vidadeqa2">
@@ -743,6 +744,7 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
       <div class="nota" data-nota="vida-de-qa" hidden></div>
       <p>4,3h de vídeo, 75 aulas e o FlowDesk pra praticar junto. Mais de 70 alunos já estão na turma beta.</p>
       <div class="att" data-atualizacao><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4-2.4 8.1-2.4-8.1L1.5 12l8.1-2.4z"/></svg><span><b>Atualização desta semana:</b> o curso ganha o bestiário de bugs e as aulas de código refeitas.</span></div>
+      <div class="cupom" data-cupom="vida-de-qa" hidden></div>
       <a class="btn grande" href="#na-udemy" data-curso>Fazer o curso na Udemy<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
     </div>
   </div>
@@ -870,6 +872,7 @@ const UDEMY={
  playwright:'https://www.udemy.com/course/playwright-para-leigos-testes-automatizados-do-zero/?referralCode=52D989C663DD4F764096'};
 // cupons: enquanto valem, o botão já abre a Udemy com o desconto. Quando vencem, somem sozinhos e o botão volta pro link de indicação
 const CUPONS={
+ 'vida-de-qa':{codigo:'LANCAMENTO',preco:'R$ 24,90',cheio:'R$ 79,90',ate:'2027-01-09T06:41:00-08:00',curso:'vida-de-qa'},
  cypress:{codigo:'CYPRESS-DEZ26',preco:'R$ 24,90',cheio:'R$ 79,90',ate:'2027-01-07T17:58:00-08:00',curso:'cypress-para-leigos-testes-automatizados-do-zero'},
  playwright:{codigo:'PLAYWRIGHT-DEZ26',preco:'R$ 24,90',cheio:'R$ 79,90',ate:'2027-01-07T17:59:00-08:00',curso:'playwright-para-leigos-testes-automatizados-do-zero'}};
 const cupomVale=k=>CUPONS[k]&&Date.now()<new Date(CUPONS[k].ate).getTime();
@@ -883,9 +886,9 @@ document.querySelectorAll('[data-cupom]').forEach(el=>{const k=el.dataset.cupom,
   el.innerHTML=`<span class="cp-preco"><b>${c.preco}</b><s>${c.cheio}</s><em>${quandoAcaba(c.ate)}</em></span><span class="cp-cod"><span>Cupom</span><code>${c.codigo}</code><button type="button" class="cp-copia" aria-label="Copiar o cupom ${c.codigo}">Copiar</button></span>`;
   el.hidden=false;
   el.querySelector('.cp-copia').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(c.codigo);b.textContent='Copiado ✓'}catch(_){const r=document.createRange();r.selectNodeContents(el.querySelector('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selecionado'}setTimeout(()=>{b.textContent='Copiar'},2000)})});
-if(validos.length){const chip=document.getElementById('cupomChip'),c=CUPONS[validos[0]];
-  document.getElementById('cupomChipTx').textContent=(validos.length>1?'Cypress e Playwright para Leigos':validos[0]==='cypress'?'Cypress para Leigos':'Playwright para Leigos')+` por ${c.preco} com cupom, ${quandoAcaba(c.ate)}`;
-  chip.hidden=false;chip.addEventListener('click',()=>{document.getElementById(validos[0]).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'})})}
+if(validos.length){const chip=document.getElementById('cupomChip'),k0=validos.includes('vida-de-qa')?'vida-de-qa':validos[0],c=CUPONS[k0],outros=validos.filter(k=>k!=='vida-de-qa');
+  document.getElementById('cupomChipTx').textContent=k0==='vida-de-qa'?`Vida de QA por ${c.preco} no lançamento, ${quandoAcaba(c.ate)}`:(outros.length>1?'Cypress e Playwright para Leigos':outros[0]==='cypress'?'Cypress para Leigos':'Playwright para Leigos')+` por ${c.preco} com cupom, ${quandoAcaba(c.ate)}`;
+  chip.hidden=false;chip.addEventListener('click',()=>{document.getElementById(k0==='vida-de-qa'?'na-udemy':k0).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'})})}
 // enquanto a atualização não sai, os avisos dela aparecem. Quando sair, é só trocar pra false
 const ATUALIZANDO=false;
 if(!ATUALIZANDO)document.querySelectorAll('[data-atualizacao]').forEach(el=>el.remove());
