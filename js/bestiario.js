@@ -494,13 +494,13 @@
     const n = restam();
     corpoAba.innerHTML = `${topo('Bestiário de bugs', 'Cada bug que você pega no flagra vira uma criatura aqui. A foto da câmera é a prova.')}
       <div class="bs-como"><span><b>1</b>Achou algo estranho no FlowDesk?</span><span><b>2</b>Aperte a câmera com o bug na tela</span><span><b>3</b>A foto mostrou o bug? A criatura é sua</span><span class="bs-rolo-tx" data-test="bestiario-rolo">${n} ${n === 1 ? 'foto' : 'fotos'} no rolo de hoje</span></div>
-      <section class="bs-lend" aria-labelledby="bsLendT"><div class="bs-la"><div class="bs-ltx"><div class="bs-lk" id="bsMes"></div><h2 id="bsLendT">3 lendários escondidos no FlowDesk</h2><p>Quem pegar um lendário primeiro ganha o Vida de QA 2 de graça. São 3 ganhadores por mês.</p><div class="bs-tempo" id="bsTempo"></div></div>
+      <section class="bs-lend" aria-labelledby="bsLendT"><div class="bs-la"><div class="bs-ltx"><div class="bs-lk" id="bsMes"></div><h2 id="bsLendT">Os lendários chegam em breve</h2><p>Todo mês, 3 lendários escondidos no FlowDesk. Quem pegar um primeiro ganha o Vida de QA 2 de graça. São 3 ganhadores por mês.</p><div class="bs-tempo" id="bsTempo"></div></div>
         <div class="bs-tres">${[1, 2, 3].map((k) => `<div class="bs-lslot" aria-label="Lendário ${k}, bloqueado"><span class="bs-q">?</span>${CAD}</div>`).join('')}</div></div>
-        <div class="bs-hall"><h3>HALL DOS LENDÁRIOS</h3><div class="bs-hvazio"><span class="bs-av">?</span><span>Ninguém ainda. Quem pegar um lendário primeiro fica aqui até o fim do mês.</span></div></div></section>
+        <div class="bs-hall"><h3>HALL DOS LENDÁRIOS</h3><div class="bs-hvazio"><span class="bs-av">?</span><span>Ninguém ainda. Quando os lendários chegarem, quem pegar primeiro fica aqui até o fim do mês.</span></div></div></section>
       <section class="bs-ganha" aria-label="O que você ganha caçando" data-test="bestiario-recompensas">
-        <div class="bs-gc" style="--g:var(--raro)"><span class="bs-gi">${CAD}</span><div><h3>Pistas dos lendários</h3><p>Cada raro que você pega libera uma pista de onde estão os lendários do mês.</p><div class="bs-gp">${[1, 2, 3].map(() => '<i></i>').join('')}<em>0 de 3 pistas</em></div></div></div>
-        <div class="bs-gc bs-mit" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div><h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns, raros e chefões.</p><div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.</span></div></div></div>
-        <div class="bs-gc" style="--g:var(--comum)"><span class="bs-gi">${CAD}</span><div><h3>Cartão de caçador</h3><p>Tudo que você capturou, com as fotos como prova, num cartão pra compartilhar no LinkedIn.</p><span class="bs-gb" aria-disabled="true">Libera no primeiro raro</span></div></div>
+        <div class="bs-gc" style="--g:var(--raro)"><span class="bs-gi">${CAD}</span><div><h3>Pistas dos lendários</h3><p>Cada raro que você pega guarda uma pista de onde estão os lendários do mês. Elas abrem quando eles chegarem.</p><div class="bs-gp" id="bsPistas">${[1, 2, 3].map(() => '<i></i>').join('')}<em>0 pistas guardadas</em></div></div></div>
+        <div class="bs-gc bs-mit" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div><h3>O mítico</h3><p>A criatura mais difícil de todas. Só aparece pra quem completar todos os comuns e raros.</p><div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.</span></div></div></div>
+        <div class="bs-gc" style="--g:var(--comum)"><span class="bs-gi">${CAD}</span><div><h3>Cartão de caçador</h3><p>Tudo que você capturou, com as fotos como prova, num cartão pra compartilhar no LinkedIn.</p><span id="bsCartBt"><span class="bs-gb" aria-disabled="true">Libera no primeiro raro</span></span></div></div>
       </section>
       <div class="bs-prog" id="bsProg"></div>
       <div class="bs-fam" id="bsFam" role="group" aria-label="Famílias"></div>
@@ -508,8 +508,10 @@
         <aside class="bs-det" id="bsDet" aria-live="polite"></aside></div>`;
     // sem mês nem contagem de dias: a tela aparece nos vídeos do curso e não pode ficar velha
     q('#bsMes').textContent = 'LENDÁRIOS DO MÊS';
-    q('#bsTempo').textContent = 'Somem no fim do mês. No dia 1º chegam 3 novos.';
+    q('#bsTempo').textContent = 'O aviso aparece aqui quando eles chegarem.';
     const e = estado();
+    { const nr = lista().filter((b) => b[3] === 'r' && e.cap[b[0]]).length, gp = q('#bsPistas'); if (gp) { gp.querySelectorAll('i').forEach((i, k) => i.classList.toggle('on', k < Math.min(3, nr))); q('em', gp).textContent = nr === 1 ? '1 pista guardada' : `${nr} pistas guardadas`; } }
+    { const nr = lista().filter((b) => b[3] === 'r' && e.cap[b[0]]).length, cb = q('#bsCartBt'); if (cb && nr) cb.innerHTML = '<button type="button" class="bs-gb bs-gb-on" id="bsCartAbre" data-test="abrir-cartao-cacador">Ver meu cartão</button>'; }
     atual = POR[h] && !ehChefao(h) ? h : (Object.keys(e.cap).find((k) => POR[k] && !ehChefao(k)) || lista()[0][0]);
     pintaTudo();
     if (POR[h] && !ehChefao(h)) { abre(h); const t = q(`.bs-t[data-s="${h}"]`); if (t && innerWidth > 1020) t.scrollIntoView({ block: 'center' }); }
@@ -531,9 +533,63 @@
       else if (fb) { filtro = fb.dataset.f; pintaTudo(); }
       else if (gb) { grupo = gb.dataset.g; qq('[data-g]').forEach((x) => x.setAttribute('aria-pressed', String(x === gb))); pintaTudo(); }
       else if (ev.target.closest('.bs-vidb')) { const v = ev.target.closest('.bs-vidb').querySelector('video'); grande(v.getAttribute('src'), v.currentTime); }
+      else if (ev.target.closest('#bsCartAbre')) cartaoCacador();
       else if (ev.target.closest('.bs-fx')) q('#bsDet').classList.remove('on');
     });
-    document.addEventListener('keydown', (ev) => { if (ev.key !== 'Escape') return; if (q('#bsGr')) q('#bsGr').remove(); else q('#bsDet').classList.remove('on'); });
+    document.addEventListener('keydown', (ev) => { if (ev.key !== 'Escape') return; if (q('#bsCc')) q('#bsCc').remove(); else if (q('#bsGr')) q('#bsGr').remove(); else q('#bsDet').classList.remove('on'); });
+  }
+  // ---------- cartão de caçador: tudo que o aluno capturou, com as fotos como prova (libera no primeiro raro) ----------
+  function cartaoCacador() {
+    const e = estado(), L = lista(), d = dados(), conta = (typeof contas === 'function' && contas()[sessao()]) || {};
+    const v = (b) => !!e.cap[b[0]], raros = L.filter((b) => b[3] === 'r' && v(b));
+    if (!raros.length) return toast('O cartão libera no primeiro raro que você pegar.');
+    const C = chefoes(), nb = C.filter(v).length, nl = L.filter(v).length;
+    const pts = L.reduce((s2, b) => s2 + (v(b) ? RAR[b[3]][2] : 0), 0) + nb * RAR.b[2];
+    const ordem = [...raros, ...C.filter(v), ...L.filter((b) => b[3] === 'c' && v(b))].slice(0, 12);
+    const fotos = raros.filter((b) => e.cap[b[0]].foto).slice(0, 2);
+    e.cartao = e.cartao || { nome: (d && d.cartao && d.cartao.nome) || conta.nome || '' };
+    const quando = new Date().toLocaleDateString('pt-BR');
+    const o = document.createElement('div'); o.className = 'bs-cc bs-o'; o.id = 'bsCc'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Cartão de caçador');
+    o.innerHTML = `<div class="bs-ccb"><button type="button" class="bs-fx" aria-label="Fechar">✕</button>
+      <div class="bs-cch"><h2>Cartão de caçador</h2><p>Tudo que você capturou, com as fotos como prova. Baixe e poste no LinkedIn.</p></div>
+      <div class="bs-ccp"><div class="bs-ccw"><div class="cc" id="bsCard" data-test="cartao-cacador">
+        <div class="cc-bg"></div>
+        <div class="cc-l"><div class="cc-k"><i></i>BESTIÁRIO DE BUGS · FLOWDESK</div>
+          <div class="cc-nm" id="bsCcNome"></div><div class="cc-sub">caça bugs no FlowDesk · ${quando}</div>
+          <div class="cc-st"><div><b>${nl}<small>/${L.length}</small></b><span>criaturas</span></div><div><b>${raros.length}<small>/${L.filter((b) => b[3] === 'r').length}</small></b><span>raros</span></div><div><b>${nb}<small>/${C.length}</small></b><span>chefões</span></div><div><b>${pts}</b><span>pontos de caçador</span></div></div>
+          ${fotos.length ? `<div class="cc-pv"><span>A PROVA</span>${fotos.map((b) => `<figure><img src="${e.cap[b[0]].foto}" alt=""><figcaption>${b[1]}</figcaption></figure>`).join('')}</div>` : ''}
+        </div>
+        <div class="cc-r"><div class="cc-g">${ordem.map((b) => `<div class="cc-t" style="--r:${RAR[b[3]][1]}">${corpo(b[0])}</div>`).join('')}</div></div>
+        <div class="cc-sig"><img src="img/icon.png" alt=""><b>FlowDesk</b><div class="cc-av"><img src="img/av_rafael.png" alt=""><img src="img/av_gabriela.png" alt=""><img src="img/av_lucas.png" alt=""><img src="img/av_beatriz.png" alt=""></div><span>assinado pelo time · curso <b>Vida de QA</b></span></div>
+      </div></div></div>
+      <div class="bs-ccc"><label class="campo"><span>Nome no cartão</span><input class="in" id="bsCcIn" maxlength="26" data-test="cartao-cacador-nome"></label>
+        <button type="button" class="btn" id="bsCcBaixa" data-test="baixar-cartao-cacador">Baixar cartão (PNG)</button>
+        <label class="campo"><span>Poste no LinkedIn também</span><textarea class="in" id="bsCcTx" rows="7" data-test="cartao-cacador-texto"></textarea></label>
+        <div class="bs-ccbt"><button type="button" class="btn sec" id="bsCcCopia">Copiar texto</button><a class="btn sec" id="bsCcLi" target="_blank" rel="noopener">Abrir o LinkedIn</a></div>
+        <small>No LinkedIn, cole o texto e anexe a imagem que você baixou.</small></div></div>`;
+    document.body.appendChild(o);
+    const inp = q('#bsCcIn', o), tx = q('#bsCcTx', o);
+    inp.value = e.cartao.nome;
+    const texto = () => `Montei meu bestiário de bugs no FlowDesk 🐞\n\n${nl} de ${L.length} criaturas, ${raros.length} ${raros.length === 1 ? 'raro caçado' : 'raros caçados'} com a câmera e ${nb} de ${C.length} chefões dos desafios. Cada criatura é um tipo de bug, e a foto do bug acontecendo é a prova\n\nO FlowDesk é o sistema de prática do curso Vida de QA, do Vinícius Torales\n\n` + (typeof CURSO_URL !== 'undefined' && CURSO_URL ? `${CURSO_URL}\n\n` : '') + '#QA #testedesoftware #bugs';
+    const pinta = () => { q('#bsCcNome', o).textContent = e.cartao.nome || 'Você'; if (!e.cartao.txtEditado) tx.value = texto(); q('#bsCcLi', o).href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(tx.value); };
+    const ajusta = () => { const w = q('.bs-ccp', o).clientWidth, k = Math.min(1, w / 1200); q('.bs-ccw', o).style.transform = `scale(${k})`; q('.bs-ccp', o).style.height = (627 * k) + 'px'; };
+    if (e.cartao.txt) tx.value = e.cartao.txt;
+    inp.oninput = () => { e.cartao.nome = inp.value; guarda(e); pinta(); };
+    tx.oninput = () => { e.cartao.txt = tx.value; e.cartao.txtEditado = true; guarda(e); pinta(); };
+    q('#bsCcCopia', o).onclick = async () => { try { await navigator.clipboard.writeText(tx.value); } catch (err) { tx.select(); document.execCommand('copy'); } toast('Texto copiado'); };
+    q('#bsCcBaixa', o).onclick = async () => {
+      const bt = q('#bsCcBaixa', o); bt.disabled = true; bt.textContent = 'Gerando…';
+      try {
+        if (!window.htmlToImage) await new Promise((ok, erro) => { const sc = document.createElement('script'); sc.src = 'js/vendor/html-to-image.js'; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc); });
+        await document.fonts.ready;
+        const url = await window.htmlToImage.toPng(q('#bsCard', o), { pixelRatio: 2, width: 1200, height: 627, cacheBust: true });
+        const a2 = document.createElement('a'); a2.href = url; a2.download = 'cartao-de-cacador-flowdesk.png'; a2.click();
+        toast('Cartão baixado. Agora é só postar!');
+      } catch (err) { toast('Não deu pra gerar a imagem. Tenta de novo.', true); }
+      bt.disabled = false; bt.textContent = 'Baixar cartão (PNG)';
+    };
+    o.addEventListener('click', (ev) => { if (ev.target === o || ev.target.closest('.bs-fx')) o.remove(); });
+    addEventListener('resize', ajusta); ajusta(); pinta(); q('.bs-fx', o).focus();
   }
   function grande(src, t = 0) {
     const o = document.createElement('div'); o.className = 'bs-gr'; o.id = 'bsGr'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'O bug em ação');
@@ -576,7 +632,7 @@
     const d = q('#bsDet'), on = d.classList.contains('on') ? ' on' : '';
     if (!atual || atual[0] === '?') {
       d.className = 'bs-det bs-bloq' + on; d.style.setProperty('--r', 'var(--lend)');
-      d.innerHTML = `<button type="button" class="bs-fx" aria-label="Fechar">✕</button><div class="bs-arte"><span class="bs-qd">?</span></div><div class="bs-dc"><span class="bs-rot"><span class="bs-gemi"></span>LENDÁRIO · ${RAR.l[2]} pontos</span><h2>???</h2><div class="bs-ln">Família desconhecida. Onde: ninguém sabe.</div><div class="bs-stl"><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="bs-est bs-trava"><h3>Nenhuma pista</h3><p>Ninguém sabe o que é.</p></div></div>`;
+      d.innerHTML = `<button type="button" class="bs-fx" aria-label="Fechar">✕</button><div class="bs-arte"><span class="bs-qd">?</span></div><div class="bs-dc"><span class="bs-rot"><span class="bs-gemi"></span>LENDÁRIO · ${RAR.l[2]} pontos</span><h2>???</h2><div class="bs-ln">Família desconhecida. Onde: ninguém sabe.</div><div class="bs-stl"><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="bs-est bs-trava"><h3>Chega em breve</h3><p>Os lendários do mês ainda não chegaram. Cada raro que você pega guarda uma pista pra quando eles chegarem.</p></div></div>`;
       return;
     }
     const [slug, nm, f, t, ond, e1, e2, e3] = POR[atual], cap = e.cap[slug], ok = !!cap;
@@ -601,5 +657,6 @@
   window.paginaBestiario = paginaBestiario;
   window.bsCapturar = capturar;
   window.bsCamera = poeCamera;
+  window.bsCartao = cartaoCacador;
   if (typeof casca === 'function' && document.body.dataset.page !== 'bestiario') poeCamera();
 })();

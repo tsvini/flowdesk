@@ -727,8 +727,8 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
     <div class="bs-fim" id="bsFim"><span>Aqui foram só 4. No FlowDesk são 39, mais os lendários do mês e o mítico.</span><a href="https://tsvini.github.io/flowdesk/">Conhecer o FlowDesk</a></div>
     <div class="bs-leg">
       <div><b><i></i>Comuns <span>· 27</span></b><p>O curso mostra. Acendem sozinhos quando você passa da aula do bug.</p></div>
-      <div style="--r:var(--raro)"><b><i></i>Raros <span>· 12</span></b><p>Ninguém mostra. É você que caça, e cada um libera uma pista dos lendários.</p></div>
-      <div style="--r:var(--lend)"><b><i></i>Lendários <span>· 3 por mês</span></b><p>Chegam todo dia 1º. O primeiro a pegar cada um ganha o Vida de QA 2 de graça e entra no hall do mês.</p></div>
+      <div style="--r:var(--raro)"><b><i></i>Raros <span>· 12</span></b><p>Ninguém mostra. É você que caça, e cada um guarda uma pista dos lendários.</p></div>
+      <div style="--r:var(--lend)"><b><i></i>Lendários <span>· em breve</span></b><p>Vão ser 3 por mês. O primeiro a pegar cada um ganha o Vida de QA 2 de graça e entra no hall do mês.</p></div>
       <div style="--r:var(--mit)"><b><i></i>Mítico <span>· 1</span></b><p>Só aparece pra quem completar comuns e raros. Dá o diploma mítico e um lugar no hall pra sempre.</p></div>
     </div>
   </div>
@@ -852,9 +852,9 @@ const faqs=[
  ['Preciso saber programar?','Pra parte de QA, não. Pra parte de Cypress ajuda já ter visto o básico. Se nunca mexeu, o Cypress para Leigos te prepara.'],
  ['Onde fica o curso?','Na Udemy. A prática é no FlowDesk, que abre direto no navegador.'],
  ['Dá pra fazer pelo celular?','O curso é feito pra computador. Você vai codar no VS Code e usar o FlowDesk junto com as aulas.'],
- ['O que é o bestiário?','Cada tipo de bug vira uma criatura colecionável no FlowDesk. Os comuns acendem quando você passa da aula onde o bug aparece. Os raros você caça com a câmera, e a foto é a prova. Ele chega na atualização desta semana.'],
- ['Como ganho o Vida de QA 2 de graça?','Pegando um lendário primeiro. Todo mês chegam 3 lendários novos no FlowDesk, e cada um tem um ganhador.'],
- ['Meu progresso fica salvo?','Com a atualização, fica: você cria sua conta no FlowDesk com email e senha, e o progresso fica salvo nela.'],
+ ['O que é o bestiário?','Cada tipo de bug vira uma criatura colecionável no FlowDesk. Os comuns acendem quando você passa da aula onde o bug aparece. Os raros você caça com a câmera, e a foto é a prova.'],
+ ['Como ganho o Vida de QA 2 de graça?','Pegando um lendário primeiro. Os lendários chegam em breve: vão ser 3 novos por mês no FlowDesk, e cada um tem um ganhador.'],
+ ['Meu progresso fica salvo?','Fica: você cria sua conta no FlowDesk com email e senha, e o progresso fica salvo nela.'],
  ['O que é o Vida de QA 2?','A continuação, do pleno ao sênior na era da IA. Ainda está em produção.']];
 document.getElementById('faqs').innerHTML=faqs.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
 
@@ -887,7 +887,7 @@ if(validos.length){const chip=document.getElementById('cupomChip'),c=CUPONS[vali
   document.getElementById('cupomChipTx').textContent=(validos.length>1?'Cypress e Playwright para Leigos':validos[0]==='cypress'?'Cypress para Leigos':'Playwright para Leigos')+` por ${c.preco} com cupom, ${quandoAcaba(c.ate)}`;
   chip.hidden=false;chip.addEventListener('click',()=>{document.getElementById(validos[0]).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'})})}
 // enquanto a atualização não sai, os avisos dela aparecem. Quando sair, é só trocar pra false
-const ATUALIZANDO=true;
+const ATUALIZANDO=false;
 if(!ATUALIZANDO)document.querySelectorAll('[data-atualizacao]').forEach(el=>el.remove());
 
 // notas da Udemy: o robô do GitHub (notas-udemy.yml) atualiza o notas.json sozinho
@@ -948,7 +948,7 @@ function desenhaFicha(surgiu){
   const fam=b[2]&&(v||r!=='l')?` · ${b[2]}`:'',pts=R[2]?` · ${R[2]} pontos`:'';
   let arte,txt;
   if(b[6]==='q'){arte='<span class="q">?</span>';
-    txt=r==='l'?'<p class="tranca">Escondido no FlowDesk. O primeiro a pegar ganha o Vida de QA 2 de graça. No fim do mês ele some, e no dia 1º chegam 3 novos.</p>'
+    txt=r==='l'?'<p class="tranca">Chega em breve. Quando os lendários chegarem, o primeiro a pegar cada um ganha o Vida de QA 2 de graça.</p>'
                :'<p class="tranca">Só aparece pra quem completar todos os comuns e raros. Nem a arte dele aparece antes disso.</p>'}
   else if(b[6]==='sil'){arte=`<img class="sil" src="img/bestiario/sil-${b[0]}.webp" alt="">`;
     txt=r==='r'?`<p class="onde">Ninguém mostra. Esse você caça no FlowDesk.</p><p class="tranca">Pista: ${b[5]}</p>`

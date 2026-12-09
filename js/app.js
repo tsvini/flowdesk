@@ -45,9 +45,10 @@ const BUG = {
   periodo: REGR.has('periodo'),  // volta o bug do Desafio 1: "últimos 7 dias" deixa hoje de fora
   layout: REGR.has('layout'),    // no celular, o botão "+ Novo chamado" some da lista de chamados
 };
-// bestiário de bugs (js/bestiario.js): escondido até o lançamento. ?bestiario=1 liga neste navegador, ?bestiario=0 desliga.
+// bestiário de bugs (js/bestiario.js): ligado pra todo mundo desde o lançamento. ?bestiario=0 desliga neste navegador, ?bestiario=1 liga de novo.
 // Ligado: o bestiário entra no lugar da caça (menu e início) e a câmera de evidência aparece em todas as telas.
-const BEST = (() => { try { if (qs.has('bestiario')) localStorage.setItem('fd:bestiario-on', qs.get('bestiario') === '1' ? '1' : ''); return localStorage.getItem('fd:bestiario-on') === '1'; } catch (e) { return false; } })();
+// No Cypress e em navegador automatizado ele fica desligado (a câmera não cobre nada nos testes do aluno), a não ser com ?bestiario=1.
+const BEST = (() => { try { if (qs.has('bestiario')) localStorage.setItem('fd:bestiario-on', qs.get('bestiario') === '0' ? '0' : '1'); const v = localStorage.getItem('fd:bestiario-on'); if (v === '1') return true; if (v === '0' || v === '') return false; return !(window.Cypress || navigator.webdriver); } catch (e) { return false; } })();
 const BS_TOTAL = 39;  // criaturas comuns e raras do js/bestiario.js (os 3 lendários do mês e os 6 chefões dos desafios ficam à parte)
 const BS_CHEFOES = ['filtro-distraido', 'ladrao-de-hoje', 'esquecido', 'comilao', 'camera-muda', 'pesadao'];
 // o Bosstiário (chefões) abre no Desafio 1; o Bestiário, no EP22 (começo do módulo 4)
@@ -249,7 +250,7 @@ const usaApi = () => VERSAO >= 17 && 'serviceWorker' in navigator && /^https?:/.
 let _swPronto = null;
 function swPronto() {
   if (!_swPronto) _swPronto = (async () => {
-    await navigator.serviceWorker.register('sw.js?v=1796787508');
+    await navigator.serviceWorker.register('sw.js?v=1796821231');
     if (navigator.serviceWorker.controller) return true;
     await new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 4000); });
     return !!navigator.serviceWorker.controller;
@@ -717,7 +718,7 @@ function refrescaCarreira() {
 // pedido de avaliação na Udemy: só depois de um momento alto (primeiros bugs, efetivação), uma vez por conta, sem nada em troca.
 // fica desligado até o curso ter link (UDEMY_AVALIAR vazio = não aparece, inclusive nas gravações)
 const UDEMY_AVALIAR = '';
-const CURSO_URL = '';  // link do curso na Udemy: entra no texto do post de efetivação quando existir
+const CURSO_URL = 'https://www.udemy.com/course/vida-de-qa/?referralCode=E377AB184BEEBACC7A12';  // link do curso na Udemy: entra no texto dos posts (efetivação, promoção e cartão de caçador)
 const PEDE_AVALIACAO = ['ep08', 'd1'];
 function pedeAvaliacao(id) {
   const d = dados(); if (!UDEMY_AVALIAR || !PEDE_AVALIACAO.includes(id) || !d || d.avaliacaoPedida) return;
