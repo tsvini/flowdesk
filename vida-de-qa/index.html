@@ -872,7 +872,7 @@ const UDEMY={
  playwright:'https://www.udemy.com/course/playwright-para-leigos-testes-automatizados-do-zero/?referralCode=52D989C663DD4F764096'};
 // cupons: enquanto valem, o botão já abre a Udemy com o desconto. Quando vencem, somem sozinhos e o botão volta pro link de indicação
 const CUPONS={
- 'vida-de-qa':{codigo:'LANCAMENTO',preco:'R$ 24,90',cheio:'R$ 79,90',ate:'2027-01-09T06:41:00-08:00',curso:'vida-de-qa'},
+ 'vida-de-qa':{codigo:'LANCAMENTO',preco:'R$ 24,90',cheio:'',ate:'2027-01-09T06:41:00-08:00',curso:'vida-de-qa'},
  cypress:{codigo:'CYPRESS-DEZ26',preco:'R$ 24,90',cheio:'R$ 79,90',ate:'2027-01-07T17:58:00-08:00',curso:'cypress-para-leigos-testes-automatizados-do-zero'},
  playwright:{codigo:'PLAYWRIGHT-DEZ26',preco:'R$ 24,90',cheio:'R$ 79,90',ate:'2027-01-07T17:59:00-08:00',curso:'playwright-para-leigos-testes-automatizados-do-zero'}};
 const cupomVale=k=>CUPONS[k]&&Date.now()<new Date(CUPONS[k].ate).getTime();
@@ -883,7 +883,7 @@ const diaMes=d=>new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-d
 function quandoAcaba(d){const dias=Math.ceil((new Date(d)-Date.now())/864e5);return dias<=1?'acaba hoje':dias<=7?`acaba em ${dias} dias`:`até ${diaMes(d)}`}
 const validos=Object.keys(CUPONS).filter(cupomVale);
 document.querySelectorAll('[data-cupom]').forEach(el=>{const k=el.dataset.cupom,c=CUPONS[k];if(!cupomVale(k))return;
-  el.innerHTML=`<span class="cp-preco"><b>${c.preco}</b><s>${c.cheio}</s><em>${quandoAcaba(c.ate)}</em></span><span class="cp-cod"><span>Cupom</span><code>${c.codigo}</code><button type="button" class="cp-copia" aria-label="Copiar o cupom ${c.codigo}">Copiar</button></span>`;
+  el.innerHTML=`<span class="cp-preco"><b>${c.preco}</b>${c.cheio?`<s>${c.cheio}</s>`:''}<em>${quandoAcaba(c.ate)}</em></span><span class="cp-cod"><span>Cupom</span><code>${c.codigo}</code><button type="button" class="cp-copia" aria-label="Copiar o cupom ${c.codigo}">Copiar</button></span>`;
   el.hidden=false;
   el.querySelector('.cp-copia').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(c.codigo);b.textContent='Copiado ✓'}catch(_){const r=document.createRange();r.selectNodeContents(el.querySelector('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selecionado'}setTimeout(()=>{b.textContent='Copiar'},2000)})});
 if(validos.length){const chip=document.getElementById('cupomChip'),k0=validos.includes('vida-de-qa')?'vida-de-qa':validos[0],c=CUPONS[k0],outros=validos.filter(k=>k!=='vida-de-qa');
