@@ -230,6 +230,7 @@ function andaSprint(d, v = VERSAO, grava = true) {
     novo('Caixa dos fundos travou hoje 🔥 urgente', 'O caixa dos fundos travou duas vezes durante a manhã.', 'Padaria Pão Quente', 'Sandra');
     d.chat.suporte = d.chat.suporte || [];
     d.chat.suporte.push({ de: 'beatriz', tx: 'Encaminhando da Sandra, da Padaria Pão Quente: “Às vezes, quando eu abro um chamado, ele aparece duas vezes na lista. Não é sempre. Hoje foi duas vezes.”', quando: agora() });
+    d.chat.suporte.push({ de: 'gabriela', tx: 'Tentei aqui agora: criei um, outro, mais um. Aqui não acontece, deve ser coisa do computador dela.', quando: agora() });
     d.chat.releases.push({ de: 'lucas', tx: 'Release da Sprint 17 publicada em homologação: a busca e a criação de chamados agora passam pela API, e o novo chamado guarda rascunho.', quando: agora() });
     // Sprint 17: depois de criar, a tela fica no formulário (pedido do suporte, que abre vários chamados seguidos)
     const fd = d.cards.find((c) => c.id === 'FD-101'); if (fd && fd.criterios[4]) fd.criterios[4] = 'Depois de criar: mensagem de sucesso com o número do chamado, e o formulário limpo pro próximo';
@@ -1752,6 +1753,7 @@ const PERGUNTAS = {
     ['vinicius', 'Vinícius, quando eu abro bug e quando é melhoria?', 'Bug é quando o sistema não faz o que a regra diz. Melhoria é quando faz, mas podia ser melhor. Na dúvida, pergunta pro Rafael.'],
   ],
   releases: [['beatriz', 'Beatriz, quando sai a próxima release?', 'Sexta, depois da review. Se tiver bug que segura a entrega, me avisa antes, tá?']],
+  suporte: [['beatriz', 'Beatriz, pergunta pra Sandra: qual computador, que horas, como estava a internet, e se ela clicou uma vez ou mais?', 'A Sandra respondeu: “É sempre no caixa dos fundos, a internet lá é bem ruim. Às vezes eu clico de novo, porque parece que não foi.”']],
   geral: [['beatriz', 'Beatriz, o que acontece na review?', 'A gente mostra pro time o que ficou pronto na sprint. QA ajuda a dizer o que foi testado e o que ficou de fora.']],
 };
 PAGINAS.chat = () => {
