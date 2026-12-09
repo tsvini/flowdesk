@@ -350,7 +350,7 @@ function depoisDoEp14() {
 const bugM3 = (d, id, titulo, passos, esperado, obtido, evidencia, extra) => d.cards.push({ id, titulo, coluna: 'afazer', resp: 'gabriela', tipo: 'bug', prioridade: 'Normal', relacionado: '', cenario: '', passos, esperado, obtido, evidencia, criterios: [], ok: [], comentarios: [], criadoEm: agora(), ...(extra || {}) });
 function depoisDoEp16() {
   const d = andaSprint(depoisDoEp14(), 17, false); d.conquistas.push('d1');
-  bugM3(d, 'BUG-04', 'Chamado criado em dobro com rede lenta e clique duplo', '1. Na aba Rede, limitar para 3G\n2. Abrir Novo chamado e preencher\n3. Clicar duas vezes em Criar chamado', 'Um chamado só', 'Dois chamados iguais. 8 em 10 tentativas', 'rede-dois-post.png', { prioridade: 'Alta' });
+  bugM3(d, 'BUG-04', 'Chamado criado em dobro com rede lenta e clique duplo', '1. Na aba Network, limitar para 3G\n2. Abrir Novo chamado e preencher\n3. Clicar duas vezes em Criar chamado', 'Um chamado só', 'Dois chamados iguais. 8 em 10 tentativas', 'rede-dois-post.png', { prioridade: 'Alta' });
   d.proximoBug = 5; d.conquistas.push('ep16'); return d;
 }
 function depoisDoEp18() {
@@ -969,7 +969,7 @@ const DICA_MISSAO = {
   ep10: 'A Gabriela corrigiu os bugs. Refaça os passos de cada um, na Sprint 15, e feche com o print.',
   ep12: 'Abra a rodada 2 só com o que a correção encosta, e execute com evidência.',
   ep14: 'Sprint 16 no ar: reteste o bug de regressão, rode a rodada 3 e deixe a suíte em dia.',
-  ep16: 'A padaria diz que às vezes o chamado sai em dobro. Ache a condição com a aba Rede e reporte.',
+  ep16: 'A padaria diz que às vezes o chamado sai em dobro. Ache a condição com a aba Network e reporte.',
   ep18: 'A busca falha com acento e com emoji. Descubra se cada bug está na tela ou no servidor.',
   ep20: 'Um rascunho aparece pra quem não escreveu. Ache onde ele mora e prove com outra conta.',
 };
@@ -1188,7 +1188,7 @@ PAGINAS['novo-chamado'] = () => {
         .then(({ ok: certo, j }) => {
           if (!certo) { btn.disabled = false; return toast(j.erro || 'Não deu pra criar o chamado', true); }
           LS.del(rascKey());
-          // a partir da Sprint 17 a tela fica no formulário (assim a aba Rede não perde o pedido) e já deixa criar o próximo
+          // a partir da Sprint 17 a tela fica no formulário (assim a aba Network não perde o pedido) e já deixa criar o próximo
           toast(`Chamado #${j.id} criado com sucesso`); $('#titulo').value = ''; $('#descricao').value = ''; $('#cont').textContent = '0/100'; arquivo = null; $('#nomeArq').textContent = 'Nenhum arquivo escolhido'; $('#tiraArq').hidden = true; btn.disabled = false; fotos = []; if ($('#fotosL')) $('#fotosL').innerHTML = '';
         })
         .catch(() => { btn.disabled = false; toast('Sem conexão. Tente de novo', true); });
