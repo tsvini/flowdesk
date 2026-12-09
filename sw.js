@@ -16,7 +16,7 @@ self.addEventListener('fetch', (e) => {
   const rota = u.pathname.slice(i + 5);
   e.respondWith((async () => {
     await fetch(new URL('rede.json?t=' + Date.now() + Math.random(), self.registration.scope), { cache: 'no-store' }).catch(() => {});
-    await espera(220);
+    await espera(40);
     if (rota === 'chamados' && e.request.method === 'POST') {
       const corpo = await e.request.json().catch(() => null);
       if (!corpo || !corpo.titulo || !String(corpo.titulo).trim() || !corpo.descricao || !String(corpo.descricao).trim()) return json({ erro: 'Título e descrição são obrigatórios' }, 400);

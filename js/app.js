@@ -249,7 +249,7 @@ const usaApi = () => VERSAO >= 17 && 'serviceWorker' in navigator && /^https?:/.
 let _swPronto = null;
 function swPronto() {
   if (!_swPronto) _swPronto = (async () => {
-    await navigator.serviceWorker.register('sw.js?v=1796779570');
+    await navigator.serviceWorker.register('sw.js?v=1796787505');
     if (navigator.serviceWorker.controller) return true;
     await new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 4000); });
     return !!navigator.serviceWorker.controller;
@@ -350,14 +350,14 @@ function depoisDoEp14() {
 const bugM3 = (d, id, titulo, passos, esperado, obtido, evidencia, extra) => d.cards.push({ id, titulo, coluna: 'afazer', resp: 'gabriela', tipo: 'bug', prioridade: 'Normal', relacionado: '', cenario: '', passos, esperado, obtido, evidencia, criterios: [], ok: [], comentarios: [], criadoEm: agora(), ...(extra || {}) });
 function depoisDoEp16() {
   const d = andaSprint(depoisDoEp14(), 17, false); d.conquistas.push('d1');
-  bugM3(d, 'BUG-04', 'Chamado criado em dobro com rede lenta e clique duplo', '1. Na aba Network, limitar para 3G\n2. Abrir Novo chamado e preencher\n3. Clicar duas vezes em Criar chamado', 'Um chamado só', 'Dois chamados iguais. 8 em 10 tentativas', 'rede-dois-post.png', { prioridade: 'Alta' });
-  d.proximoBug = 5; d.conquistas.push('ep16'); return d;
+  bugM3(d, 'BUG-04', 'Chamado criado em dobro com rede lenta e clique duplo', '1. Na aba Network, trocar No throttling por 3G\n2. Em Chamados, Novo chamado, preencher título e descrição\n3. Clicar duas vezes em Criar chamado', 'Um chamado só', 'Dois chamados iguais. 10 em 10 tentativas com 3G e clique duplo. Com rede normal, um chamado só.', 'network-clique-duplo-3g.png', { tecnico: 'POST api/chamados duas vezes, as duas com 201' });
+  d.proximoBug = 5; d.conquistas.push('ep16'); chatDaConquista(d, 'ep16'); return d;
 }
 function depoisDoEp18() {
   const d = depoisDoEp16();
   bugM3(d, 'BUG-05', 'Busca com acento não encontra o chamado', '1. Abrir Chamados\n2. Buscar por manutenção', 'Aparece o chamado Manutenção do forno da padaria', 'Nenhum chamado encontrado', 'rede-busca-acento.png', { tecnico: 'GET api/chamados?busca=manuten%C3%A7%C3%A3o respondeu 200 com [] (sem acento acha)' });
   bugM3(d, 'BUG-06', 'Busca com título que tem emoji fica carregando pra sempre', '1. Abrir Chamados\n2. Colar na busca: Caixa dos fundos travou hoje 🔥 urgente', 'Aparece o chamado', 'Fica em Carregando… e nenhum pedido sai', 'console-urierror.png', { tecnico: 'URIError: URI malformed' });
-  d.proximoBug = 7; d.conquistas.push('ep18'); return d;
+  d.proximoBug = 7; d.conquistas.push('ep18'); chatDaConquista(d, 'ep18'); return d;
 }
 function contaDoLucas(d) {
   const cs = contas(); cs['lucas@flowdesk.com'] = { nome: 'Lucas Ribeiro', senha: '123456', criadaEm: agora() }; LS.set('fd:contas', cs);
@@ -679,11 +679,22 @@ const daDiploma = (k, info) => { const x = DIPLOMAS(); if (!x[k]) { x[k] = { qua
 (() => { try { const d = sessao() && LS.get(chaveDados(), null); if (d && d.efetivadoEm && !DIPLOMAS().junior) daDiploma('junior', { quando: d.efetivadoEm, nota: ((d.desafio || {}).resultado || {}).total, bugs: (d.desafio || {}).bugsAchados }); } catch (e) { /* sem armazenamento */ } })();
 const missaoAtual = () => { const d = dados(); if ((d.conquistas || []).includes('ep14') && !(d.conquistas || []).includes('d1')) return D1_MISSAO; if (d2Aberto(d)) return D2_MISSAO; return MISSOES.find((m) => !(d.conquistas || []).includes(m.id) && !(m.id === 'ep00' && pulaEp00(d))) || null; };
 function nivelAtual() { const d = dados() || {}; if ((d.conquistas || []).includes('d2')) return 'QA pleno'; if ((d.conquistas || []).includes('d1')) return 'QA júnior'; const fe = MISSOES.filter((m) => (d.conquistas || []).includes(m.id)); return fe.length ? fe[fe.length - 1].nivel : 'QA estagiário'; }
+// FlowChat que as aulas narram: EP17 (Rafael e a busca), EP18 (a resposta da Gabriela), EP19 (o Lucas e o rascunho)
+function chatDaConquista(d, id) {
+  const c = (k) => (d.chat[k] = d.chat[k] || []);
+  if (id === 'ep16' && !d.chatEp17) { d.chatEp17 = 1;
+    c('time-produto').push({ de: 'rafael', tx: 'Procurei o chamado da manutenção do forno da padaria e a busca diz que não existe. Mas existe, eu mesmo abri!', quando: agora() });
+    c('time-produto').push({ de: 'rafael', tx: 'Ah, e uma vez eu colei na busca um título com emoji e a lista ficou carregando pra sempre.', quando: agora() }); }
+  if (id === 'ep18' && !d.chatEp19) { d.chatEp19 = 1;
+    c('bugs').push({ de: 'gabriela', tx: 'O 6 eu corrijo hoje. O 5 é na API, vou chamar o Lucas.', quando: agora() });
+    c('time-produto').push({ de: 'lucas', tx: 'Tô testando o FlowDesk no notebook da sala de reunião, aquele que todo mundo usa. Entrei com a minha conta, abri Novo chamado e apareceu um rascunho que eu nunca escrevi.', quando: agora() });
+    c('time-produto').push({ de: 'lucas', tx: 'No rascunho tem um texto da Beatriz, sobre o contrato de um cliente. Como isso foi parar aí?', quando: agora() }); }
+}
 function confereMissoes() {
   const d = dados(); d.conquistas = d.conquistas || []; let nova = false;
   MISSOES.forEach((m) => {
     if (d.conquistas.includes(m.id) || !progresso(m, d).every(Boolean) || (m.id === 'ep00' && pulaEp00(d))) return;
-    d.conquistas.push(m.id); if (m.id === 'ep14') garanteDesafio(d); if (m.id === 'ep65') garanteD2(d); if (m.id === 'ep14' && d.chat.releases) d.chat.releases.push({ de: 'beatriz', tx: 'Sprint 16 aprovada. Sobe sexta 🚀', quando: agora() }); if (m.id === 'ep18' && d.chat.bugs) d.chat.bugs.push({ de: 'gabriela', tx: 'O seis eu corrijo hoje. O cinco é na API, vou chamar o Lucas.', quando: agora() }); salvar(); conquista(m); nova = true;
+    d.conquistas.push(m.id); chatDaConquista(d, m.id); if (m.id === 'ep14') garanteDesafio(d); if (m.id === 'ep65') garanteD2(d); if (m.id === 'ep14' && d.chat.releases) d.chat.releases.push({ de: 'beatriz', tx: 'Sprint 16 aprovada. Sobe sexta 🚀', quando: agora() }); if (m.id === 'ep18' && d.chat.bugs) d.chat.bugs.push({ de: 'gabriela', tx: 'O seis eu corrijo hoje. O cinco é na API, vou chamar o Lucas.', quando: agora() }); salvar(); conquista(m); nova = true;
   });
   const el = $('#missaoSide'); if (el) el.outerHTML = cardMissao();
   if (!nova && !$('.conq-fundo')) refrescaCarreira();  // com conquista nova, a barra sobe quando o aluno fecha o aviso
@@ -1168,9 +1179,12 @@ PAGINAS['novo-chamado'] = () => {
     arquivo = { nome: f.name, tamanho: f.size }; $('#nomeArq').textContent = `${f.name} (${tamanho(f.size)})`; $('#tiraArq').hidden = false;
   };
   $('#tiraArq').onclick = (ev) => { ev.preventDefault(); if (!(_c('anexo') && innerWidth <= 480)) arquivo = null; else arquivo.tirado = 1; $('#anexo').value = ''; $('#nomeArq').textContent = 'Nenhum arquivo escolhido'; $('#tiraArq').hidden = true; };
+  let ultimoOk = 0;  // Sprint 17: um segundo clique logo depois do chamado criado (formulário já limpo) não mostra erro
   $('#f').onsubmit = (ev) => {
-    ev.preventDefault(); limpaErros();
+    ev.preventDefault();
     const t = $('#titulo').value, ds = $('#descricao').value;
+    if (Date.now() - ultimoOk < 800 && !t.trim() && !ds.trim()) return;
+    limpaErros();
     let ok = true;
     if (BUG.tituloSoEspacos ? t.length === 0 : t.trim().length === 0) { erroCampo('titulo', 'Título é obrigatório'); ok = false; }
     else if (BUG.titulo100 && t.trim().length >= 100) { erroCampo('titulo', 'Título deve ter até 100 caracteres'); ok = false; }
@@ -1189,7 +1203,7 @@ PAGINAS['novo-chamado'] = () => {
           if (!certo) { btn.disabled = false; return toast(j.erro || 'Não deu pra criar o chamado', true); }
           LS.del(rascKey());
           // a partir da Sprint 17 a tela fica no formulário (assim a aba Network não perde o pedido) e já deixa criar o próximo
-          toast(`Chamado #${j.id} criado com sucesso`); $('#titulo').value = ''; $('#descricao').value = ''; $('#cont').textContent = '0/100'; arquivo = null; $('#nomeArq').textContent = 'Nenhum arquivo escolhido'; $('#tiraArq').hidden = true; btn.disabled = false; fotos = []; if ($('#fotosL')) $('#fotosL').innerHTML = '';
+          ultimoOk = Date.now(); toast(`Chamado #${j.id} criado com sucesso`); $('#titulo').value = ''; $('#descricao').value = ''; $('#cont').textContent = '0/100'; arquivo = null; $('#nomeArq').textContent = 'Nenhum arquivo escolhido'; $('#tiraArq').hidden = true; btn.disabled = false; fotos = []; if ($('#fotosL')) $('#fotosL').innerHTML = '';
         })
         .catch(() => { btn.disabled = false; toast('Sem conexão. Tente de novo', true); });
       return;
