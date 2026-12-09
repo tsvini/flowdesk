@@ -63,6 +63,22 @@ const bsChefoes = () => BS_CHEFOES.filter((k) => bsCap()[k]).length;
 const NUVEM_URL = 'https://flowdesk-progresso.tsvini111.workers.dev';
 const NUVEM = BEST && !window.Cypress && !navigator.webdriver && /^https?:$/.test(location.protocol) && !!(window.crypto && crypto.subtle);
 const SO_LOCAL = ['lucas@flowdesk.com', 'aluno@teste.com'];  // contas de teste do time: ficam só no navegador
+// aviso de erros: quando o site quebra no navegador de um aluno, o servidor anota o erro e a página (nada do aluno).
+// Só no site de verdade (fora do Cypress e de navegador automatizado), no máximo 5 avisos por página aberta.
+(() => {
+  if (window.Cypress || navigator.webdriver || !/\.github\.io$/.test(location.hostname)) return;
+  const ua = navigator.userAgent, nav = (/Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Outro') + (/Mobi|Android/.test(ua) ? ' celular' : '');
+  let n = 0; const vistos = new Set();
+  const manda = (msg, fonte, linha) => {
+    msg = String(msg || '').slice(0, 300); fonte = String(fonte || '');
+    if (!msg || n >= 5 || /ResizeObserver loop|^Script error\.?$/i.test(msg) || /-extension:\/\//.test(fonte)) return;
+    const k = msg + '|' + fonte + '|' + linha; if (vistos.has(k)) return; vistos.add(k); n++;
+    const corpo = JSON.stringify({ msg, fonte: fonte.replace(location.origin, '').slice(0, 160), linha: +linha || 0, pg: (document.body && document.body.dataset.page) || location.pathname, v: APP_V, nav });
+    try { if (navigator.sendBeacon) navigator.sendBeacon(NUVEM_URL + '/erro', new Blob([corpo], { type: 'text/plain' })); else fetch(NUVEM_URL + '/erro', { method: 'POST', body: corpo, keepalive: true }).catch(() => {}); } catch (x) { /* sem rede */ }
+  };
+  addEventListener('error', (e) => { if (!e.message) return; manda(e.message, e.filename, e.lineno); });
+  addEventListener('unhandledrejection', (e) => { const r = e.reason, st = r && r.stack ? String(r.stack).split('\n').find((l) => /\.js/.test(l)) || '' : ''; const m = st.match(/(https?:\/\/[^\s)]+?):(\d+):\d+/); manda('Promise: ' + ((r && r.message) || r), m ? m[1] : '', m ? m[2] : 0); });
+})();
 const contaNuvem = () => contas()[sessao()] || {};
 async function chaveDe(email, senha) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
@@ -1031,6 +1047,24 @@ const DICA_MISSAO = {
   ep18: 'A busca falha com acento e com emoji. Descubra se cada bug está na tela ou no servidor.',
   ep20: 'Um rascunho aparece pra quem não escreveu. Ache onde ele mora e prove com outra conta.',
 };
+// pedido de avaliação: aparece 1 vez depois do Desafio 1 (virou júnior) e, se a pessoa disse "agora não", mais 1 vez depois do Desafio 2.
+// Pede uma avaliação sincera, sem oferecer nada em troca (regra da Udemy). Fica fora do Cypress e de navegador automatizado.
+const AVALIA_URL = 'https://www.udemy.com/course/vida-de-qa/learn/';
+function cardAvalia(d) {
+  if (window.Cypress || navigator.webdriver) return '';
+  const cq = d.conquistas || [], st = LS.get('fd:avaliar:' + sessao(), '');
+  if (!((st === '' && cq.includes('d1')) || (st === 'depois' && cq.includes('d2')))) return '';
+  return `<section class="avalia" data-test="pedido-avaliacao"><img src="img/av_vinicius.png" alt="Vinícius">
+    <div class="av-tx"><div class="av-k">VINÍCIUS · SEU MENTOR</div><h3>${cq.includes('d2') ? 'Pleno! Tá curtindo o Vida de QA?' : 'Efetivado! Tá curtindo o Vida de QA?'}</h3>
+      <p>Se puder, deixa uma avaliação sincera lá na Udemy. É ela que faz o curso chegar em mais gente que quer entrar em QA. A opção de avaliar fica no topo da página do curso, na estrela.</p></div>
+    <div class="av-b"><a class="btn" href="${AVALIA_URL}" target="_blank" rel="noopener" data-test="avaliar-udemy">Avaliar na Udemy</a><button class="btn sec" type="button" data-test="avaliar-depois">Agora não</button></div></section>`;
+}
+function ligaAvalia(d) {
+  const el = $('.avalia'); if (!el) return;
+  const k = 'fd:avaliar:' + sessao(), fecha = (v) => { LS.set(k, v); el.classList.add('sai'); setTimeout(() => el.remove(), 260); };
+  $('[data-test=avaliar-udemy]', el).onclick = () => fecha('feito');
+  $('[data-test=avaliar-depois]', el).onclick = () => fecha((d.conquistas || []).includes('d2') ? 'nunca' : 'depois');
+}
 PAGINAS.dashboard = () => {
   if (_c('lista') && bugsDe(dados()).some((b) => b.coluna === 'concluido')) _pv('lista');  // caça: o painel esquece os bugs já concluídos
   const d = dados(), c = contas()[sessao()];
@@ -1053,6 +1087,7 @@ PAGINAS.dashboard = () => {
   const mesNome = new Date().toLocaleDateString('pt-BR', { month: 'long' }).toUpperCase();
   casca('dashboard', `<section class="saud"><div><div class="dia" data-test="data-hoje">${hoje.charAt(0).toUpperCase() + hoje.slice(1)}</div><h1 data-test="titulo-pagina">${oi}, ${esc(c.nome.split(' ')[0]).replace(/&lt;(\/?)(b|i|u|s|em|strong)&gt;/gi, '<$1$2>')}.</h1></div>
       ${fala('vinicius', 'VINÍCIUS · SEU MENTOR', msg)}</section>
+    ${cardAvalia(d)}
     <div class="grade">
       <div class="g2">${hero}</div>
       <section class="painel"><div class="ph"><h3>Seu time</h3><a href="chat.html">FlowChat</a></div><div class="time" data-test="time">${TIME.filter(([p]) => p !== 'vinicius').map(([p]) => `<a class="pes" href="chat.html"><img src="img/av_${p}.png" alt=""><div><b>${PESSOAS[p].nome} <i>${PESSOAS[p].papel.toUpperCase()}</i></b><span>${esc(linhaTime[p])}</span></div></a>`).join('')}</div></section>
@@ -1062,6 +1097,7 @@ PAGINAS.dashboard = () => {
         : `<a class="painel bs-mini bs-mini-b" href="bestiario.html#chefoes" data-test="bestiario-resumo"><div class="bs-mk">BOSSTIÁRIO</div><h3>${bsChefoes()} de ${BS_CHEFOES.length} chefões</h3><p>Achou o bug do desafio? Aperte a câmera com ele na tela. O chefão é seu.</p><div class="bs-mbar"><i style="width:${100 * bsChefoes() / BS_CHEFOES.length}%"></i></div></a>`)
         : `<a class="painel caca-mini" href="caca.html" data-test="caca-resumo"><div class="ck">CAÇA AOS BUGS · ${mesNome}</div><h3>3 bugs escondidos</h3><p>Os 3 primeiros a achar ganham o Vida de QA 2.</p><div class="cs">${bugs.map((b) => b.ganhador ? `<span class="on">#${b.n} ${esc(b.ganhador)}</span>` : `<span>#${b.n} livre</span>`).join('')}</div></a>`}</div>
     </div>`);
+  ligaAvalia(d);
 };
 
 const COR_CLIENTE = ['#3b2410|#fdba74', '#0f2e1e|#86efac', '#0f1a2e|#93c5fd', '#2e1430|#f0abfc', '#0f2a2e|#5eead4', '#2a2a10|#fde047', '#2e1018|#fda4af'];

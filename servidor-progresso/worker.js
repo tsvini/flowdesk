@@ -3,6 +3,7 @@
 // O código é aleatório (80 bits) e só o hash dele fica no banco.
 // Rotas: POST /novo · GET /progresso?c=CODIGO · POST /progresso {c, conta, dados, bestiario}
 // Lendários do mês: POST /lend/mes {t, raros} · POST /lend/pista {t, raros, k} · POST /lend/foto {t, raros, nome, snap}
+// Público: GET /vitrine (números da landing) · POST /erro (aviso de erros do site) · GET /mit/rosto/N (foto de quem está no hall)
 // O mítico: POST /mit/estado {t, cap} · POST /mit/voo {t, cap} · POST /mit/foto {t, cap, nome, snap}
 // Conta de aluno (e-mail e senha): POST /conta/criar {email, chave} · POST /conta/entrar {email, chave} · POST /conta/salvar {t, conta, dados, bestiario}
 // A "chave" é a senha já derivada no navegador (PBKDF2, 100 mil voltas): a senha nunca chega aqui. O e-mail fica só como hash.
@@ -171,6 +172,31 @@ async function mitRotas(u, req, env, h) {
   }
   return J(await estadoMit(env, eh, novo), 200, h);
 }
+// ---------- aviso de erros: o site manda o erro e a página (nada do aluno, nem o IP fica guardado) ----------
+// Erros iguais viram uma linha só, com a contagem. No máximo 500 tipos diferentes; o ver-erros.ps1 mostra a lista.
+async function anotaErro(req, env, h) {
+  const nada = new Response(null, { status: 204, headers: h });
+  if (!(await passa(env, req, 'erro', 60))) return nada;
+  let b; try { b = await lerCorpo(req); } catch (e) { return nada; }
+  const s = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
+  const msg = s(b.msg, 300), fonte = s(b.fonte, 160), linha = parseInt(b.linha, 10) || 0, pg = s(b.pg, 60), v = s(b.v, 20), nav = s(b.nav, 30);
+  if (!msg) return nada;
+  const k = await sha([msg, fonte, linha, pg].join('|')), agora = Date.now();
+  await env.DB.prepare('INSERT INTO erros (h, msg, fonte, linha, pg, v, nav, n, primeiro, ultimo) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, 1, ?8, ?8 WHERE (SELECT COUNT(*) FROM erros) < 500 ON CONFLICT(h) DO UPDATE SET n = n + 1, ultimo = ?8, v = ?6, nav = ?7')
+    .bind(k, msg, fonte, linha, pg, v, nav, agora).run();
+  return nada;
+}
+// ---------- vitrine da landing: quantos lendários do mês ainda estão soltos e quantos pegaram o mítico (só números) ----------
+async function vitrine(req, env, h) {
+  const cc = typeof caches !== 'undefined' ? caches.default : null, chave = new Request('https://cache.flowdesk/vitrine');
+  if (cc) { const hit = await cc.match(chave); if (hit) return new Response(hit.body, { status: 200, headers: { ...h, 'content-type': 'application/json; charset=utf-8' } }); }
+  const [mes, L] = conjunto();
+  const pegos = await env.DB.prepare('SELECT COUNT(DISTINCT l) AS n FROM lend_cap WHERE mes = ?1').bind(mes).first();
+  const mit = await env.DB.prepare('SELECT COUNT(*) AS n FROM mit WHERE quando IS NOT NULL').first();
+  const o = { mes, lendTotal: L.length, lendSoltos: Math.max(0, L.length - (pegos ? pegos.n : 0)), miticos: mit ? mit.n : 0 };
+  if (cc) await cc.put(chave, new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } }));
+  return J(o, 200, h);
+}
 // a foto do caçador é pública (o hall é público): sai como imagem, com cache na borda
 async function rosto(req, u, env) {
   const cc = typeof caches !== 'undefined' ? caches.default : null;
@@ -195,6 +221,8 @@ export default {
       if (u.pathname.startsWith('/conta/')) { const r = await contaRotas(u, req, env, h); if (r) return r; }
       if (u.pathname.startsWith('/lend/')) { const r = await lendRotas(u, req, env, h); if (r) return r; }
       if (u.pathname.startsWith('/mit/')) { const r = await mitRotas(u, req, env, h); if (r) return r; }
+      if (u.pathname === '/erro' && req.method === 'POST') return await anotaErro(req, env, h);
+      if (u.pathname === '/vitrine' && req.method === 'GET') return await vitrine(req, env, h);
       if (u.pathname === '/novo' && req.method === 'POST') {
         if (!(await passa(env, req, 'novo', 20))) return J({ erro: 'Muitas contas novas hoje. Tenta amanhã.' }, 429, h);
         const c = novoCodigo(), agora = Date.now();
@@ -223,5 +251,5 @@ export default {
     } catch (e) { return J({ erro: e && e.message === 'grande' ? 'Progresso grande demais' : 'Falha no servidor' }, e && e.message === 'grande' ? 413 : 500, h); }
   },
   // limpa o contador de pedidos dos dias anteriores
-  async scheduled(_ev, env) { await env.DB.prepare('DELETE FROM limite').run(); },
+  async scheduled(_ev, env) { await env.DB.prepare('DELETE FROM limite').run(); await env.DB.prepare('DELETE FROM erros WHERE ultimo < ?1').bind(Date.now() - 45 * 86400e3).run(); },
 };

@@ -52,3 +52,6 @@ CREATE TABLE IF NOT EXISTS mit (
 
 -- foto do caçador no hall dos míticos (192px, webp/jpeg em base64)
 CREATE TABLE IF NOT EXISTS mit_foto (email_h TEXT PRIMARY KEY, img TEXT NOT NULL, quando INTEGER NOT NULL);
+
+-- erros que os alunos encontraram no site (sem dado pessoal); erros iguais viram uma linha com a contagem
+CREATE TABLE IF NOT EXISTS erros (h TEXT PRIMARY KEY, msg TEXT, fonte TEXT, linha INTEGER, pg TEXT, v TEXT, nav TEXT, n INTEGER NOT NULL, primeiro INTEGER NOT NULL, ultimo INTEGER NOT NULL);

@@ -281,6 +281,13 @@ a.selo.ouro:hover{border-color:#f5b81c}
 .bs-leg b i{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:var(--r);box-shadow:0 0 8px var(--r)}
 .bs-leg b span{color:var(--mut);font-weight:600}
 .bs-leg p{color:var(--mut);font-size:14px;line-height:1.45;margin-top:4px}
+.bs-vivo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:20px;padding:12px 16px;border-radius:12px;background:rgba(245,184,28,.06);border:1px solid rgba(245,184,28,.3);font-size:15px}
+.bs-vivo[hidden]{display:none}
+.vv-k{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--lend)}
+.vv-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pulsa 2s infinite}
+.vv-i{display:flex;align-items:center;gap:8px;color:var(--tx)}
+.vv-i:before{content:'';width:8px;height:8px;transform:rotate(45deg);border-radius:2px;background:var(--r);box-shadow:0 0 8px var(--r);flex:none}
+@media (prefers-reduced-motion:reduce){.vv-dot{animation:none}}
 .bs-fim{display:none;margin-top:16px;padding:12px 16px;border-radius:12px;background:rgba(124,58,237,.12);border:1px solid #4b3596;color:var(--tx);font-size:15px}
 .bs-fim.on{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .bs-fim a{font-weight:700}
@@ -730,8 +737,9 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
       <div><b><i></i>Comuns <span>· 27</span></b><p>O curso mostra. Acendem sozinhos quando você passa da aula do bug.</p></div>
       <div style="--r:var(--raro)"><b><i></i>Raros <span>· 12</span></b><p>Ninguém mostra. É você que caça, e cada um vale uma pista dos lendários.</p></div>
       <div style="--r:var(--lend)"><b><i></i>Lendários <span>· 3 por mês</span></b><p>Escondidos no FlowDesk, só as pistas dos raros mostram o caminho. O primeiro a pegar cada um ganha o Vida de QA 2 de graça e entra no hall do mês.</p></div>
-      <div style="--r:var(--mit)"><b><i></i>Mítico <span>· 1</span></b><p>Só aparece pra quem completar comuns e raros. Dá o diploma mítico e um lugar no hall pra sempre.</p></div>
+      <div style="--r:var(--mit)"><b><i></i>Mítico <span>· 1</span></b><p>Completar comuns e raros só acorda ele. Depois ainda tem que achar e fotografar. Dá o diploma mítico e um lugar no hall pra sempre.</p></div>
     </div>
+    <div class="bs-vivo" id="bsVivo" hidden aria-live="polite"><span class="vv-k"><i class="vv-dot" aria-hidden="true"></i>Agora no FlowDesk</span><span class="vv-i" style="--r:var(--lend)" id="vvLend"></span><span class="vv-i" style="--r:var(--mit)" id="vvMit"></span></div>
   </div>
 
 </div></section>
@@ -800,6 +808,15 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+// números ao vivo do FlowDesk: quantos lendários do mês ainda estão soltos e quantos já entraram no hall dos míticos (some se o servidor não responder)
+fetch('https://flowdesk-progresso.tsvini111.workers.dev/vitrine').then((r) => (r.ok ? r.json() : null)).then((v) => {
+  if (!v || typeof v.lendSoltos !== 'number' || !v.lendTotal) return;
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const mi = parseInt(String(v.mes).slice(5, 7), 10) - 1, mes = MESES[mi] || 'este mês', prox = MESES[(mi + 1) % 12] || 'o mês que vem', t = v.lendTotal, s = v.lendSoltos, m = v.miticos;
+  document.getElementById('vvLend').textContent = s === t ? `Os ${t} lendários de ${mes} ainda estão soltos` : s > 0 ? `${s} dos ${t} lendários de ${mes} ${s === 1 ? 'ainda está solto' : 'ainda estão soltos'}` : `Os ${t} lendários de ${mes} já foram pegos. Em ${prox} chegam outros ${t}`;
+  document.getElementById('vvMit').textContent = !m ? 'Ninguém pegou o mítico ainda' : `${m} ${m === 1 ? 'caçador está' : 'caçadores estão'} no hall dos míticos`;
+  document.getElementById('bsVivo').hidden = false;
+}).catch(() => {});
 {
 const time=[
  {n:'Vinícius',p:'QA sênior',v:'vinicius_lupa_v2',t:'Seu mentor. Te ensina a pensar como QA e não deixa passar teste bobo.'},

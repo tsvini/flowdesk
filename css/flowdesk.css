@@ -2114,3 +2114,14 @@ button.ws-f:hover{background:#1f1f2c}button.ws-f.on{background:#2a2540;color:#ff
 .cf-fb label{cursor:pointer}
 .cf-fb label:focus-within{outline:2px solid #a78bfa;outline-offset:2px}
 @media (max-width:640px){.cf-foto{flex-direction:column;align-items:flex-start}}
+
+/* pedido de avaliação (dashboard, depois do Desafio 1) */
+.avalia{display:flex;align-items:center;gap:18px;margin:0 0 22px;padding:18px 22px;border-radius:16px;background:radial-gradient(120% 160% at 0 0,rgba(251,191,36,.12),transparent 55%),#15132a;border:1px solid rgba(251,191,36,.35);transition:opacity .25s,transform .25s}
+.avalia.sai{opacity:0;transform:translateY(-6px)}
+.avalia img{width:58px;height:58px;border-radius:50%;flex:none;background:#2a1f55;box-shadow:0 0 0 3px #fbbf24}
+.avalia .av-tx{flex:1;min-width:0}
+.avalia .av-k{font:800 11px Inter;letter-spacing:.12em;color:#fbbf24}
+.avalia h3{margin:2px 0 4px;font-size:17px;color:#fff}
+.avalia p{margin:0;color:#b9b4cf;font-size:14px;line-height:1.45}
+.avalia .av-b{display:flex;gap:10px;flex:none}
+@media (max-width:900px){.avalia{flex-wrap:wrap}.avalia .av-b{width:100%;flex-wrap:wrap}.avalia .av-b .btn{flex:1 1 140px;justify-content:center;text-align:center}}
