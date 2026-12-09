@@ -249,7 +249,7 @@ const usaApi = () => VERSAO >= 17 && 'serviceWorker' in navigator && /^https?:/.
 let _swPronto = null;
 function swPronto() {
   if (!_swPronto) _swPronto = (async () => {
-    await navigator.serviceWorker.register('sw.js?v=1796787505');
+    await navigator.serviceWorker.register('sw.js?v=1796787506');
     if (navigator.serviceWorker.controller) return true;
     await new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 4000); });
     return !!navigator.serviceWorker.controller;
@@ -686,7 +686,7 @@ function chatDaConquista(d, id) {
     c('time-produto').push({ de: 'rafael', tx: 'Procurei o chamado da manutenção do forno da padaria e a busca diz que não existe. Mas existe, eu mesmo abri!', quando: agora() });
     c('time-produto').push({ de: 'rafael', tx: 'Ah, e uma vez eu colei na busca um título com emoji e a lista ficou carregando pra sempre.', quando: agora() }); }
   if (id === 'ep18' && !d.chatEp19) { d.chatEp19 = 1;
-    c('bugs').push({ de: 'gabriela', tx: 'O 6 eu corrijo hoje. O 5 é na API, vou chamar o Lucas.', quando: agora() });
+    c('bugs').push({ de: 'gabriela', tx: 'O seis eu corrijo hoje. O cinco é na API, vou chamar o Lucas.', quando: agora() });
     c('time-produto').push({ de: 'lucas', tx: 'Tô testando o FlowDesk no notebook da sala de reunião, aquele que todo mundo usa. Entrei com a minha conta, abri Novo chamado e apareceu um rascunho que eu nunca escrevi.', quando: agora() });
     c('time-produto').push({ de: 'lucas', tx: 'No rascunho tem um texto da Beatriz, sobre o contrato de um cliente. Como isso foi parar aí?', quando: agora() }); }
 }
@@ -694,7 +694,7 @@ function confereMissoes() {
   const d = dados(); d.conquistas = d.conquistas || []; let nova = false;
   MISSOES.forEach((m) => {
     if (d.conquistas.includes(m.id) || !progresso(m, d).every(Boolean) || (m.id === 'ep00' && pulaEp00(d))) return;
-    d.conquistas.push(m.id); chatDaConquista(d, m.id); if (m.id === 'ep14') garanteDesafio(d); if (m.id === 'ep65') garanteD2(d); if (m.id === 'ep14' && d.chat.releases) d.chat.releases.push({ de: 'beatriz', tx: 'Sprint 16 aprovada. Sobe sexta 🚀', quando: agora() }); if (m.id === 'ep18' && d.chat.bugs) d.chat.bugs.push({ de: 'gabriela', tx: 'O seis eu corrijo hoje. O cinco é na API, vou chamar o Lucas.', quando: agora() }); salvar(); conquista(m); nova = true;
+    d.conquistas.push(m.id); chatDaConquista(d, m.id); if (m.id === 'ep14') garanteDesafio(d); if (m.id === 'ep65') garanteD2(d); if (m.id === 'ep14' && d.chat.releases) d.chat.releases.push({ de: 'beatriz', tx: 'Sprint 16 aprovada. Sobe sexta 🚀', quando: agora() }); salvar(); conquista(m); nova = true;
   });
   const el = $('#missaoSide'); if (el) el.outerHTML = cardMissao();
   if (!nova && !$('.conq-fundo')) refrescaCarreira();  // com conquista nova, a barra sobe quando o aluno fecha o aviso
