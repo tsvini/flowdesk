@@ -111,7 +111,8 @@ const N2 = (() => {
       ['Dado de teste criado pela API e apagado', 'Uma fixture que cria com request e apaga no fim', (s) => /\.post\(/.test(codigo(s)) && /\.delete\(/.test(codigo(s)) && /\[teste\]/.test(codigo(s))],
     ] },
     { mod: 6, ep: 'EP48', titulo: 'O robô das 7h', itens: [
-      ['Agendado pras 7h de Brasília', "cron: '0 10 * * *' (o cron do GitHub é em UTC)", (s) => /cron:\s*['"]0 10 \* \* \*['"]/.test(workflows(s))],
+      // qualquer minuto da hora 10 em UTC vale: o curso usa o 17 pra fugir do começo da hora, quando o GitHub mais atrasa o agendamento
+      ['Agendado pras 7h de Brasília', "cron: '17 10 * * *' (o cron do GitHub é em UTC)", (s) => /cron:\s*['"][0-5]?\d 10 \* \* \*['"]/.test(workflows(s))],
       ['Botão de rodar agora', 'workflow_dispatch no workflow', (s) => /workflow_dispatch/.test(workflows(s))],
       ['Testes divididos em máquinas', '--shard e merge-reports', (s) => /--shard/.test(workflows(s)) && /merge-reports/.test(workflows(s))],
       ['Teste instável conta como falha', 'failOnFlakyTests no config', (s) => /failOnFlakyTests\s*:/.test(cfg(s))],
