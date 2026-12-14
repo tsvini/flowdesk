@@ -402,7 +402,7 @@ body:has(.bs-det) .modal-fundo{z-index:9600}
 .bs-ccc .campo{display:grid;gap:6px}.bs-ccc .campo span{font:600 13px Inter;color:#cfc9ea}
 .bs-ccbt{display:flex;gap:10px;flex-wrap:wrap}
 .bs-ccc small{color:#8b87a3}
-.cc{position:relative;width:1200px;height:627px;overflow:hidden;background:#08070e;color:#f1f0fa;font-family:Inter,sans-serif}
+.bs-ccw .cc{position:relative;width:1200px;height:627px;overflow:hidden;background:#08070e;color:#f1f0fa;font-family:Inter,sans-serif}
 .cc-bg{position:absolute;inset:0;background:radial-gradient(620px 520px at 18% 40%,rgba(124,58,237,.5),transparent 70%),radial-gradient(520px 420px at 92% 18%,rgba(59,158,255,.18),transparent 70%),radial-gradient(500px 300px at 70% 110%,rgba(255,90,46,.14),transparent 70%)}
 .cc-bg::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}
 .cc-l{position:absolute;left:56px;top:52px;width:520px}
