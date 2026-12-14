@@ -24,7 +24,7 @@
 
   <section class="n2-card" data-test="n2-versoes">
     <h2>Bugs reportados e versões corrigidas</h2>
-    <p>Reporte aqui os bugs que o curso pede. Quando a Gabriela entende o card, ela corrige e o FlowDesk libera o endereço da versão corrigida pra você colocar no seu config.</p>
+    <p>Reporte aqui os bugs que o curso pede. Quando a Gabriela entende o card, ela corrige e o FlowDesk libera o endereço da versão corrigida pra você colocar no seu config. Os cards com prazo vão pra fila da sprint e não ganham versão corrigida.</p>
     <div id="urls"></div>
     <div id="bugs"></div>
   </section>
@@ -55,7 +55,7 @@ function desenhaBugs() {
   const rs = reports();
   $('#bugs').innerHTML = REPORTS.map((b) => {
     const feito = !!rs[b.id];
-    return `<details class="n2-bug ${feito ? 'feito' : ''}" data-test="n2-bug-${b.id}"><summary><span class="ep">${b.ep}</span>${esc(b.titulo)}<span class="st">${feito ? '✓ corrigido pela Gabriela' : 'aberto'}</span></summary>
+    return `<details class="n2-bug ${feito ? 'feito' : ''}" data-test="n2-bug-${b.id}"><summary><span class="ep">${b.ep}</span>${esc(b.titulo)}${b.tag ? `<span class="tag barra" data-test="n2-bug-tag">${esc(b.tag)}</span>` : ''}${b.prazo ? `<span class="tag prazo" data-test="n2-bug-prazo">prazo: ${esc(b.prazo)}</span>` : ''}<span class="st">${feito ? (b.prazo ? `✓ na fila da ${esc(b.prazo)}` : '✓ corrigido pela Gabriela') : 'aberto'}</span></summary>
       ${feito ? `<p class="n2-dica">Reportado em ${brasilia(rs[b.id].quando, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}: “${esc(rs[b.id].titulo)}”</p>` : `<form data-bug="${b.id}" novalidate>
         <label class="n2-campo"><span>Título</span><input class="n2-in" name="titulo" data-test="n2-bug-titulo"></label>
         <label class="n2-campo"><span>Passos para reproduzir</span><textarea class="n2-in" name="passos" data-test="n2-bug-passos" placeholder="1. Abrir…&#10;2. …"></textarea></label>

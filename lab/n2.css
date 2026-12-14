@@ -77,6 +77,10 @@ textarea.n2-in{min-height:72px;resize:vertical}
 .n2-bug summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:700}
 .n2-bug summary::-webkit-details-marker{display:none}
 .n2-bug summary .ep{font-size:12px;color:var(--lil);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-weight:700}
+.n2-bug summary{flex-wrap:wrap}
+.n2-bug summary .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid}
+.n2-bug summary .tag.barra{color:var(--erro);border-color:var(--erro)}
+.n2-bug summary .tag.prazo{color:var(--ambar);border-color:var(--ambar)}
 .n2-bug summary .st{margin-left:auto;font-size:12px;font-weight:700;color:var(--mut)}
 .n2-bug.feito summary .st{color:var(--verde)}
 .n2-bug form{margin-top:12px}

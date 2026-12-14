@@ -54,6 +54,12 @@ const N2 = (() => {
     { id: 'sem-conexao', ep: 'EP18', titulo: 'A API caiu e a tela não avisou', re: [/(api|conex|fora do ar)/i, /(aviso|nota|pequen|salvo|antig|velh)/i] },
     { id: 'carregando', ep: 'EP19', titulo: '"Sem conexão" enquanto carrega', re: [/(carreg|lent|demor)/i, /(sem conex|salvo|velh|antig)/i] },
     { id: 'hoje', ep: 'EP26', titulo: 'O "Hoje" que era 27 de novembro', re: [/hoje/i, /(27\/11|27 de novembro|data|salvo|antig|velh)/i] },
+    // acessibilidade (módulo 4): os sérios barram o release e ganham versão corrigida; os moderados vão pra fila da sprint, sem correção
+    { id: 'contraste', ep: 'EP32', titulo: 'Texto com pouco contraste no mapa', tag: 'barra o release', re: [/(contraste|color-contrast)/i, /(menu|texto|elemento|bot[aã]o|cor|leg[ií]vel|ler|neve)/i] },
+    { id: 'nome-falado', ep: 'EP32', titulo: 'O comando de voz não acha a filial', tag: 'barra o release', re: [/(nome falado|leitor de tela|comando de voz|label-content-name-mismatch|nome acess[ií]vel|aria-label)/i, /(texto|tela|bot[aã]o|filial|pin)/i] },
+    { id: 'anuncio-flowbot', ep: 'EP32', titulo: 'O leitor de tela não anuncia o resumo do FlowBot', re: [/(flowbot|resumo)/i, /(anunci|leitor de tela|status|aria-live)/i] },
+    { id: 'area-principal', ep: 'EP34', titulo: 'Falta a área principal da página', prazo: 'sprint 22', re: [/(principal|main|landmark)/i] },
+    { id: 'regioes', ep: 'EP34', titulo: 'Conteúdo fora das regiões', prazo: 'sprint 22', re: [/(regi[aã]o|regi[oõ]es|region|landmark)/i] },
     { id: 'sexta', ep: 'EP49', titulo: 'Sexta, 23h: Dubai sem temperatura', re: [/dubai/i, /(nan|sem temperatura|temperatura)/i, /(campo|temperature_2m|2M|nome)/i] },
   ];
   const reports = () => LS.get('n2:reports', {});
@@ -65,7 +71,7 @@ const N2 = (() => {
   }
   function urlsCorrigidas() {
     const ok = Object.keys(reports());
-    const normais = REPORTS.map((x) => x.id).filter((id) => id !== 'sexta' && ok.includes(id));
+    const normais = REPORTS.filter((x) => x.id !== 'sexta' && !x.prazo && ok.includes(x.id)).map((x) => x.id);
     const urls = [];
     if (normais.length) urls.push({ rot: 'Versão corrigida', url: `${LAB}?corrigido=${normais.join(',')}` });
     if (ok.includes('sexta')) urls.push({ rot: 'Versão de sexta, corrigida', url: `${LAB}?versao=sexta&corrigido=${['sexta', ...normais].join(',')}` });
