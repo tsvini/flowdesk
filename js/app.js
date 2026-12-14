@@ -542,7 +542,7 @@ const MISSOES = [
     ['Reteste na versão certa: Sprint 15', (d) => { const r = bugsDe(d).filter((b) => b.corrigidoEm === 15).flatMap((b) => b.retestes || []); return r.length >= 2 && r.every((x) => x.versao >= 15); }],
     ['Reteste o bug do título com evidência', (d) => bugsDe(d).some((b) => /espa[çc]o/i.test(textoBug(b)) && (b.retestes || []).some((r) => r.res === 'passou' && r.evid))],
     ['Reteste o bug do anexo com evidência', (d) => bugsDe(d).some((b) => /anexo|5\s?mb|arquivo/i.test(textoBug(b)) && (b.retestes || []).some((r) => r.res === 'passou' && r.evid))],
-    ['Feche os dois bugs', (d) => { const b = bugsDe(d).filter((x) => x.corrigidoEm === 15); return b.length >= 2 && b.every((x) => x.coluna === 'concluido'); }],
+    ['Feche os dois bugs', (d) => { const b = bugsDe(d).filter((x) => x.corrigidoEm === 15 && x.coluna === 'concluido'); return b.some((x) => /espa[çc]o/i.test(textoBug(x))) && b.some((x) => /anexo|5\s?mb|arquivo/i.test(textoBug(x))); }],  // só os dois do curso: um bug a mais reaberto não trava a missão
   ] },
   { id: 'ep12', titulo: 'Rodada de regressão da Sprint 15', aula: 'EP12', conquista: 'Primeira regressão pega', nivel: 'QA estagiário', link: 'card.html?id=FD-101&aba=plano', itens: [
     ['Abra a rodada 2 só com o que a correção encosta', (d) => { const R = rodadaDe(d), l = d.planos['FD-101'] || []; return !!R && R.n >= 2 && R.versao === 15 && l.every((c, i) => cenSoDescricao(c) ? !R.sel.includes(i) : (cenTitulo(c) || cenAnexo(c) || cenFeliz(c)) && c.regras.length ? R.sel.includes(i) : true); }],

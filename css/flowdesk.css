@@ -2125,3 +2125,13 @@ button.ws-f:hover{background:#1f1f2c}button.ws-f.on{background:#2a2540;color:#ff
 .avalia p{margin:0;color:#b9b4cf;font-size:14px;line-height:1.45}
 .avalia .av-b{display:flex;gap:10px;flex:none}
 @media (max-width:900px){.avalia{flex-wrap:wrap}.avalia .av-b{width:100%;flex-wrap:wrap}.avalia .av-b .btn{flex:1 1 140px;justify-content:center;text-align:center}}
+
+/* ajustes de tela achados na varredura de 14/12 */
+/* plano de testes e Gherkin entre 901 e 1280px: a tabela não cabe do lado da cobertura e passava por baixo dela, então a cobertura desce */
+@media (max-width:1280px) and (min-width:901px){.plano{flex-direction:column;align-items:stretch}.plano aside{width:auto;position:static}}
+/* celular: nome do cenário fechado quebra linha em vez de passar por baixo do botão Abrir */
+@media (max-width:700px){#linhas tr.fech td{height:auto;min-height:58px}#linhas tr.fech td:nth-child(2){padding-top:10px!important;padding-bottom:10px!important}#linhas tr.fech .cn{display:block;max-width:none;white-space:normal;margin:0 0 6px}}
+/* celular: as abas do card rolam pro lado em vez de cortar "Comentários" */
+@media (max-width:700px){.abas{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.abas::-webkit-scrollbar{display:none}.abas button{flex:none;white-space:nowrap;margin-bottom:0}}
+/* celular: página do incidente (linha do tempo, filtros do log e resposta) cabe na tela */
+@media (max-width:700px){.in-tl{grid-template-columns:repeat(2,minmax(0,1fr))}.in-fil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.in-resp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.in-resp>:nth-child(n+3){grid-column:1 / -1}.in-dp code{white-space:nowrap}}
