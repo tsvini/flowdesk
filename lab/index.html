@@ -357,14 +357,14 @@ if(corr('contraste')){const e=document.createElement('style');e.textContent='.tr
 const NF=corr('nome-falado');
 if(corr('anuncio-flowbot')){const f=document.getElementById('flowbot');f.setAttribute('role','status');f.setAttribute('aria-live','polite')}
 // regra do produto: empate arredonda pra longe do zero. O Math.round leva o empate pra cima (−2,5 vira −2): é o bug do curso
-const arred=v=>(corr('arredonda')&&!(VERSAO==='refatoracao'&&!corr('refatoracao')))?Math.sign(v)*Math.round(Math.abs(v)):Math.round(v);
-// Desafio final do Nível 2 (?versao=sexta): a versão 2.4 do painel, que a Gabriela subiu na sexta à noite.
-// Cada filial passou a ter o seu campo de temperatura, e o de Dubai foi digitado errado. ?corrigido=sexta é a correção
+const arred=v=>(corr('arredonda')&&!(DEPOIS_DA_25&&!corr('refatoracao')))?Math.sign(v)*Math.round(Math.abs(v)):Math.round(v);
+// Desafio final do Nível 2 (?versao=sexta): a versão 2.6 do painel, que a Gabriela subiu na sexta à noite, por cima da 2.5. ?corrigido=sexta é a correção
 const VERSAO=new URLSearchParams(location.search).get('versao')||'';
+const DEPOIS_DA_25=VERSAO==='refatoracao'||VERSAO==='sexta';
 // Versão 2.5 do painel (?versao=refatoracao): a Gabriela renomeou alguns data-test numa refatoração e, no caminho, o arredondamento voltou a ser o Math.round. ?corrigido=refatoracao devolve o arredondamento certo
-const REN=VERSAO==='refatoracao'?{temperatura:'temp',linha:'tabela'}:{};
+const REN=DEPOIS_DA_25?{temperatura:'temp',linha:'tabela'}:{};
 const dt=(base,id)=>(REN[base]||base)+'-'+id;
-if(VERSAO==='refatoracao'){document.getElementById('avApi').dataset.test='aviso-conexao';document.getElementById('infoClima').dataset.test='sala-condicao'}
+if(DEPOIS_DA_25){document.getElementById('avApi').dataset.test='aviso-conexao';document.getElementById('infoClima').dataset.test='sala-condicao'}
 const CAMPO_TEMP=VERSAO==='sexta'?{floripa:'temperature_2m','nova-york':'temperature_2m',londres:'temperature_2m',reykjavik:'temperature_2m',dubai:corr('sexta')?'temperature_2m':'temperature_2M',cingapura:'temperature_2m',toquio:'temperature_2m',sydney:'temperature_2m'}:null;
 // Caça aos bugs do Nível 2, temporada 1: fica desligada até abrir. A correção de cada bug vem por um código que a página da caça libera
 const CACA_N2_ABERTA=false;
@@ -380,7 +380,7 @@ function aplica(arr,live,quando){arr.forEach((c,i)=>{const f=FIL[i];const cu=c.c
   const d=c.daily;f.hist=d.time.map((t,k)=>({data:t,clima:clima(d.weather_code[k]),max:arred(d.temperature_2m_max[k]),min:arred(d.temperature_2m_min[k])}))});
   const hh=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(quando);
   fonte=live?`Dados reais da MET Norway (CC BY 4.0), atualizados agora (${hh})`:`Dados reais da MET Norway (CC BY 4.0) de ${hh} (sem conexão com a API agora, mostrando o último dado salvo)`;
-  if(VERSAO==='sexta')fonte+=' · painel v2.4';
+  if(VERSAO==='sexta')fonte+=' · painel v2.6';
   if(VERSAO==='refatoracao')fonte+=' · painel v2.5';
   estado=live?'ao-vivo':'salvo';dataDoDado=quando}
 aplica(SNAP.dados,false,new Date(SNAP.em));
