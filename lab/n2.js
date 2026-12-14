@@ -134,7 +134,8 @@ const N2 = (() => {
       ['Botão de rodar agora', 'workflow_dispatch no workflow', (s) => /workflow_dispatch/.test(workflows(s))],
       ['Testes divididos em máquinas', '--shard e merge-reports', (s) => /--shard/.test(workflows(s)) && /merge-reports/.test(workflows(s))],
       ['Teste instável conta como falha', 'failOnFlakyTests no config', (s) => /failOnFlakyTests\s*:/.test(cfg(s))],
-      ['Rodou agendado nas últimas 48 horas', 'Uma execução agendada que terminou verde', (s) => s.runs.some((r) => r.event === 'schedule' && r.conclusion === 'success' && horas(r.created_at) <= 48)],
+      // vale verde ou vermelha: um robô vermelho rodou e fez o trabalho dele (um fato errado do FlowBot ao vivo não tira a missão do aluno)
+      ['Rodou agendado nas últimas 48 horas', 'Uma execução agendada que terminou, verde ou vermelha', (s) => s.runs.some((r) => r.event === 'schedule' && ['success', 'failure'].includes(r.conclusion) && horas(r.created_at) <= 48)],
     ] },
     { mod: 7, ep: 'EP50', titulo: 'Desafio final', itens: [
       ['Card do bug de sexta', 'Reportado aqui nesta página', () => !!reports().sexta],

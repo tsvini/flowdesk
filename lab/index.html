@@ -346,27 +346,18 @@ const FIL=[
 const SNAP={"em":"2026-11-27T20:00:00Z","dados":[{"cur":{"time":"2026-11-27T17:00","temperature_2m":23.6,"weather_code":3,"is_day":1,"relative_humidity_2m":62,"wind_speed_10m":12.3},"daily":{"time":["2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30"],"weather_code":[45,3,53,81,51,53],"temperature_2m_max":[27.8,25.2,25.4,24.2,24.5,24.5],"temperature_2m_min":[20.9,18.5,17.3,18.0,19.5,20.5]}},{"cur":{"time":"2026-11-27T15:00","temperature_2m":9.6,"weather_code":3,"is_day":1,"relative_humidity_2m":77,"wind_speed_10m":23.0},"daily":{"time":["2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30"],"weather_code":[3,63,51,3,3,63],"temperature_2m_max":[6.1,11.4,14.0,7.5,13.1,15.2],"temperature_2m_min":[0.0,5.8,4.8,4.2,3.1,5.5]}},{"cur":{"time":"2026-11-27T20:00","temperature_2m":5.1,"weather_code":3,"is_day":0,"relative_humidity_2m":83,"wind_speed_10m":11.9},"daily":{"time":["2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30"],"weather_code":[3,3,51,61,3,3],"temperature_2m_max":[6.4,6.2,5.6,11.2,10.4,11.8],"temperature_2m_min":[3.8,2.7,2.0,5.6,4.6,8.7]}},{"cur":{"time":"2026-11-27T20:00","temperature_2m":4.4,"weather_code":0,"is_day":0,"relative_humidity_2m":64,"wind_speed_10m":28.4},"daily":{"time":["2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30"],"weather_code":[61,61,61,61,63,86],"temperature_2m_max":[5.7,7.7,6.9,6.5,4.6,0.7],"temperature_2m_min":[2.4,2.7,1.8,1.8,0.3,-4.2]}},{"cur":{"time":"2026-11-28T00:00","temperature_2m":25.2,"weather_code":0,"is_day":0,"relative_humidity_2m":68,"wind_speed_10m":2.7},"daily":{"time":["2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01"],"weather_code":[0,0,0,0,0,0],"temperature_2m_max":[28.4,27.8,27.4,28.6,29.6,29.6],"temperature_2m_min":[25.0,24.7,22.0,23.0,24.3,23.5]}},{"cur":{"time":"2026-11-28T04:00","temperature_2m":24.2,"weather_code":3,"is_day":0,"relative_humidity_2m":99,"wind_speed_10m":4.6},"daily":{"time":["2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01"],"weather_code":[53,81,80,80,95,81],"temperature_2m_max":[31.2,31.9,30.5,29.6,30.6,32.0],"temperature_2m_min":[23.7,24.2,23.6,23.5,23.4,22.7]}},{"cur":{"time":"2026-11-28T05:00","temperature_2m":9.4,"weather_code":63,"is_day":0,"relative_humidity_2m":98,"wind_speed_10m":3.7},"daily":{"time":["2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01"],"weather_code":[2,3,63,2,0,0],"temperature_2m_max":[13.9,16.3,19.8,13.0,14.5,18.0],"temperature_2m_min":[4.3,6.3,8.3,6.4,4.6,3.4]}},{"cur":{"time":"2026-11-28T07:00","temperature_2m":21.4,"weather_code":3,"is_day":1,"relative_humidity_2m":86,"wind_speed_10m":16.2},"daily":{"time":["2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01"],"weather_code":[51,51,96,51,51,3],"temperature_2m_max":[23.8,24.8,27.4,24.8,20.4,22.0],"temperature_2m_min":[16.5,19.4,21.2,19.2,16.9,16.2]}}]};
 function clima(c){if(c<=1)return'sol';if(c<=3)return'nublado';if(c===45||c===48)return'neblina';if(c>=95)return'tempestade';if((c>=71&&c<=77)||((c===85||c===86)&&!cb(3)))return'neve';return'chuva'}
 let fonte='';
-// Versões corrigidas (Playwright Nível 2): sem parâmetro, o /lab fica com os bugs do curso.
-// Depois que o aluno reporta um bug na missão, o FlowDesk libera o endereço com ?corrigido=<id> (vários separados por vírgula, ou "tudo").
-// ids: arredonda (−2,5 vira −3), sem-conexao (aviso grande quando a API cai), carregando (não mostra dado velho enquanto carrega), hoje (datas reais quando o dado é salvo), resumo-vencido (a idade do resumo do FlowBot acompanha o relógio), contraste, nome-falado, anuncio-flowbot (acessibilidade do módulo 4)
 const CORR=new Set((new URLSearchParams(location.search).get('corrigido')||'').split(',').map(s=>s.trim()).filter(Boolean));
 const corr=id=>CORR.has(id)||CORR.has('tudo');
-// Acessibilidade (Playwright Nível 2, módulo 4): contraste, nome falado e anúncio do resumo, cada um com o seu ?corrigido=
 if(corr('contraste')){const e=document.createElement('style');e.textContent='.trancado-nav{opacity:1}.nav.on,.barra .pill.roxa{background:#7C3AED;border-color:#7C3AED}.c-neve .mm small{color:#E8EEFF}';document.head.appendChild(e)}
-// nome-falado: o nome que o leitor de tela fala passa a conter o texto que aparece no botão (o comando de voz acha o botão pelo que está escrito)
 const NF=corr('nome-falado');
 if(corr('anuncio-flowbot')){const f=document.getElementById('flowbot');f.setAttribute('role','status');f.setAttribute('aria-live','polite')}
-// regra do produto: empate arredonda pra longe do zero. O Math.round leva o empate pra cima (−2,5 vira −2): é o bug do curso
 const arred=v=>(corr('arredonda')&&!(DEPOIS_DA_25&&!corr('refatoracao')))?Math.sign(v)*Math.round(Math.abs(v)):Math.round(v);
-// Desafio final do Nível 2 (?versao=sexta): a versão 2.6 do painel, que a Gabriela subiu na sexta à noite, por cima da 2.5. ?corrigido=sexta é a correção
 const VERSAO=new URLSearchParams(location.search).get('versao')||'';
 const DEPOIS_DA_25=VERSAO==='refatoracao'||VERSAO==='sexta';
-// Versão 2.5 do painel (?versao=refatoracao): a Gabriela renomeou alguns data-test numa refatoração e, no caminho, o arredondamento voltou a ser o Math.round. ?corrigido=refatoracao devolve o arredondamento certo
 const REN=DEPOIS_DA_25?{temperatura:'temp',linha:'tabela'}:{};
 const dt=(base,id)=>(REN[base]||base)+'-'+id;
 if(DEPOIS_DA_25){document.getElementById('avApi').dataset.test='aviso-conexao';document.getElementById('infoClima').dataset.test='sala-condicao'}
 const CAMPO_TEMP=VERSAO==='sexta'?{floripa:'temperature_2m','nova-york':'temperature_2m',londres:'temperature_2m',reykjavik:'temperature_2m',dubai:corr('sexta')?'temperature_2m':'temperature_2M',cingapura:'temperature_2m',toquio:'temperature_2m',sydney:'temperature_2m'}:null;
-// Caça aos bugs do Nível 2, temporada 1: fica desligada até abrir. A correção de cada bug vem por um código que a página da caça libera
 const CACA_N2_ABERTA=false;
 const _cv=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 const _cc=(CACA_N2_ABERTA||new URLSearchParams(location.search).has('temporada'))?[9887252,9764653,9915399]:[];
@@ -413,17 +404,15 @@ function desenhaMapa(){
   const carregando=estado==='carregando';
   document.getElementById('vmapa').classList.toggle('carregando',carregando);
   document.getElementById('pins').innerHTML=FIL.map(f=>{const n=ehNoite(f.tz);return `<button data-test="filial-${f.id}" class="pin${f.esq?' esq':''}${f.cima?' cima':''}" style="left:${f.x}%;top:${f.y}%" data-id="${f.id}" aria-label="${NF?`${esc(f.nome)} ${hora(f.tz)} · ${n?'noite':'dia'}${carregando?', carregando o clima':` ${f.t}°, ${esc(NOME_CLIMA[f.clima])}`}`:`${esc(f.nome)}, ${carregando?'carregando o clima':`${f.t} graus, ${esc(NOME_CLIMA[f.clima])}`}`}"><span class="ponto"></span><span class="chip"><span class="ic">${icone(f.clima,n)}</span><span class="tx">${esc(f.nome)}${NF?' ':''}<small>${hora(f.tz)} · ${n?'noite':'dia'}</small></span>${NF?' ':''}<span class="tp" data-test="${dt('temperatura',f.id)}">${carregando?'':`${f.t}°`}</span></span></button>`}).join('');
-  // com o dado salvo, "Hoje" mentiria: a versão corrigida mostra a data real de cada coluna
   const datasReais=corr('hoje')&&estado==='salvo';
   const ddmm=s=>s.slice(8,10)+'/'+s.slice(5,7);
   const dias=datasReais?FIL[0].hist.map((h,i)=>i===2?`${ddmm(h.data)} · último dado`:ddmm(h.data)):['anteontem','ontem','Hoje','amanhã',...[4,5].map(k=>{const d=new Date(Date.now()+(k-2)*864e5);return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long'}).format(d).split('-')[0]})];
   const linhas=FIL.map(f=>{const n=ehNoite(f.tz);
     return `<div class="lin"><button class="cid" data-test="${dt('linha',f.id)}" data-id="${f.id}">${icone(f.clima,n)}<b>${esc(f.nome)}</b><small>${f.t}°</small></button>${f.hist.map((h,i)=>`<button data-test="dia-${f.id}-${i}" data-clima="${h.clima}" class="q c-${h.clima}${i===2?' hj':''}${i>2?' fut':''}" data-id="${f.id}" data-dia="${i}" title="${esc(h.data)}: ${esc(NOME_CLIMA[h.clima])}, ${h.min}° a ${h.max}°" aria-label="${esc(f.nome)}, ${dias[i]}: ${esc(NOME_CLIMA[h.clima])}, ${NF?`máxima e mínima ${h.max}° ${h.min}°`:`máxima ${h.max} graus`}">${icone(h.clima,false)}<span class="mm"><b>${h.max}°</b><small>${h.min}°</small></span></button>`).join('')}</div>`}).join('');
   const leg=Object.entries(NOME_CLIMA).map(([k,v])=>`<span class="lg c-${k}">${icone(k,false)}${v}</span>`).join('')+'<span class="lg lg-prev">Previsão</span>';
-  document.getElementById('lista').innerHTML=`<div class="hist"><div class="hcab"><div><h2>Clima · 2 dias atrás e 3 dias à frente</h2><p>Máxima de cada dia. Clique num dia pra ver a sala naquele dia</p></div><div class="leg">${leg}</div></div><div class="lin cab"><span class="cid">Filial</span>${dias.map(d=>`<span class="dd">${d}</span>`).join('')}</div>${linhas}</div>`;
+  document.getElementById('lista').innerHTML=`<div class="hist"><div class="hcab"><div><h2>Clima · 2 dias atrás e 3 dias à frente</h2><p>Máxima de cada dia. Clique num dia pra ver a sala naquele dia</p></div><div class="leg">${leg}</div></div><div class="lin cab"><span class="cid">Filial</span>${dias.map(d=>`<span class="dd" data-test="nome-do-dia">${d}</span>`).join('')}</div>${linhas}</div>`;
   const quandoTx=dataDoDado?`${fmt(dataDoDado,{day:'2-digit',month:'2-digit'})} às ${fmt(dataDoDado,{hour:'2-digit',minute:'2-digit'})}`:'';
   document.getElementById('fonte').textContent=carregando?'Buscando dados ao vivo da MET Norway…':(corr('sem-conexao')&&falhou)?`Dados reais da MET Norway (CC BY 4.0) de ${quandoTx} (sem conexão com a API agora, mostrando o último dado salvo)`:fonte;
-  // aviso grande: só nas versões corrigidas
   const av=document.getElementById('avApi');
   if(carregando){av.hidden=false;av.className='av-api av-load';av.dataset.estado='carregando';av.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg><div><b>Buscando o clima ao vivo</b><span>Os números aparecem assim que a API do clima responder.</span></div>'}
   else if(corr('sem-conexao')&&falhou){av.hidden=false;av.className='av-api av-off';av.dataset.estado='sem-conexao';av.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#FFB547" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Sem conexão com a fonte do clima</b><span>Mostrando os dados salvos de ${quandoTx}. Eles podem não ser o clima de agora. O painel tenta de novo a cada 15 minutos.</span></div>`}
@@ -495,8 +484,6 @@ const sessaoGerente=()=>{try{const g=JSON.parse(localStorage.getItem('fd:gerente
 const comGerente=()=>{const g=sessaoGerente();return g?{Authorization:'Bearer '+g.token}:{}};
 // se o FlowBot não responder (fora do ar, cota estourada ou mais de 10 segundos), a TV mostra o último resumo bom com a hora dele
 const FB_ESPERA=10000, ultimoResumo={};
-// idade do resumo ("agora", "há 20 min", "há 3 horas"). Bug do curso: ela é calculada uma vez, quando o resumo chega, e nunca mais muda.
-// ?corrigido=resumo-vencido recalcula a cada minuto
 let resumoNaTela=null;
 const idadeDoResumo=iso=>{const min=Math.floor((Date.now()-Date.parse(iso))/60000);if(min<1)return'agora';if(min<60)return`há ${min} min`;const h=Math.floor(min/60);return h===1?'há 1 hora':`há ${h} horas`};
 setInterval(()=>{if(corr('resumo-vencido')&&resumoNaTela)document.getElementById('fbIdade').textContent=idadeDoResumo(resumoNaTela.gerado_em)},60000);
@@ -590,7 +577,7 @@ function quadro(t){
   const noite=st.periodo==='noite', vel=reduz?0:dt;
 
   // luzes da cidade piscando
-  if(noite&&luzes.length){for(const p of luzes){const a=.18+.22*Math.sin(t/1000*p.v+p.f);if(a<=0)continue;const g=lx.createRadialGradient(p.x,p.y,0,p.x,p.y,7);g.addColorStop(0,`rgba(255,220,150,${a})`);g.addColorStop(1,'rgba(255,220,150,0)');lx.fillStyle=g;lx.fillRect(p.x-7,p.y-7,14,14)}}
+  if(noite&&luzes.length){for(const p of luzes){const a=reduz?.3:.18+.22*Math.sin(t/1000*p.v+p.f);if(a<=0)continue;const g=lx.createRadialGradient(p.x,p.y,0,p.x,p.y,7);g.addColorStop(0,`rgba(255,220,150,${a})`);g.addColorStop(1,'rgba(255,220,150,0)');lx.fillStyle=g;lx.fillRect(p.x-7,p.y-7,14,14)}}
 
   // sol: reflexo no vidro
   if(st.clima==='sol'&&!noite){const k=[.6,1,1.4][st.int];const off=Math.sin(t/4000)*30;
