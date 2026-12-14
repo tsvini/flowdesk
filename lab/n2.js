@@ -81,6 +81,15 @@ const N2 = (() => {
     return urls;
   }
 
+  // o horário passado pro page.clock tem o fuso escrito (Z ou -03:00), direto na chamada ou numa constante
+  const ISO_COM_FUSO = String.raw`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})`;
+  function instanteComFuso(s) {
+    const c = codigo(s), lit = new RegExp(`^['"\`]${ISO_COM_FUSO}['"\`]$`);
+    if (new RegExp(`clock\\.(?:setFixedTime|install|setSystemTime|pauseAt)\\(\\s*(?:\\{\\s*time\\s*:\\s*)?new Date\\(\\s*['"\`]${ISO_COM_FUSO}['"\`]`).test(c)) return true;
+    return [...c.matchAll(/clock\.(?:setFixedTime|install|setSystemTime|pauseAt)\(\s*(?:\{\s*time\s*:\s*)?([^,)}\s]+)/g)].some(([, arg]) => lit.test(arg)
+      || (/^[A-Za-z_$][\w$]*$/.test(arg) && new RegExp(`(?:const|let)\\s+${arg}\\s*(?::[^=]+)?=\\s*['"\`]${ISO_COM_FUSO}['"\`]`).test(c)));
+  }
+
   // ---------- missões ----------
   const MISSOES = [
     { mod: 0, ep: 'EP05B', titulo: 'De volta ao FlowDesk', itens: [
@@ -103,10 +112,10 @@ const N2 = (() => {
     ] },
     { mod: 3, ep: 'EP27', titulo: 'O relógio na sua mão', itens: [
       ['Relógio controlado com page.clock', 'setFixedTime ou install', (s) => /clock\.(setFixedTime|install|setSystemTime)\(/.test(codigo(s))],
-      ['Fuso fixo no config', 'timezoneId pro navegador ficar em Brasília', (s) => /timezoneId/.test(cfg(s))],
+      ['Instante com o fuso escrito', 'Z ou -03:00 no horário passado pro page.clock', instanteComFuso],
     ] },
     { mod: 4, ep: 'EP34', titulo: 'Ver e usar', itens: [
-      ['Foto da tela com partes escondidas', 'toHaveScreenshot com mask', (s) => /toHaveScreenshot\(/.test(codigo(s)) && /mask\s*:/.test(codigo(s))],
+      ['Foto estável', 'toHaveScreenshot com o relógio fixo ou o dia gravado no mesmo arquivo', (s) => Object.entries(s.arquivos).some(([p, t]) => /\.(ts|js|mjs)$/.test(p) && /toHaveScreenshot\(/.test(t) && /(clock\.(setFixedTime|install|pauseAt)|diaGravado|routeFromHAR)/.test(t))],
       ['Fotos de referência no repositório', 'Os .png da pasta -snapshots', (s) => s.paths.some((p) => /-snapshots\/.+\.png$/.test(p))],
       ['Acessibilidade com axe', '@axe-core/playwright no projeto', (s) => /@axe-core\/playwright/.test(texto(s, /(^|\/)package\.json$/) + codigo(s))],
       ['Teclado e movimento reduzido', 'keyboard.press e emulateMedia', (s) => /keyboard\.press\(/.test(codigo(s)) && /reducedMotion/.test(codigo(s))],
