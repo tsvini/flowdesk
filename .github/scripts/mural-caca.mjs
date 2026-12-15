@@ -10,16 +10,29 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const { confereWorkflow, confereSpec, leIssue } = require(path.join(RAIZ, 'lab/caca-prova.js'));
 const PREFIXO = '[Caça N2]';
 
-export async function atualizaMural({ repoMural, token, fetchFn = fetch, anterior = { itens: [] }, agora = new Date(), max = 30 }) {
+export async function atualizaMural({ repoMural, token, fetchFn = fetch, anterior = { itens: [] }, agora = new Date(), max = 30, pausa = (ms) => new Promise((ok) => setTimeout(ok, ms)) }) {
   const cab = { Accept: 'application/vnd.github+json', 'User-Agent': 'flowdesk-mural-caca', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+  // O GitHub às vezes fica fora do ar por alguns segundos (503, 502, 429 ou a conexão cai): tenta de novo antes de desistir.
+  const busca = async (url, opcoes) => {
+    for (let tentativa = 1; ; tentativa++) {
+      try {
+        const r = await fetchFn(url, opcoes);
+        if ((r.status >= 500 || r.status === 429) && tentativa < 4) { await pausa(tentativa * 5000); continue; }
+        return r;
+      } catch (e) {
+        if (tentativa >= 4) throw e;
+        await pausa(tentativa * 5000);
+      }
+    }
+  };
   const gh = async (p) => {
-    const r = await fetchFn(`https://api.github.com${p}`, { headers: cab });
+    const r = await busca(`https://api.github.com${p}`, { headers: cab });
     if (r.status === 404) return null;
     if (!r.ok) throw new Error(`GitHub respondeu ${r.status} em ${p}`);
     return r.json();
   };
   const raw = async (repo, ref, p) => {
-    const r = await fetchFn(`https://raw.githubusercontent.com/${repo}/${ref}/${p.split('/').map(encodeURIComponent).join('/')}`);
+    const r = await busca(`https://raw.githubusercontent.com/${repo}/${ref}/${p.split('/').map(encodeURIComponent).join('/')}`);
     return r.ok ? r.text() : '';
   };
 
