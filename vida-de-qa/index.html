@@ -1091,5 +1091,23 @@ md.addEventListener('click',e=>{if(e.target===md)fechaPopup()});
 addEventListener('keydown',e=>{if(md.hidden)return;if(e.key==='Escape')fechaPopup();if(e.key==='Tab'){const f=[fecha,vd],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus()}});
 }
 </script>
+<script>
+/* contador de visitas: sem cookie e sem dado pessoal, só o dia, a página e de qual site a pessoa veio (uma vez por visita) */
+(function () {
+  try {
+    if (sessionStorage.getItem('fd_visita')) return;
+    sessionStorage.setItem('fd_visita', '1');
+  } catch (e) { }
+  try {
+    var r = '';
+    try { r = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { }
+    var o = new URLSearchParams(location.search).get('origem');
+    if (o) r = o;
+    if (r === location.hostname) r = 'flowdesk';
+    fetch('https://flowdesk-visitas.tsvini111.workers.dev/v', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ p: location.pathname, r: r }) }).catch(function () { });
+  } catch (e) { }
+})();
+</script>
 </body>
 </html>
