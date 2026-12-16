@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seu primeiro teste com Cypress, do zero | Tutorial grátis</title>
+<meta name="description" content="Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/primeiro-teste-cypress/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Seu primeiro teste com Cypress, do zero">
+<meta property="og:description" content="Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/primeiro-teste-cypress/">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="stylesheet" href="../tut.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Seu primeiro teste com Cypress, do zero", "description": "Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Vinícius Torales"}, "mainEntityOfPage": "https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/primeiro-teste-cypress/"}</script>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="../../"><img src="../../img/icon.png" alt=""><span>Tutoriais grátis<small>Vinícius Torales · testes automatizados</small></span></a>
+  <nav><a href="../">Todos os tutoriais</a><a href="../../">Meus cursos</a></nav>
+</div></header>
+<main>
+<p class="trilha"><a href="../">Tutoriais</a> › Seu primeiro teste com Cypress, do zero</p>
+<article>
+<h1>Seu primeiro teste com Cypress, do zero</h1>
+<p class="lead">Neste tutorial você instala o Cypress e escreve um teste completo: ele abre uma loja de treino, digita usuário e senha, clica em Login e confere se entrou de verdade.</p>
+<p class="por">Por Vinícius Torales · baseado nas aulas 7 a 12 do curso Cypress para Leigos</p>
+
+<h2>Antes de começar</h2>
+<p>Você precisa do VS Code e do Node.js instalados, e de uma pasta de projeto aberta no VS Code, com o <code>package.json</code> criado. No curso tem uma aula pra cada uma dessas coisas, clique por clique. Aqui a gente parte do ponto em que isso já está pronto.</p>
+<p>O site que a gente vai testar é o Sauce Demo, uma lojinha de mentira feita justamente pra treinar testes. Dá pra testar à vontade sem estragar nada.</p>
+
+<h2>1. Instalar o Cypress</h2>
+<p>O npm é a lojinha de ferramentas do Node. É dela que vem o Cypress. No terminal do VS Code, digite:</p>
+<div class="cod"><div class="rot"><span>Terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>npm install cypress --save-dev</code></pre></div>
+<p>Pode demorar uns minutos, porque o Cypress é grandinho. O <code>--save-dev</code> avisa que o Cypress é uma ferramenta de quem desenvolve, e não uma parte do site em si. É tipo a régua do pedreiro: ele usa pra construir, mas ela não fica dentro da casa.</p>
+<p>Quando terminar, aparecem duas coisas novas na pasta: a <code>node_modules</code>, onde o Cypress foi instalado de verdade (você nunca precisa mexer nela), e o <code>package-lock.json</code>. E no <code>package.json</code>, o Cypress aparece na lista de ferramentas do projeto. Isso quer dizer que deu tudo certo.</p>
+
+<h2>2. Abrir o Cypress pela primeira vez</h2>
+<div class="cod"><div class="rot"><span>Terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>npx cypress open</code></pre></div>
+<p>O npx é o primo do npm: o npm instala as ferramentas e o npx usa elas. Então <code>npx cypress open</code> quer dizer "usa o Cypress e abre ele".</p>
+<ol class="passos">
+<li>Na janela que abrir, escolha <b>E2E Testing</b>. E2E quer dizer de ponta a ponta: é o teste que usa o site do jeito que uma pessoa usaria.</li>
+<li>Ele mostra alguns arquivos de configuração que criou sozinho. Clique em <b>Continue</b>.</li>
+<li>Escolha o navegador: o Chrome, se você tiver, ou o Electron, que já vem no Cypress. Clique em <b>Start E2E Testing</b>.</li>
+</ol>
+<p>No VS Code apareceu uma pasta nova chamada <code>cypress</code>. É ali que os testes vão ficar.</p>
+
+<h2>3. A receita de um teste: describe e it</h2>
+<p>Na pasta <code>cypress</code>, dentro de <code>e2e</code>, clique com o botão direito, <b>New File</b>, e dê o nome <code>login.cy.js</code>. O <code>.cy</code> no nome é importante: é assim que o Cypress sabe que esse arquivo é um teste.</p>
+<div class="cod"><div class="rot"><span>cypress/e2e/login.cy.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>describe(&#x27;Login&#x27;, () =&gt; {
+  it(&#x27;entra com usuário e senha&#x27;, () =&gt; {
+    // os passos da receita vêm aqui
+  })
+})</code></pre></div>
+<p>O <code>describe</code> é o grupo de testes e o <code>it</code> é um teste, com um texto que explica o que ele faz. A setinha, os parênteses e as chaves parecem estranhos no começo, mas é só a forma de escrever: vai ser sempre igual. Os passos do teste ficam dentro das chaves do <code>it</code>.</p>
+
+<h2>4. Abrir o site com cy.visit</h2>
+<p>Todo comando do Cypress começa com <code>cy.</code>. O primeiro é o <code>visit</code>, que quer dizer visitar. Dentro do <code>it</code>, no lugar do comentário:</p>
+<div class="cod"><div class="rot"><span>cypress/e2e/login.cy.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>cy.visit(&#x27;https://www.saucedemo.com&#x27;)</code></pre></div>
+<p>Salve e volte pro Cypress. Clique em <code>login.cy.js</code>: ele abre o site sozinho. Na esquerda aparece cada passo que ele fez, na direita o site de verdade, e a bolinha verde quer dizer que o teste passou.</p>
+
+<h2>5. Preencher os campos com cy.get e type</h2>
+<p>Pra digitar num campo, o Cypress primeiro precisa achar esse campo. Quem acha as coisas é o <code>get</code>. E pra descobrir o nome do campo, a gente pergunta pro próprio site: clique com o botão direito no campo de usuário e escolha <b>Inspecionar</b>. No código que aparece, procure o <code>id</code>: ele é <code>user-name</code>. O id é tipo o CPF do elemento, não se repete na página. Pra avisar o Cypress que é um id, vai uma <code>#</code> na frente.</p>
+<p>O usuário e a senha de teste o próprio Sauce Demo mostra, embaixo do formulário. O campo de senha tem o id <code>password</code>.</p>
+<div class="cod"><div class="rot"><span>cypress/e2e/login.cy.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>cy.get(&#x27;#user-name&#x27;).type(&#x27;standard_user&#x27;)
+cy.get(&#x27;#password&#x27;).type(&#x27;secret_sauce&#x27;)</code></pre></div>
+
+<h2>6. Clicar e conferir com click e should</h2>
+<p>Inspecionando o botão de entrar, o id dele é <code>login-button</code>. Pra clicar, o comando é o <code>click</code>.</p>
+<p>Só que até aqui o teste só faz coisas. Ele ainda não confere nada, e um teste que não confere nada não é um teste de verdade. Pense como uma pessoa testando na mão: depois de entrar, a tela muda e aparece o título <b>Products</b>. Esse título só aparece se o login deu certo. Então é isso que o teste confere.</p>
+<div class="cod"><div class="rot"><span>cypress/e2e/login.cy.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>cy.get(&#x27;#login-button&#x27;).click()
+cy.contains(&#x27;Products&#x27;).should(&#x27;be.visible&#x27;)</code></pre></div>
+<p>O <code>contains</code> acha um elemento pelo texto que aparece na tela, sem precisar de id. E o <code>should</code>, que quer dizer "deveria", é o coração do teste: aconteceu o que devia acontecer? Se sim, passa. Se não, fica vermelho e te avisa. Experimente trocar a senha por uma errada: o Cypress digita, clica e fica esperando o Products aparecer. Como ele nunca aparece, o teste falha.</p>
+
+<h2>O teste completo</h2>
+<div class="cod"><div class="rot"><span>cypress/e2e/login.cy.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>describe(&#x27;Login&#x27;, () =&gt; {
+  it(&#x27;entra com usuário e senha&#x27;, () =&gt; {
+    cy.visit(&#x27;https://www.saucedemo.com&#x27;)
+    cy.get(&#x27;#user-name&#x27;).type(&#x27;standard_user&#x27;)
+    cy.get(&#x27;#password&#x27;).type(&#x27;secret_sauce&#x27;)
+    cy.get(&#x27;#login-button&#x27;).click()
+    cy.contains(&#x27;Products&#x27;).should(&#x27;be.visible&#x27;)
+  })
+})</code></pre></div>
+<div class="nota ok"><p>Com a senha certa, salve e rode: o Cypress abre, digita, clica e confere. Verdinho. Esse é um teste completo, no mesmo formato dos que são feitos nas empresas.</p></div>
+
+</article>
+<section class="curso" aria-label="Curso completo">
+  <img src="../../img/capa-cypress.jpg" alt="Capa do curso Cypress para Leigos" loading="lazy">
+  <div>
+    <h2>Quer ir do primeiro teste até o pipeline?</h2>
+    <p>Do primeiro teste ao pipeline no GitHub Actions, pra quem nunca programou: projeto final de uma compra inteira, desafios pra praticar e um módulo inteiro de CI/CD.</p>
+    <a class="btn" data-udemy="cypress" href="#">Ver o Cypress para Leigos na Udemy</a><a class="btn sec" href="../../">Todos os cursos</a>
+    <small class="cupom" data-cupom></small>
+  </div>
+</section>
+<section class="mais"><h2>Outros tutoriais</h2><ul class="lista"><li><a href="../primeiro-teste-playwright/"><b>Seu primeiro teste com Playwright, do zero</b><span>Crie o projeto, instale o Playwright e escreva um teste de login que confere se entrou mesmo.</span></a></li><li><a href="../cicd-github-actions/"><b>CI/CD com GitHub Actions: seus testes rodando sozinhos</b><span>O que é CI e CD, as peças do GitHub Actions e o seu primeiro pipeline rodando os testes do Cypress.</span></a></li><li><a href="../gherkin-dado-quando-entao/"><b>Gherkin sem mistério: Dado, Quando e Então</b><span>Como escrever cenários de teste que o time inteiro entende, e os 3 erros que mais aparecem.</span></a></li></ul></section>
+</main>
+<footer><div class="in"><span>© 2026 Vinícius Torales</span><span><a href="../../">Cursos</a> · <a href="https://tsvini.github.io/flowdesk/">FlowDesk</a> · <a href="https://www.youtube.com/@viniqaoficial">Vini QA no YouTube</a></span></div></footer>
+<script src="../tut.js"></script>
+</body>
+</html>

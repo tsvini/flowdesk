@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CI/CD com GitHub Actions: seus testes rodando sozinhos | Tutorial grátis</title>
+<meta name="description" content="O que é CI e CD, as peças do GitHub Actions e o seu primeiro pipeline rodando os testes do Cypress.">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/cicd-github-actions/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CI/CD com GitHub Actions: seus testes rodando sozinhos">
+<meta property="og:description" content="O que é CI e CD, as peças do GitHub Actions e o seu primeiro pipeline rodando os testes do Cypress.">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/cicd-github-actions/">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="stylesheet" href="../tut.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "CI/CD com GitHub Actions: seus testes rodando sozinhos", "description": "O que é CI e CD, as peças do GitHub Actions e o seu primeiro pipeline rodando os testes do Cypress.", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Vinícius Torales"}, "mainEntityOfPage": "https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/cicd-github-actions/"}</script>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="../../"><img src="../../img/icon.png" alt=""><span>Tutoriais grátis<small>Vinícius Torales · testes automatizados</small></span></a>
+  <nav><a href="../">Todos os tutoriais</a><a href="../../">Meus cursos</a></nav>
+</div></header>
+<main>
+<p class="trilha"><a href="../">Tutoriais</a> › CI/CD com GitHub Actions: seus testes rodando sozinhos</p>
+<article>
+<h1>CI/CD com GitHub Actions: seus testes rodando sozinhos</h1>
+<p class="lead">Neste tutorial você entende o que é CI e CD, conhece as peças do GitHub Actions e monta o seu primeiro pipeline, que roda os testes do Cypress sozinho a cada <code>git push</code>.</p>
+<p class="por">Por Vinícius Torales · baseado nas 3 primeiras aulas do módulo de CI/CD do curso Cypress para Leigos</p>
+
+<h2>O que é CI</h2>
+<p>Imagine um time de cinco pessoas mexendo no mesmo site, cada uma mudando um pedacinho várias vezes por dia. Se todo mundo tiver que lembrar de rodar os testes antes de mandar o código, uma hora alguém esquece. E o bug vai junto.</p>
+<p>Pra isso existe o CI, de Continuous Integration, integração contínua. Integrar é juntar o seu código com o do resto do time, e é contínua porque acontece toda hora, a cada <code>git push</code>. Toda vez que alguém manda código novo pro GitHub, um robô acorda, pega esse código e roda todos os testes. Ninguém precisa lembrar de nada.</p>
+<p>O caminho que o robô segue se chama <b>pipeline</b>, que em inglês é um cano: o código entra de um lado, passa por várias etapas e sai com o resultado. Se todos os testes passam, o pipeline fica verde. Se um falha, fica vermelho, e o time fica sabendo na hora, antes do bug chegar no cliente.</p>
+
+<h2>E o CD?</h2>
+<p>O CD vem depois do CI. <b>Continuous Delivery</b>, entrega contínua: quando o pipeline fica verde, o código já fica pronto pra ir pro ar, esperando alguém apertar o botão. Algumas empresas tiram até o botão: aí é <b>Continuous Deployment</b>, também CD. Pipeline verde e o site vai pro ar sozinho. Colocar uma versão nova no ar se chama <b>deploy</b>.</p>
+<div class="nota"><p>E o QA nisso tudo? Os testes que o robô roda são os testes que você escreve. Eles viram o porteiro do pipeline: se um falha, o código com bug não passa.</p></div>
+<p>Existem várias ferramentas de CI, como GitHub Actions, GitLab CI, Azure DevOps e Jenkins. A ideia é a mesma em todas. Aqui a gente usa o GitHub Actions, que fica dentro do GitHub e é de graça em repositório público.</p>
+
+<h2>As peças do GitHub Actions</h2>
+<p>Funciona igual uma receita de bolo: tem um nome, a hora de começar e os passos, um depois do outro.</p>
+<ul>
+<li><b>Workflow</b>: a receita inteira. É um arquivo de texto dentro do seu projeto, na pasta <code>.github/workflows</code>. É ali que o GitHub procura as receitas.</li>
+<li><b>Evento</b>: o que faz a receita começar. Aqui é o <code>push</code>: mandou código pro GitHub, a receita começa sozinha.</li>
+<li><b>Job</b>: uma tarefa grande dentro do workflow. O nosso tem um só: rodar os testes.</li>
+<li><b>Runner</b>: o computador que o GitHub empresta pra rodar o job. Ele liga, faz o job e é apagado no final, então cada vez começa do zero. O nosso usa o Ubuntu, um Linux, por isso aparece <code>ubuntu-latest</code>.</li>
+<li><b>Steps</b>: os passos do job. Como o runner começa vazio, ele precisa fazer tudo que você fez no seu computador: pegar o código, instalar o Node, instalar o Cypress e rodar os testes.</li>
+</ul>
+<p>Os steps são de dois tipos. A <b>action</b> é um passo pronto, que alguém já escreveu e você só usa, tipo mistura pronta de bolo. No arquivo ela aparece com <code>uses</code>. O <b>run</b> é um comando de terminal, igual aos que você digita no VS Code.</p>
+
+<h2>YAML em 3 regrinhas</h2>
+<p>O workflow é escrito em YAML, num arquivo que termina em <code>.yml</code>. YAML não é linguagem de programação, é só um jeito organizado de escrever:</p>
+<ol class="passos">
+<li>Nome, dois pontos e o valor.</li>
+<li>O que está mais pra dentro pertence ao que está em cima.</li>
+<li>O tracinho começa um item de lista.</li>
+</ol>
+<div class="cod"><div class="rot"><span>Exemplo</span><button class="copiar" type="button">Copiar</button></div><pre><code>bolo:
+  forno: 180 graus
+  ingredientes:
+    - farinha
+    - ovos
+    - leite</code></pre></div>
+<div class="nota"><p>No YAML, espaço importa. Se uma linha ficar desalinhada, o GitHub não consegue ler a receita e o pipeline falha antes de começar.</p></div>
+
+<h2>Antes de montar</h2>
+<p>Você precisa de um projeto com Cypress que já esteja no GitHub, e do atalho <code>npm test</code> no <code>package.json</code>, que roda os testes sem abrir a janela do Cypress:</p>
+<div class="cod"><div class="rot"><span>package.json (parte dos scripts)</span><button class="copiar" type="button">Copiar</button></div><pre><code>&quot;scripts&quot;: {
+  &quot;test&quot;: &quot;cypress run&quot;
+}</code></pre></div>
+
+<h2>O seu primeiro pipeline</h2>
+<p>No VS Code, clique com o botão direito no nome da pasta do projeto, <b>New Folder</b>, e crie a pasta <code>.github</code>, com o ponto na frente. Dentro dela, crie a pasta <code>workflows</code>. E dentro de workflows, um arquivo chamado <code>testes.yml</code>:</p>
+<div class="cod"><div class="rot"><span>.github/workflows/testes.yml</span><button class="copiar" type="button">Copiar</button></div><pre><code>name: Testes do Cypress
+
+on: push
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - run: npm ci
+      - run: npm test</code></pre></div>
+<p>Linha por linha:</p>
+<ul>
+<li><code>name</code>: o nome do workflow, que aparece no GitHub.</li>
+<li><code>on: push</code>: rode quando acontecer um push.</li>
+<li><code>jobs</code> e, dois espaços pra dentro, <code>testes</code>: o nome do nosso único job.</li>
+<li><code>runs-on: ubuntu-latest</code>: roda no runner do GitHub, com Ubuntu.</li>
+<li><code>actions/checkout</code>: uma action do próprio GitHub que copia o código do seu repositório pra dentro do runner. Sem ela, o runner não teria nem os seus testes.</li>
+<li><code>actions/setup-node</code>: instala o Node. O <code>with</code> são as configurações, e <code>lts/*</code> pede a versão estável mais nova.</li>
+<li><code>npm ci</code>: faz o mesmo trabalho do npm install, mas instala exatamente as versões anotadas no <code>package-lock.json</code>. Robô gosta de tudo igualzinho, toda vez.</li>
+<li><code>npm test</code>: roda os testes.</li>
+</ul>
+<p>Repare no alinhamento: os quatro passos começam com tracinho, todos na mesma coluna.</p>
+
+<h2>Mandar pro GitHub e ver rodando</h2>
+<div class="cod"><div class="rot"><span>Terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>git add .
+git commit -m &quot;pipeline de testes&quot;
+git push</code></pre></div>
+<p>Esse push é exatamente o evento que o workflow está esperando. Abra o seu repositório no navegador e clique na aba <b>Actions</b>: o workflow já começou. A bolinha amarela girando quer dizer que está rodando. Clique nela e depois no job <b>testes</b> pra ver os passos ao vivo. O <b>Set up job</b> é o GitHub preparando o runner, e depois vêm os seus quatro passos.</p>
+<p>No passo do <code>npm ci</code> pode aparecer um aviso amarelo do npm falando de install scripts. É só um aviso, não é erro: o pipeline continua normalmente.</p>
+<div class="nota ok"><p>Terminou com o check verde: o robô baixou o código, instalou tudo e rodou os seus testes sem você encostar em nada. A partir de agora, todo push passa por esse teste.</p></div>
+
+</article>
+<section class="curso" aria-label="Curso completo">
+  <img src="../../img/capa-cypress.jpg" alt="Capa do curso Cypress para Leigos" loading="lazy">
+  <div>
+    <h2>Esse é só o começo do módulo de CI/CD</h2>
+    <p>Do primeiro teste ao pipeline no GitHub Actions, pra quem nunca programou: projeto final de uma compra inteira, desafios pra praticar e um módulo inteiro de CI/CD.</p>
+    <a class="btn" data-udemy="cypress" href="#">Ver o Cypress para Leigos na Udemy</a><a class="btn sec" href="../../">Todos os cursos</a>
+    <small class="cupom" data-cupom></small>
+  </div>
+</section>
+<section class="mais"><h2>Outros tutoriais</h2><ul class="lista"><li><a href="../primeiro-teste-cypress/"><b>Seu primeiro teste com Cypress, do zero</b><span>Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.</span></a></li><li><a href="../primeiro-teste-playwright/"><b>Seu primeiro teste com Playwright, do zero</b><span>Crie o projeto, instale o Playwright e escreva um teste de login que confere se entrou mesmo.</span></a></li><li><a href="../gherkin-dado-quando-entao/"><b>Gherkin sem mistério: Dado, Quando e Então</b><span>Como escrever cenários de teste que o time inteiro entende, e os 3 erros que mais aparecem.</span></a></li></ul></section>
+</main>
+<footer><div class="in"><span>© 2026 Vinícius Torales</span><span><a href="../../">Cursos</a> · <a href="https://tsvini.github.io/flowdesk/">FlowDesk</a> · <a href="https://www.youtube.com/@viniqaoficial">Vini QA no YouTube</a></span></div></footer>
+<script src="../tut.js"></script>
+</body>
+</html>

@@ -2,4 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/</loc><lastmod>2026-12-16</lastmod><priority>1.0</priority></url>
   <url><loc>https://tsvini.github.io/flowdesk/</loc><lastmod>2026-12-16</lastmod><priority>0.5</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/primeiro-teste-cypress/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/primeiro-teste-playwright/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/cicd-github-actions/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/gherkin-dado-quando-entao/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 </urlset>

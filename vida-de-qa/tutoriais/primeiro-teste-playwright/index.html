@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seu primeiro teste com Playwright, do zero | Tutorial grátis</title>
+<meta name="description" content="Crie o projeto, instale o Playwright e escreva um teste de login que confere se entrou mesmo.">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/primeiro-teste-playwright/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Seu primeiro teste com Playwright, do zero">
+<meta property="og:description" content="Crie o projeto, instale o Playwright e escreva um teste de login que confere se entrou mesmo.">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/primeiro-teste-playwright/">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="stylesheet" href="../tut.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Seu primeiro teste com Playwright, do zero", "description": "Crie o projeto, instale o Playwright e escreva um teste de login que confere se entrou mesmo.", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Vinícius Torales"}, "mainEntityOfPage": "https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/primeiro-teste-playwright/"}</script>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="../../"><img src="../../img/icon.png" alt=""><span>Tutoriais grátis<small>Vinícius Torales · testes automatizados</small></span></a>
+  <nav><a href="../">Todos os tutoriais</a><a href="../../">Meus cursos</a></nav>
+</div></header>
+<main>
+<p class="trilha"><a href="../">Tutoriais</a> › Seu primeiro teste com Playwright, do zero</p>
+<article>
+<h1>Seu primeiro teste com Playwright, do zero</h1>
+<p class="lead">Neste tutorial você cria um projeto do zero, instala o Playwright e escreve um teste de login que não só clica, mas confere se entrou mesmo.</p>
+<p class="por">Por Vinícius Torales · baseado nas aulas 8 a 15 do curso Playwright para Leigos</p>
+
+<h2>Antes de começar</h2>
+<p>Você precisa do VS Code e do Node.js instalados. No curso tem uma aula pra cada um, clique por clique.</p>
+
+<h2>1. Criar o projeto e abrir o terminal</h2>
+<ol class="passos">
+<li>Nos seus Documentos, crie uma pasta chamada <code>meu-primeiro-playwright</code>, tudo minúsculo e com traço no lugar do espaço. Nomes simples, sem espaço e sem acento, evitam problemas com caminhos e comandos.</li>
+<li>No VS Code, clique em <b>File</b>, <b>Open Folder</b> e escolha essa pasta. Se ele perguntar se você confia nos autores, clique em <b>Yes</b>: o autor é você.</li>
+<li>Abra o terminal dentro do VS Code pelo menu <b>Terminal</b>, <b>New Terminal</b>. O caminho antes do cursor tem que terminar com <code>meu-primeiro-playwright</code>: é sinal de que o terminal está dentro do projeto.</li>
+</ol>
+
+<h2>2. Instalar o Playwright</h2>
+<p>É um comando só:</p>
+<div class="cod"><div class="rot"><span>Terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>npm init playwright@latest</code></pre></div>
+<p>Na primeira vez, ele pergunta se pode instalar um ajudante: aperte <b>y</b> e Enter. Depois vêm quatro perguntas:</p>
+<ol class="passos">
+<li><b>TypeScript ou JavaScript?</b> Escolha JavaScript. Assim você foca primeiro em aprender automação, sem outra linguagem no caminho.</li>
+<li><b>Onde guardar os testes?</b> Ele já sugere a pasta <code>tests</code>. Só aperte Enter.</li>
+<li><b>Quer um workflow do GitHub Actions?</b> Digite <b>y</b>. É ele que, mais pra frente, faz os seus testes rodarem sozinhos.</li>
+<li><b>Instalar os navegadores do Playwright?</b> Enter, que é sim. Ele baixa o Chromium, o Firefox e o WebKit.</li>
+</ol>
+<p>No Linux aparece uma pergunta a mais, sobre as dependências do sistema: responda <b>y</b>. Quando aparecer <code>Happy hacking</code> no final, deu tudo certo.</p>
+
+<h2>3. Os arquivos que ele criou</h2>
+<ul>
+<li><code>tests</code>: onde ficam os seus testes. Já vem com um exemplo, o <code>example.spec.js</code>. Arquivo que termina em <code>.spec.js</code> é arquivo de teste.</li>
+<li><code>playwright.config.js</code>: o painel de controle, com coisas como em quais navegadores rodar e como gerar o relatório.</li>
+<li><code>package.json</code>: a ficha do projeto, com o nome e as ferramentas que ele usa.</li>
+<li><code>node_modules</code>: as dependências, o Playwright e tudo que ele precisa. Fica enorme, mas você não mexe nela.</li>
+<li><code>.gitignore</code>: a lista do que não vai pro GitHub, como a <code>node_modules</code>.</li>
+<li><code>.github</code>: guarda o workflow que você pediu na instalação.</li>
+</ul>
+
+<h2>4. Rodar o exemplo e ver o relatório</h2>
+<div class="cod"><div class="rot"><span>Terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>npx playwright test</code></pre></div>
+<p>Nenhuma janela de navegador abre: por padrão o Playwright roda em modo headless, sem janela, e por isso mais rápido. O resultado mostra 6 passaram, mesmo o arquivo tendo só 2 testes. É que cada teste rodou nos 3 navegadores. No final ele dá uma dica de comando:</p>
+<div class="cod"><div class="rot"><span>Terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>npx playwright show-report</code></pre></div>
+<p>O relatório abre no navegador com cada teste, em cada navegador, quanto tempo levou e se passou ou falhou. Pra fechar, volte no terminal e aperte <b>Ctrl C</b>.</p>
+
+<h2>5. A receita de um teste: test e expect</h2>
+<p>Agora o código é seu. Apague o exemplo (botão direito no <code>example.spec.js</code>, <b>Delete</b>) e crie na pasta <code>tests</code> um arquivo novo chamado <code>login.spec.js</code>.</p>
+<div class="cod"><div class="rot"><span>tests/login.spec.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>import { test, expect } from &#x27;@playwright/test&#x27;;
+
+test(&#x27;entra com usuário e senha&#x27;, async ({ page }) =&gt; {
+
+});</code></pre></div>
+<p>Lendo em português: a primeira linha traz o <code>test</code> e o <code>expect</code> de dentro do Playwright. O <code>test</code> cria um teste e o <code>expect</code> confere o resultado. Na linha do teste: crie um teste com este nome, que tem esperas (<code>async</code>), me dê o navegador (<code>page</code>) e faça o que estiver aqui dentro. O <code>page</code> é o navegador que o Playwright te entrega pronto: é com ele que você abre sites, digita e clica.</p>
+
+<h2>6. Abrir o site com page.goto</h2>
+<p>Dentro do teste:</p>
+<div class="cod"><div class="rot"><span>tests/login.spec.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>await page.goto(&#x27;https://www.saucedemo.com/&#x27;);</code></pre></div>
+<p>Go to é "ir para". E o <code>await</code> quer dizer: espere esse passo terminar antes de ir pro próximo. O Sauce Demo é uma lojinha feita pra quem está aprendendo a testar. Pra ver o navegador abrindo, rode só no Chromium e com a janela aparecendo:</p>
+<div class="cod"><div class="rot"><span>Terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>npx playwright test --headed --project=chromium</code></pre></div>
+
+<h2>7. Preencher os campos com getByPlaceholder e fill</h2>
+<p>Dentro do campo de usuário está escrito <b>Username</b>, em cinza. Isso se chama placeholder, e o Playwright acha campos exatamente por isso. O usuário e a senha de treino o próprio site mostra embaixo do formulário.</p>
+<div class="cod"><div class="rot"><span>tests/login.spec.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>await page.getByPlaceholder(&#x27;Username&#x27;).fill(&#x27;standard_user&#x27;);
+await page.getByPlaceholder(&#x27;Password&#x27;).fill(&#x27;secret_sauce&#x27;);</code></pre></div>
+<p>Em português: na página, ache o campo que tem Username escrito dentro e preencha com standard_user. O <code>fill</code> apaga o que tiver no campo e digita o texto novo.</p>
+
+<h2>8. Clicar e conferir com getByRole e expect</h2>
+<p>O botão tem o texto Login, e o Playwright também sabe que ele é um botão. É daí que vem o <code>getByRole</code>: role quer dizer papel, ou função.</p>
+<div class="cod"><div class="rot"><span>tests/login.spec.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>await page.getByRole(&#x27;button&#x27;, { name: &#x27;Login&#x27; }).click();</code></pre></div>
+<p>Mas o teste pode clicar no botão e mesmo assim o login dar errado. Se ninguém conferir nada, o teste termina sem perceber o problema. É pra isso que existe o <code>expect</code>, algo como "eu espero que". Depois do login, o endereço do navegador passa a ter <code>inventory.html</code>. Essa mudança é a prova de que entrou:</p>
+<div class="cod"><div class="rot"><span>tests/login.spec.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>await expect(page).toHaveURL(/inventory/);</code></pre></div>
+<p>As duas barras em volta de inventory criam uma busca por padrão: a URL precisa ter a palavra inventory em algum lugar.</p>
+<div class="nota"><p>Ação não é validação. Clicar é uma ação, o <code>expect</code> é a conferência. Um teste de verdade normalmente precisa dos dois.</p></div>
+
+<h2>O teste completo</h2>
+<div class="cod"><div class="rot"><span>tests/login.spec.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>import { test, expect } from &#x27;@playwright/test&#x27;;
+
+test(&#x27;entra com usuário e senha&#x27;, async ({ page }) =&gt; {
+  await page.goto(&#x27;https://www.saucedemo.com/&#x27;);
+  await page.getByPlaceholder(&#x27;Username&#x27;).fill(&#x27;standard_user&#x27;);
+  await page.getByPlaceholder(&#x27;Password&#x27;).fill(&#x27;secret_sauce&#x27;);
+  await page.getByRole(&#x27;button&#x27;, { name: &#x27;Login&#x27; }).click();
+  await expect(page).toHaveURL(/inventory/);
+});</code></pre></div>
+<div class="nota ok"><p>Rode de novo e ele passa. E dessa vez não só porque conseguiu clicar: passou porque confirmou que o login funcionou.</p></div>
+
+</article>
+<section class="curso" aria-label="Curso completo">
+  <img src="../../img/capa-playwright.jpg" alt="Capa do curso Playwright para Leigos" loading="lazy">
+  <div>
+    <h2>Quer continuar daqui até a pipeline?</h2>
+    <p>Do VS Code até a pipeline no GitHub, com 2 projetos reais explicados linha por linha pra quem nunca programou.</p>
+    <a class="btn" data-udemy="playwright" href="#">Ver o Playwright para Leigos na Udemy</a><a class="btn sec" href="../../">Todos os cursos</a>
+    <small class="cupom" data-cupom></small>
+  </div>
+</section>
+<section class="mais"><h2>Outros tutoriais</h2><ul class="lista"><li><a href="../primeiro-teste-cypress/"><b>Seu primeiro teste com Cypress, do zero</b><span>Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.</span></a></li><li><a href="../cicd-github-actions/"><b>CI/CD com GitHub Actions: seus testes rodando sozinhos</b><span>O que é CI e CD, as peças do GitHub Actions e o seu primeiro pipeline rodando os testes do Cypress.</span></a></li><li><a href="../gherkin-dado-quando-entao/"><b>Gherkin sem mistério: Dado, Quando e Então</b><span>Como escrever cenários de teste que o time inteiro entende, e os 3 erros que mais aparecem.</span></a></li></ul></section>
+</main>
+<footer><div class="in"><span>© 2026 Vinícius Torales</span><span><a href="../../">Cursos</a> · <a href="https://tsvini.github.io/flowdesk/">FlowDesk</a> · <a href="https://www.youtube.com/@viniqaoficial">Vini QA no YouTube</a></span></div></footer>
+<script src="../tut.js"></script>
+</body>
+</html>

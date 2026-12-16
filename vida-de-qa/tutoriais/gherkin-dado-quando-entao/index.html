@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gherkin sem mistério: Dado, Quando e Então | Tutorial grátis</title>
+<meta name="description" content="Como escrever cenários de teste que o time inteiro entende, e os 3 erros que mais aparecem.">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/gherkin-dado-quando-entao/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Gherkin sem mistério: Dado, Quando e Então">
+<meta property="og:description" content="Como escrever cenários de teste que o time inteiro entende, e os 3 erros que mais aparecem.">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/gherkin-dado-quando-entao/">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="stylesheet" href="../tut.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Gherkin sem mistério: Dado, Quando e Então", "description": "Como escrever cenários de teste que o time inteiro entende, e os 3 erros que mais aparecem.", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Vinícius Torales"}, "mainEntityOfPage": "https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/gherkin-dado-quando-entao/"}</script>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="../../"><img src="../../img/icon.png" alt=""><span>Tutoriais grátis<small>Vinícius Torales · testes automatizados</small></span></a>
+  <nav><a href="../">Todos os tutoriais</a><a href="../../">Meus cursos</a></nav>
+</div></header>
+<main>
+<p class="trilha"><a href="../">Tutoriais</a> › Gherkin sem mistério: Dado, Quando e Então</p>
+<article>
+<h1>Gherkin sem mistério: Dado, Quando e Então</h1>
+<p class="lead">Seu plano de testes não é só pra você: a dev vai ler, o product owner vai ler, outro QA do time também. Gherkin é o jeito de escrever cenários que todo mundo lê e entende do mesmo jeito, sem você do lado explicando.</p>
+<p class="por">Por Vinícius Torales · baseado no episódio 5 do curso Vida de QA</p>
+
+<h2>As três palavras</h2>
+<p>Gherkin é um jeito de escrever cenários em linguagem normal, em português mesmo, seguindo sempre a mesma estrutura. E essa estrutura tem três palavras:</p>
+<ul>
+<li><b>Dado</b>: o contexto. Onde você está, o que já aconteceu antes.</li>
+<li><b>Quando</b>: a ação que o usuário faz.</li>
+<li><b>Então</b>: o resultado esperado. O que tem que acontecer.</li>
+</ul>
+<p>E tem o <b>E</b>, que junta mais uma informação na mesma parte, sem repetir a palavra.</p>
+
+<h2>Um cenário de verdade</h2>
+<p>No curso, o sistema é o FlowDesk, um sistema de chamados de suporte. A funcionalidade é criar chamado, e o título é obrigatório. O cenário que confere essa regra fica assim:</p>
+<div class="cod"><div class="rot"><span>criar-chamado.feature</span><button class="copiar" type="button">Copiar</button></div><pre><code>Funcionalidade: Criar chamado
+
+  Cenário: Criar chamado sem título
+    Dado que estou na tela Novo chamado
+    E preenchi a descrição
+    E deixei o título vazio
+    Quando clico em Criar chamado
+    Então vejo a mensagem Título é obrigatório
+    E o chamado não é criado</code></pre></div>
+<p>Qualquer pessoa do time consegue executar esse cenário sem te perguntar nada. E o caminho feliz, no mesmo formato:</p>
+<div class="cod"><div class="rot"><span>criar-chamado.feature</span><button class="copiar" type="button">Copiar</button></div><pre><code>  Cenário: Criar chamado (caminho feliz)
+    Dado que estou na tela Novo chamado
+    E preenchi o título e a descrição
+    Quando clico em Criar chamado
+    Então vejo a mensagem de sucesso
+    E o chamado aparece com status Aberto</code></pre></div>
+
+<h2>Teste rápido: qual é o melhor Quando?</h2>
+<p>Pro caminho feliz, qual dessas três opções é o melhor Quando?</p>
+<ol type="A">
+<li>Quando preencho o título, a descrição, clico em criar e confiro o status.</li>
+<li>Quando clico em Criar chamado.</li>
+<li>Quando o sistema valida o formulário.</li>
+</ol>
+<details class="nota"><summary><b>Ver a resposta</b></summary>
+<p>É a B. O Quando é uma ação do usuário, uma só. A opção A junta tudo: o que é preparação vai pro Dado, e o que é conferência vai pro Então. E a opção C fala do que o sistema faz por dentro. Gherkin descreve o que a pessoa faz e o que ela vê.</p>
+</details>
+
+<h2>3 jeitos de estragar um cenário</h2>
+<h3>1. Então vago</h3>
+<p><i>Então deve funcionar.</i> Funcionar como? Escreva o que a pessoa vê: a mensagem, a tela, o status.</p>
+<h3>2. Cenário que parece roteiro de clique</h3>
+<p><i>Quando clico no campo título, digito o texto, aperto o Tab.</i> Isso é passo a passo de máquina, não comportamento. Escreva o que a pessoa quer fazer: quando crio um chamado sem título.</p>
+<h3>3. Dado que vira ação</h3>
+<p><i>Dado que clico em Novo chamado.</i> O Dado é o cenário montado, não o que você faz: dado que estou na tela Novo chamado.</p>
+<div class="nota ok"><p>Pra revisar rápido: <b>Dado</b> é estado, <b>Quando</b> é ação, <b>Então</b> é o que se vê.</p></div>
+
+<h2>Quando o Gherkin vira teste automatizado</h2>
+<p>Esse mesmo arquivo, com o final <code>.feature</code>, pode virar teste automatizado com o Cucumber. Pra escrever em português, a primeira linha do arquivo avisa a língua. Sem ela, o Cucumber esperaria Given, When e Then, em inglês:</p>
+<div class="cod"><div class="rot"><span>criar-chamado.feature</span><button class="copiar" type="button">Copiar</button></div><pre><code># language: pt
+Funcionalidade: Criar chamado</code></pre></div>
+<p>E quando dois cenários têm os mesmos passos e só muda um valor, como o tamanho do título, não faz sentido escrever o mesmo cenário duas vezes. Pra isso existe o esquema do cenário, que escreve todos de uma vez. No curso, tudo isso vira um regressivo de verdade com Cypress.</p>
+
+</article>
+<section class="curso" aria-label="Curso completo">
+  <img src="../../img/udemy_capa.jpg" alt="Capa do curso Vida de QA" loading="lazy">
+  <div>
+    <h2>Quer praticar isso num time de verdade?</h2>
+    <p>Um curso em formato de jogo: você entra como estagiário no FlowDesk, acha bugs de verdade, escreve cenários em Gherkin e vai até pleno automatizando o regressivo com Cypress.</p>
+    <a class="btn" data-udemy="vida-de-qa" href="#">Ver o Vida de QA na Udemy</a><a class="btn sec" href="../../">Todos os cursos</a>
+    <small class="cupom" data-cupom></small>
+  </div>
+</section>
+<section class="mais"><h2>Outros tutoriais</h2><ul class="lista"><li><a href="../primeiro-teste-cypress/"><b>Seu primeiro teste com Cypress, do zero</b><span>Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.</span></a></li><li><a href="../primeiro-teste-playwright/"><b>Seu primeiro teste com Playwright, do zero</b><span>Crie o projeto, instale o Playwright e escreva um teste de login que confere se entrou mesmo.</span></a></li><li><a href="../cicd-github-actions/"><b>CI/CD com GitHub Actions: seus testes rodando sozinhos</b><span>O que é CI e CD, as peças do GitHub Actions e o seu primeiro pipeline rodando os testes do Cypress.</span></a></li></ul></section>
+</main>
+<footer><div class="in"><span>© 2026 Vinícius Torales</span><span><a href="../../">Cursos</a> · <a href="https://tsvini.github.io/flowdesk/">FlowDesk</a> · <a href="https://www.youtube.com/@viniqaoficial">Vini QA no YouTube</a></span></div></footer>
+<script src="../tut.js"></script>
+</body>
+</html>
