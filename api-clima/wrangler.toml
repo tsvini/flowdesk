@@ -3,9 +3,10 @@ name = "flowdesk-clima"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
-# de hora em hora o Worker guarda o resumo do dia de cada filial (os dias que já passaram vêm daqui)
+# de 10 em 10 minutos o Worker guarda o retrato da MET das 8 filiais (o lab não espera a MET);
+# no minuto 0 de cada hora também guarda o resumo do dia de cada filial (os dias que já passaram vêm daqui)
 [triggers]
-crons = ["0 * * * *"]
+crons = ["*/10 * * * *"]
 
 # onde a API guarda os dias que já passaram
 [[kv_namespaces]]

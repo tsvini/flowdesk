@@ -65,21 +65,67 @@ export function ehDia(lat, lon, ms) {
 const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
 const somaDias = (data, n) => new Date(Date.parse(data + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
-async function met(lat, lon, ctx) {
-  const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`;
+// A MET às vezes demora (já levou mais de 9 s). Pra o lab não ficar esperando por ela:
+// o robô de 10 em 10 minutos guarda num retrato só (KV "met:lab") a previsão das 8 filiais,
+// e o pedido usa esse retrato. Só busca na MET na hora se o retrato estiver vencido ou se o ponto não for de filial,
+// e mesmo assim com tempo limite: se a MET demorar, vale o retrato vencido (a previsão continua valendo por horas).
+const LAB = 'met:lab';
+const ponto = (lat, lon) => `${lat},${lon}`;
+const urlMet = (lat, lon) => `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`;
+// só o que esta API usa da resposta da MET (o retrato fica menor e mais rápido de ler)
+export function enxuga(j) {
+  const serie = (j.properties?.timeseries || []).map((x) => {
+    const d = x.data || {}, i = d.instant?.details || {}, o = { time: x.time, data: { instant: { details: { air_temperature: i.air_temperature, relative_humidity: i.relative_humidity, wind_speed: i.wind_speed } } } };
+    if (d.next_1_hours) o.data.next_1_hours = { summary: { symbol_code: d.next_1_hours.summary?.symbol_code }, details: { precipitation_amount: d.next_1_hours.details?.precipitation_amount } };
+    if (d.next_6_hours) { const s6 = d.next_6_hours.details || {}; o.data.next_6_hours = { summary: { symbol_code: d.next_6_hours.summary?.symbol_code }, details: { air_temperature_max: s6.air_temperature_max, air_temperature_min: s6.air_temperature_min, precipitation_amount: s6.precipitation_amount } }; }
+    return o;
+  });
+  return { geometry: { coordinates: j.geometry?.coordinates || [] }, properties: { timeseries: serie } };
+}
+export async function buscaMet(lat, lon, espera) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), espera);
+  try {
+    const r = await fetch(urlMet(lat, lon), { headers: { 'User-Agent': UA }, signal: ctl.signal });
+    if (!r.ok) throw new Error(`MET Norway respondeu ${r.status}`);
+    const ate = Date.parse(r.headers.get('Expires') || '') || Date.now() + 1800e3;
+    return { j: enxuga(await r.json()), ate };
+  } catch (e) {
+    throw e.name === 'AbortError' ? new Error(`MET Norway demorou mais de ${espera / 1000} segundos`) : e;
+  } finally { clearTimeout(t); }
+}
+async function retrato(env) {
+  const m = lembrado(LAB); if (m !== undefined) return m;
+  let v = null; try { v = env && env.DIAS ? await env.DIAS.get(LAB, 'json') : null; } catch (e) { v = null; }
+  return lembra(LAB, v, 60e3);
+}
+async function met(lat, lon, ctx, env) {
+  const url = urlMet(lat, lon);
   const naMemoria = lembrado(url);
   if (naMemoria) return naMemoria;
-  const cache = caches.default;
-  let r = await cache.match(url), ttl = 600;
-  if (!r) {
-    r = await fetch(url, { headers: { 'User-Agent': UA } });
-    if (!r.ok) throw new Error(`MET Norway respondeu ${r.status}`);
-    const exp = Date.parse(r.headers.get('Expires') || '') || Date.now() + 1800e3;
-    ttl = Math.max(60, Math.min(3600, Math.round((exp - Date.now()) / 1000)));
-    r = new Response(r.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': `max-age=${ttl}` } });
-    ctx && ctx.waitUntil ? ctx.waitUntil(cache.put(url, r.clone())) : await cache.put(url, r.clone());
+  const p = (await retrato(env))?.pontos?.[ponto(lat, lon)];
+  if (p && Date.now() < p.ate) return lembra(url, p.j, Math.min(600e3, p.ate - Date.now()));
+  try {
+    const { j, ate } = await buscaMet(lat, lon, p ? 4000 : 8000);
+    return lembra(url, j, Math.max(60e3, Math.min(3600e3, ate - Date.now())));
+  } catch (e) {
+    if (p) return lembra(url, p.j, 60e3);
+    throw e;
   }
-  return lembra(url, await r.json(), ttl * 1000);
+}
+// de 10 em 10 minutos: busca as 8 filiais na MET e guarda o retrato (uma escrita só no KV)
+export async function atualizaRetrato(env, agora = Date.now()) {
+  let velho = null; try { velho = await env.DIAS.get(LAB, 'json'); } catch (e) { velho = null; }
+  const pontos = {};
+  await Promise.all(FUSOS.map(async ([lat, lon]) => {
+    const k = ponto(trunc(lat), trunc(lon));
+    const v = velho?.pontos?.[k];
+    // a MET pede pra não buscar de novo antes do Expires: só busca o ponto que vence nos próximos 5 minutos
+    if (v && v.ate - Date.now() > 300e3) { pontos[k] = v; return; }
+    try { pontos[k] = await buscaMet(trunc(lat), trunc(lon), 25000); } catch (e) { if (v) pontos[k] = v; }
+  }));
+  if (Object.keys(pontos).length) await env.DIAS.put(LAB, JSON.stringify({ em: new Date(agora).toISOString(), pontos }));
+  MEM.delete(LAB);
+  return pontos;
 }
 // resumo de cada dia (máxima, mínima e o tempo mais forte) a partir da previsão
 export function dias(serie, tz, lon) {
@@ -106,13 +152,18 @@ export function dias(serie, tz, lon) {
   return out;
 }
 const chave = (lat, lon, data) => `d:${lat},${lon}:${data}`;
+// um dia guardado muda no máximo de hora em hora: cada instância lê do KV uma vez a cada 10 minutos
+async function diaGuardado(env, k) {
+  const m = lembrado(k); if (m !== undefined) return m;
+  return lembra(k, await env.DIAS.get(k, 'json'), 600e3);
+}
 function junta(a, b) {
   if (!a) return b; if (!b) return a;
   return { max: Math.max(a.max ?? -1e9, b.max ?? -1e9), min: Math.min(a.min ?? 1e9, b.min ?? 1e9), cod: Math.max(a.cod ?? 0, b.cod ?? 0) };
 }
 
 async function local(lat, lon, q, env, ctx, agora) {
-  const tz = fusoDe(lat, lon), j = await met(lat, lon, ctx), serie = j.properties?.timeseries || [];
+  const tz = fusoDe(lat, lon), j = await met(lat, lon, ctx, env), serie = j.properties?.timeseries || [];
   if (!serie.length) throw new Error('MET Norway sem dados pra esse ponto');
   const hoje = partes(agora, tz, lon);
   const o = { latitude: lat, longitude: lon, generationtime_ms: 0, utc_offset_seconds: hoje.off, timezone: tz || 'GMT', timezone_abbreviation: tz || 'GMT', elevation: j.geometry?.coordinates?.[2] ?? 0, fonte: FONTE };
@@ -129,7 +180,7 @@ async function local(lat, lon, q, env, ctx, agora) {
   if (q.daily) {
     const prev = dias(serie, tz, lon), passados = Math.min(q.past_days, 7), futuros = Math.min(Math.max(q.forecast_days, 1), 9);
     const datas = []; for (let i = -passados; i < futuros; i++) datas.push(somaDias(hoje.data, i));
-    const guardados = env.DIAS ? await Promise.all(datas.map((d) => (d <= hoje.data ? env.DIAS.get(chave(lat, lon, d), 'json') : null))) : datas.map(() => null);
+    const guardados = env.DIAS ? await Promise.all(datas.map((d) => (d <= hoje.data ? diaGuardado(env, chave(lat, lon, d)) : null))) : datas.map(() => null);
     const res = datas.map((d, i) => (d < hoje.data ? guardados[i] : d === hoje.data ? { ...junta(guardados[i], prev[d]), chuva: prev[d]?.chuva ?? null } : prev[d]) || { max: null, min: null, cod: null });
     // precipitation_sum: hoje é o que ainda está previsto até o fim do dia; os dias que já passaram vêm vazios
     const tudo = { weather_code: res.map((x) => x.cod), temperature_2m_max: res.map((x) => r1(x.max)), temperature_2m_min: res.map((x) => r1(x.min)), precipitation_sum: res.map((x, i) => (datas[i] < hoje.data ? null : r1(x.chuva ?? null))) };
@@ -161,7 +212,7 @@ export async function forecast(url, env, ctx, agora = Date.now()) {
 // de hora em hora: guarda o resumo do dia de cada filial, pra a API ter os dias que já passaram
 export async function guarda(env, agora = Date.now()) {
   for (const [lat, lon, tz] of FUSOS) {
-    const j = await met(trunc(lat), trunc(lon), null), serie = j.properties?.timeseries || [];
+    const j = await met(trunc(lat), trunc(lon), null, env), serie = j.properties?.timeseries || [];
     const hoje = partes(agora, tz, lon).data, prev = dias(serie, tz, lon)[hoje];
     if (!prev) continue;
     const k = chave(trunc(lat), trunc(lon), hoje), velho = await env.DIAS.get(k, 'json');
@@ -507,5 +558,9 @@ export default {
     });
     return erro(404, 'Endereço não encontrado. Use /v1/forecast, /v1/resumo ou /v1/pergunta.');
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(Promise.all([guarda(env), limpaObservacoes(env)])); },
+  async scheduled(ev, env, ctx) {
+    // de 10 em 10 minutos o retrato da MET; uma vez por hora (no minuto 0) os dias e as observações
+    const hora = new Date(ev.scheduledTime || Date.now()).getUTCMinutes() < 10;
+    ctx.waitUntil(atualizaRetrato(env).catch(() => null).then(() => (hora ? Promise.all([guarda(env), limpaObservacoes(env)]) : null)));
+  },
 };
