@@ -30,7 +30,13 @@
     bt.addEventListener('click', function () {
       var t = pre.innerText;
       var ok = function () { bt.textContent = 'Copiado'; setTimeout(function () { bt.textContent = 'Copiar'; }, 1600); };
-      if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () { });
+      var velho = function () { // navegador sem permissão pro clipboard: copia do jeito antigo
+        var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+        try { if (document.execCommand('copy')) ok(); } catch (e) { }
+        ta.remove();
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, velho); else velho();
     });
   });
 
