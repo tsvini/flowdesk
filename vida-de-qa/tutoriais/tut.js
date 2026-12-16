@@ -16,7 +16,7 @@
   document.querySelectorAll('[data-udemy]').forEach(function (a) {
     var k = a.getAttribute('data-udemy');
     a.href = link(k); a.target = '_blank'; a.rel = 'noopener';
-    var c = a.parentNode.querySelector('[data-cupom]');
+    var bloco = a.closest('.curso') || a.parentNode, c = bloco.querySelector('[data-cupom]');
     if (c && vale(k)) {
       var d = new Date(CUPONS[k].ate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
       c.textContent = 'Cupom ' + CUPONS[k].codigo + ': sai por ' + CUPONS[k].preco + ' até ' + d + ', já aplicado no botão.';
