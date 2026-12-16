@@ -378,7 +378,8 @@ aplica(SNAP.dados,false,new Date(SNAP.em));
 if(corr('carregando'))estado='carregando';
 async function buscaAoVivo(){try{const lat=FIL.map(f=>f.lat).join(','),lon=FIL.map(f=>f.lon).join(',');const base=`https://flowdesk-clima.tsvini111.workers.dev/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto`;
   const [a,b]=await Promise.all([fetch(base+'&current=temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m').then(r=>r.json()),fetch(base+'&daily=weather_code,temperature_2m_max,temperature_2m_min&past_days=2&forecast_days=4').then(r=>r.json())]);
-  aplica(a.map((c,i)=>({current:c.current,daily:b[i].daily})),true,new Date());falhou=false;desenhaMapa()}
+  aplica(a.map((c,i)=>({current:c.current,daily:b[i].daily})),true,new Date());falhou=false;desenhaMapa();
+  if(st.doSalvo&&document.getElementById('sala').classList.contains('on')){const f=FIL.find(x=>x.id===st.cidade),dia=st.dia??2;if(dia===2){st.clima=f.clima;st.periodo=ehNoite(f.tz)?'noite':'dia'}else{st.clima=f.hist[dia].clima;st.periodo='dia'}st.doSalvo=false;atualiza()}}
   catch(e){falhou=true;if(estado==='carregando')estado='salvo';if(corr('sem-conexao')||corr('carregando'))desenhaMapa()}}
 const NOME_CLIMA={sol:'Céu limpo',nublado:'Nublado',chuva:'Chuva',tempestade:'Tempestade',neve:'Neve',neblina:'Neblina'};
 const CLIMAS=Object.entries(NOME_CLIMA), PERIODOS=[['dia','Dia'],['noite','Noite']];
@@ -459,7 +460,7 @@ let terra=[];
 const st={cidade:'floripa',clima:'sol',periodo:'dia',int:1};
 const IW=1672,IH=941, WIN={x0:415,x1:1240,y0:95,y1:552};
 const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function botoes(id,lista,chave){const el=document.getElementById(id);el.innerHTML='';lista.forEach(([v,t])=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.dataset.v=v;b.dataset.test=chave+'-'+v;b.addEventListener('click',()=>{st[chave]=v;atualiza()});el.appendChild(b)})}
+function botoes(id,lista,chave){const el=document.getElementById(id);el.innerHTML='';lista.forEach(([v,t])=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.dataset.v=v;b.dataset.test=chave+'-'+v;b.addEventListener('click',()=>{st[chave]=v;st.doSalvo=false;atualiza()});el.appendChild(b)})}
 botoes('climas',CLIMAS,'clima');botoes('periodos',PERIODOS,'periodo');
 document.getElementById('intens').addEventListener('input',e=>{st.int=+e.target.value;reinicia()});
 const imgs=[document.getElementById('imgA'),document.getElementById('imgB')];let ativa=0;
@@ -471,6 +472,7 @@ let cenaCidade=null;
 function abreSala(id,dia=2){const f=FIL.find(x=>x.id===id);st.cidade=id;st.dia=dia;
   if(dia===2){st.clima=f.clima;st.periodo=ehNoite(f.tz)?'noite':'dia'}
   else{st.clima=f.hist[dia].clima;st.periodo='dia'}
+  st.doSalvo=estado!=='ao-vivo';
   ['dia','nublado','noite','noite-nublada'].forEach(v=>{carrega(`img/${id}-${v}.jpg`);mascaraDe(`img/${id}-${v}.jpg`)});
   document.getElementById('vmapa').classList.add('off');document.getElementById('sala').classList.add('on');scrollTo(0,0);tam();atualiza();
   try{history.replaceState(null,'','#'+id)}catch(e){}
