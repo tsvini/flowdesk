@@ -1092,21 +1092,30 @@ addEventListener('keydown',e=>{if(md.hidden)return;if(e.key==='Escape')fechaPopu
 }
 </script>
 <script>
-/* contador de visitas: sem cookie e sem dado pessoal, só o dia, a página e de qual site a pessoa veio (uma vez por visita) */
+/* contador de visitas: sem cookie e sem dado pessoal, só o dia, a página, de onde a pessoa veio (uma vez por visita) e em qual curso ela clicou */
 (function () {
-  try {
-    if (sessionStorage.getItem('fd_visita')) return;
-    sessionStorage.setItem('fd_visita', '1');
-  } catch (e) { }
-  try {
-    var r = '';
-    try { r = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { }
+  var API = 'https://flowdesk-visitas.tsvini111.workers.dev';
+  function manda(rota, dados) {
+    try { fetch(API + rota, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(dados) }).catch(function () { }); } catch (e) { }
+  }
+  var origem = '', nova = true;
+  try { origem = sessionStorage.getItem('fd_origem') || ''; nova = !sessionStorage.getItem('fd_visita'); } catch (e) { }
+  if (nova) {
+    try { origem = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { }
     var o = new URLSearchParams(location.search).get('origem');
-    if (o) r = o;
-    if (r === location.hostname) r = 'flowdesk';
-    fetch('https://flowdesk-visitas.tsvini111.workers.dev/v', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ p: location.pathname, r: r }) }).catch(function () { });
-  } catch (e) { }
+    if (o) origem = o;
+    if (origem === location.hostname) origem = 'flowdesk';
+    try { sessionStorage.setItem('fd_visita', '1'); sessionStorage.setItem('fd_origem', origem); } catch (e) { }
+    manda('/v', { p: location.pathname, r: origem });
+  }
+  /* clique num link da Udemy: conta qual curso e de onde veio quem clicou */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="udemy.com/course/"]');
+    if (!a) return;
+    var h = a.getAttribute('href') || '';
+    var c = /vida-de-qa/.test(h) ? 'vida-de-qa' : /cypress-para-leigos/.test(h) ? 'cypress' : /playwright-para-leigos/.test(h) ? 'playwright' : '';
+    if (c) manda('/c', { c: c, r: origem });
+  }, true);
 })();
 </script>
 </body>
