@@ -45,6 +45,16 @@
   function manda(rota, dados) {
     try { fetch(API + rota, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(dados) }).catch(function () { }); } catch (e) { }
   }
+
+  /* só conta como visita de gente quando a pessoa mexe na página (rola, move o mouse, toca, digita) ou fica 8 segundos com ela aberta:
+     robô que abre o link e fecha logo não entra na conta */
+  function quandoGente(f) {
+    var feito = false, t = null, ev = ['scroll', 'mousemove', 'pointerdown', 'touchstart', 'keydown', 'wheel'];
+    function vai(e) { if (feito) return; if (e && e.type === 'mousemove' && !(e.movementX || e.movementY)) return; if (e && e.type === 'scroll' && (window.scrollY || 0) < 40) return; feito = true; ev.forEach(function (x) { removeEventListener(x, vai, x !== 'scroll'); }); if (t) clearTimeout(t); f(); }
+    ev.forEach(function (x) { addEventListener(x, vai, { capture: x !== 'scroll', passive: true }); });
+    function conta() { if (t) clearTimeout(t); t = document.visibilityState === 'visible' ? setTimeout(vai, 8000) : null; }
+    document.addEventListener('visibilitychange', conta); conta();
+  }
   var origem = '', nova = true;
   try { origem = sessionStorage.getItem('fd_origem') || ''; nova = !sessionStorage.getItem('fd_visita_' + location.pathname); } catch (e) { }
   if (nova) {
@@ -54,8 +64,10 @@
       if (o) origem = o;
       if (origem === location.hostname) origem = 'flowdesk';
     }
-    try { sessionStorage.setItem('fd_visita_' + location.pathname, '1'); if (!sessionStorage.getItem('fd_origem')) sessionStorage.setItem('fd_origem', origem); } catch (e) { }
-    manda('/v', { p: location.pathname, r: origem, w: navigator.webdriver ? 1 : 0 });
+    quandoGente(function () {
+      try { sessionStorage.setItem('fd_visita_' + location.pathname, '1'); if (!sessionStorage.getItem('fd_origem')) sessionStorage.setItem('fd_origem', origem); } catch (e) { }
+      manda('/v', { p: location.pathname, r: origem, w: navigator.webdriver ? 1 : 0 });
+    });
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href*="udemy.com/course/"]');
