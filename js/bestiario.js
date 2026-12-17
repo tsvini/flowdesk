@@ -461,7 +461,7 @@
       // pode ter um lendário nesta foto: só o servidor sabe
       q('#bsPolTx').textContent = 'Revelando a foto…'; q('#bsPolSub').textContent = ''; fotoAte = Date.now() + 7000;
       // a mesma foto vale pro lendário do mês e, pra quem já liberou, pro mítico
-      const nome = contaNuvem().nome || '', mitVale = mitLocal() && !estado().mitCap;
+      const nome = hallEscolha() === true ? (contaNuvem().nome || '') : '', mitVale = mitLocal() && !estado().mitCap;
       const espera = (pr) => Promise.race([pr, new Promise((ok) => setTimeout(() => ok(null), 6000))]).catch(() => null);
       Promise.all([espera(lendPede('/lend/foto', { snap, nome })), mitVale ? espera(mitPede('/mit/foto', { snap, nome })) : null]).then(([r, rm]) => {
         fotoAte = Date.now() + 1500;
@@ -548,6 +548,7 @@
     q('#bsHall').innerHTML = h.length
       ? h.map((x) => `<div class="bs-hl"><span class="bs-av">${esc(x.primeiro.slice(0, 1).toUpperCase())}</span><span><b>${esc(x.primeiro)}</b><small>pegou primeiro ${x.cap ? esc(x.cap.nome) : 'o lendário ' + x.k} · ${x.cacadores} ${x.cacadores === 1 ? 'caçador' : 'caçadores'} até agora</small></span></div>`).join('')
       : '<div class="bs-hvazio"><span class="bs-av">?</span><span>Ninguém ainda. Quem pegar um lendário primeiro fica aqui até o fim do mês.</span></div>';
+    if (lendLiga() && lendToken()) { const hv = hallEscolha(); q('#bsHall').insertAdjacentHTML('beforeend', `<div class="bs-hme" data-test="hall-escolha">${hv === true ? 'Você aparece aqui <b>com o seu nome</b>.' : hv === false ? 'Você aparece aqui <b>sem nome</b>.' : 'Você ainda não escolheu como aparece aqui.'} <button type="button" data-hall-troca data-test="hall-trocar">${hv === null ? 'Escolher' : 'Trocar'}</button></div>`); }
     const gp = q('#bsPistas'); if (gp) { const nr = LD ? LD.raros : Math.min(9, rarosPegos().length), us = LD ? LD.usadas : 0;
       gp.innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${i < us ? 'on' : i < nr ? 'tem' : ''}"></i>`).join('') + `<em>${LD ? `${LD.disponiveis} pra usar · ${us} ${us === 1 ? 'usada' : 'usadas'}` : `${nr} ${nr === 1 ? 'pista' : 'pistas'}`}</em>`; }
   }
@@ -562,6 +563,22 @@
   // ---------- foto do caçador no hall ----------
   const rostoUrl = (o, v) => NUVEM_URL + '/mit/rosto/' + o + '?v=' + v;
   const nomeHall = () => { try { return contas()[sessao()].nome || ''; } catch (x) { return ''; } };
+  // o hall é público: o nome só aparece lá se o aluno escolher (pergunta uma vez; sem resposta, entra sem nome)
+  const hallEscolha = () => { try { const v = contas()[sessao()].hall; return v === true || v === false ? v : null; } catch (x) { return null; } };
+  function perguntaHall() {
+    if (q('#bsHq')) return;
+    const volta0 = document.activeElement, o = document.createElement('div');
+    o.className = 'bs-o bs-hq'; o.id = 'bsHq'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'bsHqT');
+    const nm = nomeHall();
+    o.innerHTML = `<div class="bs-hq-box"><h2 id="bsHqT">Quer aparecer no hall com o seu nome?</h2>
+      <p>Quem pega um lendário primeiro ou pega o mítico entra no hall do FlowDesk, que qualquer pessoa pode ver. Se você escolher sem nome, entra como <b>Caçador sem nome</b>. Dá pra trocar depois, aqui no Bestiário.</p>
+      <div class="bs-hq-bt"><button type="button" class="bs-gb bs-gb-on" data-hall="sim" data-test="hall-com-nome">Com meu nome${nm ? ` (${esc(nm)})` : ''}</button><button type="button" class="bs-gb bs-gb-on bs-hq-nao" data-hall="nao" data-test="hall-sem-nome">Sem nome</button></div></div>`;
+    const fecha = (v) => { if (v !== undefined) { guardaConta(sessao(), { hall: v }); if (typeof nuvemSalva === 'function') nuvemSalva(true); } o.remove(); removeEventListener('keydown', tecla); pintaLend(); if (volta0 && volta0.focus) volta0.focus(); };
+    const tecla = (ev) => { if (ev.key === 'Escape') fecha(hallEscolha() === null ? false : undefined); };
+    o.addEventListener('click', (ev) => { const b = ev.target.closest('[data-hall]'); if (b) fecha(b.dataset.hall === 'sim'); });
+    addEventListener('keydown', tecla);
+    document.body.appendChild(o); setTimeout(() => { const b = o.querySelector('[data-hall="sim"]'); if (b) b.focus(); }, 50);
+  }
   // a foto é a mesma das Configurações (app.js guarda e manda pra nuvem); aqui só falta atualizar o hall
   const fotoMinha = () => { const f = fotoLocal(); return f ? f.d : (MT && MT.cap && MT.cap.foto ? rostoUrl(MT.cap.ordem, MT.cap.foto) : ''); };
   async function mandaRosto(arq) {
@@ -848,6 +865,7 @@
     if (POR[h] && !ehChefao(h)) { abre(h); const t = q(`.bs-t[data-s="${h}"]`); if (t && innerWidth > 1020) t.scrollIntoView({ block: 'center' }); }
     if (/^\?[123]$/.test(h)) { abre(h); q('#bsLendT').scrollIntoView({ block: 'center' }); }
     lendCarrega();
+    if (aba === 'best' && lendLiga() && lendToken() && hallEscolha() === null) setTimeout(perguntaHall, 900);
     mitCarrega(() => { if (h === 'diploma' && MT && MT.cap) diplomaMit(); else if (h === 'mitico' || h === 'diploma') q('#bsMitCard').scrollIntoView({ block: 'center' }); });
   }
   function paginaBestiario() {
@@ -867,6 +885,7 @@
       else if (fb) { filtro = fb.dataset.f; pintaTudo(); }
       else if (gb) { grupo = gb.dataset.g; qq('[data-g]').forEach((x) => x.setAttribute('aria-pressed', String(x === gb))); pintaTudo(); }
       else if (ev.target.closest('.bs-vidb')) { const v = ev.target.closest('.bs-vidb').querySelector('video'); grande(v.getAttribute('src'), v.currentTime); }
+      else if (ev.target.closest('[data-hall-troca]')) perguntaHall();
       else if (ev.target.closest('#bsCartAbre')) cartaoCacador();
       else if (ev.target.closest('#bsUsaPista')) usaPista(ev.target.closest('#bsUsaPista'));
       else if (ev.target.closest('[data-mit="dip"]')) diplomaMit();

@@ -283,6 +283,15 @@ a.selo.ouro:hover{border-color:#f5b81c}
 .bs-leg p{color:var(--mut);font-size:14px;line-height:1.45;margin-top:4px}
 .bs-vivo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:20px;padding:12px 16px;border-radius:12px;background:rgba(245,184,28,.06);border:1px solid rgba(245,184,28,.3);font-size:15px}
 .bs-vivo[hidden]{display:none}
+.ef-vivo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:28px;padding:12px 16px;border-radius:12px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.35);font-size:15px}
+.ef-vivo[hidden]{display:none}
+.ef-k{color:#c4b5fd}
+.ef-l{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding:0;list-style:none}
+.ef-l li{display:flex;align-items:center;gap:8px;color:var(--tx)}
+.ef-l li i{font-style:normal;font:700 11.5px/1 Inter,sans-serif;padding:4px 8px;border-radius:999px;background:rgba(34,197,94,.14);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.ef-l li i.pl{background:rgba(232,121,249,.12);color:#f0abfc;border-color:rgba(232,121,249,.35)}
+.ef-l li small{color:var(--mut,#a99fc4);font-size:13px}
+.ef-mes{color:var(--mut,#a99fc4);font-size:14px}
 .vv-k{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--lend)}
 .vv-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pulsa 2s infinite}
 .vv-i{display:flex;align-items:center;gap:8px;color:var(--tx)}
@@ -690,6 +699,7 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
       </div>
     </div>
   </div>
+  <div class="ef-vivo" id="efVivo" hidden aria-live="polite"><span class="vv-k ef-k"><i class="vv-dot" aria-hidden="true"></i>Efetivações recentes no FlowDesk</span><ul class="ef-l" id="efLista"></ul><span class="ef-mes" id="efMes"></span></div>
 </div></section>
 
 <section class="band bs" id="bestiario"><div class="wrap">
@@ -809,6 +819,19 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 
 <script>
 // números ao vivo do FlowDesk: quantos lendários do mês ainda estão soltos e quantos já entraram no hall dos míticos (some se o servidor não responder)
+// efetivações recentes no FlowDesk (sem nome: só o nível e quando). Some se ninguém se efetivou nos últimos 30 dias.
+fetch('https://flowdesk-visitas.tsvini111.workers.dev/efetivacoes').then((r) => (r.ok ? r.json() : null)).then((v) => {
+  if (!v || !Array.isArray(v.ultimas) || !v.ultimas.length) return;
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const ha = (iso) => { const m = (Date.now() - Date.parse(iso)) / 6e4; if (m < 2) return 'agora há pouco'; if (m < 60) return `há ${Math.round(m)} min`; const h = m / 60; if (h < 24) return `há ${Math.round(h)} h`; const d = Math.floor(h / 24); return d === 1 ? 'ontem' : `há ${d} dias`; };
+  document.getElementById('efLista').innerHTML = v.ultimas.slice(0, 4).map((x) => x.nivel === 'pleno'
+    ? `<li><i class="pl">pleno</i>Alguém virou QA pleno <small>${ha(x.quando)}</small></li>`
+    : `<li><i>júnior</i>Alguém virou QA júnior <small>${ha(x.quando)}</small></li>`).join('');
+  const nm = v.no_mes || {}, j = nm.junior || 0, p = nm.pleno || 0, mes = MESES[parseInt(String(v.mes).slice(5, 7), 10) - 1];
+  const partes = [j ? `${j} ${j === 1 ? 'virou' : 'viraram'} júnior` : '', p ? `${p} ${p === 1 ? 'virou' : 'viraram'} pleno` : ''].filter(Boolean);
+  document.getElementById('efMes').textContent = partes.length && mes ? `Em ${mes}: ${partes.join(' e ')}` : '';
+  document.getElementById('efVivo').hidden = false;
+}).catch(() => {});
 fetch('https://flowdesk-progresso.tsvini111.workers.dev/vitrine').then((r) => (r.ok ? r.json() : null)).then((v) => {
   if (!v || typeof v.lendSoltos !== 'number' || !v.lendTotal) return;
   const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];

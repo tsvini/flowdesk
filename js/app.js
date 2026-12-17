@@ -691,7 +691,10 @@ const textoOnde = (d) => { const o = ondeEsta(d); return o.aberta ? `Você está
 // Diplomas (cartões de efetivação/promoção): guardados por conta, fora dos dados do curso.
 // Save e link de aula trocam os dados, mas nunca escrevem aqui: pular aula não dá cartão.
 const DIPLOMAS = () => LS.get('fd:diplomas:' + sessao(), {});
-const daDiploma = (k, info) => { const x = DIPLOMAS(); if (!x[k]) { x[k] = { quando: agora(), ...info }; LS.set('fd:diplomas:' + sessao(), x); } };
+// efetivação nova avisa o contador do site (só o nível, sem nome nem e-mail): vira "Alguém virou QA júnior · há 2 h" na página do curso
+const avisaEfetivacao = (k) => { try { const corpo = JSON.stringify({ n: k, w: navigator.webdriver ? 1 : 0 }), u = 'https://flowdesk-visitas.tsvini111.workers.dev/e';
+  if (navigator.sendBeacon) navigator.sendBeacon(u, new Blob([corpo], { type: 'text/plain' })); else fetch(u, { method: 'POST', body: corpo, keepalive: true, mode: 'no-cors' }).catch(() => {}); } catch (x) { /* sem rede */ } };
+const daDiploma = (k, info) => { const x = DIPLOMAS(); if (!x[k]) { x[k] = { quando: agora(), ...info }; LS.set('fd:diplomas:' + sessao(), x); if (!(info && info.quando)) avisaEfetivacao(k); } };
 // quem passou no desafio antes dessa mudança: efetivadoEm só é gravado quando o aluno passa de verdade
 (() => { try { const d = sessao() && LS.get(chaveDados(), null); if (d && d.efetivadoEm && !DIPLOMAS().junior) daDiploma('junior', { quando: d.efetivadoEm, nota: ((d.desafio || {}).resultado || {}).total, bugs: (d.desafio || {}).bugsAchados }); } catch (e) { /* sem armazenamento */ } })();
 const missaoAtual = () => { const d = dados(); if ((d.conquistas || []).includes('ep14') && !(d.conquistas || []).includes('d1')) return D1_MISSAO; if (d2Aberto(d)) return D2_MISSAO; return MISSOES.find((m) => !(d.conquistas || []).includes(m.id) && !(m.id === 'ep00' && pulaEp00(d))) || null; };
