@@ -55,7 +55,7 @@
       if (origem === location.hostname) origem = 'flowdesk';
     }
     try { sessionStorage.setItem('fd_visita_' + location.pathname, '1'); if (!sessionStorage.getItem('fd_origem')) sessionStorage.setItem('fd_origem', origem); } catch (e) { }
-    manda('/v', { p: location.pathname, r: origem });
+    manda('/v', { p: location.pathname, r: origem, w: navigator.webdriver ? 1 : 0 });
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href*="udemy.com/course/"]');

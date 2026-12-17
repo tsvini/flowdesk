@@ -1106,7 +1106,7 @@ addEventListener('keydown',e=>{if(md.hidden)return;if(e.key==='Escape')fechaPopu
     if (o) origem = o;
     if (origem === location.hostname) origem = 'flowdesk';
     try { sessionStorage.setItem('fd_visita', '1'); sessionStorage.setItem('fd_origem', origem); } catch (e) { }
-    manda('/v', { p: location.pathname, r: origem });
+    manda('/v', { p: location.pathname, r: origem, w: navigator.webdriver ? 1 : 0 });
   }
   /* clique num link da Udemy: conta qual curso e de onde veio quem clicou */
   document.addEventListener('click', function (e) {
