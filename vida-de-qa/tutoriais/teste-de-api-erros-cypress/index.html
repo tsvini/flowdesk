@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testando os erros da API no Cypress: 400, 404 e failOnStatusCode | Tutorial grátis</title>
+<meta name="description" content="Como conferir o não do servidor no Cypress: códigos de status, mensagem de erro e a pegadinha do failOnStatusCode.">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/teste-de-api-erros-cypress/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Testando os erros da API no Cypress: 400, 404 e failOnStatusCode">
+<meta property="og:description" content="Como conferir o não do servidor no Cypress: códigos de status, mensagem de erro e a pegadinha do failOnStatusCode.">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/teste-de-api-erros-cypress/">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="stylesheet" href="../tut.css?v=ee861409">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Testando os erros da API no Cypress: 400, 404 e failOnStatusCode", "description": "Como conferir o não do servidor no Cypress: códigos de status, mensagem de erro e a pegadinha do failOnStatusCode.", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Vinícius Torales"}, "mainEntityOfPage": "https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/teste-de-api-erros-cypress/"}</script>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="../../"><img src="../../img/icon.png" alt=""><span>Tutoriais grátis<small>Vinícius Torales · testes automatizados</small></span></a>
+  <nav><a href="../">Todos os tutoriais</a><a href="../../">Meus cursos</a></nav>
+</div></header>
+<main>
+<p class="trilha"><a href="../">Tutoriais</a> › Testando os erros da API no Cypress: 400, 404 e failOnStatusCode</p>
+<article>
+<h1>Testando os erros da API no Cypress: 400, 404 e failOnStatusCode</h1>
+<p class="lead">Quase todo mundo testa a API dizendo sim. Mas metade do trabalho de um servidor é dizer não. Chamado sem título? Não. Chamado de um cliente que não existe? Não. Buscar o chamado número 9000? Não existe. E o jeito de dizer não importa tanto quanto dizer sim.</p>
+<p class="por">Por Vinícius Torales · baseado no episódio 41 do curso Vida de QA</p>
+
+<h2>Um não bom e um não ruim</h2>
+<p>Um não bom tem o código certo e uma mensagem que explica o que corrigir. Um não ruim é o servidor quebrar com 500, ou pior: aceitar e guardar lixo.</p>
+<ul>
+<li><b>400:</b> o pedido veio errado. A culpa é de quem pediu.</li>
+<li><b>404:</b> não encontrado.</li>
+<li><b>500:</b> o servidor quebrou.</li>
+</ul>
+<p>No curso, o relatório do mês veio com trinta chamados de um cliente que não existe. O servidor aceitou tudo, calado. É exatamente o tipo de bug que só um teste do "não" pega.</p>
+
+<h2>O primeiro teste: o chamado 9000</h2>
+<p>Em Gherkin, o cenário fica assim:</p>
+<div class="cod"><div class="rot"><span>chamados.feature</span><button class="copiar" type="button">Copiar</button></div><pre><code>Cenário: Chamado que não existe
+  Quando eu peço o chamado 9000
+  Então o servidor responde 404
+  E a mensagem de erro diz &quot;não encontrado&quot;</code></pre></div>
+<p>Só que, ao rodar, o teste fica vermelho antes mesmo de conferir a mensagem. O Cypress reprovou sozinho no 404.</p>
+
+<h2>A pegadinha: failOnStatusCode</h2>
+<p>Por padrão, o Cypress reprova o teste quando o servidor responde com erro. No dia a dia isso é ótimo. Mas quando o erro é justamente o que você quer conferir, atrapalha. E o próprio Cypress sugere a saída na mensagem: <code>failOnStatusCode: false</code>.</p>
+<p>Traduzindo o nome: falhar pelo código de status. Com <code>false</code>, essa reprovação automática fica desligada, só nesse pedido. A resposta chega, e quem confere é o teste.</p>
+<p>Pra levar essa opção, o pedido vira um objeto entre chaves, com pares de nome e valor. Um par é o endereço, o outro é o <code>failOnStatusCode</code>:</p>
+<div class="cod"><div class="rot"><span>api.steps.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>// failOnStatusCode: false deixa a resposta de erro chegar, quem confere é o teste
+When(&#x27;eu peço o chamado {int}&#x27;, (id) =&gt; {
+  cy.request({ url: api(`/chamados/${id}`), failOnStatusCode: false }).as(&#x27;resposta&#x27;);
+});
+
+Then(&#x27;o servidor responde {int}&#x27;, (status) =&gt; {
+  cy.get(&#x27;@resposta&#x27;).then((r) =&gt; expect(r.status, &#x27;status&#x27;).to.eq(status));
+});
+
+Then(&#x27;a mensagem de erro diz {string}&#x27;, (trecho) =&gt; {
+  cy.get(&#x27;@resposta&#x27;).then((r) =&gt; expect(r.body.erro, &#x27;mensagem de erro&#x27;).to.contain(trecho));
+});</code></pre></div>
+<p>O <code>contain</code> quer dizer contém: a mensagem tem que ter esse pedaço, não precisa ser igual. Rodando de novo, fica verde: o 404 chegou, e o teste conferiu o código e a mensagem.</p>
+
+<h2>Quais erros valem mais?</h2>
+<p>Você tem tempo pra três testes de erro no criar chamado. Quais escolhe?</p>
+<ol type="A">
+<li>Título vazio, título só com espaços e título com mil letras.</li>
+<li>Título vazio, cliente que não existe e prioridade inválida.</li>
+<li>Título com emoji, título em inglês e título com acento.</li>
+</ol>
+<details class="nota"><summary><b>Ver a resposta</b></summary>
+<p>É a B: cada um testa uma regra diferente do servidor. Na A, são três jeitos da mesma regra. Na C, nenhum desses devia ser erro.</p>
+</details>
+
+<h2>Três cenários numa tabela só</h2>
+<p>Os três usam a mesma estrutura, então viram um Esquema do Cenário: cada linha da tabela vira um cenário, e o caso aparece no nome.</p>
+<div class="cod"><div class="rot"><span>chamados.feature</span><button class="copiar" type="button">Copiar</button></div><pre><code>Esquema do Cenário: O servidor recusa chamado errado: &lt;caso&gt;
+  Quando eu crio pelo servidor um chamado com título &quot;&lt;título&gt;&quot;, cliente &quot;&lt;cliente&gt;&quot; e prioridade &quot;&lt;prioridade&gt;&quot;
+  Então o servidor responde 400
+  E a mensagem de erro diz &quot;&lt;mensagem&gt;&quot;
+
+  Exemplos:
+    | caso                   | título      | cliente          | prioridade | mensagem                  |
+    | título vazio           |             | Panificadora Sol | alta       | título é obrigatório      |
+    | cliente que não existe | Forno parou | Padaria Fantasma | alta       | Cliente não encontrado    |
+    | prioridade inválida    | Forno parou | Panificadora Sol | gigante    | use baixa, média ou alta  |</code></pre></div>
+<p>O passo novo manda o POST no mesmo formato de objeto: <code>method</code> é o método, <code>body</code> é o corpo, e o <code>failOnStatusCode: false</code> deixa o 400 chegar até o teste.</p>
+<div class="cod"><div class="rot"><span>api.steps.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>When(&#x27;eu crio pelo servidor um chamado com título {string}, cliente {string} e prioridade {string}&#x27;, (titulo, cliente, prioridade) =&gt; {
+  cy.request({ method: &#x27;POST&#x27;, url: api(&#x27;/chamados&#x27;), body: { titulo, cliente, prioridade }, failOnStatusCode: false }).as(&#x27;resposta&#x27;);
+});</code></pre></div>
+<p>Uma tabela, três cenários, e fácil de ler até pra quem não programa.</p>
+
+<h2>O bug do cliente fantasma</h2>
+<p>No curso, o aluno liga o bug do servidor e roda de novo. Vermelho: o servidor respondeu 201, criado, a um chamado de um cliente que não existe. Onde devia ser 400. Esse bug enche o banco de chamado órfão, e ninguém descobre até o relatório do mês sair errado. Com o teste, ele aparece no mesmo dia.</p>
+
+<h2>Resumindo</h2>
+<ul>
+<li>Um não bom tem o código certo e uma mensagem que explica o que corrigir.</li>
+<li>Pra conferir um erro no Cypress, use <code>failOnStatusCode: false</code> no pedido: quem confere é o seu teste.</li>
+<li>Escolha testes de erro que cobrem regras diferentes, não três jeitos da mesma regra.</li>
+</ul>
+
+</article>
+<section class="curso" aria-label="Curso completo">
+  <img src="../../img/udemy_capa.jpg" alt="Capa do curso Vida de QA" loading="lazy">
+  <div>
+    <h2>Quer testar uma API de verdade com Cypress?</h2>
+    <p>Um curso em formato de jogo: você entra como estagiário no FlowDesk, acha bugs de verdade, escreve cenários em Gherkin e vai até pleno automatizando o regressivo com Cypress.</p>
+    <div class="botoes"><a class="btn" data-udemy="vida-de-qa" href="#">Ver o Vida de QA na Udemy</a><a class="btn sec" href="../../">Todos os cursos</a></div>
+    <small class="cupom" data-cupom></small>
+  </div>
+</section>
+<section class="mais"><h2>Outros tutoriais</h2><ul class="lista"><li><a href="../primeiro-teste-cypress/"><b>Seu primeiro teste com Cypress, do zero</b><span>Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.</span></a></li><li><a href="../cicd-github-actions/"><b>CI/CD com GitHub Actions: seus testes rodando sozinhos</b><span>O que é CI e CD, as peças do GitHub Actions e o seu primeiro pipeline rodando os testes do Cypress.</span></a></li><li><a href="../primeiro-teste-playwright/"><b>Seu primeiro teste com Playwright, do zero</b><span>Crie o projeto, instale o Playwright e escreva um teste de login que confere se entrou mesmo.</span></a></li><li><a href="../plano-de-testes/"><b>Como montar um plano de testes: caminho feliz, negativos e valor limite</b><span>Um plano de testes de verdade, cenário por cenário: o que testar, como escrever o esperado e como testar a borda de cada regra.</span></a></li><li><a href="../gherkin-dado-quando-entao/"><b>Gherkin sem mistério: Dado, Quando e Então</b><span>Como escrever cenários de teste que o time inteiro entende, e os 3 erros que mais aparecem.</span></a></li><li><a href="../como-reportar-bug/"><b>Como reportar um bug: as 5 partes de um bom report</b><span>Título, passos, esperado, obtido e evidência: o report que a dev consegue reproduzir sem te perguntar nada, com dois exemplos reais.</span></a></li></ul></section>
+</main>
+<footer><div class="in"><span>© 2026 Vinícius Torales</span><span><a href="../../">Cursos</a> · <a href="https://tsvini.github.io/flowdesk/">FlowDesk</a> · <a href="https://www.youtube.com/@viniqaoficial">Vini QA no YouTube</a></span></div></footer>
+<script src="../tut.js?v=ee861409"></script>
+</body>
+</html>

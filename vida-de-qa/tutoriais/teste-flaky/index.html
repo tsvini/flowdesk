@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste flaky: às vezes passa, às vezes falha. Como achar a causa | Tutorial grátis</title>
+<meta name="description" content="Por que o teste instável é perigoso, por que aumentar a espera não resolve e como caçar flaky com repeat-each.">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/teste-flaky/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Teste flaky: às vezes passa, às vezes falha. Como achar a causa">
+<meta property="og:description" content="Por que o teste instável é perigoso, por que aumentar a espera não resolve e como caçar flaky com repeat-each.">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/teste-flaky/">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="stylesheet" href="../tut.css?v=ee861409">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Teste flaky: às vezes passa, às vezes falha. Como achar a causa", "description": "Por que o teste instável é perigoso, por que aumentar a espera não resolve e como caçar flaky com repeat-each.", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Vinícius Torales"}, "mainEntityOfPage": "https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/teste-flaky/"}</script>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="../../"><img src="../../img/icon.png" alt=""><span>Tutoriais grátis<small>Vinícius Torales · testes automatizados</small></span></a>
+  <nav><a href="../">Todos os tutoriais</a><a href="../../">Meus cursos</a></nav>
+</div></header>
+<main>
+<p class="trilha"><a href="../">Tutoriais</a> › Teste flaky: às vezes passa, às vezes falha. Como achar a causa</p>
+<article>
+<h1>Teste flaky: às vezes passa, às vezes falha. Como achar a causa</h1>
+<p class="lead">Rodei o mesmo teste dez vezes seguidas: nove passaram e uma falhou. Esperava seis produtos e encontrou zero. E eu não mudei uma linha. Rodei de novo, o mesmo comando, e passaram as dez. Esse é o teste flaky: às vezes passa, às vezes falha, sem nenhuma mudança que explique.</p>
+<p class="por">Por Vinícius Torales · baseado na aula 71 do curso Playwright para Leigos</p>
+
+<h2>Por que ele é perigoso</h2>
+<p>O time para de confiar nos testes e começa a ignorar o vermelho. Até o dia em que o vermelho era um bug de verdade.</p>
+
+<h2>Um flaky de propósito</h2>
+<p>Pra ver isso acontecendo, o curso monta um teste de exemplo: abre o site, faz o login com o usuário lento do Sauce Demo e espera quatro segundos e meio, fixos, com o <code>waitForTimeout</code>. Depois conta os produtos e confere que são seis.</p>
+<div class="cod"><div class="rot"><span>a linha do problema</span><button class="copiar" type="button">Copiar</button></div><pre><code>await page.waitForTimeout(4500);</code></pre></div>
+<p>O problema: esse usuário é lento de propósito. Às vezes a página carrega em quatro segundos, às vezes em cinco. Quando demora mais que a espera, a conta dá zero, e o teste falha.</p>
+
+<h2>A reação mais comum (e errada)</h2>
+<p>Aumentar a espera. Às vezes parece resolver. Mas aí o teste sempre espera, mesmo quando a página já carregou. E no dia em que o sistema levar mais, falha de novo.</p>
+
+<h2>O jeito certo: esperar o que importa</h2>
+<p>Em vez de tempo fixo, um <code>expect</code> que espera sozinho até o primeiro produto aparecer, com um timeout maior só nessa conferência. Ele não espera dez segundos: espera <b>até</b> dez. Apareceu em quatro? Segue em quatro.</p>
+
+<h2>Caçando teste instável</h2>
+<p>Pra descobrir se um teste é flaky, rode ele várias vezes seguidas com o <code>repeat-each</code>:</p>
+<div class="cod"><div class="rot"><span>Terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>npx playwright test --repeat-each=10</code></pre></div>
+<p>Se falhar uma vez em dez, tem coisa pra investigar.</p>
+<p>E o <code>retries</code> do config faz o GitHub tentar de novo quando um teste falha:</p>
+<div class="cod"><div class="rot"><span>playwright.config.js (trecho)</span><button class="copiar" type="button">Copiar</button></div><pre><code>retries: process.env.CI ? 2 : 0,</code></pre></div>
+<p>Ajuda, mas guarde essa: <b>retry diminui o estrago, não corrige a causa</b>.</p>
+
+<h2>No trabalho</h2>
+<p>Apareceu um flaky? Investigue a causa. Quase sempre é uma espera errada, ou um teste que depende de outro. E evite o tempo fixo.</p>
+
+</article>
+<section class="curso" aria-label="Curso completo">
+  <img src="../../img/capa-playwright.jpg" alt="Capa do curso Playwright para Leigos" loading="lazy">
+  <div>
+    <h2>Quer aprender Playwright do zero, linha por linha?</h2>
+    <p>Do VS Code até a pipeline no GitHub, com 2 projetos reais explicados linha por linha pra quem nunca programou.</p>
+    <div class="botoes"><a class="btn" data-udemy="playwright" href="#">Ver o Playwright para Leigos na Udemy</a><a class="btn sec" href="../../">Todos os cursos</a></div>
+    <small class="cupom" data-cupom></small>
+  </div>
+</section>
+<section class="mais"><h2>Outros tutoriais</h2><ul class="lista"><li><a href="../primeiro-teste-playwright/"><b>Seu primeiro teste com Playwright, do zero</b><span>Crie o projeto, instale o Playwright e escreva um teste de login que confere se entrou mesmo.</span></a></li><li><a href="../seletores-playwright/"><b>Seletores no Playwright: getByRole, getByTestId e por que o teste quebra</b><span>O mapa dos seletores do Playwright, de onde cada um vem e os seletores frágeis que quebram o teste sem o site ter quebrado.</span></a></li><li><a href="../auto-wait-playwright/"><b>Auto-wait no Playwright: por que você não precisa de waitForTimeout</b><span>O que o Playwright espera sozinho antes de clicar e conferir, como aumentar o timeout só onde precisa e o que não fazer.</span></a></li><li><a href="../trace-viewer-playwright/"><b>Trace Viewer do Playwright: descubra por que o teste falhou</b><span>Como gravar e abrir o trace, as quatro partes do Trace Viewer e as três perguntas pra investigar um teste que falhou no GitHub.</span></a></li><li><a href="../primeiro-teste-cypress/"><b>Seu primeiro teste com Cypress, do zero</b><span>Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.</span></a></li><li><a href="../cicd-github-actions/"><b>CI/CD com GitHub Actions: seus testes rodando sozinhos</b><span>O que é CI e CD, as peças do GitHub Actions e o seu primeiro pipeline rodando os testes do Cypress.</span></a></li></ul></section>
+</main>
+<footer><div class="in"><span>© 2026 Vinícius Torales</span><span><a href="../../">Cursos</a> · <a href="https://tsvini.github.io/flowdesk/">FlowDesk</a> · <a href="https://www.youtube.com/@viniqaoficial">Vini QA no YouTube</a></span></div></footer>
+<script src="../tut.js?v=ee861409"></script>
+</body>
+</html>

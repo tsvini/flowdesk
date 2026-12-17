@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auto-wait no Playwright: por que você não precisa de waitForTimeout | Tutorial grátis</title>
+<meta name="description" content="O que o Playwright espera sozinho antes de clicar e conferir, como aumentar o timeout só onde precisa e o que não fazer.">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/auto-wait-playwright/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Auto-wait no Playwright: por que você não precisa de waitForTimeout">
+<meta property="og:description" content="O que o Playwright espera sozinho antes de clicar e conferir, como aumentar o timeout só onde precisa e o que não fazer.">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/auto-wait-playwright/">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="stylesheet" href="../tut.css?v=ee861409">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Auto-wait no Playwright: por que você não precisa de waitForTimeout", "description": "O que o Playwright espera sozinho antes de clicar e conferir, como aumentar o timeout só onde precisa e o que não fazer.", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Vinícius Torales"}, "mainEntityOfPage": "https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/auto-wait-playwright/"}</script>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="../../"><img src="../../img/icon.png" alt=""><span>Tutoriais grátis<small>Vinícius Torales · testes automatizados</small></span></a>
+  <nav><a href="../">Todos os tutoriais</a><a href="../../">Meus cursos</a></nav>
+</div></header>
+<main>
+<p class="trilha"><a href="../">Tutoriais</a> › Auto-wait no Playwright: por que você não precisa de waitForTimeout</p>
+<article>
+<h1>Auto-wait no Playwright: por que você não precisa de waitForTimeout</h1>
+<p class="lead">É comum encontrar testes com espera fixa: espera três segundos, depois clica. No Playwright, na maioria das vezes você não precisa disso. Ele já espera sozinho, e isso tem nome: auto-wait, espera automática.</p>
+<p class="por">Por Vinícius Torales · baseado na aula 22 do curso Playwright para Leigos</p>
+
+<h2>O que o Playwright espera sozinho</h2>
+<p>Antes de clicar, o Playwright confere sozinho se o elemento está pronto pra receber o clique:</p>
+<ul>
+<li>se está visível;</li>
+<li>se está parado;</li>
+<li>se está habilitado;</li>
+<li>e se nada está na frente dele.</li>
+</ul>
+<p>E os <code>expect</code> que conferem a página, como o <code>toHaveURL</code> e o <code>toBeVisible</code>, também tentam de novo. Por padrão, por até cinco segundos.</p>
+
+<h2>Testando com um usuário lento</h2>
+<p>Pra ver isso acontecendo, o curso usa um usuário especial do Sauce Demo, o <code>performance_glitch_user</code>. Ele é lento de propósito: às vezes o login passa de cinco segundos.</p>
+<p>Então, só na conferência depois do login, a gente dá mais tempo: um <code>timeout</code> de 10000 dentro dos parênteses. São milissegundos: espere até dez segundos, só nessa conferência. Os outros <code>expect</code> continuam com cinco. No projeto do curso fica assim:</p>
+<div class="cod"><div class="rot"><span>usuarios.spec.js (trecho)</span><button class="copiar" type="button">Copiar</button></div><pre><code>await page.getByTestId(&#x27;login-button&#x27;).click();
+// o performance_glitch_user é lento: 10 segundos em vez de 5
+await expect(page.getByTestId(&#x27;title&#x27;)).toHaveText(&#x27;Products&#x27;, { timeout: 10000 });</code></pre></div>
+<p>Rodando com o navegador aparecendo, dá pra ver: o clique em Login acontece, a página demora, e o teste espera sozinho até a página de produtos aparecer. Repara: ele não espera dez segundos. Espera <b>até</b> dez. Apareceu antes? Segue antes.</p>
+
+<h2>O que não fazer</h2>
+<div class="cod"><div class="rot"><span>não faça isso</span><button class="copiar" type="button">Copiar</button></div><pre><code>await page.waitForTimeout(3000);</code></pre></div>
+<p>Isso para o teste por três segundos sempre, mesmo quando o site já carregou. Deixa tudo lento, e ainda pode falhar se um dia demorar quatro.</p>
+
+<h2>Regra prática</h2>
+<p>Confie na espera automática, e aumente o timeout só no lugar onde o sistema é lento de verdade.</p>
+<p>E se você já tem teste que às vezes passa e às vezes falha sem ninguém mexer em nada, a causa quase sempre é uma espera errada. Isso tem nome: teste flaky.</p>
+
+</article>
+<section class="curso" aria-label="Curso completo">
+  <img src="../../img/capa-playwright.jpg" alt="Capa do curso Playwright para Leigos" loading="lazy">
+  <div>
+    <h2>Quer aprender Playwright do zero, linha por linha?</h2>
+    <p>Do VS Code até a pipeline no GitHub, com 2 projetos reais explicados linha por linha pra quem nunca programou.</p>
+    <div class="botoes"><a class="btn" data-udemy="playwright" href="#">Ver o Playwright para Leigos na Udemy</a><a class="btn sec" href="../../">Todos os cursos</a></div>
+    <small class="cupom" data-cupom></small>
+  </div>
+</section>
+<section class="mais"><h2>Outros tutoriais</h2><ul class="lista"><li><a href="../primeiro-teste-playwright/"><b>Seu primeiro teste com Playwright, do zero</b><span>Crie o projeto, instale o Playwright e escreva um teste de login que confere se entrou mesmo.</span></a></li><li><a href="../seletores-playwright/"><b>Seletores no Playwright: getByRole, getByTestId e por que o teste quebra</b><span>O mapa dos seletores do Playwright, de onde cada um vem e os seletores frágeis que quebram o teste sem o site ter quebrado.</span></a></li><li><a href="../trace-viewer-playwright/"><b>Trace Viewer do Playwright: descubra por que o teste falhou</b><span>Como gravar e abrir o trace, as quatro partes do Trace Viewer e as três perguntas pra investigar um teste que falhou no GitHub.</span></a></li><li><a href="../teste-flaky/"><b>Teste flaky: às vezes passa, às vezes falha. Como achar a causa</b><span>Por que o teste instável é perigoso, por que aumentar a espera não resolve e como caçar flaky com repeat-each.</span></a></li><li><a href="../primeiro-teste-cypress/"><b>Seu primeiro teste com Cypress, do zero</b><span>Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.</span></a></li><li><a href="../cicd-github-actions/"><b>CI/CD com GitHub Actions: seus testes rodando sozinhos</b><span>O que é CI e CD, as peças do GitHub Actions e o seu primeiro pipeline rodando os testes do Cypress.</span></a></li></ul></section>
+</main>
+<footer><div class="in"><span>© 2026 Vinícius Torales</span><span><a href="../../">Cursos</a> · <a href="https://tsvini.github.io/flowdesk/">FlowDesk</a> · <a href="https://www.youtube.com/@viniqaoficial">Vini QA no YouTube</a></span></div></footer>
+<script src="../tut.js?v=ee861409"></script>
+</body>
+</html>

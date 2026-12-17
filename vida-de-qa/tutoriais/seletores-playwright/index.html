@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seletores no Playwright: getByRole, getByTestId e por que o teste quebra | Tutorial grátis</title>
+<meta name="description" content="O mapa dos seletores do Playwright, de onde cada um vem e os seletores frágeis que quebram o teste sem o site ter quebrado.">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/seletores-playwright/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Seletores no Playwright: getByRole, getByTestId e por que o teste quebra">
+<meta property="og:description" content="O mapa dos seletores do Playwright, de onde cada um vem e os seletores frágeis que quebram o teste sem o site ter quebrado.">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/seletores-playwright/">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="stylesheet" href="../tut.css?v=ee861409">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Seletores no Playwright: getByRole, getByTestId e por que o teste quebra", "description": "O mapa dos seletores do Playwright, de onde cada um vem e os seletores frágeis que quebram o teste sem o site ter quebrado.", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Vinícius Torales"}, "mainEntityOfPage": "https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/seletores-playwright/"}</script>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="../../"><img src="../../img/icon.png" alt=""><span>Tutoriais grátis<small>Vinícius Torales · testes automatizados</small></span></a>
+  <nav><a href="../">Todos os tutoriais</a><a href="../../">Meus cursos</a></nav>
+</div></header>
+<main>
+<p class="trilha"><a href="../">Tutoriais</a> › Seletores no Playwright: getByRole, getByTestId e por que o teste quebra</p>
+<article>
+<h1>Seletores no Playwright: getByRole, getByTestId e por que o teste quebra</h1>
+<p class="lead">Um teste que quebra sem o site ter quebrado é o pior tipo de teste. E muitas vezes a causa é um seletor frágil. Aqui vai o mapa dos seletores do Playwright, de onde eles vêm e quais quebram à toa.</p>
+<p class="por">Por Vinícius Torales · baseado nas aulas 18 e 19 do curso Playwright para Leigos</p>
+
+<h2>O mapa do getBy</h2>
+<p>Todo comando que acha um elemento começa com <code>getBy</code>, que quer dizer "ache pelo". O que muda é o que vem depois:</p>
+<ul>
+<li><b>getByRole:</b> ache pela função. Botão, link, campo, título. É o tipo de seletor que o Playwright recomenda, porque parte do que a pessoa usa na tela.</li>
+<li><b>getByText:</b> ache pelo texto que aparece.</li>
+<li><b>getByPlaceholder:</b> pelo texto cinza de dentro do campo.</li>
+<li><b>getByLabel:</b> pela etiqueta escrita do lado do campo.</li>
+<li><b>getByTestId:</b> por uma etiqueta que o próprio desenvolvedor deixou no código, só pra teste.</li>
+</ul>
+
+<h2>De onde vem tudo isso?</h2>
+<p>Do código da página. No curso, o site é o Sauce Demo. Clique com o botão direito no campo Username e escolha Inspecionar. O que aparece, resumido:</p>
+<div class="cod"><div class="rot"><span>Inspecionar (resumido)</span><button class="copiar" type="button">Copiar</button></div><pre><code>&lt;input placeholder=&quot;Username&quot; data-test=&quot;username&quot;&gt;</code></pre></div>
+<p>Esse <code>placeholder</code> é o que o <code>getByPlaceholder</code> usa. E esse <code>data-test</code> é a tal etiqueta de teste. Então o mesmo campo pode ser achado de mais de um jeito:</p>
+<div class="cod"><div class="rot"><span>login.spec.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>await page.getByPlaceholder(&#x27;Username&#x27;).fill(&#x27;standard_user&#x27;);
+await page.getByTestId(&#x27;username&#x27;).fill(&#x27;standard_user&#x27;);</code></pre></div>
+<p>No projeto do curso, o <code>getByTestId</code> procura o atributo <code>data-test</code> porque o config diz isso:</p>
+<div class="cod"><div class="rot"><span>playwright.config.js (trecho)</span><button class="copiar" type="button">Copiar</button></div><pre><code>use: {
+  baseURL: &#x27;https://www.saucedemo.com&#x27;,
+  testIdAttribute: &#x27;data-test&#x27;,
+},</code></pre></div>
+
+<h2>Os seletores que quebram à toa</h2>
+<p>Agora o seletor que muita gente copia do navegador: um caminho enorme, com <code>div</code>, <code>div</code>, <code>form</code>, <code>div</code>, <code>input</code>. Traduzindo: dentro da div, dentro de outra div, dentro do formulário, o primeiro campo.</p>
+<p>Ele descreve o caminho até o campo, não o campo. Se o desenvolvedor colocar uma div a mais, esse caminho deixa de existir e o teste quebra, mesmo com o login funcionando perfeitamente.</p>
+<p>Outro exemplo frágil: achar pela classe de estilo, tipo <code>.btn_action</code>. Classe de visual costuma mudar quando alguém mexe na aparência do site.</p>
+<p>Agora os bons:</p>
+<div class="cod"><div class="rot"><span>login.spec.js</span><button class="copiar" type="button">Copiar</button></div><pre><code>page.getByPlaceholder(&#x27;Username&#x27;)
+page.getByRole(&#x27;button&#x27;, { name: &#x27;Login&#x27; })</code></pre></div>
+<p>Eles descrevem o que a pessoa vê na tela.</p>
+
+<h2>Regra prática</h2>
+<p>Prefira os seletores que representam o que a pessoa vê e usa: função, etiqueta, placeholder e texto. Quando isso não for suficiente, use uma etiqueta de teste estável, feita pra automação. É por isso que o <code>getByTestId</code> é bom quando existe: a etiqueta foi criada só pra teste, e é bem mais difícil alguém mudar sem querer.</p>
+
+<h2>Um cuidado: achar um elemento só</h2>
+<p>O seletor precisa achar um elemento só. Na página de produtos, um <code>getByRole('button')</code> sem nome acha um monte de botões, e o Playwright reclama. Esse erro se chama <b>strict mode violation</b>: modo rigoroso, achou mais de um.</p>
+<p>A solução é ser mais específico, colocando o nome do botão, por exemplo.</p>
+
+<h2>Resumindo</h2>
+<ul>
+<li>Todo seletor começa com <code>getBy</code>: role, text, placeholder, label ou test id.</li>
+<li>Inspecione a página pra ver de onde vem cada um.</li>
+<li>Caminho de div e classe de estilo quebram sem o site quebrar.</li>
+<li>Prefira o que a pessoa usa na tela, e o test id quando existir.</li>
+<li>Achou mais de um? Seja mais específico.</li>
+</ul>
+
+</article>
+<section class="curso" aria-label="Curso completo">
+  <img src="../../img/capa-playwright.jpg" alt="Capa do curso Playwright para Leigos" loading="lazy">
+  <div>
+    <h2>Quer aprender Playwright do zero, linha por linha?</h2>
+    <p>Do VS Code até a pipeline no GitHub, com 2 projetos reais explicados linha por linha pra quem nunca programou.</p>
+    <div class="botoes"><a class="btn" data-udemy="playwright" href="#">Ver o Playwright para Leigos na Udemy</a><a class="btn sec" href="../../">Todos os cursos</a></div>
+    <small class="cupom" data-cupom></small>
+  </div>
+</section>
+<section class="mais"><h2>Outros tutoriais</h2><ul class="lista"><li><a href="../primeiro-teste-playwright/"><b>Seu primeiro teste com Playwright, do zero</b><span>Crie o projeto, instale o Playwright e escreva um teste de login que confere se entrou mesmo.</span></a></li><li><a href="../auto-wait-playwright/"><b>Auto-wait no Playwright: por que você não precisa de waitForTimeout</b><span>O que o Playwright espera sozinho antes de clicar e conferir, como aumentar o timeout só onde precisa e o que não fazer.</span></a></li><li><a href="../trace-viewer-playwright/"><b>Trace Viewer do Playwright: descubra por que o teste falhou</b><span>Como gravar e abrir o trace, as quatro partes do Trace Viewer e as três perguntas pra investigar um teste que falhou no GitHub.</span></a></li><li><a href="../teste-flaky/"><b>Teste flaky: às vezes passa, às vezes falha. Como achar a causa</b><span>Por que o teste instável é perigoso, por que aumentar a espera não resolve e como caçar flaky com repeat-each.</span></a></li><li><a href="../primeiro-teste-cypress/"><b>Seu primeiro teste com Cypress, do zero</b><span>Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.</span></a></li><li><a href="../cicd-github-actions/"><b>CI/CD com GitHub Actions: seus testes rodando sozinhos</b><span>O que é CI e CD, as peças do GitHub Actions e o seu primeiro pipeline rodando os testes do Cypress.</span></a></li></ul></section>
+</main>
+<footer><div class="in"><span>© 2026 Vinícius Torales</span><span><a href="../../">Cursos</a> · <a href="https://tsvini.github.io/flowdesk/">FlowDesk</a> · <a href="https://www.youtube.com/@viniqaoficial">Vini QA no YouTube</a></span></div></footer>
+<script src="../tut.js?v=ee861409"></script>
+</body>
+</html>

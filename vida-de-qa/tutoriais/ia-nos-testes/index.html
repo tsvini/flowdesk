@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IA nos testes: como usar sem cair nas invenções dela | Tutorial grátis</title>
+<meta name="description" content="Como revisar casos e testes escritos por IA, por que um teste verde pode não testar nada e o que nunca colar num assistente.">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/ia-nos-testes/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="IA nos testes: como usar sem cair nas invenções dela">
+<meta property="og:description" content="Como revisar casos e testes escritos por IA, por que um teste verde pode não testar nada e o que nunca colar num assistente.">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/ia-nos-testes/">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="stylesheet" href="../tut.css?v=ee861409">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "IA nos testes: como usar sem cair nas invenções dela", "description": "Como revisar casos e testes escritos por IA, por que um teste verde pode não testar nada e o que nunca colar num assistente.", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Vinícius Torales"}, "mainEntityOfPage": "https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/ia-nos-testes/"}</script>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="../../"><img src="../../img/icon.png" alt=""><span>Tutoriais grátis<small>Vinícius Torales · testes automatizados</small></span></a>
+  <nav><a href="../">Todos os tutoriais</a><a href="../../">Meus cursos</a></nav>
+</div></header>
+<main>
+<p class="trilha"><a href="../">Tutoriais</a> › IA nos testes: como usar sem cair nas invenções dela</p>
+<article>
+<h1>IA nos testes: como usar sem cair nas invenções dela</h1>
+<p class="lead">A IA é muito boa em começar: uma lista de casos de teste, um cenário em Gherkin, o resumo de um log de quatro mil linhas, em segundos. E é muito ruim em uma coisa: dizer que não sabe. Quando não tem a resposta, ela inventa uma, com a mesma confiança de quando acerta. Pro QA, isso muda o trabalho: você ganha velocidade, e ganha também uma coisa nova pra testar.</p>
+<p class="por">Por Vinícius Torales · baseado nos episódios 61 a 64 do curso Vida de QA</p>
+
+<h2>Rascunho, não entrega</h2>
+<p>Pense na IA como um colega muito rápido, que leu muita coisa, mas nunca viu o seu sistema, nunca falou com o seu cliente e não sabe as regras do card. Como o time começa a usar?</p>
+<ol type="A">
+<li>Proíbe por enquanto, até alguém provar que é seguro.</li>
+<li>Libera pra tudo, e quem quiser usa do jeito que achar melhor.</li>
+<li>Usa como rascunho: a IA começa, e uma pessoa confere tudo antes de virar entrega.</li>
+</ol>
+<details class="nota"><summary><b>Ver a resposta</b></summary>
+<p>É a C. A A deixa o time mais lento que o resto do mercado, e as pessoas acabam usando escondido. A B é como subir código sem revisão: uma hora, uma invenção da IA chega no cliente. Com a C, você fica com a velocidade e com a responsabilidade.</p>
+</details>
+<p>Guarde essa frase: <b>o que você entrega é seu, não importa quem escreveu</b>.</p>
+
+<h2>1. Casos de teste da IA: leia com o card do lado</h2>
+<p>No curso, chega um card novo: foto pelo celular no chamado. As regras estão no card: só foto, JPG ou PNG, cada foto até 5 MB, no máximo três fotos por chamado, e a foto é opcional.</p>
+<p>Pedem pra IA os casos de teste. Dois minutos depois chegam doze, bonitos, organizados e numerados. Dá vontade de copiar e colar direto no card. Antes de colar, procure três coisas:</p>
+<ul>
+<li><b>Regra inventada.</b> A IA viu muito sistema parecido, e às vezes traz a regra de outro lugar. Um dos casos dizia que o sistema aceita vídeo de até 10 MB. O card não fala de vídeo. Outro dizia que a foto é cortada pra ficar quadrada. Também não está no card. Se ninguém marca, alguém vai abrir bug de uma coisa que nunca foi pedida.</li>
+<li><b>Regra que ficou de fora.</b> Nenhum dos doze testava a quarta foto. Justo a regra das três fotos, onde o bug costuma morar.</li>
+<li><b>Caso que confere a coisa errada:</b> passa e não prova nada.</li>
+</ul>
+<p>Isso não quer dizer que a IA foi inútil. Os outros dez casos estavam certos, e a revisão economizou uma hora e meia. Quer dizer que a revisão é a parte que é sua.</p>
+
+<h2>2. O teste verde que não testa nada</h2>
+<p>Agora a IA escreveu um teste automatizado pra um bug antigo: o chamado que sai em dobro quando alguém clica duas vezes no botão de enviar. O teste roda: verde. Antes de aprovar qualquer teste, a pergunta é sempre a mesma: <b>ele fica vermelho com o bug?</b></p>
+<p>Com o bug ligado, o teste continua verde. Ele não pega o que diz que pega. O código, do jeito que a IA entregou:</p>
+<div class="cod"><div class="rot"><span>teste da IA (Cypress)</span><button class="copiar" type="button">Copiar</button></div><pre><code>cy.get(&#x27;.btn.nc-aviao&#x27;).dblclick();
+cy.wait(3000);
+cy.get(&#x27;.toast&#x27;).should(&#x27;exist&#x27;);</code></pre></div>
+<p>Tem três problemas ali, e nenhum é erro de sintaxe:</p>
+<ol>
+<li><b>Espera fixa de três segundos.</b> Funciona numa máquina rápida e falha no pipeline num dia lento.</li>
+<li><b>Botão achado pela classe do estilo.</b> Se o design mudar, o teste quebra sem ter bug nenhum.</li>
+<li><b>Só confere que a mensagem existe.</b> Com o bug, a mensagem aparece do mesmo jeito. Ela existe com um chamado criado, e existe com dois.</li>
+</ol>
+<p>O teste revisado tira a espera fixa, acha o botão pelo nome que a pessoa ouve e conta os chamados da lista: tinha dez, tem que ter onze, e não doze.</p>
+<div class="cod"><div class="rot"><span>ia.steps.js (revisado, trecho)</span><button class="copiar" type="button">Copiar</button></div><pre><code>cy.findByRole(&#x27;button&#x27;, { name: nome }).dblclick();
+cy.get(&#x27;[data-test=toast-sucesso]&#x27;).should(&#x27;be.visible&#x27;); // sem espera fixa: o Cypress espera a mensagem
+
+// a mensagem aparece com ou sem o bug: quem prova é a contagem
+Then(&#x27;só um chamado novo aparece na lista&#x27;, () =&gt; {
+  cy.abrir(&#x27;chamados.html&#x27;);
+  cy.get(&#x27;@antes&#x27;).then((n) =&gt; {
+    cy.get(&#x27;[data-test=linha-chamado]&#x27;).should(($l) =&gt; expect($l.length, `tinha ${n}, tem que ter ${n + 1}`).to.eq(n + 1));
+  });
+});</code></pre></div>
+<p>Com o bug ligado, o teste da IA fica verde e o revisado fica vermelho: apareceram doze. Sem o bug, os dois ficam verdes. A regra vale pra qualquer teste, escrito por quem for: se você nunca viu ele vermelho, você não sabe se ele funciona.</p>
+
+<h2>3. O que nunca vai pra IA</h2>
+<p>Um colega quer entender um erro do servidor. Ele copia o log inteiro pra colar no assistente de IA. No log tem o e-mail de uma cliente, o nome da escola dela e um token de acesso, ainda valendo.</p>
+<p>Tudo que você cola numa IA sai da empresa. Vai pro servidor de outra empresa, e você não controla o que acontece depois. Então, antes de qualquer pedido, pergunte: tem alguma coisa aqui que não é minha pra compartilhar?</p>
+<ul>
+<li><b>Dados pessoais de cliente:</b> nome, e-mail, telefone, documento. A Lei Geral de Proteção de Dados diz que eles só podem ser usados pro motivo que o cliente aceitou.</li>
+<li><b>Senha, token, chave de acesso:</b> isso abre a porta do sistema pra quem tiver.</li>
+<li><b>Código ou documento que a empresa não quer público:</b> se a regra da empresa diz que não pode, não pode.</li>
+</ul>
+<p>Isso não quer dizer parar de usar. Quer dizer limpar antes. O e-mail vira <code>cliente@exemplo.com</code>, o token vira um texto qualquer. O erro continua o mesmo, e a IA ajuda do mesmo jeito. Leva dois minutos. E vale conferir com o líder qual é a regra da sua empresa: cada empresa decide o que pode e o que não pode. Na dúvida, pergunte antes.</p>
+
+<h2>Resumindo</h2>
+<ul>
+<li>A IA escreve o rascunho. Quem assina é você.</li>
+<li>Casos de teste da IA: procure regra inventada, regra que faltou e caso que não prova nada.</li>
+<li>Teste da IA: ligue o bug e rode. Se continuar verde, ele não testa o que diz que testa.</li>
+<li>Dado de cliente, senha e token nunca vão pra IA. Limpe antes de colar.</li>
+</ul>
+
+</article>
+<section class="curso" aria-label="Curso completo">
+  <img src="../../img/udemy_capa.jpg" alt="Capa do curso Vida de QA" loading="lazy">
+  <div>
+    <h2>Quer praticar IA nos testes num time de verdade?</h2>
+    <p>Um curso em formato de jogo: você entra como estagiário no FlowDesk, acha bugs de verdade, escreve cenários em Gherkin e vai até pleno automatizando o regressivo com Cypress.</p>
+    <div class="botoes"><a class="btn" data-udemy="vida-de-qa" href="#">Ver o Vida de QA na Udemy</a><a class="btn sec" href="../../">Todos os cursos</a></div>
+    <small class="cupom" data-cupom></small>
+  </div>
+</section>
+<section class="mais"><h2>Outros tutoriais</h2><ul class="lista"><li><a href="../plano-de-testes/"><b>Como montar um plano de testes: caminho feliz, negativos e valor limite</b><span>Um plano de testes de verdade, cenário por cenário: o que testar, como escrever o esperado e como testar a borda de cada regra.</span></a></li><li><a href="../gherkin-dado-quando-entao/"><b>Gherkin sem mistério: Dado, Quando e Então</b><span>Como escrever cenários de teste que o time inteiro entende, e os 3 erros que mais aparecem.</span></a></li><li><a href="../como-reportar-bug/"><b>Como reportar um bug: as 5 partes de um bom report</b><span>Título, passos, esperado, obtido e evidência: o report que a dev consegue reproduzir sem te perguntar nada, com dois exemplos reais.</span></a></li><li><a href="../reteste-e-regressao/"><b>Reteste e teste de regressão: qual a diferença e quais cenários rodar</b><span>O reteste prova que o bug sumiu. A regressão prova que o resto continua de pé. Como escolher os cenários com análise de impacto.</span></a></li><li><a href="../teste-de-acessibilidade/"><b>Teste de acessibilidade na prática: teclado, leitor de tela e axe</b><span>Três jeitos de testar acessibilidade: só com o teclado, pelo nome que o leitor de tela fala e com o robô axe no Cypress.</span></a></li><li><a href="../primeiro-teste-cypress/"><b>Seu primeiro teste com Cypress, do zero</b><span>Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.</span></a></li></ul></section>
+</main>
+<footer><div class="in"><span>© 2026 Vinícius Torales</span><span><a href="../../">Cursos</a> · <a href="https://tsvini.github.io/flowdesk/">FlowDesk</a> · <a href="https://www.youtube.com/@viniqaoficial">Vini QA no YouTube</a></span></div></footer>
+<script src="../tut.js?v=ee861409"></script>
+</body>
+</html>

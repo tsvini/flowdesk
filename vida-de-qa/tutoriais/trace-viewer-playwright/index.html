@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trace Viewer do Playwright: descubra por que o teste falhou | Tutorial grátis</title>
+<meta name="description" content="Como gravar e abrir o trace, as quatro partes do Trace Viewer e as três perguntas pra investigar um teste que falhou no GitHub.">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/trace-viewer-playwright/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Trace Viewer do Playwright: descubra por que o teste falhou">
+<meta property="og:description" content="Como gravar e abrir o trace, as quatro partes do Trace Viewer e as três perguntas pra investigar um teste que falhou no GitHub.">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/trace-viewer-playwright/">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icon.png">
+<link rel="stylesheet" href="../tut.css?v=ee861409">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Trace Viewer do Playwright: descubra por que o teste falhou", "description": "Como gravar e abrir o trace, as quatro partes do Trace Viewer e as três perguntas pra investigar um teste que falhou no GitHub.", "inLanguage": "pt-BR", "author": {"@type": "Person", "name": "Vinícius Torales"}, "mainEntityOfPage": "https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/trace-viewer-playwright/"}</script>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="../../"><img src="../../img/icon.png" alt=""><span>Tutoriais grátis<small>Vinícius Torales · testes automatizados</small></span></a>
+  <nav><a href="../">Todos os tutoriais</a><a href="../../">Meus cursos</a></nav>
+</div></header>
+<main>
+<p class="trilha"><a href="../">Tutoriais</a> › Trace Viewer do Playwright: descubra por que o teste falhou</p>
+<article>
+<h1>Trace Viewer do Playwright: descubra por que o teste falhou</h1>
+<p class="lead">Você chega de manhã e tem um aviso: um teste falhou no GitHub, de madrugada. Você não estava lá, não viu nada. Como descobrir o que aconteceu? É pra isso que existe o trace.</p>
+<p class="por">Por Vinícius Torales · baseado na aula 29 do curso Playwright para Leigos</p>
+
+<h2>A caixa-preta do teste</h2>
+<p>Trace quer dizer rastro. Pense na caixa-preta de um avião: ela grava tudo o que acontece no voo, pra depois alguém entender o que deu errado.</p>
+<p>Na prática, o trace é um arquivo <code>.zip</code> com tudo do teste guardado dentro: cada passo, a tela de cada momento e os erros, se teve.</p>
+<p>E qual a diferença pro UI Mode? O UI Mode é pra quando você está na frente da sua máquina, escrevendo o teste. O trace é pra investigar depois um teste que rodou num computador que você nem viu.</p>
+
+<h2>Gravando o trace na sua máquina</h2>
+<div class="cod"><div class="rot"><span>Terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>npx playwright test --trace on</code></pre></div>
+<p>On quer dizer ligado: grave o trace. Quando termina, abra o relatório e clique num teste. Lá embaixo, em Traces, está o arquivo gravado. Clique nele, e abre o Trace Viewer.</p>
+
+<h2>As quatro partes do Trace Viewer</h2>
+<p>Parece muita coisa, mas são só quatro partes:</p>
+<ol>
+<li><b>Em cima:</b> uma faixa de miniaturas. A tela do teste ao longo do tempo, como os quadros de um filme.</li>
+<li><b>Na esquerda:</b> a lista do que o teste fez, na ordem. Cada linha é uma linha do seu código: abriu o site, preencheu o usuário, a senha, clicou e conferiu.</li>
+<li><b>No meio:</b> a página. Clique num passo da lista, e ela mostra a tela exatamente naquele momento.</li>
+<li><b>Embaixo:</b> os detalhes do passo escolhido. Na aba Call: o que ele fez, em qual campo ou botão, e quanto tempo levou.</li>
+</ol>
+
+<h2>Investigando como um detetive</h2>
+<p>Com o teste que falhou aberto, responda três perguntas:</p>
+<ol>
+<li><b>Qual passo falhou?</b> O que ficou vermelho. No exemplo do curso, o último: a conferência do texto "Mochila".</li>
+<li><b>O que a tela mostrava naquele momento?</b> A página de produtos, com a mochila escrita "Sauce Labs Backpack".</li>
+<li><b>O que o erro diz?</b> Na aba Errors: o teste esperava a palavra "Mochila" e encontrou "Sauce Labs Backpack". E a aba Source mostra a linha do seu código onde ele falhou.</li>
+</ol>
+<p>Com essas três respostas, você já sabe o que aconteceu, sem rodar o teste de novo. E se for um bug do site, dá pra anexar esse trace no card do bug.</p>
+<p>Tem ainda mais duas abas. Console: os avisos que a própria página escreveu. Network: os pedidos que ela fez pro servidor. Num sistema de verdade, elas ajudam a saber se o problema está na tela ou no servidor.</p>
+
+<h2>E no GitHub?</h2>
+<p>No config do projeto já vem esta linha:</p>
+<div class="cod"><div class="rot"><span>playwright.config.js (trecho)</span><button class="copiar" type="button">Copiar</button></div><pre><code>trace: &#x27;on-first-retry&#x27;,</code></pre></div>
+<p>Retry quer dizer tentar de novo. Quando um teste falha lá, ele tenta mais uma vez e grava o trace dessa segunda tentativa. Ou seja: no GitHub, ele grava sozinho.</p>
+<p>Pra abrir um trace que alguém te mandou, ou que você baixou do GitHub:</p>
+<div class="cod"><div class="rot"><span>Terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>npx playwright show-trace arquivo.zip</code></pre></div>
+
+<h2>Resumindo</h2>
+<ul>
+<li>Na sua máquina: <code>--trace on</code>.</li>
+<li>No GitHub: o config já cuida disso com <code>on-first-retry</code>.</li>
+<li>Pra investigar: qual passo falhou, o que a tela mostrava e o que o erro diz.</li>
+</ul>
+
+</article>
+<section class="curso" aria-label="Curso completo">
+  <img src="../../img/capa-playwright.jpg" alt="Capa do curso Playwright para Leigos" loading="lazy">
+  <div>
+    <h2>Quer aprender Playwright do zero, linha por linha?</h2>
+    <p>Do VS Code até a pipeline no GitHub, com 2 projetos reais explicados linha por linha pra quem nunca programou.</p>
+    <div class="botoes"><a class="btn" data-udemy="playwright" href="#">Ver o Playwright para Leigos na Udemy</a><a class="btn sec" href="../../">Todos os cursos</a></div>
+    <small class="cupom" data-cupom></small>
+  </div>
+</section>
+<section class="mais"><h2>Outros tutoriais</h2><ul class="lista"><li><a href="../primeiro-teste-playwright/"><b>Seu primeiro teste com Playwright, do zero</b><span>Crie o projeto, instale o Playwright e escreva um teste de login que confere se entrou mesmo.</span></a></li><li><a href="../seletores-playwright/"><b>Seletores no Playwright: getByRole, getByTestId e por que o teste quebra</b><span>O mapa dos seletores do Playwright, de onde cada um vem e os seletores frágeis que quebram o teste sem o site ter quebrado.</span></a></li><li><a href="../auto-wait-playwright/"><b>Auto-wait no Playwright: por que você não precisa de waitForTimeout</b><span>O que o Playwright espera sozinho antes de clicar e conferir, como aumentar o timeout só onde precisa e o que não fazer.</span></a></li><li><a href="../teste-flaky/"><b>Teste flaky: às vezes passa, às vezes falha. Como achar a causa</b><span>Por que o teste instável é perigoso, por que aumentar a espera não resolve e como caçar flaky com repeat-each.</span></a></li><li><a href="../primeiro-teste-cypress/"><b>Seu primeiro teste com Cypress, do zero</b><span>Do npm install ao teste verde: instale o Cypress e escreva um teste de login de verdade, passo a passo.</span></a></li><li><a href="../cicd-github-actions/"><b>CI/CD com GitHub Actions: seus testes rodando sozinhos</b><span>O que é CI e CD, as peças do GitHub Actions e o seu primeiro pipeline rodando os testes do Cypress.</span></a></li></ul></section>
+</main>
+<footer><div class="in"><span>© 2026 Vinícius Torales</span><span><a href="../../">Cursos</a> · <a href="https://tsvini.github.io/flowdesk/">FlowDesk</a> · <a href="https://www.youtube.com/@viniqaoficial">Vini QA no YouTube</a></span></div></footer>
+<script src="../tut.js?v=ee861409"></script>
+</body>
+</html>

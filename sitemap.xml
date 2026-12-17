@@ -2,9 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/</loc><lastmod>2026-12-16</lastmod><priority>1.0</priority></url>
   <url><loc>https://tsvini.github.io/flowdesk/</loc><lastmod>2026-12-16</lastmod><priority>0.5</priority></url>
-  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
   <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/primeiro-teste-cypress/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
   <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/primeiro-teste-playwright/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
   <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/cicd-github-actions/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
   <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/gherkin-dado-quando-entao/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/plano-de-testes/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/como-reportar-bug/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/reteste-e-regressao/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/teste-de-acessibilidade/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/ia-nos-testes/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/teste-de-api-erros-cypress/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/seletores-playwright/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/auto-wait-playwright/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/trace-viewer-playwright/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://tsvini.github.io/flowdesk/vida-de-qa/tutoriais/teste-flaky/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
 </urlset>
