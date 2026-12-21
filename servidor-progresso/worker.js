@@ -65,22 +65,43 @@ async function contaRotas(u, req, env, h) {
 // Cada raro que o aluno pegou vale 1 pista no mês (no máximo 9: 3 lendários x 3 charadas). Ele escolhe em qual lendário usar.
 // A foto chega como um retrato genérico da tela; só aqui se decide se o lendário está nela. O primeiro de cada lendário ganha um código.
 const mesSP = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 7);
-function conjunto() { const m = mesSP(), ks = Object.keys(LEND).sort(), ate = ks.filter((k) => k <= m); const k = ate.length ? ate[ate.length - 1] : ks[0]; return [k, LEND[k]]; }
+// Cada mês tem os seus lendários novos. Junto vem 1 que ninguém pegou num mês anterior (o que espera há mais tempo), com o selo "voltou".
+// A escolha de quem volta é feita uma vez no mês e fica guardada (lend_mes), pra não mudar no meio do mês.
+const LEND_ORIGEM = {}; for (const [mk, l] of Object.entries(LEND)) for (const x of l) if (!LEND_ORIGEM[x.id]) LEND_ORIGEM[x.id] = { mes: mk, x };
+async function escolheVolta(env, m) {
+  const cands = Object.entries(LEND_ORIGEM).filter(([, o]) => o.mes < m).map(([id, o]) => ({ id, ultima: o.mes, ordem: o.x.k }));
+  if (!cands.length) return '';
+  const pegos = new Set(((await env.DB.prepare('SELECT DISTINCT l FROM lend_cap').all()).results || []).map((r) => r.l));
+  const voltas = (await env.DB.prepare('SELECT mes, volta FROM lend_mes WHERE mes < ?1').bind(m).all()).results || [];
+  for (const c of cands) for (const v of voltas) if (v.volta === c.id && v.mes > c.ultima) c.ultima = v.mes;
+  const fila = cands.filter((c) => !pegos.has(c.id)).sort((a, b) => a.ultima.localeCompare(b.ultima) || a.ordem - b.ordem);
+  return fila.length ? fila[0].id : '';
+}
+async function conjunto(env) {
+  const m = mesSP(), L = (LEND[m] || []).map((x) => ({ ...x }));
+  let r = await env.DB.prepare('SELECT volta FROM lend_mes WHERE mes = ?1').bind(m).first();
+  if (!r) { await env.DB.prepare('INSERT OR IGNORE INTO lend_mes (mes, volta, quando) VALUES (?1, ?2, ?3)').bind(m, await escolheVolta(env, m), Date.now()).run(); r = await env.DB.prepare('SELECT volta FROM lend_mes WHERE mes = ?1').bind(m).first(); }
+  const o = r && r.volta && LEND_ORIGEM[r.volta];
+  if (o && !L.some((x) => x.id === r.volta)) L.push({ ...o.x, k: Math.max(0, ...L.map((x) => x.k)) + 1, volta: o.mes });
+  return [m, L];
+}
 async function quem(env, t) { if (typeof t !== 'string' || t.length !== 48) return null; const s = await env.DB.prepare('SELECT email_h FROM sessoes WHERE token_h = ?1').bind(await sha(t)).first(); return s ? s.email_h : null; }
 const nomeOk = (x) => String(x || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30) || 'Caçador sem nome';
-const contaRaros = (r) => Math.min(9, new Set((Array.isArray(r) ? r : []).filter((x) => RAROS.includes(x))).size);
+const contaRaros = (r, nL = 3) => Math.min(3 * nL, new Set((Array.isArray(r) ? r : []).filter((x) => RAROS.includes(x))).size);
 function codigoPremio() { const r = crypto.getRandomValues(new Uint8Array(8)); let c = ''; for (const b of r) c += ALFA[b % ALFA.length]; return 'VQA2-' + c.slice(0, 4) + '-' + c.slice(4); }
 async function estadoLend(env, eh, raros) {
-  const [mes, L] = conjunto();
+  const [mes, L] = await conjunto(env);
   const todos = async (sql, ...v) => (await env.DB.prepare(sql).bind(...v).all()).results || [];
   const ps = await todos('SELECT l, n FROM lend_pista WHERE email_h = ?1 AND mes = ?2', eh, mes);
+  // o lendário que voltou guarda as pistas que o aluno já tinha aberto nele no mês de antes
+  const psTudo = await todos('SELECT l, SUM(n) AS n FROM lend_pista WHERE email_h = ?1 GROUP BY l', eh);
   const caps = await todos('SELECT l, quando, ordem, codigo FROM lend_cap WHERE email_h = ?1 AND mes = ?2', eh, mes);
   const hall = await todos('SELECT l, COUNT(*) AS n FROM lend_cap WHERE mes = ?1 GROUP BY l', mes);
   const prim = await todos('SELECT l, nome FROM lend_cap WHERE mes = ?1 AND ordem = 1', mes);
-  const nr = contaRaros(raros), usadas = ps.reduce((a, p) => a + p.n, 0);
+  const nr = contaRaros(raros, L.length), usadas = ps.reduce((a, p) => a + p.n, 0);
   return { mes, raros: nr, usadas, disponiveis: Math.max(0, nr - usadas), lend: L.map((x) => {
-    const p = ps.find((y) => y.l === x.id), c = caps.find((y) => y.l === x.id), h = hall.find((y) => y.l === x.id), pr = prim.find((y) => y.l === x.id);
-    return { k: x.k, pistas: x.charadas.slice(0, c ? 3 : p ? p.n : 0), cacadores: h ? h.n : 0, primeiro: pr ? pr.nome : null,
+    const p = psTudo.find((y) => y.l === x.id), c = caps.find((y) => y.l === x.id), h = hall.find((y) => y.l === x.id), pr = prim.find((y) => y.l === x.id);
+    return { k: x.k, volta: x.volta || null, pistas: x.charadas.slice(0, c ? 3 : p ? Math.min(3, p.n) : 0), cacadores: h ? h.n : 0, primeiro: pr ? pr.nome : null,
       ...(c ? { cap: { id: x.id, nome: x.nome, fam: x.fam, fala: x.fala, oque: x.oque, arte: x.arte, quando: c.quando, ordem: c.ordem, codigo: c.codigo || null } } : {}) };
   }) };
 }
@@ -89,7 +110,7 @@ async function lendRotas(u, req, env, h) {
   if (!(await passa(env, req, 'lend', 2000))) return J({ erro: 'Muitos pedidos hoje.' }, 429, h);
   const b = await lerCorpo(req), eh = await quem(env, b.t);
   if (!eh) return J({ erro: 'Sessão inválida' }, 401, h);
-  const [mes, L] = conjunto();
+  const [mes, L] = await conjunto(env);
   if (u.pathname === '/lend/pista') {
     const x = L.find((y) => y.k === Number(b.k)); if (!x) return J({ erro: 'Lendário não existe' }, 400, h);
     const st = await estadoLend(env, eh, b.raros), eu = st.lend.find((y) => y.k === x.k);
@@ -190,7 +211,7 @@ async function anotaErro(req, env, h) {
 async function vitrine(req, env, h) {
   const cc = typeof caches !== 'undefined' ? caches.default : null, chave = new Request('https://cache.flowdesk/vitrine');
   if (cc) { const hit = await cc.match(chave); if (hit) return new Response(hit.body, { status: 200, headers: { ...h, 'content-type': 'application/json; charset=utf-8' } }); }
-  const [mes, L] = conjunto();
+  const [mes, L] = await conjunto(env);
   const pegos = await env.DB.prepare('SELECT COUNT(DISTINCT l) AS n FROM lend_cap WHERE mes = ?1').bind(mes).first();
   const mit = await env.DB.prepare('SELECT COUNT(*) AS n FROM mit WHERE quando IS NOT NULL').first();
   const o = { mes, lendTotal: L.length, lendSoltos: Math.max(0, L.length - (pegos ? pegos.n : 0)), miticos: mit ? mit.n : 0 };

@@ -55,3 +55,6 @@ CREATE TABLE IF NOT EXISTS mit_foto (email_h TEXT PRIMARY KEY, img TEXT NOT NULL
 
 -- erros que os alunos encontraram no site (sem dado pessoal); erros iguais viram uma linha com a contagem
 CREATE TABLE IF NOT EXISTS erros (h TEXT PRIMARY KEY, msg TEXT, fonte TEXT, linha INTEGER, pg TEXT, v TEXT, nav TEXT, n INTEGER NOT NULL, primeiro INTEGER NOT NULL, ultimo INTEGER NOT NULL);
+
+-- Quem voltou em cada mês: 1 lendário de um mês anterior que ninguém pegou (escolhido no primeiro pedido do mês e guardado)
+CREATE TABLE IF NOT EXISTS lend_mes (mes TEXT PRIMARY KEY, volta TEXT NOT NULL DEFAULT '', quando INTEGER NOT NULL);

@@ -504,6 +504,7 @@
     return ldVai;
   }
   // retrato da tela que vai pro servidor: página, endereço, campos visíveis, linhas da lista, histórico do chamado, janela e fuso
+  window.fdRetrato = () => retratoTela();  // o retrato genérico que a câmera manda (ajuda a conferir os lendários)
   function retratoTela() {
     const s = { pg: pagina(), q: Object.fromEntries(new URLSearchParams(location.search)), w: innerWidth, h: innerHeight, ow: outerWidth, oh: outerHeight, dpr: devicePixelRatio, tz: new Date().getTimezoneOffset(), hora: new Date().toTimeString().slice(0, 5), campos: {}, linhas: [] };
     qq('input,select,textarea').filter(naTela).slice(0, 40).forEach((el) => { const k = el.id || el.dataset.test || el.name; if (!k || /^(password|email|file|hidden)$/.test(el.type)) return; s.campos[k] = String(el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value).slice(0, 120); });
@@ -513,6 +514,17 @@
       if (pagina() === 'chamado') { const c = d.chamados.find((x) => x.id === Number(qs.get('id'))); if (c) s.chamado = { id: c.id, status: c.status, criadoPor: c.criadoPor, criadoEm: c.criadoEm, hist: (c.historico || []).slice(-30).map((h) => String(h.tx).slice(0, 160)) }; }
     } catch (x) { /* sem dados */ }
     s.toasts = qq('.toast').filter(naTela).map((t) => t.textContent.slice(0, 120)).slice(0, 5);
+    try {
+      const agoraD = new Date(), mm = (m) => typeof matchMedia === 'function' && matchMedia(m).matches, nv = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null, vv = window.__fdVivo || {};
+      s.data = agoraD.getFullYear() + '-' + String(agoraD.getMonth() + 1).padStart(2, '0') + '-' + String(agoraD.getDate()).padStart(2, '0');
+      s.aberto = Math.round(performance.now() / 1000); s.dormiu = Math.round((vv.dormiu || 0) / 1000); s.abas = typeof vv.abas === 'function' ? vv.abas() : 1;
+      s.nav = vv.nav || (nv ? nv.type : ''); s.online = navigator.onLine; s.semConexao = vv.semConexao ? Math.round((Date.now() - vv.semConexao) / 1000) : null;
+      s.lang = String(navigator.language || ''); s.cores = mm('(forced-colors: active)'); s.movimento = mm('(prefers-reduced-motion: reduce)'); s.claro = mm('(prefers-color-scheme: light)');
+      s.movel = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent); s.toque = navigator.maxTouchPoints || 0;
+      const ch = q('.chips .chip.on'); s.chip = ch ? ch.dataset.st || '' : null; s.lista = window.__fdLista ? { total: window.__fdLista.total, vis: window.__fdLista.vis } : null;
+      try { s.regr = sessionStorage.getItem('fd:regressao') || ''; s.api = sessionStorage.getItem('fd:api') || ''; s.lento = sessionStorage.getItem('fd:lento') || ''; } catch (x) { s.regr = ''; }
+      if (s.chamado) { const c = dados().chamados.find((x) => x.id === s.chamado.id); if (c) { s.chamado.titulo = String(c.titulo || '').slice(0, 200); s.chamado.desc = String(c.descricao || '').length; s.chamado.linhasDesc = String(c.descricao || '').split('\n').length; } }
+    } catch (x) { /* navegador antigo: vai só o básico */ }
     return s;
   }
   function capturaLend(x) {
@@ -536,23 +548,28 @@
     if (!lendLiga()) return 'Os lendários aparecem no FlowDesk aberto no navegador, com a sua conta.';
     if (ldErro === 'conta') return 'Entre com a sua conta (e-mail e senha) pra caçar os lendários.';
     if (!LD) return ldErro === 'rede' ? 'Sem conexão com o servidor dos lendários agora. Tenta de novo daqui a pouco.' : 'Procurando os lendários…';
-    if (LD.lend.every((x) => x.cap)) return 'Você pegou os 3 lendários do mês.';
+    if (LD.lend.every((x) => x.cap)) return `Você pegou ${LD.lend.length === 1 ? 'o lendário' : `os ${LD.lend.length} lendários`} do mês.`;
     if (LD.disponiveis) return `Você tem ${LD.disponiveis} ${LD.disponiveis === 1 ? 'pista' : 'pistas'} pra usar. Escolha um lendário.`;
     return LD.raros ? 'Pegue mais um raro pra ganhar outra pista.' : 'Pegue um raro pra ganhar a primeira pista.';
   }
   function pintaLend() {
     const tres = q('#bsTres'); if (!tres) return;
     const L = (LD && LD.lend) || [];
-    tres.innerHTML = [1, 2, 3].map((k) => { const x = L.find((y) => y.k === k), c = x && x.cap, np = x ? x.pistas.length : 0;
-      return `<button type="button" class="bs-lslot ${c ? 'bs-lpego' : ''} ${atual === '?' + k ? 'bs-sel' : ''}" data-s="?${k}" data-test="lendario-${k}" aria-label="${c ? esc(c.nome) : `Lendário ${k}, ${np} de 3 pistas abertas`}">${c ? `<img src="${c.arte}" alt="">` : '<span class="bs-q">?</span>' + CAD + `<span class="bs-lp" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${np > i ? 'on' : ''}"></i>`).join('')}</span>`}</button>`; }).join('');
+    const ks = L.length ? L.map((y) => y.k) : [1, 2, 3], n = ks.length, tt = q('#bsLendT'), tp = q('#bsLendP');
+    if (tt) tt.textContent = `${n} lendários escondidos no FlowDesk`;
+    if (tp) tp.textContent = `Cada raro que você pega vira uma pista, e você escolhe em qual lendário usar. Quem pegar um primeiro ganha o Vida de QA 2 de graça. São ${n} ganhadores por mês.`;
+    tres.classList.toggle('bs-quatro', n > 3);
+    tres.innerHTML = ks.map((k) => { const x = L.find((y) => y.k === k), c = x && x.cap, np = x ? x.pistas.length : 0;
+      return `<button type="button" class="bs-lslot ${c ? 'bs-lpego' : ''} ${x && x.volta ? 'bs-lvolta' : ''} ${atual === '?' + k ? 'bs-sel' : ''}" data-s="?${k}" data-test="lendario-${k}" aria-label="${c ? esc(c.nome) : `Lendário ${k}, ${np} de 3 pistas abertas`}${x && x.volta ? ', voltou' : ''}">${x && x.volta ? '<span class="bs-volta" data-test="lendario-voltou">voltou</span>' : ''}${c ? `<img src="${c.arte}" alt="">` : '<span class="bs-q">?</span>' + CAD + `<span class="bs-lp" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${np > i ? 'on' : ''}"></i>`).join('')}</span>`}</button>`; }).join('');
     q('#bsTempo').textContent = avisoLend();
     const h = L.filter((x) => x.primeiro);
     q('#bsHall').innerHTML = h.length
       ? h.map((x) => `<div class="bs-hl"><span class="bs-av">${esc(x.primeiro.slice(0, 1).toUpperCase())}</span><span><b>${esc(x.primeiro)}</b><small>pegou primeiro ${x.cap ? esc(x.cap.nome) : 'o lendário ' + x.k} · ${x.cacadores} ${x.cacadores === 1 ? 'caçador' : 'caçadores'} até agora</small></span></div>`).join('')
       : '<div class="bs-hvazio"><span class="bs-av">?</span><span>Ninguém ainda. Quem pegar um lendário primeiro fica aqui até o fim do mês.</span></div>';
     if (lendLiga() && lendToken()) { const hv = hallEscolha(); q('#bsHall').insertAdjacentHTML('beforeend', `<div class="bs-hme" data-test="hall-escolha">${hv === true ? 'Você aparece aqui <b>com o seu nome</b>.' : hv === false ? 'Você aparece aqui <b>sem nome</b>.' : 'Você ainda não escolheu como aparece aqui.'} <button type="button" data-hall-troca data-test="hall-trocar">${hv === null ? 'Escolher' : 'Trocar'}</button></div>`); }
-    const gp = q('#bsPistas'); if (gp) { const nr = LD ? LD.raros : Math.min(9, rarosPegos().length), us = LD ? LD.usadas : 0;
-      gp.innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${i < us ? 'on' : i < nr ? 'tem' : ''}"></i>`).join('') + `<em>${LD ? `${LD.disponiveis} pra usar · ${us} ${us === 1 ? 'usada' : 'usadas'}` : `${nr} ${nr === 1 ? 'pista' : 'pistas'}`}</em>`; }
+    const nP = 3 * (LD && LD.lend.length ? LD.lend.length : 3), gt = q('#bsPistasTx'); if (gt) gt.textContent = `Cada raro que você pega vale uma charada de um lendário do mês. Com ${nP} raros, você abre todas.`;
+    const gp = q('#bsPistas'); if (gp) { const nr = LD ? LD.raros : Math.min(nP, rarosPegos().length), us = LD ? LD.usadas : 0;
+      gp.innerHTML = Array.from({ length: nP }, (_, i) => `<i class="${i < us ? 'on' : i < nr ? 'tem' : ''}"></i>`).join('') + `<em>${LD ? `${LD.disponiveis} pra usar · ${us} ${us === 1 ? 'usada' : 'usadas'}` : `${nr} ${nr === 1 ? 'pista' : 'pistas'}`}</em>`; }
   }
 
   // ---------- o mítico ----------
@@ -846,11 +863,11 @@
     const n = restam();
     corpoAba.innerHTML = `${topo('Bestiário de bugs', 'Cada bug que você pega no flagra vira uma criatura aqui. A foto da câmera é a prova.')}
       <div class="bs-como"><span><b>1</b>Achou algo estranho no FlowDesk?</span><span><b>2</b>Aperte a câmera com o bug na tela</span><span><b>3</b>A foto mostrou o bug? A criatura é sua</span><span class="bs-rolo-tx" data-test="bestiario-rolo">${n} ${n === 1 ? 'foto' : 'fotos'} no rolo de hoje</span></div>
-      <section class="bs-lend" aria-labelledby="bsLendT" data-test="lendarios"><div class="bs-la"><div class="bs-ltx"><div class="bs-lk" id="bsMes"></div><h2 id="bsLendT">3 lendários escondidos no FlowDesk</h2><p>Cada raro que você pega vira uma pista, e você escolhe em qual lendário usar. Quem pegar um primeiro ganha o Vida de QA 2 de graça. São 3 ganhadores por mês.</p><div class="bs-tempo" id="bsTempo"></div></div>
+      <section class="bs-lend" aria-labelledby="bsLendT" data-test="lendarios"><div class="bs-la"><div class="bs-ltx"><div class="bs-lk" id="bsMes"></div><h2 id="bsLendT">3 lendários escondidos no FlowDesk</h2><p id="bsLendP">Cada raro que você pega vira uma pista, e você escolhe em qual lendário usar. Quem pegar um primeiro ganha o Vida de QA 2 de graça. São 3 ganhadores por mês.</p><div class="bs-tempo" id="bsTempo"></div></div>
         <div class="bs-tres" id="bsTres"></div></div>
         <div class="bs-hall"><h3>HALL DOS LENDÁRIOS</h3><div id="bsHall"></div></div></section>
       <section class="bs-ganha" aria-label="O que você ganha caçando" data-test="bestiario-recompensas">
-        <div class="bs-gc" style="--g:var(--raro)"><span class="bs-gi">${CAD}</span><div><h3>Pistas dos lendários</h3><p>Cada raro que você pega vale uma charada de um lendário do mês. Com 9 raros, você abre todas.</p><div class="bs-gp" id="bsPistas"></div></div></div>
+        <div class="bs-gc" style="--g:var(--raro)"><span class="bs-gi">${CAD}</span><div><h3>Pistas dos lendários</h3><p id="bsPistasTx">Cada raro que você pega vale uma charada de um lendário do mês. Com 9 raros, você abre todas.</p><div class="bs-gp" id="bsPistas"></div></div></div>
         <div class="bs-gc bs-mit" id="bsMitCard" style="--g:#e879f9"><span class="bs-gi">${CAD}</span><div id="bsMitTx"><h3>O mítico</h3><p>A criatura mais difícil de todas. Completar os comuns e raros só acorda ele. Depois você ainda tem que decifrar as pistas e pegar ele na foto certa.</p><div class="bs-mh"><b>HALL DOS MÍTICOS</b><span>Ninguém ainda. Quem pegar o mítico fica aqui pra sempre.</span></div></div></div>
         <div class="bs-gc" style="--g:var(--comum)"><span class="bs-gi">${CAD}</span><div><h3>Cartão de caçador</h3><p>Tudo que você capturou, com as fotos como prova, num cartão pra compartilhar no LinkedIn.</p><span id="bsCartBt"><span class="bs-gb" aria-disabled="true">Libera no primeiro raro</span></span></div></div>
       </section>
@@ -987,6 +1004,7 @@
       + (filtro ? '' : `<section class="bs-sec"><h3><span class="bs-gm" style="--c:var(--lend)"></span>Lendários do mês <em>${nL}/3</em></h3><div class="bs-tiles">${lend}</div></section>`);
     ficha(e);
   }
+  const mesDe = (k) => { const M = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'], m = /^(\d{4})-(\d{2})$/.exec(String(k || '')); return m ? `em ${M[+m[2] - 1]} de ${m[1]}` : 'antes'; };
   function ficha(e) {
     const d = q('#bsDet'), on = d.classList.contains('on') ? ' on' : '';
     if (!atual || atual[0] === '?') {
@@ -996,6 +1014,7 @@
       const pode = !!(LD && x && !c && np < 3 && LD.disponiveis > 0);
       const bt = LD && x && !c && np < 3 ? `<button type="button" class="bs-gb ${pode ? 'bs-gb-on' : ''}" id="bsUsaPista" data-k="${k}" data-test="usar-pista"${pode ? '' : ' aria-disabled="true"'}>${pode ? `Usar uma pista aqui · ${LD.disponiveis} pra usar` : 'Pegue um raro pra ganhar uma pista'}</button>` : '';
       d.innerHTML = `<button type="button" class="bs-fx" aria-label="Fechar">✕</button><div class="bs-arte">${c ? `<img src="${c.arte}" alt="">` : '<span class="bs-qd">?</span>'}</div><div class="bs-dc"><span class="bs-rot"><span class="bs-gemi"></span>LENDÁRIO${c ? ' · ' + esc(c.fam) : ''} · ${RAR.l[2]} pontos</span><h2 data-test="lendario-nome">${c ? esc(c.nome) : '???'}</h2><div class="bs-ln">${c ? `Capturado em ${dataBR(new Date(c.quando).toISOString())} · caçador nº ${c.ordem} este mês` : `Lendário ${k} do mês. Onde ele mora, só as pistas dizem.`}</div><div class="bs-stl"><i class="on"></i><i class="on"></i><i class="on"></i></div>`
+        + (x && x.volta ? `<div class="bs-est bs-voltou"><h3>Ele voltou</h3><p>Ninguém pegou esse lendário ${esc(mesDe(x.volta))}. Ele voltou pra mais uma chance este mês.</p></div>` : '')
         + (c ? `<div class="bs-est"><h3>O que ele faz</h3><p>${esc(c.oque)}</p></div>` : '')
         + (c && c.codigo ? `<div class="bs-est bs-premio"><h3>Você pegou primeiro</h3><p>Seu código do Vida de QA 2: <b data-test="codigo-premio">${esc(c.codigo)}</b></p></div>` : '')
         + (LD ? `<div class="bs-est bs-pista"><h3>Pistas</h3><ol class="bs-lpis">${pistas}</ol>${bt}</div>` : `<div class="bs-est bs-trava"><h3>Pistas</h3><p>${esc(avisoLend())}</p></div>`) + '</div>';

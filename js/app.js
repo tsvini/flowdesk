@@ -1116,9 +1116,36 @@ PAGINAS.dashboard = () => {
       ${BEST ? (!bsBossLib(d) ? '' : bsBestLib(d) ? `<a class="painel bs-mini" href="bestiario.html" data-test="bestiario-resumo"><div class="bs-mk">BESTIÁRIO DE BUGS</div><h3>${bsCapturados()} de ${BS_TOTAL} criaturas</h3><p>Viu um bug? Aperte a câmera com ele na tela. A foto vira a prova.</p><div class="bs-mbar"><i style="width:${100 * bsCapturados() / BS_TOTAL}%"></i></div></a>`
         : `<a class="painel bs-mini bs-mini-b" href="bestiario.html#chefoes" data-test="bestiario-resumo"><div class="bs-mk">BOSSTIÁRIO</div><h3>${bsChefoes()} de ${BS_CHEFOES.length} chefões</h3><p>Achou o bug do desafio? Aperte a câmera com ele na tela. O chefão é seu.</p><div class="bs-mbar"><i style="width:${100 * bsChefoes() / BS_CHEFOES.length}%"></i></div></a>`)
         : `<a class="painel caca-mini" href="caca.html" data-test="caca-resumo"><div class="ck">CAÇA AOS BUGS · ${mesNome}</div><h3>3 bugs escondidos</h3><p>Os 3 primeiros a achar ganham o Vida de QA 2.</p><div class="cs">${bugs.map((b) => b.ganhador ? `<span class="on">#${b.n} ${esc(b.ganhador)}</span>` : `<span>#${b.n} livre</span>`).join('')}</div></a>`}</div>
-    </div>`);
+    </div>
+    <section class="vivo-d" id="vivoD" aria-labelledby="vivoDT" data-test="ao-vivo"><div class="vd-cab"><span class="vd-ao"><i class="vd-dot" aria-hidden="true"></i>Ao vivo no FlowDesk</span><h3 id="vivoDT">O que os outros alunos estão conquistando</h3></div>
+      <div class="vd-g"><article class="vd-c" data-test="ao-vivo-efetivacoes"><h4>Efetivações</h4><div id="vdEf"><p class="vd-v">Carregando…</p></div></article>
+        <article class="vd-c" data-test="ao-vivo-bugs"><h4>Bugs de verdade achados por alunos</h4><div id="vdBr"><p class="vd-v">Carregando…</p></div><a class="vd-link" href="bugs-reais.html">${ico('bugreal')}Achou um bug? Avise o professor</a></article>
+        ${BEST ? '<article class="vd-c" data-test="ao-vivo-lendarios"><h4>Lendários e míticos</h4><div id="vdLe"><p class="vd-v">Carregando…</p></div></article>' : ''}</div></section>`);
   ligaAvalia(d);
+  aoVivoDashboard(d);
 };
+// o painel "Ao vivo" do Início: efetivações (sem nome), bugs de verdade confirmados (nome só de quem escolheu) e lendários e míticos (só números)
+async function aoVivoDashboard(d) {
+  const pega = async (k, u) => { try { const c = JSON.parse(sessionStorage.getItem('fd:av:' + k) || 'null'); if (c && Date.now() - c.t < 120000) return c.v; } catch (e) { /* sem cache */ }
+    try { const r = await fetch(u); const v = r.ok ? await r.json() : null; try { sessionStorage.setItem('fd:av:' + k, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* cheio */ } return v; } catch (e) { return null; } };
+  const ef = await pega('ef', 'https://flowdesk-visitas.tsvini111.workers.dev/efetivacoes');
+  const el = $('#vdEf'); if (!el) return;
+  const ult = (ef && Array.isArray(ef.ultimas)) ? ef.ultimas : [], nm = (ef && ef.no_mes) || {}, mes = MESES_N[parseInt(String((ef && ef.mes) || '').slice(5, 7), 10) - 1];
+  el.innerHTML = ult.length ? `${(nm.junior || nm.pleno) ? `<div class="vd-cr">${nm.junior ? `<div class="vd-n jr"><b>${nm.junior}</b><span>${nm.junior === 1 ? 'virou' : 'viraram'} QA júnior${mes ? ' em ' + mes : ''}</span></div>` : ''}${nm.pleno ? `<div class="vd-n pl"><b>${nm.pleno}</b><span>${nm.pleno === 1 ? 'virou' : 'viraram'} QA pleno${mes ? ' em ' + mes : ''}</span></div>` : ''}</div>` : ''}
+      <ul class="vd-l">${ult.slice(0, 3).map((x) => `<li><i class="${x.nivel === 'pleno' ? 'pl' : ''}" aria-hidden="true"></i>Alguém virou QA ${x.nivel === 'pleno' ? 'pleno' : 'júnior'}<small>${relativo(x.quando)}</small></li>`).join('')}</ul>`
+    : `<p class="vd-v">Ninguém se efetivou nos últimos 30 dias. A efetivação pra júnior é o Desafio 1, e a promoção pra pleno é o Desafio 2.</p>`;
+  const mu = await pega('br', 'https://flowdesk-caca-bugs.tsvini111.workers.dev/mural'), eb = $('#vdBr');
+  const bugs = (mu && Array.isArray(mu.bugs)) ? mu.bugs : [];
+  eb.innerHTML = bugs.length ? `<ul class="vd-b">${bugs.slice(0, 3).map((b) => `<li><div class="vd-tg"><i class="t-bug">bug</i><i class="t-ok">confirmado</i></div><b>${esc(b.titulo)}</b><small>achado por <strong>${b.nome ? esc(b.nome) : 'ID #' + esc(b.id || '')}</strong> · ${new Date(b.quando).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small></li>`).join('')}</ul>`
+    : '<p class="vd-v">Nenhum bug confirmado ainda. O primeiro pode ser o seu.</p>';
+  const le = $('#vdLe'); if (!le) return;
+  const v = await pega('le', NUVEM_URL + '/vitrine');
+  if (!v || typeof v.lendSoltos !== 'number') { le.innerHTML = '<p class="vd-v">Não deu pra carregar agora.</p>'; return; }
+  const mesL = MESES_N[parseInt(String(v.mes).slice(5, 7), 10) - 1] || 'este mês', pegos = v.lendTotal - v.lendSoltos;
+  le.innerHTML = `<div class="vd-cr"><div class="vd-n le"><b>${v.lendSoltos}</b><span>de ${v.lendTotal} lendários de ${mesL} ${v.lendSoltos === 1 ? 'ainda solto' : 'ainda soltos'}</span></div><div class="vd-n mi"><b>${v.miticos}</b><span>${v.miticos === 1 ? 'caçador' : 'caçadores'} no hall dos míticos</span></div></div>
+    <p class="vd-v">${pegos ? `${pegos === 1 ? 'Um lendário já foi pego' : `${pegos} lendários já foram pegos`} este mês.` : 'Nenhum lendário foi pego este mês ainda.'} ${bsBestLib(d) ? '' : 'Os lendários aparecem no bestiário, que abre no EP22.'}</p>
+    <a class="vd-link" href="${bsBestLib(d) ? 'bestiario.html' : 'hall.html'}">${ico('hall')}${bsBestLib(d) ? 'Ir caçar' : 'Ver o hall dos míticos'}</a>`;
+}
 
 const COR_CLIENTE = ['#3b2410|#fdba74', '#0f2e1e|#86efac', '#0f1a2e|#93c5fd', '#2e1430|#f0abfc', '#0f2a2e|#5eead4', '#2a2a10|#fde047', '#2e1018|#fda4af'];
 const corCliente = (n) => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) % 997; return COR_CLIENTE[h % COR_CLIENTE.length].split('|'); };
@@ -1308,7 +1335,7 @@ PAGINAS['novo-chamado'] = () => {
           // a partir da Sprint 17 a tela fica no formulário (assim a aba Network não perde o pedido) e já deixa criar o próximo
           ultimoOk = Date.now(); toast(`Chamado #${j.id} criado com sucesso`); $('#titulo').value = ''; $('#descricao').value = ''; $('#cont').textContent = '0/100'; arquivo = null; $('#nomeArq').textContent = 'Nenhum arquivo escolhido'; $('#tiraArq').hidden = true; btn.disabled = false; fotos = []; if ($('#fotosL')) $('#fotosL').innerHTML = '';
         })
-        .catch(() => { btn.disabled = false; toast('Sem conexão. Tente de novo', true); });
+        .catch(() => { btn.disabled = false; (window.__fdVivo || {}).semConexao = Date.now(); toast('Sem conexão. Tente de novo', true); });
       return;
     }
     const d = dados(), id = d.proximoChamado++;
@@ -2123,6 +2150,20 @@ async function sininho() {
     document.addEventListener('keydown', (ev) => { const pp = $('#sinoP'); if (ev.key === 'Escape' && pp && !pp.hidden) { pp.hidden = true; $('#sino').setAttribute('aria-expanded', 'false'); $('#sino').focus(); } }); }
 }
 
+
+// ---------- o que a câmera do bestiário pode notar na tela: há quanto tempo a aba dormiu e quantas abas do FlowDesk estão abertas ----------
+(() => {
+  const v = window.__fdVivo = window.__fdVivo || {}; let sumiu = document.visibilityState === 'hidden' ? Date.now() : null;
+  v.dormiu = 0;
+  addEventListener('pageshow', (e) => { if (e.persisted) v.nav = 'back_forward'; });  // o Voltar do navegador às vezes devolve a página guardada, sem recarregar
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sumiu = Date.now(); else if (sumiu) { v.dormiu = Math.max(v.dormiu, Date.now() - sumiu); sumiu = null; } });
+  const eu = Math.random().toString(36).slice(2, 9), K = 'fd:abas';
+  const le = () => { try { return JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { return {}; } };
+  const bate = () => { try { const a = le(), t = Date.now(); a[eu] = t; Object.keys(a).forEach((k) => { if (t - a[k] > 15000) delete a[k]; }); localStorage.setItem(K, JSON.stringify(a)); } catch (e) { /* sem localStorage */ } };
+  v.abas = () => { const a = le(), t = Date.now(); return Object.values(a).filter((x) => t - x <= 15000).length || 1; };
+  bate(); setInterval(bate, 5000);
+  addEventListener('pagehide', () => { try { const a = le(); delete a[eu]; localStorage.setItem(K, JSON.stringify(a)); } catch (e) { /* nada */ } });
+})();
 // ---------- ao vivo: alguém pegou um lendário ou o mítico (popup pros outros alunos) ----------
 // usa só os números públicos do servidor de progresso (/vitrine): se caiu o número de lendários soltos ou subiu o de
 // caçadores no hall desde a última olhada, alguém pegou. Quem pegou não recebe o aviso de si mesmo (o bestiário marca a captura).

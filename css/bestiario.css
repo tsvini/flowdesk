@@ -599,3 +599,8 @@ button.bs-lslot:focus-visible{outline:2px solid #fde68a;outline-offset:3px}
 .bs-hme{margin-top:14px;padding-top:12px;border-top:1px solid rgba(245,184,28,.15);font-size:13px;color:#a99fc4;line-height:1.5}
 .bs-hme b{color:#e9e3ff}
 .bs-hme button{background:none;border:0;padding:0;margin-left:4px;color:var(--lend);text-decoration:underline;cursor:pointer;font:600 13px Inter}
+/* lendário que voltou (ninguém pegou no mês dele) */
+.bs-volta{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:2;font:700 9.5px/1 Inter,sans-serif;color:#1a1205;background:#fde68a;border-radius:6px;padding:3px 5px;letter-spacing:.2px;white-space:nowrap}
+.bs-lvolta .bs-q{margin-top:10px;font-size:30px}
+.bs-tres.bs-quatro{gap:10px}.bs-tres.bs-quatro .bs-lslot{width:76px}
+@media (max-width:760px){.bs-tres.bs-quatro .bs-lslot{width:62px}}
