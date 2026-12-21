@@ -1121,25 +1121,53 @@ PAGINAS.dashboard = () => {
     </div>
     <section class="vivo-d" id="vivoD" aria-labelledby="vivoDT" data-test="ao-vivo"><div class="vd-cab"><span class="vd-ao"><i class="vd-dot" aria-hidden="true"></i>Ao vivo no FlowDesk</span><h3 id="vivoDT">O que os outros alunos estão conquistando</h3></div>
       ${BEST ? '<article class="cac" id="vdLe" data-test="ao-vivo-lendarios"><div class="cac-l"><p class="vd-v">Carregando a caçada…</p></div></article>' : ''}
-      <div class="vd-g"><article class="vd-c" data-test="ao-vivo-efetivacoes"><h4>Efetivações</h4><div id="vdEf"><p class="vd-v">Carregando…</p></div></article>
-        <article class="vd-c" data-test="ao-vivo-bugs"><h4>Bugs de verdade achados por alunos</h4><div id="vdBr"><p class="vd-v">Carregando…</p></div><a class="vd-link" href="bugs-reais.html">${ico('bugreal')}Achou um bug? Avise o professor</a></article></div></section>`);
+      <div class="vd-g"><article class="vd-c" data-test="ao-vivo-efetivacoes"><h4>Efetivações</h4><div id="vdEf"><p class="vd-v">Carregando…</p></div><a class="vd-link" href="efetivacao.html">${ico('efetivacao')}Ver o cartão de efetivação</a></article>
+        <article class="vd-c" data-test="ao-vivo-bugs"><h4>Bugs de verdade achados por alunos<span class="vd-ch bg" id="vdBrN"></span></h4><div id="vdBr"><p class="vd-v">Carregando…</p></div><a class="vd-link" href="bugs-reais.html">${ico('bugreal')}Achou um bug? Avise o professor</a></article></div></section>`);
   ligaAvalia(d);
   aoVivoDashboard(d);
 };
 // o painel "Ao vivo" do Início: efetivações (sem nome), bugs de verdade confirmados (nome só de quem escolheu) e lendários e míticos (só números)
+// lista em páginas de 3 com bolinhas: ‹ ● ○ ○ › (só aparece quando passa de uma página)
+function paginas(itens, cls, rot, extra = '') {
+  const P = []; for (let i = 0; i < itens.length; i += 3) P.push(itens.slice(i, i + 3));
+  const lis = P.map((p, i) => `<ul class="${cls}" data-pg="${i}"${extra}${i ? ' hidden' : ''}>${p.join('')}</ul>`).join('');
+  if (P.length < 2) return lis;
+  return `<div class="vd-pgs">${lis}</div><div class="vd-nav" role="group" aria-label="${rot}"><button type="button" class="vd-ar" data-ir="-1" aria-label="Anteriores" disabled>${SVG('<path d="m15 6-6 6 6 6"/>')}</button>`
+    + P.map((_, i) => `<button type="button" class="vd-dt${i ? '' : ' on'}" data-ir-p="${i}" aria-label="Página ${i + 1} de ${P.length}"${i ? '' : ' aria-current="true"'}></button>`).join('')
+    + `<button type="button" class="vd-ar" data-ir="1" aria-label="Próximos">${SVG('<path d="m9 6 6 6-6 6"/>')}</button></div>`;
+}
+function ligaPaginas(box) {
+  const pgs = [...box.querySelectorAll('[data-pg]')], nav = box.querySelector('.vd-nav'); if (!nav || pgs.length < 2) return;
+  const area = box.querySelector('.vd-pgs'); area.style.minHeight = pgs[0].offsetHeight + 'px';  // a página com menos itens não encolhe o cartão
+  let at = 0;
+  const vai = (n) => {
+    at = Math.max(0, Math.min(pgs.length - 1, n));
+    pgs.forEach((u, i) => { u.hidden = i !== at; });
+    nav.querySelectorAll('.vd-dt').forEach((b, i) => { b.classList.toggle('on', i === at); if (i === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    nav.querySelector('[data-ir="-1"]').disabled = at === 0; nav.querySelector('[data-ir="1"]').disabled = at === pgs.length - 1;
+  };
+  nav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.irP != null) vai(+b.dataset.irP); else vai(at + +b.dataset.ir); });
+}
 async function aoVivoDashboard(d) {
   const pega = async (k, u) => { try { const c = JSON.parse(sessionStorage.getItem('fd:av:' + k) || 'null'); if (c && Date.now() - c.t < 120000) return c.v; } catch (e) { /* sem cache */ }
     try { const r = await fetch(u); const v = r.ok ? await r.json() : null; try { sessionStorage.setItem('fd:av:' + k, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* cheio */ } return v; } catch (e) { return null; } };
   const ef = await pega('ef', 'https://flowdesk-visitas.tsvini111.workers.dev/efetivacoes');
   const el = $('#vdEf'); if (!el) return;
   const ult = (ef && Array.isArray(ef.ultimas)) ? ef.ultimas : [], nm = (ef && ef.no_mes) || {}, mes = MESES_N[parseInt(String((ef && ef.mes) || '').slice(5, 7), 10) - 1];
-  el.innerHTML = ult.length ? `${(nm.junior || nm.pleno) ? `<div class="vd-cr">${nm.junior ? `<div class="vd-n jr"><b>${nm.junior}</b><span>${nm.junior === 1 ? 'virou' : 'viraram'} QA júnior${mes ? ' em ' + mes : ''}</span></div>` : ''}${nm.pleno ? `<div class="vd-n pl"><b>${nm.pleno}</b><span>${nm.pleno === 1 ? 'virou' : 'viraram'} QA pleno${mes ? ' em ' + mes : ''}</span></div>` : ''}</div>` : ''}
-      <ul class="vd-l">${ult.slice(0, 3).map((x) => `<li><i class="${x.nivel === 'pleno' ? 'pl' : ''}" aria-hidden="true"></i>Alguém virou QA ${x.nivel === 'pleno' ? 'pleno' : 'júnior'}<small>${relativo(x.quando)}</small></li>`).join('')}</ul>`
+  // cada efetivação vira um crachazinho (sem nome); os bugs ficam numa lista enxuta, com o total no cabeçalho
+  const AV = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4.5 20.5c1.2-3.8 4.2-5.7 7.5-5.7s6.3 1.9 7.5 5.7"/></svg>';
+  const tot = (nm.junior || 0) + (nm.pleno || 0);
+  const frase = [nm.junior && `${nm.junior === 1 ? 'virou' : 'viraram'} QA júnior`, nm.pleno && `${nm.junior ? nm.pleno + ' ' : ''}${nm.pleno === 1 ? 'virou' : 'viraram'} QA pleno`].filter(Boolean).join(' e ');
+  el.innerHTML = ult.length ? `<div class="vd-ef"><div class="vd-efl">${paginas(ult.slice(0, 15).map((x) => `<li class="vd-cz ${x.nivel === 'pleno' ? 'pl' : ''}"><span class="vd-cz-hd"></span><span class="vd-cz-av">${AV}</span><b><i>QA </i>${x.nivel === 'pleno' ? 'pleno' : 'júnior'}</b><small>${relativo(x.quando)}</small></li>`), 'vd-czs', 'Mais efetivações', ` style="--n:${Math.min(3, ult.length)}"`)}</div>
+      <div class="vd-ef-tx">${tot ? `<div class="vd-ef-n"><b>${nm.junior || nm.pleno}</b><span>${frase}${mes ? ' em ' + mes : ''}</span></div>` : ''}<p>A efetivação pra júnior é o Desafio 1, e a promoção pra pleno é o Desafio 2.</p></div></div>`
     : `<p class="vd-v">Ninguém se efetivou nos últimos 30 dias. A efetivação pra júnior é o Desafio 1, e a promoção pra pleno é o Desafio 2.</p>`;
+  ligaPaginas(el);
   const mu = await pega('br', 'https://flowdesk-caca-bugs.tsvini111.workers.dev/mural'), eb = $('#vdBr');
   const bugs = (mu && Array.isArray(mu.bugs)) ? mu.bugs : [];
-  eb.innerHTML = bugs.length ? `<ul class="vd-b">${bugs.slice(0, 3).map((b) => `<li><div class="vd-tg"><i class="t-bug">bug</i><i class="t-ok">confirmado</i></div><b>${esc(b.titulo)}</b><small>achado por <strong>${b.nome ? esc(b.nome) : 'ID #' + esc(b.id || '')}</strong> · ${new Date(b.quando).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small></li>`).join('')}</ul>`
+  if ($('#vdBrN')) $('#vdBrN').textContent = bugs.length ? `${bugs.length} ${bugs.length === 1 ? 'confirmado' : 'confirmados'}` : '';
+  eb.innerHTML = bugs.length ? paginas(bugs.slice(0, 15).map((b) => `<li><b>${esc(b.titulo)}</b><small>achado por <strong>${b.nome ? esc(b.nome) : 'ID #' + esc(b.id || '')}</strong> · ${new Date(b.quando).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small></li>`), 'vd-b', 'Mais bugs')
     : '<p class="vd-v">Nenhum bug confirmado ainda. O primeiro pode ser o seu.</p>';
+  ligaPaginas(eb);
   const le = $('#vdLe'); if (!le) return;
   const v = await pega('le', NUVEM_URL + '/vitrine');
   if (!v || typeof v.lendSoltos !== 'number') { le.innerHTML = '<div class="cac-l"><p class="vd-v">Não deu pra carregar a caçada agora.</p></div>'; return; }
