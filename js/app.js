@@ -1118,9 +1118,9 @@ PAGINAS.dashboard = () => {
         : `<a class="painel caca-mini" href="caca.html" data-test="caca-resumo"><div class="ck">CAÇA AOS BUGS · ${mesNome}</div><h3>3 bugs escondidos</h3><p>Os 3 primeiros a achar ganham o Vida de QA 2.</p><div class="cs">${bugs.map((b) => b.ganhador ? `<span class="on">#${b.n} ${esc(b.ganhador)}</span>` : `<span>#${b.n} livre</span>`).join('')}</div></a>`}</div>
     </div>
     <section class="vivo-d" id="vivoD" aria-labelledby="vivoDT" data-test="ao-vivo"><div class="vd-cab"><span class="vd-ao"><i class="vd-dot" aria-hidden="true"></i>Ao vivo no FlowDesk</span><h3 id="vivoDT">O que os outros alunos estão conquistando</h3></div>
+      ${BEST ? '<article class="cac" id="vdLe" data-test="ao-vivo-lendarios"><div class="cac-l"><p class="vd-v">Carregando a caçada…</p></div></article>' : ''}
       <div class="vd-g"><article class="vd-c" data-test="ao-vivo-efetivacoes"><h4>Efetivações</h4><div id="vdEf"><p class="vd-v">Carregando…</p></div></article>
-        <article class="vd-c" data-test="ao-vivo-bugs"><h4>Bugs de verdade achados por alunos</h4><div id="vdBr"><p class="vd-v">Carregando…</p></div><a class="vd-link" href="bugs-reais.html">${ico('bugreal')}Achou um bug? Avise o professor</a></article>
-        ${BEST ? '<article class="vd-c" data-test="ao-vivo-lendarios"><h4>Lendários e míticos</h4><div id="vdLe"><p class="vd-v">Carregando…</p></div></article>' : ''}</div></section>`);
+        <article class="vd-c" data-test="ao-vivo-bugs"><h4>Bugs de verdade achados por alunos</h4><div id="vdBr"><p class="vd-v">Carregando…</p></div><a class="vd-link" href="bugs-reais.html">${ico('bugreal')}Achou um bug? Avise o professor</a></article></div></section>`);
   ligaAvalia(d);
   aoVivoDashboard(d);
 };
@@ -1140,11 +1140,44 @@ async function aoVivoDashboard(d) {
     : '<p class="vd-v">Nenhum bug confirmado ainda. O primeiro pode ser o seu.</p>';
   const le = $('#vdLe'); if (!le) return;
   const v = await pega('le', NUVEM_URL + '/vitrine');
-  if (!v || typeof v.lendSoltos !== 'number') { le.innerHTML = '<p class="vd-v">Não deu pra carregar agora.</p>'; return; }
-  const mesL = MESES_N[parseInt(String(v.mes).slice(5, 7), 10) - 1] || 'este mês', pegos = v.lendTotal - v.lendSoltos;
-  le.innerHTML = `<div class="vd-cr"><div class="vd-n le"><b>${v.lendSoltos}</b><span>de ${v.lendTotal} lendários de ${mesL} ${v.lendSoltos === 1 ? 'ainda solto' : 'ainda soltos'}</span></div><div class="vd-n mi"><b>${v.miticos}</b><span>${v.miticos === 1 ? 'caçador' : 'caçadores'} no hall dos míticos</span></div></div>
-    <p class="vd-v">${pegos ? `${pegos === 1 ? 'Um lendário já foi pego' : `${pegos} lendários já foram pegos`} este mês.` : 'Nenhum lendário foi pego este mês ainda.'} ${bsBestLib(d) ? '' : 'Os lendários aparecem no bestiário, que abre no EP22.'}</p>
-    <a class="vd-link" href="${bsBestLib(d) ? 'bestiario.html' : 'hall.html'}">${ico('hall')}${bsBestLib(d) ? 'Ir caçar' : 'Ver o hall dos míticos'}</a>`;
+  if (!v || typeof v.lendSoltos !== 'number') { le.innerHTML = '<div class="cac-l"><p class="vd-v">Não deu pra carregar a caçada agora.</p></div>'; return; }
+  le.innerHTML = cacadaHTML(v, await lendDoMes(), d);
+}
+// o detalhe de cada lendário do mês (quem pegou primeiro, quantos caçadores, qual voltou): só pra quem tem conta na nuvem
+async function lendDoMes() {
+  let t = null; try { t = contaNuvem().token || null; } catch (e) { t = null; }
+  if (!t || !NUVEM) return null;
+  try { const c = JSON.parse(sessionStorage.getItem('fd:av:ld') || 'null'); if (c && Date.now() - c.t < 120000) return c.v; } catch (e) { /* sem cache */ }
+  try {
+    const r = await nuvemPede('/lend/mes', { t, raros: [] }), v = r && r.j && Array.isArray(r.j.lend) ? r.j : null;
+    try { sessionStorage.setItem('fd:av:ld', JSON.stringify({ t: Date.now(), v })); } catch (e) { /* cheio */ }
+    return v;
+  } catch (e) { return null; }
+}
+// a caçada do mês no Início: os lendários (sem revelar nenhum) e o mítico, com o tempo até a troca do mês
+function cacadaHTML(v, ld, d) {
+  const mesL = MESES_N[parseInt(String(v.mes).slice(5, 7), 10) - 1] || 'este mês';
+  const L = ld && ld.mes === v.mes ? ld.lend : null, total = L ? L.length : v.lendTotal;
+  const S = L ? L.map((x) => ({ meu: x.cap || null, pego: !!x.cap || x.cacadores > 0, n: x.cacadores, prim: x.primeiro, volta: x.volta }))
+    : Array.from({ length: total }, (_, i) => ({ pego: i < total - v.lendSoltos }));
+  const soltos = S.filter((x) => !x.pego).length;
+  const tit = !total ? `Os lendários de ${mesL} ainda não chegaram` : soltos === total ? `${total} lendários soltos no FlowDesk` : soltos ? `${soltos} de ${total} lendários ainda soltos` : `Todos os lendários de ${mesL} foram pegos`;
+  // troca à meia-noite do dia 1 (horário de Brasília)
+  const sp = new Date(Date.now() - 3 * 3600e3), falta = Date.UTC(sp.getUTCFullYear(), sp.getUTCMonth() + 1, 1) + 3 * 3600e3 - Date.now();
+  const dias = Math.floor(falta / 864e5), horas = Math.floor(falta / 36e5);
+  const tempo = dias >= 2 ? `${dias} dias` : horas >= 2 ? `${horas} horas` : 'menos de 2 horas';
+  const slot = (x) => `<li class="cac-s ${x.meu ? 'meu' : x.pego ? 'pego' : 'solto'}"><div class="cac-sq">${x.meu ? `<img src="${esc(x.meu.arte)}" alt="${esc(x.meu.nome)}">` : '<span aria-hidden="true">?</span>'}${x.volta ? '<em class="cac-volta">voltou</em>' : ''}</div>`
+    + `<b>${x.meu ? esc(x.meu.nome) : x.pego ? 'Pego' : 'Solto'}</b><small>${x.meu ? 'você pegou' : x.pego ? (x.prim ? `1º: ${esc(x.prim)}` : 'alguém já pegou') : 'ninguém pegou'}</small></li>`;
+  const libera = bsBestLib(d);
+  return `<div class="cac-l"><span class="cac-k">${ico('trofeu')}Caçada de ${mesL}</span><h4>${tit}</h4>
+      <p>${soltos ? 'O primeiro a pegar cada um ganha o Vida de QA 2 de graça.' : 'Os de ' + mesL + ' acabaram. No dia 1 chegam lendários novos.'}</p>
+      ${total ? `<ul class="cac-ss" aria-label="Lendários de ${mesL}">${S.map(slot).join('')}</ul>` : ''}
+      <div class="cac-pe">${libera ? `<a class="cac-bt" href="bestiario.html" data-test="ir-cacar">Ir caçar</a>` : `<span class="cac-tr">${ico('cadeado')}O bestiário abre no EP22</span>`}
+        ${soltos ? `<span class="cac-tempo" title="Quem ninguém pegar pode voltar num mês que vem">Vão embora em ${tempo}</span>` : ''}</div></div>
+    <div class="cac-m"><div class="cac-mh"><div class="cac-emb" aria-hidden="true"><i><svg viewBox="0 0 24 24"><defs><linearGradient id="cacIri" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0abfc"/><stop offset=".5" stop-color="#a5f3fc"/><stop offset="1" stop-color="#fcd34d"/></linearGradient></defs>${ICONE.hall}</svg></i></div>
+      <div><span class="cac-mk">O mítico</span><div class="cac-mn"><b>${v.miticos}</b><span>${v.miticos === 1 ? 'caçador' : 'caçadores'} no hall dos míticos</span></div></div></div>
+      <p>${v.miticos ? 'Quem pega o mítico entra no hall pra sempre.' : 'Ninguém pegou o mítico ainda.'} Completar todos os comuns e raros do bestiário só acorda ele. Depois ainda tem as pistas e a foto certa.</p>
+      <a class="vd-link" href="hall.html">${ico('hall')}Ver o hall dos míticos</a></div>`;
 }
 
 const COR_CLIENTE = ['#3b2410|#fdba74', '#0f2e1e|#86efac', '#0f1a2e|#93c5fd', '#2e1430|#f0abfc', '#0f2a2e|#5eead4', '#2a2a10|#fde047', '#2e1018|#fda4af'];
