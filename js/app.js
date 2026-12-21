@@ -659,11 +659,12 @@ function revisaGherkin(txt) {
     if (/^Funcionalidade:/.test(l)) { if (!viuAlgo) r.funcionalidade = true; viuAlgo = true; return; }
     viuAlgo = true;
     if (/^(Cenário|Cenario|Esquema do Cenário|Esquema do cenário):/.test(l)) {
-      atual = { nome: l.replace(/^[^:]+:\s*/, '') || '(sem nome)', linha: i + 1, dado: false, quando: false, entao: false, acoes: 0, ordem: false, vago: [] }; r.cenarios.push(atual); ultimo = null; return;
+      atual = { nome: l.replace(/^[^:]+:\s*/, '') || '(sem nome)', semNome: !l.replace(/^[^:]+:\s*/, ''), linha: i + 1, dado: false, quando: false, entao: false, acoes: 0, ordem: false, vago: [], vazio: [] }; r.cenarios.push(atual); ultimo = null; return;
     }
     const m = l.match(GK_PASSO);
     if (!m) { if (atual && !/^(Exemplos:|\|)/.test(l)) r.soltas.push(i + 1); return; }
     if (!atual) { r.soltas.push(i + 1); return; }
+    if (!l.slice(m[1].length).replace(/^\s*(que)?\s*/, '')) atual.vazio.push(i + 1);  // passo só com a palavra-chave, sem dizer nada
     let k = m[1]; if (k === 'E' || k === 'Mas') k = ultimo || 'dado'; else k = /^Dad/.test(k) ? 'dado' : k === 'Quando' ? 'quando' : 'entao';
     if (k === 'dado' && (atual.quando || atual.entao)) atual.ordem = true;
     if (k === 'quando' && atual.entao) atual.ordem = true;
@@ -1684,7 +1685,7 @@ function montaGherkin(A, card, contagens) {
     <div class="plano"><div class="esq">
       <div class="gk-ed"><div class="gk-tab">${arq}</div>
         <div class="gk-corpo"><pre class="gk-nums" id="gkNums" aria-hidden="true"></pre><div class="gk-area"><pre class="gk-cor" id="gkCor" aria-hidden="true"></pre>
-          <textarea id="gk" data-test="editor-gherkin" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Arquivo ${arq}"></textarea></div></div></div>
+          <textarea id="gk" data-test="editor-gherkin" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Arquivo ${arq}"></textarea></div></div></div>
       <p class="dica" style="margin-top:10px">Dica: <b>Tab</b> faz o recuo. O FlowDesk salva enquanto você escreve.</p>
     </div>
     <aside><div class="rafa"><div class="rafa-b"><div class="bk">RAFAEL · PO</div><div class="bt">Escreve do jeito que eu leio: <b>Dado</b> o contexto, <b>Quando</b> a ação, <b>Então</b> o que eu vejo.</div></div><video src="img/anim/rafael_fala.webm?v=1794859585" poster="img/anim/rafael_fala.png?v=1794859585" autoplay muted loop playsinline aria-hidden="true"></video></div><div class="cov" id="gkRev" data-test="revisao-gherkin"></div></aside></div>`;
@@ -1695,8 +1696,8 @@ function montaGherkin(A, card, contagens) {
     cor.innerHTML = pintaGherkin(t); nums.textContent = t.split('\n').map((_, i) => i + 1).join('\n');
     const r = revisaGherkin(t);
     const item = (ok, tx) => `<div class="rl ${ok ? 'on' : ''}"><b>✓</b>${tx}</div>`;
-    const probs = (c) => [!c.dado && 'falta o Dado', !c.quando && 'falta o Quando', !c.entao && 'falta o Então', c.ordem && 'a ordem é Dado → Quando → Então',
-      c.acoes > 1 && `${c.acoes} ações no Quando: um cenário testa uma ação só`, c.vago.length && `Então vago na linha ${c.vago[0]}: que erro? onde?`].filter(Boolean);
+    const probs = (c) => [c.semNome && 'falta o nome do cenário, logo depois de "Cenário:"', !c.dado && 'falta o Dado', !c.quando && 'falta o Quando', !c.entao && 'falta o Então', c.ordem && 'a ordem é Dado → Quando → Então',
+      c.acoes > 1 && `${c.acoes} ações no Quando: um cenário testa uma ação só`, c.vago.length && `Então vago na linha ${c.vago[0]}: que erro? onde?`, c.vazio.length && `passo sem texto na linha ${c.vazio[0]}`].filter(Boolean);
     $('#gkRev').innerHTML = `<div class="hd">Revisão do Gherkin<span class="cnt" data-test="gherkin-contagem">${r.cenarios.length}</span></div>`
       + item(r.funcionalidade, 'Começa pela Funcionalidade')
       + (r.cenarios.length ? r.cenarios.map((c) => { const p = probs(c); return `<div class="gk-cen ${p.length ? 'mal' : 'ok'}" data-test="gherkin-cenario"><div class="n"><b>${p.length ? '!' : '✓'}</b>${esc(c.nome)}</div>${p.map((x) => `<div class="p">${x}</div>`).join('')}</div>`; }).join('')
