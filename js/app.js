@@ -2159,7 +2159,10 @@ PAGINAS.efetivacao = () => {
       await document.fonts.ready;
       // a foto (e o círculo dela) é desenhada à mão por cima: no Safari o gerador de imagem perde a foto e às vezes tira o círculo do lugar
       foto.style.visibility = 'hidden';
-      let cv; try { cv = await window.htmlToImage.toCanvas($('#efc'), { pixelRatio: 2, width: 1200, height: 627, cacheBust: true }); } finally { foto.style.visibility = ''; }
+      // Safari e qualquer navegador de iPhone/iPad usam o WebKit: lá as sombras e a máscara saem tortas no PNG
+      const ua = navigator.userAgent, webkit = (/AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg\/|OPR\//.test(ua)) || /CriOS|FxiOS|EdgiOS/.test(ua);
+      if (webkit) $('#efc').classList.add('efc-png');
+      let cv; try { cv = await window.htmlToImage.toCanvas($('#efc'), { pixelRatio: 2, width: 1200, height: 627, cacheBust: true }); } finally { foto.style.visibility = ''; $('#efc').classList.remove('efc-png'); }
       await desenhaFoto(cv);
       const url = cv.toDataURL('image/png');
       const a = document.createElement('a'); a.href = url; a.download = `${nv === 'pleno' ? 'promocao' : 'efetivacao'}-flowdesk.png`; a.click();
