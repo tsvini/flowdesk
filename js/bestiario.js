@@ -468,11 +468,13 @@
         const k = r && r.ok && r.j && r.j.pegou, x = k && LD && LD.lend.find((y) => y.k === k);
         if (x && x.cap) {
           pol.className = 'bs-pol on bs-flagra'; q('#bsPolTx').textContent = x.cap.fala; q('#bsPolSub').textContent = 'Um lendário apareceu nesta foto…';
+          LS.set('fd:vivo-meu-l', Date.now());  // o aviso "alguém pegou um lendário" não aparece pra quem pegou
           setTimeout(() => { pol.className = 'bs-pol'; misterio('l', `<img src="${x.cap.arte}" alt="">`, () => capturaLend(x)); }, 1600); return;
         }
         const m = rm && rm.ok && rm.j;
         if (m && m.pegou && m.cap) {
           pol.className = 'bs-pol on bs-flagra bs-pmit'; q('#bsPolTx').textContent = m.cap.fala; q('#bsPolSub').textContent = 'O mítico apareceu nesta foto…';
+          LS.set('fd:vivo-meu-m', Date.now());
           setTimeout(() => { pol.className = 'bs-pol'; misterio('m', `<img src="${m.cap.arte}" alt="">`, () => capturaMit(m.cap)); }, 1600); return;
         }
         if (m && m.quente) { txN = 'O ar ficou estranho aqui…'; subN = 'Tem alguma coisa quase aparecendo nesta tela. ' + resto; }

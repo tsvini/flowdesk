@@ -765,7 +765,7 @@ const FILA_CONQ = [];
 function conquista(m) {
   if ($('.conq-fundo')) { if (!FILA_CONQ.some((x) => x.id === m.id)) FILA_CONQ.push(m); return; }  // várias de uma vez: uma por vez
   const o = document.createElement('div'); o.className = 'conq-fundo'; o.setAttribute('data-test', 'conquista');
-  const extra = m.id === 'd1' ? '<div class="s2">Agora você é <b>QA júnior</b>. O seu crachá novo está pronto: <a href="efetivacao.html" data-test="ir-cartao">pegar meu cartão de efetivação</a>.</div>' : m.id === 'ep12' ? '<div class="s2">A Gabriela já está corrigindo. Quando você voltar pro FlowDesk, a <b>Sprint 16</b> estará no ar.</div>' : m.id === 'ep14' ? '<div class="s2">Fim do módulo 2. A Sprint 16 foi aprovada e sobe sexta.</div>' : m.id === 'ep20' ? '<div class="s2">Fim do módulo 3. Três bugs que a tela sozinha não mostrava, e você achou onde cada um mora.</div>' : m.id === 'ep65' ? '<div class="s2">Fim das práticas do módulo 9. A IA começa, você confere. Falta o Desafio 2.</div>': m.id === 'ep59' ? '<div class="s2">Fim do módulo 8. O FlowDesk funciona pra todo mundo, e rápido, e o pipeline segura a piora.</div>' : m.id === 'ep51' ? '<div class="s2">Fim do módulo 7. Do telefonema de sexta às três ações de segunda, o time saiu mais forte do incidente.</div>' : m.id === 'ep44' ? '<div class="s2">Fim do módulo 6. Você testa o servidor sem tela, e a tela só confere o que só ela mostra.</div>' : m.id === 'ep36' ? '<div class="s2">Fim do módulo 5. O regressivo roda sozinho, explica o próprio vermelho e todo vermelho tem dono.</div>' : m.id === 'ep28' ? '<div class="s2">Fim do módulo 4. Um regressivo pensado por risco, e cada teste provou que pega o bug: vermelho com ele, verde sem ele.</div>' : m.id === 'ep08' ? '<div class="s2">A Gabriela já está corrigindo. Quando você voltar pro FlowDesk, a <b>Sprint 15</b> estará no ar.</div>' : m.id === 'ep03' ? '<div class="s2">O <b>FlowChat</b> foi liberado: agora dá pra tirar dúvida com o time.</div>' : '';
+  const extra = m.id === 'd1' ? '<div class="s2">Agora você é <b>QA júnior</b>. O seu crachá novo está pronto: <a href="efetivacao.html" data-test="ir-cartao">pegar meu cartão de efetivação</a>.</div>' : m.id === 'ep12' ? '<div class="s2">A Gabriela já está corrigindo. Quando você voltar pro FlowDesk, a <b>Sprint 16</b> estará no ar.</div>' : m.id === 'ep14' ? '<div class="s2">Fim do módulo 2. A Sprint 16 foi aprovada e sobe sexta.</div>' : m.id === 'ep20' ? '<div class="s2">Fim do módulo 3. Três bugs que a tela sozinha não mostrava, e você achou onde cada um mora.</div>' : m.id === 'ep65' ? '<div class="s2">Fim das práticas do módulo 9. A IA começa, você confere. Falta o Desafio 2.</div>': m.id === 'ep59' ? '<div class="s2">Fim do módulo 8. O FlowDesk funciona pra todo mundo, e rápido, e o pipeline segura a piora.</div>' : m.id === 'ep51' ? '<div class="s2">Fim do módulo 7. Do telefonema de sexta às três ações de segunda, o time saiu mais forte do incidente.</div>' : m.id === 'ep44' ? '<div class="s2">Fim do módulo 6. Você testa o servidor sem tela, e a tela só confere o que só ela mostra.</div>' : m.id === 'ep36' ? '<div class="s2">Fim do módulo 5. O regressivo roda sozinho, explica o próprio vermelho e todo vermelho tem dono.</div>' : m.id === 'ep28' ? '<div class="s2">Fim do módulo 4. Um regressivo pensado por risco, e cada teste provou que pega o bug: vermelho com ele, verde sem ele.</div>' : m.id === 'ep08' ? '<div class="s2">A Gabriela já está corrigindo. Quando você voltar pro FlowDesk, a <b>Sprint 15</b> estará no ar.</div>' : m.id === 'ep03' ? '<div class="s2">O <b>FlowChat</b> foi liberado: agora dá pra tirar dúvida com o time.</div>' : m.id === 'bugreal' ? '<div class="s2">O professor confirmou o bug que você relatou. Ele já está no <a href="bugs-reais.html" data-test="ir-mural">mural dos bugs confirmados</a>.</div>' : '';
   o.innerHTML = `<div class="conq"><div class="ci">${ico('trofeu')}</div><div class="k">CONQUISTA DESBLOQUEADA${m.semXp ? '' : ` · +${m.itens.length * XP_ITEM + XP_CONQ} XP`}</div><div class="v" data-test="conquista-nome">${m.conquista}</div><div class="s">Nível atual: <b>${m.nivel}</b></div>${extra}<button class="btn" data-test="fechar-conquista">Continuar</button></div>`;
   // fica pendente até o aluno fechar: se a página recarregar antes (reteste, troca de tela), o aviso volta
   const d = dados(); d.conqPendente = m.id; salvar();
@@ -858,6 +858,7 @@ const ICONE = {
   plano: '<path d="M9 5h11M9 12h11M9 19h11"/><path d="m3.5 5 1.5 1.5L7.5 4M3.5 12l1.5 1.5L7.5 11M3.5 19l1.5 1.5L7.5 18"/>',
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   caca: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6M11 8v6"/>',
+  bugreal: '<path d="M4 10v4h3.5L14 18.5v-13L7.5 10H4z"/><path d="M7.5 14l1.2 5.2a1.2 1.2 0 0 0 2.3-.4L10.4 15.6"/><path d="M17.5 9.2a3.6 3.6 0 0 1 0 5.6M20 6.8a7 7 0 0 1 0 10.4"/>',
   configuracoes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
   card: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/>',
   gherkin: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>',
@@ -894,17 +895,21 @@ function casca(pagina, conteudo) {
     ${it('dashboard.html', 'Início', 'dashboard')}${it('missoes.html', 'Missões', 'missoes', mAt ? `<span class="menu-tag">${mAt.id === 'd1' ? 'D1' : mAt.id === 'd2' ? 'D2' : mAt.aula}</span>` : '')}${it('quadro.html', 'Quadro', 'quadro')}
     ${subCard}
     ${(d.conquistas || []).includes('ep20') ? it('regressivo.html', 'Regressivo', 'regressivo') : ''}${(d.conquistas || []).includes('ep28') ? it('pipeline.html', 'Pipeline', 'pipeline') : ''}${(d.conquistas || []).includes('ep36') ? it('servidor.html', 'Servidor', 'servidor') : ''}${(d.conquistas || []).includes('ep44') ? it('incidente.html', 'Incidente', 'incidente') : ''}${(d.conquistas || []).includes('ep51') ? it('acessibilidade.html', 'Acessibilidade', 'acessibilidade') : ''}${(d.conquistas || []).includes('ep59') ? it('ia.html', 'IA', 'ia') : ''}${it('chamados.html', 'Chamados', 'chamados')}${it('chat.html', 'FlowChat', 'chat', naoLidas)}${BEST ? (bsBossLib(d) ? it('bestiario.html', bsBestLib(d) ? 'Bestiário' : 'Bosstiário', 'bestiario', `<span class="caca-n" data-test="bestiario-n">${bsBestLib(d) ? `${bsCapturados()}/${BS_TOTAL}` : `${bsChefoes()}/${BS_CHEFOES.length}`}</span>`) : '') : it('caca.html', 'Caça aos bugs', 'caca', `<span class="caca-n">${achados}/3</span>`)}${BEST ? `<a href="hall.html" data-test="menu-hall" class="menu-mit ${pg === 'hall' ? 'on' : ''}" title="Hall dos míticos">${ico('hall')}<span>Hall dos míticos</span></a>` : ''}${it('efetivacao.html', 'Carreira', 'efetivacao', efet ? '' : `<span class="tranca" title="Libera no Desafio 1">${ico('cadeado')}D1</span>`)}</nav>
-    <div class="side-fim">${cardMissao()}<nav class="sec-nav">${it('configuracoes.html', 'Configurações', 'configuracoes')}</nav>
+    <div class="side-fim">${cardMissao()}<nav class="sec-nav">${it('bugs-reais.html', 'Achou um bug?', 'bugreal')}${it('configuracoes.html', 'Configurações', 'configuracoes')}</nav>
     <div class="eu">${vcHtml(esc((c.nome || 'VC').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase()))}<div><b data-test="usuario-logado">${esc(c.nome)}</b><span data-test="nivel">${nivelAtual()}</span></div><button data-test="sair">Sair</button></div></div></aside>
-    <main class="main"><header class="barra"><div class="barra-c"><span class="barra-k">CARREIRA</span>${trilha(d)}<span class="xp" data-test="xp">${(d.conquistas || []).includes('d2') ? `${xpDe(d)} XP · pleno` : `${xpDe(d)} / ${ehJunior(d) ? XP_PLENO : XP_JUNIOR} XP`}</span></div>${pillVersao()}</header><div class="conteudo">${conteudo}</div></main></div>`;
+    <main class="main"><header class="barra"><div class="barra-c"><span class="barra-k">CARREIRA</span>${trilha(d)}<span class="xp" data-test="xp">${(d.conquistas || []).includes('d2') ? `${xpDe(d)} XP · pleno` : `${xpDe(d)} / ${ehJunior(d) ? XP_PLENO : XP_JUNIOR} XP`}</span></div>${pillVersao()}${SINO_HTML}</header><div class="conteudo">${conteudo}</div></main></div>`;
   $('[data-test=sair]').onclick = sair;
-  mostraRecado(); setTimeout(() => { confereMissoes(); const pend = (dados() || {}).conqPendente, m = pend && (MISSOES.find((x) => x.id === pend) || (pend === 'd1' ? D1_MISSAO : pend === 'd2' ? D2_MISSAO : null)); if (m && !$('.conq-fundo')) conquista(m); }, 300);
+  mostraRecado(); setTimeout(() => { confereMissoes(); const pend = (dados() || {}).conqPendente, m = pend && (MISSOES.find((x) => x.id === pend) || (pend === 'd1' ? D1_MISSAO : pend === 'd2' ? D2_MISSAO : pend === 'bugreal' ? BUGREAL_CONQ : null)); if (m && !$('.conq-fundo')) conquista(m); }, 300);
   relogioD1();
   poeVoltar();
   festaCarreira();
   if (NUVEM) nuvemSalva(!contaNuvem().token);
   if (NUVEM) setTimeout(fotoDaNuvem, 2500);
   if (BEST && bsBossLib() && pg !== 'bestiario') { if (window.bsCamera) window.bsCamera(); else if (!document.querySelector('script[src*="js/bestiario.js"]')) { const sc = document.createElement('script'); sc.src = 'js/bestiario.js?v=' + APP_V; document.head.appendChild(sc); } }
+  if (pg !== 'bugreal') try { sessionStorage.setItem('fd:pg-ant', JSON.stringify({ u: location.pathname.split('/').pop() + location.search, t: document.title.split(' · ')[0] })); } catch (e) { /* sem sessionStorage */ }
+  if (pg !== 'bugreal') setTimeout(() => relatosConfere(), 1500);
+  sininho();
+  if (BEST && !casca._vivo) { casca._vivo = true; setTimeout(vivoConfere, 2500); setInterval(() => { if (document.visibilityState === 'visible') vivoConfere(); }, 120000); }
   if (CACA_API && !BEST && pg !== 'caca') fetch(`${CACA_API}/placar`).then((r) => r.json()).then((p) => LS.set('fd:placar', { bugs: p.bugs, temporada: p.temporada, encerrada: p.encerrada })).catch(() => {});
 }
 function sair() { if (!BUG.rascunho) LS.del(RASCUNHO); LS.del('fd:sessao'); location.href = 'index.html'; }
@@ -2083,6 +2088,178 @@ PAGINAS.configuracoes = () => {
 // assim todo mundo vê quem mandou primeiro. O professor aprova no painel e o placar atualiza.
 const iniciais = (n) => n.split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
 const dataHora = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+
+// ---------- sininho: novidades do FlowDesk (novidades.json) e avisos só seus (ex.: bug confirmado) ----------
+// a pessoa pode deixar os avisos ativos (aparece a contagem) ou inativos (o sininho fica quieto, mas dá pra abrir e ler)
+const SINO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.8 2 6.5 2 6.5H4s2-1.7 2-6.5z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>';
+const SINO_OFF_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 4.6A6 6 0 0 1 18 9.5c0 2.6.6 4.3 1.2 5.3M17 16H4s2-1.7 2-6.5c0-.8.1-1.5.4-2.2"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0M3 3l18 18"/></svg>';
+const SINO_HTML = '<div class="sino-w"><button type="button" class="sino" id="sino" data-test="sininho" aria-haspopup="true" aria-expanded="false" aria-label="Novidades">' + SINO_SVG + '<b class="sino-n" id="sinoN" hidden></b></button><div class="sino-p" id="sinoP" hidden></div></div>';
+const sinoChave = () => 'fd:sino:' + (sessao() || 'anon');
+const sinoEstado = () => ({ lidas: [], ativo: true, pessoais: [], ...LS.get(sinoChave(), {}) });
+const avisoPessoal = (a) => { const e = sinoEstado(); if (e.pessoais.some((x) => x.id === a.id)) return; e.pessoais.push({ ...a, quando: agora() }); LS.set(sinoChave(), e); sininho(); };
+let _novidades = null;
+async function sininho() {
+  const bt = $('#sino'); if (!bt) return;
+  if (!_novidades) { try { _novidades = await (await fetch('novidades.json?v=' + APP_V)).json(); } catch (e) { _novidades = []; } }
+  const e = sinoEstado(), itens = [..._novidades, ...e.pessoais].sort((a, b) => String(b.quando).localeCompare(String(a.quando))).slice(0, 12);
+  const naoLidas = itens.filter((x) => !e.lidas.includes(x.id)), p = $('#sinoP'), nEl = $('#sinoN');
+  nEl.hidden = !e.ativo || !naoLidas.length; nEl.textContent = naoLidas.length > 9 ? '9+' : String(naoLidas.length);
+  bt.innerHTML = (e.ativo ? SINO_SVG : SINO_OFF_SVG) + nEl.outerHTML; bt.classList.toggle('off', !e.ativo);
+  bt.setAttribute('aria-label', e.ativo ? (naoLidas.length ? `Novidades: ${naoLidas.length} não lida${naoLidas.length > 1 ? 's' : ''}` : 'Novidades') : 'Novidades (avisos desativados)');
+  const pinta = (novas) => {
+    p.innerHTML = `<div class="sino-h"><b>Novidades</b><label class="sino-t" data-test="sino-ativo"><input type="checkbox" role="switch" id="sinoAt" ${e.ativo ? 'checked' : ''}><span class="sino-sw" aria-hidden="true"></span><span>Avisos ${e.ativo ? 'ativos' : 'inativos'}</span></label></div>
+      ${itens.length ? `<ul class="sino-l">${itens.map((x) => `<li class="${novas.includes(x.id) ? 'nova' : ''}" data-test="sino-item">${novas.includes(x.id) ? '<i class="sino-novo">novo</i>' : ''}<b>${esc(x.titulo)}</b><p>${esc(x.texto)}</p><div class="sino-r"><small>${new Date(x.quando).toLocaleDateString('pt-BR')}</small>${x.link ? `<a href="${esc(x.link)}">${esc(x.rotulo || 'Ver')}</a>` : ''}</div></li>`).join('')}</ul>` : '<p class="sino-vazio">Nada novo por aqui.</p>'}
+      <p class="sino-pe">${e.ativo ? 'Com os avisos ativos, o sininho mostra quantas novidades você ainda não viu.' : 'Avisos inativos: o sininho não conta as novidades, mas você ainda pode abrir e ler aqui.'}</p>`;
+    $('#sinoAt').onchange = () => { const x = sinoEstado(); x.ativo = $('#sinoAt').checked; LS.set(sinoChave(), x); fecha(); sininho().then(() => sininho._abrir(true)); };
+  };
+  const abre = (mantem) => { const novas = mantem ? [] : naoLidas.map((x) => x.id); pinta(novas); p.hidden = false; bt.setAttribute('aria-expanded', 'true');
+    const x = sinoEstado(); x.lidas = [...new Set([...x.lidas, ...itens.map((i) => i.id)])].slice(-200); LS.set(sinoChave(), x); $('#sinoN').hidden = true; };
+  const fecha = () => { p.hidden = true; bt.setAttribute('aria-expanded', 'false'); };
+  bt.onclick = (ev) => { ev.stopPropagation(); if (p.hidden) abre(); else fecha(); };
+  sininho._abrir = abre;
+  if (!sininho._ligado) { sininho._ligado = true;
+    document.addEventListener('click', (ev) => { const pp = $('#sinoP'); if (pp && !pp.hidden && !ev.target.closest('.sino-w')) { pp.hidden = true; $('#sino').setAttribute('aria-expanded', 'false'); } });
+    document.addEventListener('keydown', (ev) => { const pp = $('#sinoP'); if (ev.key === 'Escape' && pp && !pp.hidden) { pp.hidden = true; $('#sino').setAttribute('aria-expanded', 'false'); $('#sino').focus(); } }); }
+}
+
+// ---------- ao vivo: alguém pegou um lendário ou o mítico (popup pros outros alunos) ----------
+// usa só os números públicos do servidor de progresso (/vitrine): se caiu o número de lendários soltos ou subiu o de
+// caçadores no hall desde a última olhada, alguém pegou. Quem pegou não recebe o aviso de si mesmo (o bestiário marca a captura).
+const MESES_N = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const ICO_LEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg>';
+async function vivoConfere() {
+  const d = dados(); if (!BEST || !d) return;
+  let v; try { const r = await fetch(NUVEM_URL + '/vitrine'); v = r.ok ? await r.json() : null; } catch (e) { return; }
+  if (!v || typeof v.lendSoltos !== 'number' || typeof v.miticos !== 'number') return;
+  const k = 'fd:vivo:' + (sessao() || 'anon'), a = LS.get(k, null), ag = Date.now();
+  LS.set(k, { mes: v.mes, soltos: v.lendSoltos, mit: v.miticos, em: ag });
+  if (!a) return;  // primeira olhada: só guarda os números
+  const meu = (t) => ag - (+LS.get('fd:vivo-meu-' + t, 0) || 0) < 15 * 60000, agora = ag - a.em < 30 * 60000;  // longe por muito tempo: não é "agora", vai só pro sininho
+  const mes = MESES_N[parseInt(String(v.mes).slice(5, 7), 10) - 1] || 'este mês', evs = [];
+  if (a.mes === v.mes && v.lendSoltos < a.soltos && bsBestLib(d) && !meu('l')) evs.push({ t: 'l', n: a.soltos - v.lendSoltos });
+  if (v.miticos > a.mit && !meu('m')) evs.push({ t: 'm', n: v.miticos - a.mit });
+  evs.forEach((e) => {
+    const l = e.t === 'l', titulo = l ? (e.n > 1 ? `${e.n} lendários foram pegos` : 'Alguém pegou um lendário') : (e.n > 1 ? `${e.n} caçadores pegaram o mítico` : 'Alguém pegou o mítico');
+    const texto = l ? (v.lendSoltos ? `Ainda ${v.lendSoltos === 1 ? 'resta 1' : `restam ${v.lendSoltos}`} dos ${v.lendTotal} lendários de ${mes} soltos.` : `Era o último dos ${v.lendTotal} lendários de ${mes}.`)
+      : `Entrou pro hall dos míticos. Agora ${v.miticos === 1 ? 'tem 1 caçador' : `são ${v.miticos} caçadores`} lá.`;
+    avisoPessoal({ id: l ? `vivo-l-${v.mes}-${v.lendSoltos}` : `vivo-m-${v.miticos}`, titulo, texto, link: l ? 'bestiario.html' : 'hall.html', rotulo: l ? 'Ir caçar' : 'Ver o hall' });
+    if (agora && sinoEstado().ativo) anunciaVivo({ l, titulo: titulo + '!', texto, link: l ? 'bestiario.html' : 'hall.html', rotulo: l ? 'Ir caçar' : 'Ver o hall' });
+  });
+}
+const FILA_VIVO = [];
+function anunciaVivo(e) {
+  if ($('.vivo-pop')) { FILA_VIVO.push(e); return; }
+  const o = document.createElement('div'); o.className = 'vivo-pop ' + (e.l ? 'vp-lend' : 'vp-mit'); o.setAttribute('role', 'status'); o.setAttribute('data-test', 'vivo-pop');
+  o.innerHTML = `<div class="vp-ic">${e.l ? ICO_LEND : ico('hall')}</div><div class="vp-tx"><span class="vp-k">Agora no FlowDesk</span><b data-test="vivo-titulo">${esc(e.titulo)}</b><p>${esc(e.texto)}</p><a class="vp-bt" href="${e.link}" data-test="vivo-ir">${esc(e.rotulo)}</a></div><button type="button" class="vp-x" aria-label="Fechar aviso" data-test="vivo-fechar">×</button><i class="vp-tempo" aria-hidden="true"></i>`;
+  document.body.appendChild(o);
+  let resta = 10000, ini = Date.now(), t = null;
+  const sai = () => { clearTimeout(t); o.classList.add('sai'); setTimeout(() => { o.remove(); const prox = FILA_VIVO.shift(); if (prox) setTimeout(() => anunciaVivo(prox), 400); }, 300); };
+  const conta = () => { ini = Date.now(); t = setTimeout(sai, resta); o.classList.remove('pausa'); };
+  o.style.setProperty('--resta', resta + 'ms');
+  o.addEventListener('mouseenter', () => { clearTimeout(t); resta -= Date.now() - ini; o.classList.add('pausa'); });
+  o.addEventListener('mouseleave', conta);
+  $('.vp-x', o).onclick = sai;
+  requestAnimationFrame(() => { o.classList.add('on'); conta(); });
+}
+// ---------- achou um bug? (bug de verdade, fora do bestiário) ----------
+// o relato vai pro email do professor; se o bug for confirmado, entra no mural com o nome ou só com o ID do aluno
+const BUGREAL_CONQ = { id: 'bugreal', conquista: 'Achou um bug de verdade', get nivel() { return nivelAtual(); }, semXp: true, itens: [] };
+const chaveRelatos = () => 'fd:relatos:' + (sessao() || 'anon');
+const hex = async (t, n) => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0, n).map((x) => x.toString(16).padStart(2, '0')).join(''); };
+// ID público do aluno: o mesmo em todos os relatos, sem mostrar o email
+const idPublico = async () => (await hex('fdaluno|' + (sessao() || LS.get('fd:anon-id', '') || (() => { const r = crypto.randomUUID(); LS.set('fd:anon-id', r); return r; })()), 3)).toUpperCase();
+const nomeCurto = (nome) => { const p = String(nome || '').split(/\s+/).filter(Boolean); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0] || ''; };
+const navegadorDe = () => { const ua = navigator.userAgent;
+  const nv = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Outro';
+  const so = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  return `${nv}${so ? ' no ' + so : ''} · tela ${innerWidth}×${innerHeight}`; };
+// o print vai menor (até 1400 px de largura, em JPEG) pra caber no email
+const printMenor = (f) => new Promise((ok, erro) => { const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => { let w = img.naturalWidth, h = img.naturalHeight, q = 0.82; const max = 1400; if (w > max) { h = Math.round(h * max / w); w = max; }
+    const c = document.createElement('canvas'); let out = '';
+    for (let i = 0; i < 4; i++) { c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); out = c.toDataURL('image/jpeg', q); if (out.length <= 850000) break; w = Math.round(w * 0.75); h = Math.round(h * 0.75); q = 0.72; }
+    URL.revokeObjectURL(u); out.length <= 850000 ? ok(out) : erro(new Error('grande')); };
+  img.onerror = () => { URL.revokeObjectURL(u); erro(new Error('imagem')); }; img.src = u; });
+// de tempos em tempos confere os relatos que ainda estão na fila: confirmado vira conquista
+async function relatosConfere(forca) {
+  const meus = LS.get(chaveRelatos(), []), abertos = meus.filter((r) => r.estado !== 'confirmado' && r.estado !== 'recusado');
+  if (!CACA_API || !abertos.length) return meus;
+  const ult = +LS.get('fd:relatos-visto', 0); if (!forca && Date.now() - ult < 10 * 60000) return meus;
+  try {
+    const j = await (await fetch(`${CACA_API}/real/estado?ids=${abertos.map((r) => r.id).join(',')}`)).json(); LS.set('fd:relatos-visto', Date.now());
+    let nova = false;
+    meus.forEach((r) => { const e = (j.relatos || {})[r.id]; if (!e) return; r.estado = e.estado; if (e.titulo) r.titulo = e.titulo;
+      const d = dados(); if (e.estado === 'confirmado' && d && !(d.bugsReais || []).includes(r.id)) { d.bugsReais = [...(d.bugsReais || []), r.id]; nova = true; } });
+    LS.set(chaveRelatos(), meus);
+    meus.forEach((r) => { if (r.estado === 'confirmado' && r.titulo) avisoPessoal({ id: 'bug-' + r.id, titulo: 'O professor confirmou o seu bug', texto: r.titulo + '. Ele já está no mural.', link: 'bugs-reais.html', rotulo: 'Ver o mural' }); });
+    if (nova) { salvar(); conquista(BUGREAL_CONQ); }
+  } catch (e) { /* sem conexão: confere na próxima */ }
+  return meus;
+}
+PAGINAS.bugreal = () => {
+  const c = contas()[sessao()] || { nome: '' }, ant = (() => { try { return JSON.parse(sessionStorage.getItem('fd:pg-ant') || 'null'); } catch (e) { return null; } })();
+  const email = /@/.test(sessao() || '') && sessao() !== 'aluno@teste.com' ? sessao() : '';
+  const sprintTx = `Sprint ${VERSAO}`;
+  casca('bugreal', `<section class="br-topo"><div class="br-ico" aria-hidden="true">${ico('bugreal')}</div><div><h1 data-test="titulo-pagina">Achou um bug?</h1>
+      <p>Alguma coisa no FlowDesk travou, sumiu ou não fez sentido? Avise o professor. Se o bug for confirmado, ele entra no mural com o seu nome, ou só com o seu ID se você preferir.</p></div></section>
+    <div class="caca-grade br-grade"><section class="painel br-form"><h2>Avisar o professor</h2>
+      <form id="fBr" novalidate>
+        <div class="campo"><label for="brTx">O que aconteceu? <i>*</i></label><textarea class="in" id="brTx" data-test="bug-texto" rows="5" maxlength="3000" placeholder="Ex.: retestei o BUG-02, marquei Falhou e ele ficou parado com a Gabriela. Não consigo retestar de novo."></textarea><div class="dica">Conte o que você fez antes, na ordem. Isso ajuda o professor a achar o bug.</div></div>
+        <div class="campo"><label for="brEsp">O que você esperava que acontecesse? <small>(opcional)</small></label><textarea class="in curto" id="brEsp" data-test="bug-esperado" rows="2" maxlength="1000" placeholder="Ex.: o bug voltar pra Pronto pra QA pra eu retestar"></textarea></div>
+        <div class="campo"><label for="brPr">Print da tela <small>(opcional, ajuda muito)</small></label><label class="arquivo" for="brPr" id="brBox"><input type="file" id="brPr" data-test="bug-print" accept="image/*"><span class="btn sec peq">Escolher imagem</span><span class="nome" id="brPrN">Nenhuma imagem escolhida</span></label><img id="brPrV" class="br-prev" alt="Prévia do print" hidden></div>
+        <div class="campo"><label for="brMail">Seu email <small>(pro professor te responder)</small></label><input class="in" id="brMail" data-test="bug-email" type="email" autocomplete="email" value="${esc(email)}" placeholder="voce@email.com"><div class="dica">Só o professor vê o seu email. Ele não aparece no mural.</div></div>
+        <div class="campo"><label>Se o bug for confirmado, como você quer aparecer no mural?</label>
+          <div class="seg br-seg" id="brSeg"><label data-test="mural-nome"><input type="radio" name="brMu" value="nome" checked><span>Com o meu nome</span></label><label data-test="mural-id"><input type="radio" name="brMu" value="id"><span>Só com o meu ID</span></label></div>
+          <div id="brNomeC"><input class="in" id="brNome" data-test="bug-nome" maxlength="60" value="${esc(c.nome || '')}" placeholder="Seu nome"></div>
+          <div class="br-vira" data-test="mural-previa">No mural vai aparecer: <b id="brVira">…</b></div></div>
+        <p class="dica br-junto" data-test="bug-contexto">Vai junto pro professor: ${ant ? `a tela onde você estava (<b>${esc(ant.t)}</b>), ` : ''}a ${esc(sprintTx)} e o navegador.</p>
+        <div class="br-acoes"><button class="btn" data-test="bug-enviar" id="brEnv">Avisar o professor</button><span class="br-ok" id="brOk" role="status" aria-live="polite"></span></div>
+      </form>
+      <div class="meus" id="brMeus" hidden><h3>Seus relatos</h3><div id="brMeusL"></div></div></section>
+      <aside class="caca-lado"><section class="painel br-mural"><h2>Mural dos bugs confirmados</h2><p class="dica">Bugs de verdade que os alunos acharam no FlowDesk.</p><div id="brMural" data-test="mural" class="br-lista"><p class="dica">Carregando…</p></div></section>
+        <section class="painel"><h2>Como funciona</h2><ol class="passos-c"><li>Você conta o que aconteceu e, se puder, manda um print.</li><li>O relato chega no email do professor, com a tela, a sprint e o navegador.</li><li>Ele tenta reproduzir. Se for bug, corrige e te responde por email.</li><li>Bug confirmado entra no mural e você ganha a conquista <b>Achou um bug de verdade</b>.</li></ol></section></aside></div>`);
+  let relId = crypto.randomUUID(), print = '', meuId = '';
+  const vira = () => { const nome = $('input[name=brMu]:checked').value === 'nome'; $('#brNomeC').hidden = !nome;
+    $('#brVira').textContent = nome ? (nomeCurto($('#brNome').value) || 'escreva o seu nome') : `ID #${meuId || '…'}`; };
+  idPublico().then((x) => { meuId = x; vira(); });
+  $$('input[name=brMu]').forEach((r) => { r.onchange = vira; }); $('#brNome').oninput = vira; vira();
+  $('#brPr').onchange = async () => { const f = $('#brPr').files[0]; print = ''; $('#brPrV').hidden = true; limpaErros();
+    if (!f) { $('#brPrN').textContent = 'Nenhuma imagem escolhida'; return; }
+    if (!/^image\//.test(f.type)) { $('#brPrN').textContent = 'Nenhuma imagem escolhida'; $('#brPr').value = ''; return erroCampo('brBox', 'Escolha uma imagem (PNG ou JPG)'); }
+    $('#brPrN').textContent = f.name;
+    try { print = await printMenor(f); $('#brPrV').src = print; $('#brPrV').hidden = false; } catch (e) { erroCampo('brBox', 'Não deu pra ler essa imagem. Tente outra.'); }
+  };
+  const estadoTx = (r) => r.estado === 'confirmado' ? `<span class="br-est ok">Confirmado</span>${r.titulo ? `<span class="br-tit">${esc(r.titulo)}</span>` : ''}` : r.estado === 'recusado' ? '<span class="br-est nao">Não era bug</span>' : '<span class="br-est fila">Na fila do professor</span>';
+  const pintaMeus = (meus) => { $('#brMeus').hidden = !meus.length;
+    $('#brMeusL').innerHTML = meus.slice().reverse().map((r) => `<div class="br-meu" data-test="meu-relato"><div class="br-meu-h"><span>${dataHora(r.quando)}</span>${estadoTx(r)}</div><p>${esc(r.texto)}</p></div>`).join(''); };
+  pintaMeus(LS.get(chaveRelatos(), [])); relatosConfere(true).then(pintaMeus);
+  const pintaMural = (bugs) => { $('#brMural').innerHTML = bugs.length ? bugs.map((b) => `<div class="br-item" data-test="mural-item"><span class="br-av ${b.nome ? '' : 'id'}">${b.nome ? esc(iniciais(b.nome)) : '#'}</span><div><b>${b.nome ? esc(b.nome) : `ID #${esc(b.id || '')}`}</b><p>${esc(b.titulo)}</p><small>${new Date(b.quando).toLocaleDateString('pt-BR')}</small></div></div>`).join('')
+    : '<p class="br-vazio" data-test="mural-vazio">Nenhum bug confirmado ainda. O primeiro pode ser o seu.</p>'; };
+  if (CACA_API) fetch(`${CACA_API}/mural`).then((r) => r.json()).then((j) => pintaMural(j.bugs || [])).catch(() => { $('#brMural').innerHTML = '<p class="dica">Não deu pra carregar o mural agora.</p>'; });
+  else pintaMural([]);
+  $('#fBr').onsubmit = async (ev) => {
+    ev.preventDefault(); limpaErros(); $('#brOk').textContent = ''; $('#brOk').className = 'br-ok';
+    const texto = $('#brTx').value.trim(), mail = $('#brMail').value.trim(), comNome = $('input[name=brMu]:checked').value === 'nome', nome = $('#brNome').value.trim();
+    let ok = true;
+    if (texto.length < 20) { erroCampo('brTx', 'Conte o que aconteceu com um pouco mais de detalhe'); ok = false; }
+    if (mail && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(mail)) { erroCampo('brMail', 'Esse email não parece certo'); ok = false; }
+    if (comNome && !nome) { erroCampo('brNome', 'Escreva o seu nome ou escolha aparecer só com o ID'); ok = false; }
+    if (!ok) return;
+    const corpo = { id: relId, texto, esperado: $('#brEsp').value.trim(), pagina: ant ? `${ant.t} (${ant.u})` : '', sprint: String(VERSAO), modo: BEST ? 'bestiario' : 'classico', navegador: navegadorDe(),
+      nome: comNome ? nome : '', mostrar: comNome, contato: mail, idpub: meuId, print };
+    $('#brEnv').disabled = true; $('#brEnv').textContent = 'Enviando…';
+    try {
+      const r = await fetch(`${CACA_API}/real`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) }), j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.erro || 'Não deu pra enviar agora. Tente de novo em instantes.');
+      const meus = LS.get(chaveRelatos(), []); meus.push({ id: relId, quando: j.quando || agora(), texto: texto.slice(0, 140), estado: 'pendente' }); LS.set(chaveRelatos(), meus);
+      pintaMeus(meus); relId = crypto.randomUUID(); print = '';
+      $('#brTx').value = ''; $('#brEsp').value = ''; $('#brPr').value = ''; $('#brPrN').textContent = 'Nenhuma imagem escolhida'; $('#brPrV').hidden = true;
+      $('#brOk').textContent = 'Pronto, o professor recebeu. Quando ele confirmar, aparece aqui em Seus relatos.'; $('#brOk').classList.add('ok');
+    } catch (e) { $('#brOk').textContent = e.message || 'Não deu pra enviar agora. Tente de novo em instantes.'; $('#brOk').classList.add('falha'); }
+    $('#brEnv').disabled = false; $('#brEnv').textContent = 'Avisar o professor';
+  };
+};
 PAGINAS.caca = () => {
   if (BEST) return location.replace('bestiario.html');
   const c = contas()[sessao()], mes = new Date().toLocaleDateString('pt-BR', { month: 'long' });

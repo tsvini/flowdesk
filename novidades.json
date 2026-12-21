@@ -1,0 +1,10 @@
+[
+  {
+    "id": "2026-12-21-achou-um-bug",
+    "quando": "2026-12-21T12:00:00-03:00",
+    "titulo": "Achou um bug? Agora dá pra avisar o professor",
+    "texto": "Tem um botão novo no menu: Achou um bug?. Você conta o que aconteceu, o professor recebe por email e, se o bug for confirmado, ele entra no mural com o seu nome ou só com o seu ID.",
+    "link": "bugs-reais.html",
+    "rotulo": "Avisar um bug"
+  }
+]

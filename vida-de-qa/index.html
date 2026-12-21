@@ -283,15 +283,35 @@ a.selo.ouro:hover{border-color:#f5b81c}
 .bs-leg p{color:var(--mut);font-size:14px;line-height:1.45;margin-top:4px}
 .bs-vivo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:20px;padding:12px 16px;border-radius:12px;background:rgba(245,184,28,.06);border:1px solid rgba(245,184,28,.3);font-size:15px}
 .bs-vivo[hidden]{display:none}
-.ef-vivo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:28px;padding:12px 16px;border-radius:12px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.35);font-size:15px}
-.ef-vivo[hidden]{display:none}
-.ef-k{color:#c4b5fd}
-.ef-l{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding:0;list-style:none}
-.ef-l li{display:flex;align-items:center;gap:8px;color:var(--tx)}
-.ef-l li i{font-style:normal;font:700 11.5px/1 Inter,sans-serif;padding:4px 8px;border-radius:999px;background:rgba(34,197,94,.14);color:#86efac;border:1px solid rgba(34,197,94,.35)}
-.ef-l li i.pl{background:rgba(232,121,249,.12);color:#f0abfc;border-color:rgba(232,121,249,.35)}
-.ef-l li small{color:var(--mut,#a99fc4);font-size:13px}
-.ef-mes{color:var(--mut,#a99fc4);font-size:14px}
+.vivo{margin-top:34px;padding:26px 26px 24px;border-radius:22px;background:linear-gradient(180deg,rgba(124,58,237,.10),rgba(18,19,28,.6) 60%);border:1px solid rgba(139,92,246,.32)}
+.vivo[hidden],.vivo-c[hidden]{display:none}
+.vivo-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:20px}
+.vivo-ao{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#86efac}
+.vivo-cab h3{font-size:clamp(22px,2.6vw,30px);flex:1 1 100%}
+.vivo-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.vivo-c{background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:20px 20px 18px;display:flex;flex-direction:column;min-width:0}
+.vivo-c h4{font:700 17px/1.2 SG,Inter,sans-serif;margin-bottom:14px;color:var(--tx)}
+.vivo-c h4 span{color:var(--mut);font:600 14px Inter,sans-serif;margin-left:6px}
+.crachas{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.cr{flex:1 1 130px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid}
+.cr b{font:700 42px/1 SG,Inter,sans-serif}
+.cr span{font-size:14px;line-height:1.3;color:#d9dbe6}
+.cr.jr{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.35)}.cr.jr b{color:#86efac}
+.cr.pl{background:rgba(232,121,249,.08);border-color:rgba(232,121,249,.35)}.cr.pl b{color:#f0abfc}
+.ef-t{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.ef-t li{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--tx)}
+.ef-t li i{width:10px;height:10px;border-radius:50%;flex:none;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.ef-t li i.pl{background:#e879f9;box-shadow:0 0 0 3px rgba(232,121,249,.18)}
+.ef-t li small{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}
+.bugs-v{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.bv{padding:12px 14px;border-radius:12px;background:var(--p2);border:1px solid var(--line);border-left:3px solid #ea580c}
+.bv-tg{display:flex;gap:6px;margin-bottom:7px}
+.bv-tg i{font:700 11.5px/1 Inter,sans-serif;font-style:normal;padding:4px 8px;border-radius:6px}
+.bv-tg .t-bug{background:#c2410c;color:#fff}.bv-tg .t-ok{background:rgba(34,197,94,.14);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.bv b{display:block;font-size:15.5px;line-height:1.35;color:var(--tx);overflow-wrap:anywhere}
+.bv small{display:block;margin-top:5px;font-size:13px;color:var(--mut)}.bv small strong{color:#d9dbe6;font-weight:600}
+.vivo-pe{margin-top:auto;padding-top:14px;font-size:14px;line-height:1.5;color:var(--mut)}.vivo-pe b{color:var(--lil)}
+@media (max-width:600px){.vivo{padding:20px 16px 18px}.vivo-c{padding:16px}.cr b{font-size:34px}}
 .vv-k{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--lend)}
 .vv-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pulsa 2s infinite}
 .vv-i{display:flex;align-items:center;gap:8px;color:var(--tx)}
@@ -699,7 +719,13 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
       </div>
     </div>
   </div>
-  <div class="ef-vivo" id="efVivo" hidden aria-live="polite"><span class="vv-k ef-k"><i class="vv-dot" aria-hidden="true"></i>Efetivações recentes no FlowDesk</span><ul class="ef-l" id="efLista"></ul><span class="ef-mes" id="efMes"></span></div>
+  <section class="vivo" id="vivo" hidden aria-label="Acontecendo agora no FlowDesk">
+    <div class="vivo-cab"><span class="vivo-ao"><i class="vv-dot" aria-hidden="true"></i>Ao vivo no FlowDesk</span><h3 id="vivoH">Alunos sendo efetivados e achando bug de verdade</h3></div>
+    <div class="vivo-g">
+      <article class="vivo-c" id="efVivo" hidden><h4>Efetivações<span id="efMes"></span></h4><div class="crachas" id="efCr"></div><ul class="ef-t" id="efLista"></ul><p class="vivo-pe">Ninguém é efetivado de graça: júnior sai no Desafio 1 e pleno no Desafio 2, dentro do FlowDesk.</p></article>
+      <article class="vivo-c" id="brVivo" hidden><h4>Bugs de verdade achados por alunos</h4><ul class="bugs-v" id="brLista"></ul><p class="vivo-pe">Achou um bug no FlowDesk? Use o botão <b>Achou um bug?</b> no menu. Se o professor confirmar, ele aparece aqui.</p></article>
+    </div>
+  </section>
 </div></section>
 
 <section class="band bs" id="bestiario"><div class="wrap">
@@ -819,19 +845,32 @@ footer .rodape a:not(.marca):hover{color:var(--tx)}
 
 <script>
 // números ao vivo do FlowDesk: quantos lendários do mês ainda estão soltos e quantos já entraram no hall dos míticos (some se o servidor não responder)
-// efetivações recentes no FlowDesk (sem nome: só o nível e quando). Some se ninguém se efetivou nos últimos 30 dias.
-fetch('https://flowdesk-visitas.tsvini111.workers.dev/efetivacoes').then((r) => (r.ok ? r.json() : null)).then((v) => {
-  if (!v || !Array.isArray(v.ultimas) || !v.ultimas.length) return;
+// ao vivo no FlowDesk: efetivações recentes (sem nome, só o nível) e bugs de verdade confirmados (nome só de quem escolheu aparecer).
+// cada cartão some se não tiver nada; o bloco todo some se os dois estiverem vazios
+(() => {
   const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ha = (iso) => { const m = (Date.now() - Date.parse(iso)) / 6e4; if (m < 2) return 'agora há pouco'; if (m < 60) return `há ${Math.round(m)} min`; const h = m / 60; if (h < 24) return `há ${Math.round(h)} h`; const d = Math.floor(h / 24); return d === 1 ? 'ontem' : `há ${d} dias`; };
-  document.getElementById('efLista').innerHTML = v.ultimas.slice(0, 4).map((x) => x.nivel === 'pleno'
-    ? `<li><i class="pl">pleno</i>Alguém virou QA pleno <small>${ha(x.quando)}</small></li>`
-    : `<li><i>júnior</i>Alguém virou QA júnior <small>${ha(x.quando)}</small></li>`).join('');
-  const nm = v.no_mes || {}, j = nm.junior || 0, p = nm.pleno || 0, mes = MESES[parseInt(String(v.mes).slice(5, 7), 10) - 1];
-  const partes = [j ? `${j} ${j === 1 ? 'virou' : 'viraram'} júnior` : '', p ? `${p} ${p === 1 ? 'virou' : 'viraram'} pleno` : ''].filter(Boolean);
-  document.getElementById('efMes').textContent = partes.length && mes ? `Em ${mes}: ${partes.join(' e ')}` : '';
-  document.getElementById('efVivo').hidden = false;
-}).catch(() => {});
+  const pega = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  Promise.all([pega('https://flowdesk-visitas.tsvini111.workers.dev/efetivacoes'), pega('https://flowdesk-caca-bugs.tsvini111.workers.dev/mural')]).then(([ef, mu]) => {
+    const temEf = !!(ef && Array.isArray(ef.ultimas) && ef.ultimas.length), temBug = !!(mu && Array.isArray(mu.bugs) && mu.bugs.length);
+    if (temEf) {
+      const nm = ef.no_mes || {}, j = nm.junior || 0, p = nm.pleno || 0, mes = MESES[parseInt(String(ef.mes).slice(5, 7), 10) - 1];
+      document.getElementById('efMes').textContent = mes && (j || p) ? `em ${mes}` : 'nos últimos 30 dias';
+      document.getElementById('efCr').innerHTML = (j || p) ? [j ? `<div class="cr jr"><b>${j}</b><span>${j === 1 ? 'virou' : 'viraram'} QA júnior</span></div>` : '', p ? `<div class="cr pl"><b>${p}</b><span>${p === 1 ? 'virou' : 'viraram'} QA pleno</span></div>` : ''].join('') : '';
+      document.getElementById('efCr').hidden = !(j || p);
+      document.getElementById('efLista').innerHTML = ef.ultimas.slice(0, 4).map((x) => `<li><i class="${x.nivel === 'pleno' ? 'pl' : ''}" aria-hidden="true"></i>Alguém virou QA ${x.nivel === 'pleno' ? 'pleno' : 'júnior'}<small>${ha(x.quando)}</small></li>`).join('');
+      document.getElementById('efVivo').hidden = false;
+    }
+    if (temBug) {
+      document.getElementById('brLista').innerHTML = mu.bugs.slice(0, 3).map((b) => `<li class="bv"><div class="bv-tg"><i class="t-bug">bug</i><i class="t-ok">confirmado</i></div><b>${esc(b.titulo)}</b><small>achado por <strong>${b.nome ? esc(b.nome) : 'ID #' + esc(b.id || '')}</strong> · ${new Date(b.quando).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small></li>`).join('');
+      document.getElementById('brVivo').hidden = false;
+    }
+    if (!temEf && !temBug) return;
+    document.getElementById('vivoH').textContent = temEf && temBug ? 'Alunos sendo efetivados e achando bug de verdade' : temEf ? 'Alunos sendo efetivados agora' : 'Bugs de verdade que alunos acharam';
+    document.getElementById('vivo').hidden = false;
+  });
+})();
 fetch('https://flowdesk-progresso.tsvini111.workers.dev/vitrine').then((r) => (r.ok ? r.json() : null)).then((v) => {
   if (!v || typeof v.lendSoltos !== 'number' || !v.lendTotal) return;
   const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
