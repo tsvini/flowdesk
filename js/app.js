@@ -231,6 +231,18 @@ function andaSprint(d, v = VERSAO, grava = true) {
     d.chat.releases.push({ de: 'lucas', tx: 'Release da Sprint 15 publicada em homologação: correções dos bugs do FD-101.', quando: agora() });
     d.chat.bugs.push({ de: 'gabriela', tx: 'Corrigi os bugs que você abriu. Estão em Pronto pra QA. Pode testar 🙏', quando: agora() });
   }
+  // reteste que falhou na Sprint 15 (arquivo errado, passos diferentes do report): a Gabriela olha de novo e devolve pra Pronto pra QA,
+  // senão o bug fica parado com ela até a Sprint 16 e a missão do EP10 trava
+  if (v === 15) bugsDe(d).filter((b) => b.reaberto && b.corrigidoEm === 15 && b.coluna === 'afazer').forEach((b) => {
+    const ult = (b.retestes || []).slice(-1)[0];
+    if (!ult || Date.now() - Date.parse(ult.quando) < 60000) return;
+    b.coluna = 'qa'; b.reaberto = false; mudou = true;
+    const t = textoBug(b), titulo = /espa[çc]o/i.test(t), anexo = !titulo && /anexo|mb|arquivo/i.test(t);
+    com(b, anexo ? 'Olhei de novo e, na Sprint 15, o anexo de exatamente 5 MB entra. Confere se o arquivo tinha 5 MB certinho: no plano de testes do FD-101 tem o documento-5MB-exato.pdf em Arquivos de teste. Pode retestar?'
+      : titulo ? 'Olhei de novo e, na Sprint 15, os passos do report funcionam: título só com espaços não cria o chamado. Confere se testou na Sprint 15, do mesmo jeito do report. Se achou outra coisa quebrada, é um bug novo. Pode retestar?'
+      : 'Olhei de novo e não consegui reproduzir na Sprint 15 seguindo os passos do report. Confere se testou na Sprint 15, do mesmo jeito do report. Pode retestar?');
+    d.chat.bugs.push({ de: 'gabriela', tx: `Olhei o ${b.id} de novo e não consegui reproduzir na Sprint 15. Devolvi pra Pronto pra QA, deixei um comentário no card.`, quando: agora() });
+  });
   if (v >= 16 && !d.sprints[16]) {
     d.sprints[16] = agora(); mudou = true;
     bugsDe(d).filter((b) => b.coluna !== 'concluido' && (!b.corrigidoEm || b.reaberto)).forEach((b) => { b.coluna = 'qa'; b.corrigidoEm = 16; b.reaberto = false;
@@ -1442,7 +1454,7 @@ function retesteHtml(c) {
       <div class="campo"><label for="rtC">Comentário <small>(opcional)</small></label><input class="in" id="rtC" data-test="reteste-comentario" placeholder="Ex.: testei também uma variação além dos passos do report"></div>
       <div class="fbtns"><button type="button" class="btn sec" id="rtX">Cancelar</button><button class="btn" data-test="salvar-reteste">Registrar reteste</button></div></form>`;
   else if (c.coluna === 'concluido') corpo = '<p class="dica" data-test="bug-fechado">Bug fechado depois do reteste.</p>';
-  else corpo = `<p class="dica">${c.reaberto ? 'Reaberto: voltou pra Gabriela com o print do reteste.' : 'Esperando a correção da Gabriela.'}</p>`;
+  else corpo = `<p class="dica">${c.reaberto ? 'Reaberto: voltou pra Gabriela com o print do reteste. Ela olha de novo e devolve pra Pronto pra QA.' : 'Esperando a correção da Gabriela.'}</p>`;
   return `<div class="sec rt" data-test="reteste"><div class="k">Reteste</div>${corpo}${hist}</div>`;
 }
 function ligaReteste(c) {
