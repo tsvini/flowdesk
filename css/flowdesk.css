@@ -2272,6 +2272,7 @@ button.ws-f:hover{background:#1f1f2c}button.ws-f.on{background:#2a2540;color:#ff
 .cac-como ol{list-style:none;counter-reset:cc;margin:0;padding:0;display:grid;gap:10px}
 .cac-como li{counter-increment:cc;display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;font-size:13.5px;line-height:1.45;color:#e7dcb8}
 .cac-como li::before{content:counter(cc);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(245,184,28,.14);border:1px solid #f5b81c;color:#fcd34d;font-weight:800;font-size:12.5px;line-height:1}
+.cac-prox p{font-size:14px;line-height:1.5;color:#e7dcb8;margin:0}.cac-prox p+p{margin-top:6px;color:#bfae7d;font-size:13.5px}.cac-prox b{color:#fcd34d}.cac-prims b{color:#fff;font-weight:700}
 .cac-s{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
 .cac-sq{position:relative;width:100%;aspect-ratio:1;border-radius:16px;border:2px solid #f5b81c;background:radial-gradient(circle at 50% 60%,rgba(245,184,28,.34),#0b0904 70%);display:grid;place-items:center;overflow:hidden;margin-bottom:6px}
 .cac-sq span{font-size:44px;font-weight:800;line-height:1;color:#fcd34d;text-shadow:0 0 18px rgba(245,184,28,.85)}

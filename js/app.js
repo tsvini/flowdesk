@@ -1168,11 +1168,15 @@ function cacadaHTML(v, ld, d) {
   const tempo = dias >= 2 ? `${dias} dias` : horas >= 2 ? `${horas} horas` : 'menos de 2 horas';
   const slot = (x) => `<li class="cac-s ${x.meu ? 'meu' : x.pego ? 'pego' : 'solto'}"><div class="cac-sq">${x.meu ? `<img src="${esc(x.meu.arte)}" alt="${esc(x.meu.nome)}">` : '<span aria-hidden="true">?</span>'}${x.volta ? '<em class="cac-volta">voltou</em>' : ''}</div>`
     + `<b>${x.meu ? esc(x.meu.nome) : x.pego ? 'Pego' : 'Solto'}</b><small>${x.meu ? 'você pegou' : x.pego ? (x.prim ? `1º: ${esc(x.prim)}` : 'alguém já pegou') : 'ninguém pegou'}</small></li>`;
+  // todos pegos: no lugar do como pegar, a próxima caçada (e quem pegou primeiro, pra quem tem conta na nuvem)
+  const prox = MESES_N[(parseInt(String(v.mes).slice(5, 7), 10) || 0) % 12], prims = L ? [...new Set(L.map((x) => x.primeiro).filter((n) => n && n !== 'Caçador sem nome'))] : [];
+  const proxima = `<div class="cac-como cac-prox"><span class="cac-ct">Próxima caçada</span><p>Os lendários de ${prox} chegam em <b>${tempo}</b>.</p><p>São 3 novos, e pode voltar um que ninguém pegou nos meses anteriores.</p>`
+    + (prims.length ? `<p class="cac-prims">Pegaram primeiro em ${mesL}: ${prims.map((n) => `<b>${esc(n)}</b>`).join(', ')}</p>` : '') + '</div>';
   const libera = bsBestLib(d);
   return `<div class="cac-l"><span class="cac-k">${ico('trofeu')}Caçada de ${mesL}</span><h4>${tit}</h4>
-      <p>${soltos ? 'O primeiro a pegar cada um ganha o Vida de QA 2 de graça.' : 'Os de ' + mesL + ' acabaram. No dia 1 chegam lendários novos.'}</p>
+      <p>${soltos ? 'O primeiro a pegar cada um ganha o Vida de QA 2 de graça.' : 'Quem pegou cada um primeiro ganhou o Vida de QA 2.'}</p>
       ${total ? `<div class="cac-corpo"><ul class="cac-ss" aria-label="Lendários de ${mesL}">${S.map(slot).join('')}</ul>
-        ${soltos ? `<div class="cac-como"><span class="cac-ct">Como pegar um lendário</span><ol><li>Pegue os raros no bestiário. Cada raro vira uma pista.</li><li>Use a pista num lendário e decifre a charada.</li><li>Deixe a tela do jeito que a charada pede e aperte a câmera.</li></ol></div>` : ''}</div>` : ''}
+        ${soltos ? `<div class="cac-como"><span class="cac-ct">Como pegar um lendário</span><ol><li>Pegue os raros no bestiário. Cada raro vira uma pista.</li><li>Use a pista num lendário e decifre a charada.</li><li>Deixe a tela do jeito que a charada pede e aperte a câmera.</li></ol></div>` : proxima}</div>` : ''}
       <div class="cac-pe">${libera ? `<a class="cac-bt" href="bestiario.html" data-test="ir-cacar">Ir caçar</a>` : `<span class="cac-tr">${ico('cadeado')}O bestiário abre no EP22</span>`}
         ${soltos ? `<span class="cac-tempo" title="Quem ninguém pegar pode voltar num mês que vem">Vão embora em ${tempo}</span>` : ''}</div></div>
     <div class="cac-m"><div class="cac-mh"><div class="cac-emb" aria-hidden="true"><i><svg viewBox="0 0 24 24"><defs><linearGradient id="cacIri" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0abfc"/><stop offset=".5" stop-color="#a5f3fc"/><stop offset="1" stop-color="#fcd34d"/></linearGradient></defs>${ICONE.hall}</svg></i></div>
