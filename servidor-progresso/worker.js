@@ -244,6 +244,12 @@ export default {
       if (u.pathname.startsWith('/mit/')) { const r = await mitRotas(u, req, env, h); if (r) return r; }
       if (u.pathname === '/erro' && req.method === 'POST') return await anotaErro(req, env, h);
       if (u.pathname === '/vitrine' && req.method === 'GET') return await vitrine(req, env, h);
+      // efetivações (júnior/pleno) de quem salva na nuvem: só o nível e a data, nada de aluno (o contador do site importa as de antes de 17/12)
+      if (u.pathname === '/efetivacoes' && req.method === 'GET') {
+        const r = await env.DB.prepare("SELECT json_extract(dados, '$.dados.efetivadoEm') AS j, json_extract(dados, '$.dados.promovidoEm') AS p FROM progresso WHERE j IS NOT NULL OR p IS NOT NULL").all();
+        const itens = (r.results || []).flatMap((x) => [x.j && { quando: String(x.j), nivel: 'junior' }, x.p && { quando: String(x.p), nivel: 'pleno' }].filter(Boolean)).sort((a, b) => (a.quando < b.quando ? -1 : 1));
+        return J({ itens }, 200, { ...h, 'cache-control': 'public, max-age=300' });
+      }
       if (u.pathname === '/novo' && req.method === 'POST') {
         if (!(await passa(env, req, 'novo', 20))) return J({ erro: 'Muitas contas novas hoje. Tenta amanhã.' }, 429, h);
         const c = novoCodigo(), agora = Date.now();
