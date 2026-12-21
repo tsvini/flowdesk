@@ -2061,7 +2061,7 @@ PAGINAS.efetivacao = () => {
       <div class="e-bg"></div><div class="e-dots"></div>
       <i class="e-sp" style="left:38px;top:96px"></i><i class="e-sp" style="left:392px;top:150px;transform:scale(.7)"></i><i class="e-sp" style="left:30px;top:470px;transform:scale(.55)"></i><i class="e-sp" style="left:386px;top:500px;transform:scale(.9)"></i>
       <div class="e-lan"><span>FLOWDESK · FLOWDESK · FLOWDESK</span></div><div class="e-lan2"></div>
-      <div class="e-badge"><div class="e-hd"><div class="e-slot"></div><div class="e-top"><img src="img/icon.png" alt=""><b>FlowDesk</b></div><div class="e-id">ID ${id}</div></div>
+      <div class="e-bsh"></div><div class="e-badge"><div class="e-hd"><div class="e-slot"></div><div class="e-top"><img src="img/icon.png" alt=""><b>FlowDesk</b></div><div class="e-id">ID ${id}</div></div>
         <div class="e-foto" id="efFoto" data-test="cartao-foto"><span id="efIni"></span></div>
         <div class="e-nm" id="efNome" data-test="cartao-nome"></div><div class="e-cg" data-test="cartao-cargo">${C.cargo}</div>
         <div class="e-meta"><div>TIME<b>Produto</b></div><div style="text-align:right"><span id="efEfet"></span> EM<b>${data}</b></div></div>
