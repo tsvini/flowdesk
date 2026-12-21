@@ -1105,7 +1105,7 @@ PAGINAS.dashboard = () => {
   const linhaTime = { rafael: 'Dúvida de regra é com ele', gabriela: ultGabi ? `“${ultGabi.tx.replace(/\s*\p{Extended_Pictographic}/gu, '')}”` : 'Desenvolve o FD-101', lucas: 'Daily às 9h15', beatriz: 'Review na sexta, 16h', vinicius: 'Seu mentor, pode perguntar' };
   const pc = placarCache(), bugs = pc ? pc.bugs : [1, 2, 3].map((n) => ({ n, ganhador: null }));
   const mesNome = new Date().toLocaleDateString('pt-BR', { month: 'long' }).toUpperCase();
-  casca('dashboard', `<section class="saud"><div><div class="dia" data-test="data-hoje">${hoje.charAt(0).toUpperCase() + hoje.slice(1)}</div><h1 data-test="titulo-pagina">${oi}, ${esc(c.nome.split(' ')[0]).replace(/&lt;(\/?)(b|i|u|s|em|strong)&gt;/gi, '<$1$2>')}.</h1></div>
+  casca('dashboard', `<section class="saud"><div><div class="dia" data-test="data-hoje">${hoje.charAt(0).toUpperCase() + hoje.slice(1)}</div><h1 data-test="titulo-pagina">${oi}, ${esc(c.nome.split(' ')[0]).replace(/&lt;(\/?)(b|i|u|s|em|strong)&gt;/gi, '<$1$2>')}.</h1>${BEST ? '<a class="cac-chip" id="cacChip" href="#vdLe" data-test="ir-cacada" hidden></a>' : ''}</div>
       ${fala('vinicius', 'VINÍCIUS · SEU MENTOR', msg)}</section>
     ${cardAvalia(d)}
     <div class="grade">
@@ -1142,6 +1142,13 @@ async function aoVivoDashboard(d) {
   const v = await pega('le', NUVEM_URL + '/vitrine');
   if (!v || typeof v.lendSoltos !== 'number') { le.innerHTML = '<div class="cac-l"><p class="vd-v">Não deu pra carregar a caçada agora.</p></div>'; return; }
   le.innerHTML = cacadaHTML(v, await lendDoMes(), d);
+  const ch = $('#cacChip');
+  if (ch) {
+    const mesC = MESES_N[parseInt(String(v.mes).slice(5, 7), 10) - 1] || '', so = le.querySelectorAll('.cac-s.solto').length, tot = le.querySelectorAll('.cac-s').length;
+    ch.innerHTML = `<i class="cac-cd" aria-hidden="true"></i>${ico('trofeu')}<span><b>Caçada de ${mesC}:</b> ${!tot ? 'os lendários estão chegando' : so ? `${so} ${so === 1 ? 'lendário solto' : 'lendários soltos'}` : 'todos os lendários foram pegos'}</span><em>Ver<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></em>`;
+    ch.hidden = false;
+    ch.onclick = (e) => { e.preventDefault(); le.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+  }
 }
 // o detalhe de cada lendário do mês (quem pegou primeiro, quantos caçadores, qual voltou): só pra quem tem conta na nuvem
 async function lendDoMes() {
