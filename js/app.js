@@ -1105,8 +1105,9 @@ PAGINAS.dashboard = () => {
   const linhaTime = { rafael: 'Dúvida de regra é com ele', gabriela: ultGabi ? `“${ultGabi.tx.replace(/\s*\p{Extended_Pictographic}/gu, '')}”` : 'Desenvolve o FD-101', lucas: 'Daily às 9h15', beatriz: 'Review na sexta, 16h', vinicius: 'Seu mentor, pode perguntar' };
   const pc = placarCache(), bugs = pc ? pc.bugs : [1, 2, 3].map((n) => ({ n, ganhador: null }));
   const mesNome = new Date().toLocaleDateString('pt-BR', { month: 'long' }).toUpperCase();
-  casca('dashboard', `<section class="saud"><div><div class="dia" data-test="data-hoje">${hoje.charAt(0).toUpperCase() + hoje.slice(1)}</div><h1 data-test="titulo-pagina">${oi}, ${esc(c.nome.split(' ')[0]).replace(/&lt;(\/?)(b|i|u|s|em|strong)&gt;/gi, '<$1$2>')}.</h1>${BEST ? '<a class="cac-chip" id="cacChip" href="#vdLe" data-test="ir-cacada" hidden></a>' : ''}</div>
+  casca('dashboard', `<section class="saud"><div><div class="dia" data-test="data-hoje">${hoje.charAt(0).toUpperCase() + hoje.slice(1)}</div><h1 data-test="titulo-pagina">${oi}, ${esc(c.nome.split(' ')[0]).replace(/&lt;(\/?)(b|i|u|s|em|strong)&gt;/gi, '<$1$2>')}.</h1></div>
       ${fala('vinicius', 'VINÍCIUS · SEU MENTOR', msg)}</section>
+    ${BEST ? '<a class="cac-ban" id="cacChip" href="#vdLe" data-test="ir-cacada" hidden></a>' : ''}
     ${cardAvalia(d)}
     <div class="grade">
       <div class="g2">${hero}</div>
@@ -1144,11 +1145,19 @@ async function aoVivoDashboard(d) {
   le.innerHTML = cacadaHTML(v, await lendDoMes(), d);
   const ch = $('#cacChip');
   if (ch) {
-    const mesC = MESES_N[parseInt(String(v.mes).slice(5, 7), 10) - 1] || '', so = le.querySelectorAll('.cac-s.solto').length, tot = le.querySelectorAll('.cac-s').length;
-    ch.innerHTML = `<i class="cac-cd" aria-hidden="true"></i>${ico('trofeu')}<span><b>Caçada de ${mesC}:</b> ${!tot ? 'os lendários estão chegando' : so ? `${so} ${so === 1 ? 'lendário solto' : 'lendários soltos'}` : 'todos os lendários foram pegos'}</span><em>Ver<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></em>`;
+    // o aviso do topo: os lendários do mês (só "?"), o mítico e quanto falta, e leva até a caçada
+    const mesC = MESES_N[parseInt(String(v.mes).slice(5, 7), 10) - 1] || '', ts = [...le.querySelectorAll('.cac-s')], so = ts.filter((x) => x.classList.contains('solto')).length;
+    const sp = new Date(Date.now() - 3 * 3600e3), falta = Date.UTC(sp.getUTCFullYear(), sp.getUTCMonth() + 1, 1) + 3 * 3600e3 - Date.now();
+    const dd = Math.floor(falta / 864e5), hh = Math.floor(falta / 36e5), [n, u] = dd >= 2 ? [dd, 'dias'] : hh >= 1 ? [hh, hh === 1 ? 'hora' : 'horas'] : ['<1', 'hora'];
+    ch.innerHTML = `<span class="cb-ts" aria-hidden="true">${ts.map((x) => `<i class="cb-t${x.classList.contains('solto') ? ' on' : ''}">?</i>`).join('')}<i class="cb-t cb-mit"><svg viewBox="0 0 24 24">${ICONE.hall}</svg></i></span>
+      <span class="cb-tx"><small>Caçada de ${mesC}</small><b>${!ts.length ? 'Os lendários estão chegando' : so ? `${so} ${so === 1 ? 'lendário solto' : 'lendários soltos'} no FlowDesk` : `Todos os lendários de ${mesC} foram pegos`}</b>
+        <span>${so ? 'O primeiro a pegar cada um ganha o Vida de QA 2.' : 'Os próximos chegam no dia 1.'} ${v.miticos ? `O mítico já tem ${v.miticos} no hall.` : 'O mítico ainda não foi pego por ninguém.'}</span></span>
+      <span class="cb-fim">${ts.length ? `<span class="cb-tempo"><b>${n}</b><span>${u}<br>${so ? 'pra acabar' : 'pros novos'}</span></span>` : ''}<span class="cb-bt">Ver a caçada<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></span>`;
+    ch.setAttribute('aria-label', `Caçada de ${mesC}: ver os lendários e o mítico`);
     ch.hidden = false;
     ch.onclick = (e) => { e.preventDefault(); le.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
   }
+
 }
 // o detalhe de cada lendário do mês (quem pegou primeiro, quantos caçadores, qual voltou): só pra quem tem conta na nuvem
 async function lendDoMes() {
