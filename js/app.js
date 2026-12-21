@@ -1171,7 +1171,8 @@ function cacadaHTML(v, ld, d) {
   const libera = bsBestLib(d);
   return `<div class="cac-l"><span class="cac-k">${ico('trofeu')}Caçada de ${mesL}</span><h4>${tit}</h4>
       <p>${soltos ? 'O primeiro a pegar cada um ganha o Vida de QA 2 de graça.' : 'Os de ' + mesL + ' acabaram. No dia 1 chegam lendários novos.'}</p>
-      ${total ? `<ul class="cac-ss" aria-label="Lendários de ${mesL}">${S.map(slot).join('')}</ul>` : ''}
+      ${total ? `<div class="cac-corpo"><ul class="cac-ss" aria-label="Lendários de ${mesL}">${S.map(slot).join('')}</ul>
+        ${soltos ? `<div class="cac-como"><span class="cac-ct">Como pegar um lendário</span><ol><li>Pegue os raros no bestiário. Cada raro vira uma pista.</li><li>Use a pista num lendário e decifre a charada.</li><li>Deixe a tela do jeito que a charada pede e aperte a câmera.</li></ol></div>` : ''}</div>` : ''}
       <div class="cac-pe">${libera ? `<a class="cac-bt" href="bestiario.html" data-test="ir-cacar">Ir caçar</a>` : `<span class="cac-tr">${ico('cadeado')}O bestiário abre no EP22</span>`}
         ${soltos ? `<span class="cac-tempo" title="Quem ninguém pegar pode voltar num mês que vem">Vão embora em ${tempo}</span>` : ''}</div></div>
     <div class="cac-m"><div class="cac-mh"><div class="cac-emb" aria-hidden="true"><i><svg viewBox="0 0 24 24"><defs><linearGradient id="cacIri" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0abfc"/><stop offset=".5" stop-color="#a5f3fc"/><stop offset="1" stop-color="#fcd34d"/></linearGradient></defs>${ICONE.hall}</svg></i></div>
