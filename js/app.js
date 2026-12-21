@@ -2105,12 +2105,35 @@ PAGINAS.efetivacao = () => {
   foto.onpointerup = () => { if (arr) { arr = null; salvar(); } };
   const ajusta = () => { const w = $('.efc-prev').clientWidth; $('.efc-wrap').style.transform = `scale(${Math.min(1, w / 1200)})`; $('.efc-prev').style.height = (627 * Math.min(1, w / 1200)) + 'px'; };
   addEventListener('resize', ajusta); ajusta(); pinta();
+  const desenhaFoto = async (cv) => {
+    const efc = $('#efc'), er = efc.getBoundingClientRect(), fr = foto.getBoundingClientRect(), s = er.width / 1200, r = 71;
+    const cx = (fr.left + fr.width / 2 - er.left) / s, cy = (fr.top + fr.height / 2 - er.top) / s;
+    const mt = getComputedStyle($('.efc .e-badge')).transform, mm = /matrix\(([^)]+)\)/.exec(mt || ''), ang = mm ? Math.atan2(+mm[1].split(',')[1], +mm[1].split(',')[0]) : 0;
+    const pleno = nv === 'pleno', k = cv.width / 1200, g = cv.getContext('2d'), cs = getComputedStyle(foto);
+    const circ = (rr) => { g.beginPath(); g.arc(0, 0, rr, 0, Math.PI * 2); };
+    g.save(); g.scale(k, k); g.translate(cx, cy); g.rotate(ang);
+    g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 30 * k; g.shadowOffsetY = 10 * k; circ(r + 9); g.fillStyle = pleno ? '#6ee7b7' : '#a78bfa'; g.fill(); g.restore();
+    circ(r + 6); g.fillStyle = pleno ? '#0e1f1c' : '#161130'; g.fill();
+    circ(r); g.clip();
+    const gr = g.createLinearGradient(-r, -r, r, r); gr.addColorStop(0, pleno ? '#6ee7b7' : '#a78bfa'); gr.addColorStop(1, pleno ? '#059669' : '#7c3aed'); g.fillStyle = gr; g.fillRect(-r, -r, 2 * r, 2 * r);
+    if (cfg.foto) {
+      const im = new Image(); im.src = cfg.foto; await im.decode();
+      const S = 2 * r * cfg.zoom; g.drawImage(im, -r + (2 * r - S) * cfg.x / 100, -r + (2 * r - S) * cfg.y / 100, S, S);
+    } else if ($('#efIni').textContent) {
+      g.fillStyle = cs.color; g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText($('#efIni').textContent, 0, 2);
+    }
+    g.restore();
+  };
   $('#efBaixar').onclick = async () => {
     const bt = $('#efBaixar'); bt.disabled = true; bt.textContent = 'Gerando…';
     try {
       if (!window.htmlToImage) await new Promise((ok, erro) => { const sc = document.createElement('script'); sc.src = 'js/vendor/html-to-image.js'; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc); });
       await document.fonts.ready;
-      const url = await window.htmlToImage.toPng($('#efc'), { pixelRatio: 2, width: 1200, height: 627, cacheBust: true });
+      // a foto (e o círculo dela) é desenhada à mão por cima: no Safari o gerador de imagem perde a foto e às vezes tira o círculo do lugar
+      foto.style.visibility = 'hidden';
+      let cv; try { cv = await window.htmlToImage.toCanvas($('#efc'), { pixelRatio: 2, width: 1200, height: 627, cacheBust: true }); } finally { foto.style.visibility = ''; }
+      await desenhaFoto(cv);
+      const url = cv.toDataURL('image/png');
       const a = document.createElement('a'); a.href = url; a.download = `${nv === 'pleno' ? 'promocao' : 'efetivacao'}-flowdesk.png`; a.click();
       if (!cfg.nomeTravado) { cfg.nomeTravado = true; salvar(); $('#efInNome').disabled = true; $('#efTrava').textContent = 'O nome fica fixo depois do primeiro download, igual a um crachá de verdade.'; }
       toast('Cartão baixado. Agora é só postar!');
