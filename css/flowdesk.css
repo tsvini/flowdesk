@@ -2299,7 +2299,7 @@ button.ws-f:hover{background:#1f1f2c}button.ws-f.on{background:#2a2540;color:#ff
 .cac-mh{display:flex;align-items:center;gap:16px;margin-bottom:6px}
 .cac-mk{font-size:13px;font-weight:700;color:#f0abfc}
 .cac-mn{display:flex;align-items:center;gap:10px}
-.cac-mn b{font-size:46px;font-weight:800;line-height:1;background:linear-gradient(90deg,#f0abfc,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cac-mn b{display:inline-block;padding:.04em .16em .06em .06em;margin:0 -.08em 0 -.06em;font-size:46px;font-weight:800;line-height:1.05;background:linear-gradient(90deg,#f0abfc,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
 .cac-mn span{font-size:14px;color:#ecdcff;line-height:1.3}
 .cac-m p{font-size:14px;color:#c9b0dc;line-height:1.5;margin:0}
 .cac-m{justify-content:center}.cac-m .vd-link{color:#f0abfc;margin-top:0;padding-top:12px}
