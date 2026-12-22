@@ -159,24 +159,54 @@
   $('#kTem button').onclick = function () { $('#mCartao').hidden = true; $('#iErro').hidden = true; abre('#mInsc'); };
   $('#xSim').onclick = sai;
   $('#xCartao').onclick = function () { $('#mSair').hidden = true; abreCarteira(); };
-  // o número é escrito com os traços enquanto a pessoa digita (dá pra colar de qualquer jeito)
-  $('#iNum').addEventListener('input', function () {
-    if (this.selectionStart !== this.value.length) return;
-    var x = this.value.toUpperCase().replace(/[^0-9A-Z]/g, ''); if (!x || 'VINI'.indexOf(x) === 0) { this.value = x; return; }
-    x = x.replace(/^VINI/, '').slice(0, 8); this.value = 'VINI-' + x.slice(0, 4) + (x.length > 4 ? '-' + x.slice(4) : '');
-  });
-  $('#fInsc').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var er = $('#iErro'), bt = $('#iBtn'); er.hidden = true;
-    if ($('#iNum').value.replace(/[^0-9A-Za-z]/g, '').replace(/^VINI/i, '').length !== 8) { er.textContent = 'O número tem 8 letras e números depois do VINI.'; er.hidden = false; return; }
+  // os dois campos aceitam os dois códigos: o número de inscrição (VINI-XXXX-XXXX) e o código do cartão de acesso (CTFL-XXXXXX)
+  // (não tem como um parecer o outro: o número de inscrição nunca tem a letra L)
+  function leCodigo(v) {
+    var x = String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, ''), c = x.replace(/^VINI/, '');
+    if (c.indexOf('CTFL') === 0) return { tipo: 'ctfl', r: c.slice(4, 10), falta: c.length - 4 !== 6 };
+    return { tipo: 'vini', r: c.slice(0, 8), falta: c.length !== 8, cru: x };
+  }
+  function escreveCodigo(inp, padrao) {
+    if (inp.selectionStart !== inp.value.length) return;
+    var d = leCodigo(inp.value), x = inp.value.toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (!x || 'VINI'.indexOf(x) === 0 || 'CTFL'.indexOf(x) === 0) { inp.value = x; return; }
+    if (d.tipo === 'ctfl') inp.value = 'CTFL-' + d.r;
+    else if (padrao === 'vini' || x.indexOf('VINI') === 0) inp.value = 'VINI-' + d.r.slice(0, 4) + (d.r.length > 4 ? '-' + d.r.slice(4) : '');
+  }
+  function dicas() {
+    var a = leCodigo($('#iNum').value).tipo === 'ctfl', b = /^VINI./.test($('#kCod').value.toUpperCase());
+    $('#iDica').hidden = !a; $('#iBtn').textContent = a ? 'Ativar o cartão de acesso' : 'Entrar';
+    $('#kDica').hidden = !b; $('#kBtn').textContent = b ? 'Entrar com a inscrição' : 'Ativar';
+  }
+  $('#iNum').addEventListener('input', function () { escreveCodigo(this, 'vini'); $('#iErro').hidden = true; dicas(); });
+  $('#kCod').addEventListener('input', function () { escreveCodigo(this, 'ctfl'); $('#kErro').hidden = true; dicas(); });
+  var diz = function (er, t) { er.textContent = t; er.hidden = false; };
+  function limpaCodigos() { $('#mInsc').hidden = $('#mCartao').hidden = true; $('#iNum').value = $('#kCod').value = ''; dicas(); }
+  function entraCom(num, er, bt) {
     bt.disabled = true;
-    pede('/ctfl/entrar', { numero: $('#iNum').value, t: undefined }).then(function (r) {
+    return pede('/ctfl/entrar', { numero: num, t: undefined }).then(function (r) {
       bt.disabled = false;
-      if (r.s !== 200) { er.textContent = (r.j && r.j.erro) || 'Não deu certo. Tente de novo.'; er.hidden = false; return; }
-      IMGS = {}; entrou(r.j); $('#mInsc').hidden = true; $('#iNum').value = '';
+      if (r.s !== 200) return diz(er, (r.j && r.j.erro) || 'Não deu certo. Tente de novo.');
+      IMGS = {}; entrou(r.j); limpaCodigos();
       adota().then(carregaEu).then(function () { aviso('Pronto, a sua coleção está aqui.'); aoEntrar(); });
     });
-  });
+  }
+  function ativaCom(cod, er, bt) {
+    bt.disabled = true; var nova = !sess;
+    return comInscricao().then(function (ok) { return ok ? pede('/ctfl/ativar', { codigo: cod }) : { s: 0, j: { erro: 'Não consegui criar a sua inscrição. Tente de novo.' } }; }).then(function (r) {
+      bt.disabled = false;
+      if (!(r.j && r.j.ok)) return diz(er, (r.j && r.j.erro) || 'Não deu certo. Tente de novo.');
+      limpaCodigos(); carregaEu().then(function () { aviso('Cartão ativado. A sala está liberada pra você.'); if (nova) abreCarteira(); });
+    });
+  }
+  function usaCodigo(valor, er, bt, padrao) {
+    er.hidden = true; var d = leCodigo(valor);
+    if (d.tipo === 'ctfl') return d.falta ? diz(er, 'O código do cartão tem 6 letras e números depois do CTFL.') : ativaCom('CTFL-' + d.r, er, bt);
+    if (padrao === 'ctfl' && d.cru.indexOf('VINI') !== 0) return d.cru.length === 6 ? ativaCom('CTFL-' + d.cru, er, bt) : diz(er, 'O código do cartão tem 6 letras e números depois do CTFL.');
+    if (d.falta) return diz(er, 'O número tem 8 letras e números depois do VINI.');
+    return entraCom('VINI-' + d.r.slice(0, 4) + '-' + d.r.slice(4), er, bt);
+  }
+  $('#fInsc').addEventListener('submit', function (e) { e.preventDefault(); usaCodigo($('#iNum').value, $('#iErro'), $('#iBtn'), 'vini'); });
   $('#fConta').addEventListener('submit', function (e) {
     e.preventDefault();
     var em = $('#cEmail').value.trim(), se = $('#cSenha').value, er = $('#cErro'), bt = $('#cBtn');
@@ -189,18 +219,7 @@
       else { er.textContent = (r.j && r.j.erro) || 'Não deu certo. Tente de novo.'; er.hidden = false; }
     });
   });
-  $('#fCartao').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var er = $('#kErro'), bt = $('#kBtn'); er.hidden = true;
-    if ($('#kCod').value.replace(/[^0-9A-Za-z]/g, '').replace(/^CTFL/i, '').length !== 6) { er.textContent = 'O código tem 6 letras e números depois do CTFL.'; er.hidden = false; return; }
-    bt.disabled = true;
-    var nova = !sess;
-    comInscricao().then(function (ok) { return ok ? pede('/ctfl/ativar', { codigo: $('#kCod').value }) : { s: 0, j: { erro: 'Não consegui criar a sua inscrição. Tente de novo.' } }; }).then(function (r) {
-      bt.disabled = false;
-      if (r.j && r.j.ok) { $('#mCartao').hidden = true; $('#kCod').value = ''; carregaEu().then(function () { aviso('Cartão ativado. A sala está liberada pra você.'); if (nova) abreCarteira(); }); }
-      else { er.textContent = (r.j && r.j.erro) || 'Não deu certo. Tente de novo.'; er.hidden = false; }
-    });
-  });
+  $('#fCartao').addEventListener('submit', function (e) { e.preventDefault(); usaCodigo($('#kCod').value, $('#kErro'), $('#kBtn'), 'ctfl'); });
   // o cartão de inscrição: o número, o nome (se a pessoa quiser) e o Vini
   function abreCarteira() {
     if (!sess || !sess.num) return;

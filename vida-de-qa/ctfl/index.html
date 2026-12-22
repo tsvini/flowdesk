@@ -198,6 +198,7 @@
     <h2>Já tenho inscrição</h2>
     <p class="mini">Digite o número do seu cartão de inscrição. As suas artes, os seus giros e o cartão de acesso aparecem neste navegador.</p>
     <label>Número de inscrição<input id="iNum" placeholder="VINI-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"></label>
+    <p class="mini aten" id="iDica" hidden>Esse é o código do cartão de acesso, o que vem no curso. Pode ativar por aqui mesmo.</p>
     <p class="erro" id="iErro" hidden></p>
     <button class="btn" type="submit" id="iBtn">Entrar</button>
     <p class="mini">Ainda não tem? Não precisa fazer nada: o número sai sozinho quando você gira a roleta ou ativa o cartão de acesso.</p>
@@ -240,7 +241,8 @@
     <button type="button" class="fecha" data-fecha aria-label="Fechar">×</button>
     <h2>Ativar o cartão de acesso</h2>
     <p class="mini">O código está na mensagem de boas-vindas do curso de simulados na Udemy. Depois de ativado, a sua inscrição fica liberada pra sempre.</p>
-    <label>Código<input id="kCod" placeholder="CTFL-XXXXXX" autocomplete="off" autocapitalize="characters"></label>
+    <label>Código<input id="kCod" placeholder="CTFL-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"></label>
+    <p class="mini aten" id="kDica" hidden>Esse é um número de inscrição. Pode entrar com ele por aqui mesmo.</p>
     <p class="erro" id="kErro" hidden></p>
     <button class="btn" type="submit" id="kBtn">Ativar</button>
     <p class="mini troca" id="kTem"><button type="button" class="link">Já tenho inscrição: entrar antes</button></p>
@@ -279,6 +281,6 @@
 </div>
 <div class="toast" id="sToast" role="status" aria-live="polite"></div>
 <footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a> · <a href="../ache-o-bug/">Ache o bug</a></span></div></footer>
-<script src="sala.js?v=16"></script>
+<script src="sala.js?v=17"></script>
 </body>
 </html>
