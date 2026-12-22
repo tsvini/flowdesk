@@ -128,7 +128,9 @@
   })();
 
   // ---------- janelas ----------
-  function abre(id) { $(id).hidden = false; var i = $(id).querySelector('input'); if (i) setTimeout(function () { i.focus(); }, 30); }
+  // a janela que abre por último fica por cima (ex.: o login aberto de dentro da roleta)
+  var zModal = 60;
+  function abre(id) { $(id).hidden = false; $(id).style.zIndex = ++zModal; var i = $(id).querySelector('input'); if (i) setTimeout(function () { i.focus(); }, 30); }
   document.querySelectorAll('.modal').forEach(function (m) {
     m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('[data-fecha]')) m.hidden = true; });
   });
