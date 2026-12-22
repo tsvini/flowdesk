@@ -254,6 +254,12 @@
     redesenha(); abre('#mCarteira');
   }
 
+  // quantas provas foram começadas, entregues e aprovadas: só a ação e de onde a pessoa veio (o mesmo contador das visitas)
+  function conta(a) {
+    if (qs.get('api') === 'local') return;
+    var r = ''; try { r = sessionStorage.getItem('fd_origem') || ''; } catch (e) { }
+    try { fetch('https://flowdesk-visitas.tsvini111.workers.dev/s', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ a: a, r: r || qs.get('origem') || '', w: navigator.webdriver ? 1 : 0 }) }).catch(function () { }); } catch (e) { }
+  }
   // ---------- a prova ----------
   function comeca(modo, bt) {
     bt.disabled = true;
@@ -261,6 +267,7 @@
       bt.disabled = false;
       if (r.s !== 200) { aviso((r.j && r.j.erro) || 'Não consegui montar a prova.'); return carregaEu(); }
       P = { id: r.j.id, modo: r.j.modo, acesso: r.j.acesso, qs: r.j.questoes, tempo: r.j.tempo, corte: r.j.corte, resp: r.j.questoes.map(function () { return null; }), rev: r.j.questoes.map(function () { return false; }), est: {}, i: 0, inicio: Date.now(), fim: false };
+      if (modo === 'prova') conta('comecou');
       salva(); abreProva();
     });
   }
@@ -399,6 +406,7 @@
     pede('/ctfl/fim', { id: P.id, respostas: P.resp }).then(function (r) {
       $('#fnEntrega').disabled = false;
       if (r.s !== 200) { P.fim = false; salva(); aviso((r.j && r.j.erro) || 'Não consegui corrigir. Tente entregar de novo.'); return; }
+      if (P.modo === 'prova') { conta('entregou'); if (r.j.aprovado) conta('passou'); if (r.j.gabaritou) conta('gabaritou'); }
       LS.del(KP); resultado(r.j, usado);
     });
   }
@@ -737,6 +745,7 @@
           if (r.j && r.j.limite) { fechaPalco(); aviso(r.j.erro); carregaEu().then(me.atualiza); return; }
           fechaPalco(); aviso((r.j && r.j.erro) || 'Não consegui girar agora. Tente de novo.'); me.atualiza(); return;
         }
+        conta('girou');
         var d = r.j; me.restantes = d.restantes; me.usou = true; if (!d.restantes) tiraGiro(me.id);
         if (eu) { eu.colecao = { tem: d.tem, total: d.total }; if (d.curso) eu.lendaria = true; if (d.album) eu.album = true; if (eu.giros && typeof d.semana === 'number') eu.giros.usados = eu.giros.limite - d.semana; }
         palco(d, imgArte(d.arte.n, 'g'), function () {
