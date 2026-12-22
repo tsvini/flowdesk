@@ -78,7 +78,7 @@
     a.innerHTML = h.join('');
     // o fecho da página repete só o botão principal
     $('#sAcoes2').innerHTML = h[0] || '';
-    desenhaColecaoInicio(); desenhaHallMeu();
+    desenhaColecaoInicio(); pintaHall();
     // os giros de uma prova aprovada que a pessoa ainda não usou (valem 14 dias)
     girosGuardados().then(function (l) {
       var n = l.reduce(function (s, x) { return s + x.restantes; }, 0); if (!n || $('#sAcoes [data-acao="giros"]')) return;
@@ -884,7 +884,7 @@
     if (prova) el.dataset.prova = prova;
     if (nome) {
       el.innerHTML = '<p>O seu nome no Hall: <b>' + esc(nome) + '</b></p><button type="button" class="link h-sair">Tirar o meu nome</button>';
-      q('.h-sair').onclick = function () { pede('/ctfl/hall/sair').then(function (r) { if (r.s === 200) { desenhaHall(el, null, prova); carregaHall(); if (eu) { eu.hall = null; desenhaHallMeu(); } } }); };
+      q('.h-sair').onclick = function () { pede('/ctfl/hall/sair').then(function (r) { if (r.s === 200) { desenhaHall(el, null, prova); carregaHall(); if (eu) { eu.hall = null; pintaHall(); } } }); };
       return;
     }
     el.innerHTML = '<form class="hall-form" novalidate><label>Como o seu nome aparece no Hall<input class="h-nome" maxlength="24" autocomplete="name" placeholder="Ex.: Ana Souza"></label>' +
@@ -899,7 +899,7 @@
         if (!ok) return;
         pede('/ctfl/hall/entrar', { nome: nm, aceite: ac, id: prova }).then(function (r) {
           // quem gabaritou sem inscrição acabou de ganhar uma, e a tela pode ter sido redesenhada: pega o formulário de novo
-          if (r.s === 200) { desenhaHall(el, r.j.hall, prova); carregaHall(); if (eu) { eu.hall = r.j.hall; desenhaHallMeu(); } aviso('Pronto, você está no Hall.'); }
+          if (r.s === 200) { desenhaHall(el, r.j.hall, prova); carregaHall(); if (eu) { eu.hall = r.j.hall; pintaHall(); } aviso('Pronto, você está no Hall.'); }
           else erro((r.j && r.j.erro) || 'Não deu certo. Tente de novo.');
         });
       });
@@ -941,7 +941,7 @@
     if (!HALL) return;
     var g = HALL.g, li = function (l) { return l.map(function (x) { return '<li>' + esc(x.nome) + ', ' + new Date(x.quando).toLocaleDateString('pt-BR') + '</li>'; }).join('') || '<li>Ninguém ainda.</li>'; };
     $('#sHallG').innerHTML = li(g); $('#sHallC').innerHTML = li(HALL.c);
-    $('#sHallTopo').textContent = g.length ? 'O Vini já perdeu ' + (g.length === 1 ? '1 vez' : g.length + ' vezes') + '. A última foi pra ' + g[g.length - 1].nome + '.' : 'O Vini está invicto. Ninguém gabaritou a prova dele ainda.';
+    $('#sHallTopo').textContent = eu && eu.conta && eu.dourado && !eu.hall ? 'Você derrubou o Vini! Falta colocar o seu nome.' : g.length ? 'O Vini já perdeu ' + (g.length === 1 ? '1 vez' : g.length + ' vezes') + '. A última foi pra ' + g[g.length - 1].nome + '.' : 'O Vini está invicto. Ninguém gabaritou a prova dele ainda.';
     if (LUTA) LUTA.dados();
   }
   function carregaHall() {
@@ -950,13 +950,16 @@
   LUTA = (function () {
     var sec = $('#hall'), me = {}, qual = 'g', k = 0, pausado = false, usou = false, visivel = false, vez = 0, proxima = 0, assina = '';
     var T = {
-      g: { quem: 'Vini, o fiscal', conta: function (n) { return n === 1 ? '1 derrota' : n + ' derrotas'; }, hex: ['40', 'de 40'], ko: 'K.O.!', arte: 'vini_erro.webp', alt: 'O Vini derrotado, com a mão na cabeça e chorando', pb: '40 de 40 acertos', sub: 'gabaritou e derrubou o Vini', det: 'a vencer', tit: 'Quem já venceu o Vini', vc: 'desafiar',
+      g: { quem: 'Vini, o fiscal', conta: function (n) { return n === 1 ? '1 derrota' : n + ' derrotas'; }, hex: ['40', 'de 40'], ko: 'K.O.!', arte: 'vini_erro.webp', alt: 'O Vini derrotado, com a mão na cabeça e chorando', pb: '40 de 40 acertos', sub: 'gabaritou e derrubou o Vini', det: 'a vencer', ganhou: 'Você venceu!', tit: 'Quem já venceu o Vini', vc: 'desafiar',
         vazio: { arte: 'vini_lupa.webp', alt: 'O Vini debochado, olhando pela lupa', fala: 'Ninguém gabaritou a minha prova ainda.', nome: 'Invicto', sub: 'Acerte as 40 e o seu nome entra pra história', bt: 'Desafiar o Vini', pb: 'quem vai ser o primeiro?' } },
-      c: { quem: 'Vini, o colecionador', conta: function (n) { return n === 1 ? '1 álbum completo' : n + ' álbuns completos'; }, hex: ['11', 'de 11'], ko: 'Completo!', arte: 'vini_envelope2.webp', alt: 'O Vini comemorando', pb: '11 de 11 artes', sub: 'completou o álbum do Vini', det: 'a completar', tit: 'Quem já completou o álbum', vc: 'girar',
+      c: { quem: 'Vini, o colecionador', conta: function (n) { return n === 1 ? '1 álbum completo' : n + ' álbuns completos'; }, hex: ['11', 'de 11'], ko: 'Completo!', arte: 'vini_envelope2.webp', alt: 'O Vini comemorando', pb: '11 de 11 artes', sub: 'completou o álbum do Vini', det: 'a completar', ganhou: 'Você conseguiu!', tit: 'Quem já completou o álbum', vc: 'girar',
         vazio: { arte: 'vini_pensando.webp', alt: 'O Vini pensando', fala: 'Será que alguém junta as 11 artes?', nome: 'Falta você', sub: 'Junte as 11 da roleta e abra a arte secreta', bt: 'Ver a roleta', pb: 'quem vai ser o primeiro?' } }
     };
-    var lista = function () { return (HALL ? HALL[qual] : []).map(function (x, i) { return { n: i + 1, nome: x.nome, quando: x.quando }; }).reverse(); };
-    var meu = function (q) { return !!(eu && eu.hall && (q === 'g' ? eu.dourado : eu.album)); };
+    // cada Hall tem o seu direito: gabaritar abre o dos gabaritos, e juntar as 11 artes abre o dos colecionadores
+    var direito = function (q) { return !!(eu && eu.conta && (q === 'g' ? eu.dourado : eu.album)); };
+    var meu = function (q) { return direito(q) && !!eu.hall; }, falta = function (q) { return direito(q) && !eu.hall; };
+    // quem já ganhou e ainda não colocou o nome aparece primeiro, com o convite
+    var lista = function () { var l = (HALL ? HALL[qual] : []).map(function (x, i) { return { n: i + 1, nome: x.nome, quando: x.quando }; }).reverse(); if (falta(qual)) l.unshift({ n: l.length + 1, nome: T[qual].ganhou, falta: true }); return l; };
     // o nome ocupa o espaço: uma linha pros curtos, até duas pros compridos
     function cabe() {
       var e = $('#ltNome'), W = e.clientWidth, L = innerWidth, um = L > 1100 ? 168 : L > 820 ? 124 : 104, dois = L > 1100 ? 116 : L > 820 ? 92 : 80, t = um + 4, h; if (!W) return;
@@ -981,21 +984,21 @@
     }
     function mostra(golpe) {
       if (!HALL) return;
-      var t = T[qual], l = lista(), v = !l.length, eA = t.vazio; k = l.length ? (k % l.length + l.length) % l.length : 0; var x = l[k];
+      var t = T[qual], l = lista(), v = !l.length, eA = t.vazio, tot = HALL[qual].length; k = l.length ? (k % l.length + l.length) % l.length : 0; var x = l[k], f = !v && !!x.falta;
       sec.dataset.hall = qual; sec.classList.toggle('vazio', v);
       document.querySelectorAll('.lt-abas button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.hall === qual ? 'true' : 'false'); });
-      $('#ltNA').textContent = t.quem; $('#ltPA').textContent = t.conta(l.length); $('#ltNB').textContent = v ? 'Você' : x.nome; $('#ltPB').textContent = v ? eA.pb : t.pb;
+      $('#ltNA').textContent = t.quem; $('#ltPA').textContent = t.conta(tot + (falta(qual) ? 1 : 0)); $('#ltNB').textContent = v || f ? 'Você' : x.nome; $('#ltPB').textContent = v ? eA.pb : t.pb;
       $('#ltHex').textContent = v ? 'VS' : t.hex[0]; $('#ltHex2').textContent = v ? '' : t.hex[1];
       arte(v ? eA.arte : t.arte, v ? eA.alt : t.alt, v ? 'v' + qual : qual);
       $('#ltBalao').hidden = !v; $('#ltBalao').textContent = v ? eA.fala : ''; $('#ltKo').hidden = v; $('#ltKo').textContent = t.ko; $('#ltKo').dataset.t = t.ko;
-      $('#ltNome').textContent = v ? eA.nome : x.nome.normalize('NFC'); $('#ltSub').textContent = v ? eA.sub : t.sub; $('#ltDet').textContent = v ? '' : 'nº ' + x.n + ' ' + t.det + ' · ' + new Date(x.quando).toLocaleDateString('pt-BR');
-      $('#ltBt').hidden = !v || meu(qual); $('#ltBt').textContent = eA.bt; $('#ltBB').style.width = v ? '0' : '100%';
+      $('#ltNome').textContent = v ? eA.nome : x.nome.normalize('NFC'); $('#ltSub').textContent = v ? eA.sub : f ? 'Coloque o seu nome e entre pra história' : t.sub; $('#ltDet').textContent = v || f ? '' : 'nº ' + x.n + ' ' + t.det + ' · ' + new Date(x.quando).toLocaleDateString('pt-BR');
+      $('#ltBt').hidden = !v && !f; $('#ltBt').textContent = f ? 'Colocar o meu nome' : eA.bt; desenhaHallMeu(); $('#ltBB').style.width = v ? '0' : '100%';
       cabe();
       // a fila de quem já venceu, do mais novo pro mais antigo
-      $('#ltPe').hidden = v; $('#ltTit').textContent = t.tit; $('#ltVc').hidden = meu(qual); $('#ltVc small').textContent = t.vc; $('#ltPausa').hidden = l.length < 2 || reduz();
-      var as = qual + l.length + (l[0] ? l[0].nome : '') + meu(qual);
+      $('#ltPe').hidden = v; $('#ltTit').textContent = t.tit; $('#ltVc').hidden = direito(qual); $('#ltVc small').textContent = t.vc; $('#ltPausa').hidden = l.length < 2 || reduz();
+      var as = qual + l.length + (l[0] ? l[0].nome : '') + meu(qual) + falta(qual);
       if (as !== assina) {
-        assina = as; $('#ltLi').innerHTML = l.map(function (y, i) { return '<button type="button" class="lt-t' + (meu(qual) && y.nome === eu.hall ? ' eu' : '') + '" data-i="' + i + '"><span><b>' + esc(y.nome) + '</b><small>nº ' + y.n + '</small></span></button>'; }).join('');
+        assina = as; $('#ltLi').innerHTML = l.map(function (y, i) { return '<button type="button" class="lt-t' + (y.falta || (meu(qual) && y.nome === eu.hall) ? ' eu' : '') + '" data-i="' + i + '"><span><b>' + (y.falta ? 'Você' : esc(y.nome)) + '</b><small>' + (y.falta ? 'falta o nome' : 'nº ' + y.n) + '</small></span></button>'; }).join('');
         $('#ltLi').querySelectorAll('button').forEach(function (b) { b.onclick = function () { k = +b.dataset.i; clicou(); mostra(true); }; });
       }
       $('#ltLi').querySelectorAll('button').forEach(function (b, i) { var on = i === k; b.classList.toggle('on', on); if (on) { b.setAttribute('aria-current', 'true'); var c = $('#ltLi'); if (b.offsetLeft < c.scrollLeft || b.offsetLeft + b.offsetWidth > c.scrollLeft + c.clientWidth) c.scrollTo({ left: b.offsetLeft - 20, behavior: reduz() ? 'auto' : 'smooth' }); } else b.removeAttribute('aria-current'); });
@@ -1018,23 +1021,24 @@
       if (eu && !eu.erro && (eu.acesso || eu.gratis) && !(pv && !pv.fim)) { regras(bt); return; }
       $('#sAcoes').scrollIntoView({ behavior: reduz() ? 'auto' : 'smooth', block: 'center' }); var b = $('#sAcoes .btn'); if (b) b.focus({ preventScroll: true });
     }
-    $('#ltBt').onclick = $('#ltVc').onclick = function () { desafia(this); };
+    $('#ltBt').onclick = function () { var x = lista()[k]; if (x && x.falta) abreMeuHall(); else desafia(this); }; $('#ltVc').onclick = function () { desafia(this); };
     setInterval(function () { if (!visivel || pausado || reduz() || document.hidden || $('#sInicio').hidden || PALCO || document.querySelector('.modal:not([hidden])') || performance.now() < proxima || lista().length < 2) return; k++; mostra(true); }, 500);
     new IntersectionObserver(function (e) { var a = visivel; visivel = e[0].isIntersecting; sec.classList.toggle('vivo', visivel); if (visivel && !a && HALL && !me.abriu) { me.abriu = true; mostra(true); } }, { threshold: 0.25 }).observe($('#ltPalco'));
     var lg = 0; new ResizeObserver(function () { var w = $('#ltPalco').clientWidth; if (w && w !== lg) { lg = w; cabe(); setas(); } }).observe($('#ltPalco'));
     if (document.fonts) document.fonts.load('400 80px Anton', 'INVICTO').then(function () { cabe(); }, function () { });
+    me.qual = function () { return qual; }; me.meu = meu;
     me.dados = function () {
       // quem está no Hall abre na própria vitória
-      if (!usou && !me.achou && eu && eu.hall) { ['g', 'c'].some(function (q) { if (!meu(q)) return false; var i = HALL[q].map(function (x) { return x.nome; }).lastIndexOf(eu.hall); if (i < 0) return false; me.achou = true; qual = q; k = HALL[q].length - 1 - i; return true; }); }
+      if (!usou && !me.achou && eu && eu.conta) { ['g', 'c'].some(function (q) { var i = meu(q) ? HALL[q].map(function (x) { return x.nome; }).lastIndexOf(eu.hall) : -1; if (i < 0 && !falta(q)) return false; me.achou = true; qual = q; k = i < 0 ? 0 : HALL[q].length - 1 - i; return true; }); }
       mostra(false);
     };
     return me;
   })();
-  // quem já ganhou o lugar no Hall e ainda não colocou o nome
+  // quem já está no Hall aberto vê o nome que usou e pode trocar
   function desenhaHallMeu() {
-    var el = $('#sHallMeu'); el.innerHTML = ''; pintaHall();
-    if (!eu || !eu.conta || !(eu.dourado || eu.album)) return;
-    el.innerHTML = eu.hall ? '<p class="mini">Você está no Hall como <b>' + esc(eu.hall) + '</b>. <button type="button" class="link">Mudar</button></p>' : '<button type="button" class="btn ouro">Colocar o meu nome no Hall</button>';
+    var el = $('#sHallMeu'); el.innerHTML = '';
+    if (!LUTA || !LUTA.meu(LUTA.qual())) return;
+    el.innerHTML = '<p class="mini">Você está no Hall como <b>' + esc(eu.hall) + '</b>. <button type="button" class="link">Mudar</button></p>';
     el.querySelector('button').onclick = abreMeuHall;
   }
   carregaHall();
