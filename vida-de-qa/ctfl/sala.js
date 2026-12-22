@@ -505,7 +505,7 @@
     if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.lineWidth = lw || 2; c.strokeStyle = stroke; c.stroke(); }
   }
   // o: { acertos, total, corte, usado (segundos ou null), ouro (o cartão dourado de quem gabaritou) }
-  var ARTE_OURO = '../img/vini_ouro.webp';  // o Vini com o envelope dourado, sem fundo
+  var ARTE_OURO = '';  // vazio: usa a arte de sempre do Vini com o envelope (vini_envelope2)
   // o cartão dourado de quem gabaritou: moldura, raios e confete dourados, o 40 em dourado metálico e a medalha de 100%
   function desenhaOuro(cv, o) {
     var c = cv.getContext('2d'), W = 1200, H = 627;
