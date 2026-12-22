@@ -120,7 +120,6 @@ h3{font-size:22px;line-height:1.2;margin:0 0 8px}
 .beneficios b{font:700 19px/1.3 SG,Inter,sans-serif}
 .beneficios span{color:#d0c6e6}
 .gratis{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:24px 0 0 !important;padding-top:20px;border-top:1px dashed rgba(167,139,250,.35)}
-.cartao-ac{grid-row:1 / span 3}
 .cartao-ac{position:relative;display:block;width:100%;aspect-ratio:1.586;border-radius:16px;overflow:hidden;color:#fff;background:linear-gradient(135deg,#2B1250 0%,#5B21B6 58%,#8B5CF6 100%);box-shadow:0 22px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3);transform:rotate(-4deg);margin-top:6px}
 .ca-holo{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 32%,rgba(46,224,122,.32) 42%,rgba(212,196,255,.55) 50%,rgba(245,184,28,.3) 58%,transparent 68%);mix-blend-mode:screen}
 .ca-topo{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:7px;font:700 13px SG,Inter,sans-serif}
@@ -129,6 +128,7 @@ h3{font-size:22px;line-height:1.2;margin:0 0 8px}
 .ca-nome{position:absolute;left:14px;bottom:28px;font:700 17px SG,Inter,sans-serif}
 .ca-sub{position:absolute;left:14px;bottom:11px;font-size:11px;opacity:.85}
 .ca-livre{position:absolute;right:20px;top:20px;padding:4px 12px;border-radius:999px;background:rgba(46,224,122,.2);border:1px solid rgba(46,224,122,.6);color:#c4ffdf;font:700 13px Inter,sans-serif}
+.ca-livre.breve{background:rgba(245,184,28,.2);border-color:rgba(245,184,28,.7);color:#fde68a}
 .cartao-ac.grande{width:min(460px,100%);border-radius:22px;transform:rotate(-7deg);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.35)}
 .cartao-ac.grande:hover{transform:rotate(-3deg) translateY(-8px)}
 .grande .ca-topo{left:24px;top:20px;font-size:19px;gap:9px}
@@ -250,6 +250,7 @@ button.alt:hover:not(:disabled){border-color:var(--roxo2);background:rgba(139,92
 .cta{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center;margin:36px 0 0;padding:26px 28px;border-radius:22px;background:linear-gradient(135deg,rgba(139,92,246,.24),rgba(139,92,246,.06));border:1px solid rgba(167,139,250,.45)}
 .tela-res .cta h2{margin:0 0 8px}
 .cta p{margin:0}
+.cta p + p{margin-top:8px}
 .cta .cartao-ac{transform:rotate(5deg)}
 .filtro{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
 .filtro button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--p2);color:var(--mut);font-size:14px}

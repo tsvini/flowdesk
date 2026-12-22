@@ -50,6 +50,8 @@
 
   // ---------- início ----------
   function tela(id) { ['#sInicio', '#sProva', '#sRes'].forEach(function (x) { $(x).hidden = x !== id; }); window.scrollTo(0, 0); }
+  // o cartão de acesso ainda não saiu: ele vem com o curso de CTFL. No lançamento, virar pra true e trocar os "em breve" do index.html
+  var CARTAO = false;
   function carregaEu() { return pede('/ctfl/eu').then(function (r) { eu = r.s === 200 ? r.j : { conta: false, acesso: false, gratis: false, erro: r.j.erro }; desenhaInicio(); }); }
   function desenhaConta() {
     var c = $('#sConta');
@@ -70,14 +72,14 @@
     if (eu && eu.acesso) { h.push('<button type="button" class="btn" data-acao="prova">Começar uma prova</button>', '<button type="button" class="btn sec" data-acao="estudo">Modo estudo</button>'); }
     else {
       if (eu && eu.gratis) h.push('<button type="button" class="btn" data-acao="prova">Fazer a prova grátis da semana</button>');
-      else if (eu && !eu.erro) { av.textContent = 'Sua prova grátis desta semana já foi feita. A próxima libera na segunda, ' + dmy(eu.proxima) + '. Com o cartão de acesso, as provas não têm limite.'; av.hidden = false; }
-      h.push('<button type="button" class="btn sec" data-acao="cartao">Ativar o cartão de acesso</button>');
+      else if (eu && !eu.erro) { av.textContent = 'Sua prova grátis desta semana já foi feita. A próxima libera na segunda, ' + dmy(eu.proxima) + '.' + (CARTAO ? ' Com o cartão de acesso, as provas não têm limite.' : ''); av.hidden = false; }
+      if (CARTAO) h.push('<button type="button" class="btn sec" data-acao="cartao">Ativar o cartão de acesso</button>');
     }
     if (sess && eu && eu.conta) h.push('<button type="button" class="btn sec premio-bt" data-acao="colecao">Minha coleção' + (eu.colecao && eu.colecao.total ? ' <small>' + eu.colecao.tem + '/' + eu.colecao.total + '</small>' : '') + '</button>');
     if (eu && eu.erro) { av.textContent = eu.erro; av.hidden = false; }
     a.innerHTML = h.join('');
     // o fecho da página repete só o botão principal
-    $('#sAcoes2').innerHTML = h[0] || '';
+    $('#sAcoes2').innerHTML = eu && !eu.erro && !eu.acesso && !eu.gratis && !(salva && !salva.fim) && !CARTAO ? '<p class="aviso">A próxima prova grátis libera na segunda, ' + dmy(eu.proxima) + '.</p>' : h[0] || '';
     desenhaColecaoInicio(); pintaHall();
     // os giros de uma prova aprovada que a pessoa ainda não usou (valem 14 dias)
     girosGuardados().then(function (l) {
@@ -454,7 +456,7 @@
         return '<div class="ev-b' + (x.a >= R.corte ? ' ok' : '') + (i === ult.length - 1 ? ' agora' : '') + '"><b>' + x.a + '</b><i style="height:' + Math.max(4, Math.round(140 * x.a / R.total)) + 'px"></i><span>' + (i === ult.length - 1 ? 'agora' : new Date(x.q).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })) + '</span></div>';
       }).join('') + '<span class="ev-corte" style="bottom:' + (24 + Math.round(140 * R.corte / R.total)) + 'px"><em>' + R.corte + '</em></span></div><p class="mini">As suas últimas provas cronometradas neste navegador. A linha dourada é a nota de corte.</p></div>';
     }
-    if (!R.acesso) h += '<div class="cta"><div><h2>Quer saber por que errou?</h2><p>Com o cartão de acesso, o Vini explica cada questão: por que a certa é a certa, por que cada errada está errada e qual seção do programa reler. E as provas não têm limite.</p><p class="mini">O código do cartão vem na mensagem de boas-vindas do curso de simulados na Udemy.</p></div>' +
+    if (!R.acesso) h += '<div class="cta"><div><h2>Quer saber por que errou?</h2>' + (CARTAO ? '<p>Com o cartão de acesso, o Vini explica cada questão: por que a certa é a certa, por que cada errada está errada e qual seção do programa reler. E as provas não têm limite.</p><p class="mini">O código do cartão vem na mensagem de boas-vindas do curso de CTFL na Udemy.</p>' : '<p>Na revisão aqui embaixo, cada questão mostra a resposta certa e a seção do programa pra você reler.</p><p>Em breve, com o cartão de acesso, o Vini explica cada alternativa e as provas ficam sem limite. O cartão vem com o curso de CTFL do Vini na Udemy.</p>') + '</div>' +
       '<div class="cartao-ac" aria-hidden="true"><span class="ca-holo"></span><span class="ca-topo"><img src="../img/icon.png" alt=""><b>FlowDesk</b></span><span class="ca-chip"></span><span class="ca-nome">Cartão de acesso</span><span class="ca-sub">Sala de Prova · CTFL 4.0</span></div></div>';
     // o gabarito: as 40 de uma vez (clicar leva à questão) e, embaixo, a revisão de cada uma
     var erradas = R.itens.filter(function (it) { return !it.certo; }).length;

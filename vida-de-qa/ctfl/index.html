@@ -3,17 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sala de Prova do CTFL: simulado CTFL 4.0 igual à prova de verdade</title>
-<meta name="description" content="Simulado CTFL 4.0 em português: 40 questões na divisão oficial, 60 minutos, aprovação com 26. A prova muda a cada vez, as questões de técnica têm números novos e o Vini explica cada questão.">
-<meta name="robots" content="noindex">
+<title>Simulado CTFL 4.0 grátis em português: a Sala de Prova do Vini</title>
+<meta name="description" content="Simulado CTFL 4.0 em português: 40 questões na divisão oficial, 60 minutos, aprovação com 26. Uma prova grátis por semana, diferente a cada vez, com nota, resultado por capítulo e gabarito.">
 <meta name="theme-color" content="#12061F">
 <link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/ctfl/">
-<meta property="og:title" content="Sala de Prova do CTFL">
-<meta property="og:description" content="Simulado CTFL 4.0 igual à prova de verdade. Uma prova grátis por semana.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/ctfl/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Sala de Prova do CTFL: simulado grátis em português">
+<meta property="og:description" content="40 questões, 60 minutos e o Vini de fiscal. Uma prova grátis por semana, no formato da oficial.">
 <meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-ctfl.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../img/icon.png">
 <link rel="preload" as="image" href="../img/vini_fiscal.webp">
-<link rel="stylesheet" href="sala.css?v=14">
+<link rel="stylesheet" href="sala.css?v=15">
 </head>
 <body>
 <header class="topo"><div class="in">
@@ -100,7 +104,7 @@
   <section class="bloco demo">
     <div class="demo-tx">
       <h2>Errou? O Vini mostra por quê</h2>
-      <p>No modo estudo, a correção aparece na hora: por que a certa é a certa, por que cada errada está errada e qual seção do programa reler.</p>
+      <p>Responda a questão de exemplo e veja a correção: por que a certa é a certa, por que cada errada está errada e qual seção do programa reler. Em breve, com o cartão de acesso, todas vão ter a explicação do Vini.</p>
       <p>As questões de técnica saem com números novos a cada prova. Decorar o gabarito não adianta.</p>
       <button type="button" class="btn sec" id="dSorteia">Sortear outros números</button>
     </div>
@@ -132,20 +136,20 @@
         <span class="ca-holo"></span>
         <span class="ca-topo"><img src="../img/icon.png" alt=""><b>FlowDesk</b></span>
         <span class="ca-chip"></span>
-        <span class="ca-livre">Acesso livre</span>
+        <span class="ca-livre breve">Em breve</span>
         <span class="ca-nome">Cartão de acesso</span>
         <span class="ca-sub">Sala de Prova · CTFL 4.0</span>
       </div>
     </div>
     <div class="cs-tx">
-      <h2>Com o cartão de acesso, a sala fica aberta pra você</h2>
+      <h2>Em breve: o cartão que deixa a sala sempre aberta pra você</h2>
       <ul class="beneficios">
         <li><b>Provas sem limite</b><span>Faça quantas quiser. Cada uma é sorteada de novo.</span></li>
         <li><b>Modo estudo</b><span>Questão por questão, com a correção na hora.</span></li>
         <li><b>O Vini explica todas</b><span>Por que a certa é a certa, por que cada errada está errada e qual seção do programa reler.</span></li>
       </ul>
-      <p class="mini">O código do cartão vem na mensagem de boas-vindas do curso de simulados na Udemy. Ativou uma vez, fica liberado pra sempre na sua inscrição.</p>
-      <p class="gratis"><span class="tag ok">Sem cartão</span>Toda segunda libera 1 prova grátis completa, com os 60 minutos, a nota, o resultado por capítulo e o gabarito.</p>
+      <p class="mini">O cartão vem com o curso de CTFL do Vini, que ainda vai sair na Udemy.</p>
+      <p class="gratis"><span class="tag ok">Já está valendo</span>Toda segunda libera 1 prova grátis completa, com os 60 minutos, a nota, o resultado por capítulo e o gabarito.</p>
     </div>
   </section>
 
@@ -196,12 +200,12 @@
   <form class="caixa" id="fInsc" novalidate>
     <button type="button" class="fecha" data-fecha aria-label="Fechar">×</button>
     <h2>Já tenho inscrição</h2>
-    <p class="mini">Digite o número do seu cartão de inscrição. As suas artes, os seus giros e o cartão de acesso aparecem neste navegador.</p>
+    <p class="mini">Digite o número do seu cartão de inscrição. As suas artes e os seus giros aparecem neste navegador.</p>
     <label>Número de inscrição<input id="iNum" placeholder="VINI-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"></label>
     <p class="mini aten" id="iDica" hidden>Esse é o código do cartão de acesso, o que vem no curso. Pode ativar por aqui mesmo.</p>
     <p class="erro" id="iErro" hidden></p>
     <button class="btn" type="submit" id="iBtn">Entrar</button>
-    <p class="mini">Ainda não tem? Não precisa fazer nada: o número sai sozinho quando você gira a roleta ou ativa o cartão de acesso.</p>
+    <p class="mini">Ainda não tem? Não precisa fazer nada: o número sai sozinho quando você gira a roleta.</p>
     <p class="mini troca"><button type="button" class="link" id="iEmail">Minha conta é com e-mail e senha</button></p>
   </form>
 </div>
@@ -242,7 +246,7 @@
   <form class="caixa" id="fCartao" novalidate>
     <button type="button" class="fecha" data-fecha aria-label="Fechar">×</button>
     <h2>Ativar o cartão de acesso</h2>
-    <p class="mini">O código está na mensagem de boas-vindas do curso de simulados na Udemy. Depois de ativado, a sua inscrição fica liberada pra sempre.</p>
+    <p class="mini">O código está na mensagem de boas-vindas do curso de CTFL na Udemy. Depois de ativado, a sua inscrição fica liberada pra sempre.</p>
     <label>Código<input id="kCod" placeholder="CTFL-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"></label>
     <p class="mini aten" id="kDica" hidden>Esse é um número de inscrição. Pode entrar com ele por aqui mesmo.</p>
     <p class="erro" id="kErro" hidden></p>
@@ -282,7 +286,7 @@
   </div>
 </div>
 <div class="toast" id="sToast" role="status" aria-live="polite"></div>
-<footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a> · <a href="../ache-o-bug/">Ache o bug</a></span></div></footer>
-<script src="sala.js?v=20"></script>
+<footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a></span></div></footer>
+<script src="sala.js?v=21"></script>
 </body>
 </html>
