@@ -557,6 +557,7 @@
   // uma carta da coleção: a que a pessoa tem mostra a arte; a que falta fica fechada, só com a raridade
   function cartaHTML(c) {
     var rot = RNOME[c.r] + ' · ' + nr(c.n);
+    if (c.nome && c.r === 'secreta' && !viuSecreta(c.quando)) return '<button type="button" class="carta fechada r-secreta abre-sec"><span class="cr-img"><span class="cr-q" aria-hidden="true">!</span></span><span class="cr-tx"><b>Abrir a arte secreta</b><small>Você juntou as ' + TOTAL + '</small></span></button>';
     if (!c.nome && c.r === 'secreta') return '<div class="carta fechada r-secreta"><span class="cr-img">' + CADEADO + '</span><span class="cr-tx"><b>Complete as ' + TOTAL + ' pra abrir</b><small>Arte secreta</small></span></div>';
     if (!c.nome) return '<div class="carta fechada r-' + c.r + '"><span class="cr-img"><span class="cr-q" aria-hidden="true">?</span></span><span class="cr-tx"><b>Ainda não achou</b><small>' + rot + '</small></span></div>';
     return '<button type="button" class="carta r-' + c.r + '" data-n="' + c.n + '" data-nome="' + esc(c.nome) + '"><span class="cr-img"><img data-n="' + c.n + '" data-tam="p" alt="' + esc(c.nome) + '"></span>' +
@@ -860,11 +861,25 @@
       });
     }
   }
+  // a arte secreta só aparece aberta depois que a pessoa viu ela abrir (guardado neste navegador)
+  var marcaSec = function (quando) { return (sess ? sess.num || sess.email : '') + '|' + quando; };
+  var viuSecreta = function (quando) { return LS.get('fd:ctfl:secreta') === marcaSec(quando); };
+  function abreDaColecao() {
+    pede('/ctfl/colecao').then(function (r) {
+      var c = r.s === 200 && r.j.cartas.filter(function (x) { return x.r === 'secreta' && x.nome; })[0]; if (!c) return aviso('Não consegui abrir agora. Tente de novo.');
+      abreSecreta({ album: { n: c.n, r: c.r, nome: c.nome }, tem: r.j.total, total: r.j.total, quando: c.quando });
+    });
+  }
   // a arte secreta de quem juntou as 11 (se a imagem ainda não chegou no servidor, ela aparece na coleção depois)
   function abreSecreta(d) {
     imgArte(d.album.n, 'g').then(function (u) {
       if (!u) { fechaPalco(); aviso('Álbum completo! A arte secreta vai aparecer na sua coleção.'); abreColecao(); return; }
-      palco({ arte: d.album, qtd: 1, tem: d.tem, total: d.total, restantes: 0 }, Promise.resolve(u), function () { carregaEu(); });
+      $('#mPremio').hidden = true;
+      palco({ arte: d.album, qtd: 1, tem: d.tem, total: d.total, restantes: 0 }, Promise.resolve(u), function () {
+        var fim = function (q) { LS.set('fd:ctfl:secreta', marcaSec(q)); carregaEu(); };
+        if (d.quando) return fim(d.quando);
+        pede('/ctfl/colecao').then(function (r) { var c = r.s === 200 && r.j.cartas.filter(function (x) { return x.r === 'secreta'; })[0]; fim(c ? c.quando : 0); });
+      });
     });
   }
   var RODAS = [];
@@ -884,6 +899,7 @@
         '<div class="acoes"><button type="button" class="btn ouro pm-baixar">Baixar o cartão dourado</button><a class="btn sec pm-linkedin" target="_blank" rel="noopener">Postar no LinkedIn</a></div><div class="pm-hall"></div></div>';
       el.innerHTML = h; poeImgs(el); ligaCurso(el.querySelector('.cg-box'));
       if (d.album && !d.dourado) desenhaHall(el.querySelector('.p-album .pm-hall'), d.hall);
+      var bs = el.querySelector('.abre-sec'); if (bs) bs.onclick = abreDaColecao;
       el.querySelectorAll('.carta[data-n]').forEach(function (b) { b.onclick = function () { verArte(el, +b.dataset.n, b.dataset.nome, d); }; });
       if (d.dourado) {
         var q = function (s) { return el.querySelector(s); }, o = { acertos: 40, total: 40, corte: 26, usado: null, ouro: true };
@@ -962,10 +978,14 @@
       if (r.s !== 200) return;
       var d = r.j, tem = contaArtes(d);
       box.innerHTML = '<div class="col-in"><div class="col-in-top"><b>Sua coleção</b><span>' + tem + ' de ' + d.total + ' artes</span></div><div class="mini-cartas grandes">' + d.cartas.map(function (c) {
+        if (c.nome && c.r === 'secreta' && !viuSecreta(c.quando)) return '<button type="button" class="mini-carta r-secreta abre-sec" title="Abrir a arte secreta">!</button>';
         return c.nome ? '<button type="button" class="mini-carta tem r-' + c.r + '" title="' + esc(c.nome) + '"><img data-n="' + c.n + '" data-tam="p" alt="' + esc(c.nome) + '">' + (c.qtd > 1 ? '<i>x' + c.qtd + '</i>' : '') + '</button>' : '<span class="mini-carta r-' + c.r + '" title="' + (c.r === 'secreta' ? 'Secreta: junte as 11 pra abrir' : RNOME[c.r] + ', ainda não achou') + '">' + (c.r === 'secreta' ? CADEADO : '?') + '</span>';
       }).join('') + '</div><button type="button" class="btn sec col-abre">Abrir minha coleção</button></div>';
       poeImgs(box);
       box.querySelectorAll('.mini-carta.tem, .col-abre').forEach(function (b) { b.onclick = abreColecao; });
+      // álbum completo e a secreta ainda fechada: o convite vai pro começo da página
+      var bs = box.querySelector('.abre-sec');
+      if (bs) { bs.onclick = abreDaColecao; if (!$('#sAcoes [data-acao="secreta"]')) { $('#sAcoes').insertAdjacentHTML('afterbegin', '<button type="button" class="btn ouro" data-acao="secreta">Abrir a arte secreta</button>'); $('#sAcoes [data-acao="secreta"]').onclick = abreDaColecao; } }
     });
   }
   // ---------- o Hall: uma tela de jogo de luta. O Vini é o chefão da Sala, e quem gabarita derruba ele ----------
