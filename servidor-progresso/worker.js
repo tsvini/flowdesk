@@ -10,6 +10,7 @@
 import { LEND, RAROS, MIT } from './lendarios.js';  // segredo: fica só no servidor (está no .gitignore)
 import { rotasCtfl } from './ctfl.js';  // Sala de Prova do CTFL (simulado)
 import { BANCO as CTFL_BANCO, SEGREDO as CTFL_SEGREDO } from './ctfl_banco.js';  // segredo: questões e códigos do cartão (está no .gitignore)
+import { CUPONS as CTFL_CUPONS, ARTE as CTFL_ARTE } from './ctfl_premios.js';  // segredo: cupons e a arte exclusiva da roleta do CTFL (está no .gitignore)
 const ORIGENS = ['https://tsvini.github.io'];
 const MAX = 400 * 1024;  // 400 KB por aluno
 const ALFA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';  // sem 0/O, 1/I/L
@@ -248,14 +249,20 @@ export default {
         if (!(await passa(env, req, 'ctfl', 600))) return J({ erro: 'Muitos pedidos hoje neste lugar. Tenta amanhã.' }, 429, h);
         const S = {
           prova: async (id) => { const r = await env.DB.prepare('SELECT dados FROM ctfl_provas WHERE id = ?1').bind(id).first(); return r ? JSON.parse(r.dados) : null; },
-          poeProva: async (id, o) => { await env.DB.prepare('INSERT INTO ctfl_provas (id, dados, criado) VALUES (?1, ?2, ?3)').bind(id, JSON.stringify(o), Date.now()).run(); if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM ctfl_provas WHERE criado < ?1').bind(Date.now() - 30 * 864e5).run(); },
+          poeProva: async (id, o) => { await env.DB.prepare('INSERT INTO ctfl_provas (id, dados, criado) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET dados = excluded.dados').bind(id, JSON.stringify(o), Date.now()).run(); if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM ctfl_provas WHERE criado < ?1').bind(Date.now() - 30 * 864e5).run(); },
           temAcesso: async (eh) => !!(await env.DB.prepare('SELECT 1 FROM ctfl_acesso WHERE email_h = ?1').bind(eh).first()),
           poeAcesso: async (eh, c) => env.DB.prepare('INSERT INTO ctfl_acesso (email_h, codigo, quando) VALUES (?1, ?2, ?3) ON CONFLICT(email_h) DO NOTHING').bind(eh, c, Date.now()).run(),
           usouGratis: async (k) => !!(await env.DB.prepare('SELECT 1 FROM ctfl_gratis WHERE quem = ?1').bind(await sha(k)).first()),
           marcaGratis: async (k) => env.DB.prepare('INSERT INTO ctfl_gratis (quem, quando) VALUES (?1, ?2) ON CONFLICT(quem) DO NOTHING').bind(await sha(k), Date.now()).run(),
+          premio: async (eh) => { const r = await env.DB.prepare('SELECT premio, quando FROM ctfl_premio WHERE email_h = ?1').bind(eh).first(); return r ? { premio: r.premio, quando: r.quando } : null; },
+          poePremio: async (eh, o, prova) => env.DB.prepare('INSERT INTO ctfl_premio (email_h, premio, prova, quando) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(email_h) DO NOTHING').bind(eh, o.premio, prova, o.quando).run(),
+          hall: async () => ((await env.DB.prepare('SELECT nome, quando FROM ctfl_hall ORDER BY quando LIMIT 100').all()).results || []),
+          noHall: async (eh) => { const r = await env.DB.prepare('SELECT nome FROM ctfl_hall WHERE email_h = ?1').bind(eh).first(); return r ? r.nome : null; },
+          poeHall: async (eh, nome) => env.DB.prepare('INSERT INTO ctfl_hall (email_h, nome, quando) VALUES (?1, ?2, ?3) ON CONFLICT(email_h) DO UPDATE SET nome = excluded.nome').bind(eh, nome, Date.now()).run(),
+          tiraHall: async (eh) => env.DB.prepare('DELETE FROM ctfl_hall WHERE email_h = ?1').bind(eh).run(),
         };
         const ipH = await sha('ctfl-ip|' + (req.headers.get('cf-connecting-ip') || 'x'));
-        const r = await rotasCtfl(u, req, { J, h, S, quem: (t) => quem(env, t), ipH, banco: CTFL_BANCO, segredo: CTFL_SEGREDO });
+        const r = await rotasCtfl(u, req, { J, h, S, quem: (t) => quem(env, t), ipH, banco: CTFL_BANCO, segredo: CTFL_SEGREDO, cupons: CTFL_CUPONS, arte: CTFL_ARTE });
         if (r) return r;
       }
       if (u.pathname === '/erro' && req.method === 'POST') return await anotaErro(req, env, h);

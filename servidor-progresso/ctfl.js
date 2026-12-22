@@ -1,12 +1,18 @@
 // Sala de Prova do CTFL (simulado do FlowDesk): sorteio da prova, correção e cartão de acesso.
 // O banco de questões e o segredo dos códigos ficam em ctfl_banco.js (segredo: está no .gitignore, igual aos lendários).
 // Rotas: POST /ctfl/eu {t} · POST /ctfl/prova {t, modo} · POST /ctfl/resp {t, id, n, r} · POST /ctfl/fim {t, id, respostas} · POST /ctfl/ativar {t, codigo}
+//        POST /ctfl/roleta {t, id} · POST /ctfl/premio {t} · POST /ctfl/hall {} · POST /ctfl/hall/entrar {t, nome, aceite} · POST /ctfl/hall/sair {t}
+// Roleta: quem acerta as 40 na prova cronometrada (dentro do tempo, conferido aqui) gira uma vez por conta, pra sempre.
 // Grátis: 1 prova por semana, sem as explicações. Com o cartão (código que vem dentro do curso na Udemy): provas sem limite, modo estudo e as explicações do Vini.
 // "S" é o armazenamento (o worker passa o D1; o teste local passa um Map): S.prova(id) / S.poeProva(id, o) / S.temAcesso(eh) / S.poeAcesso(eh, cod) / S.usouGratis(k) / S.marcaGratis(k)
+//   S.premio(eh) / S.poePremio(eh, o, prova) / S.hall() / S.noHall(eh) / S.poeHall(eh, nome) / S.tiraHall(eh)
 
 // a divisão oficial da prova (ISTQB, CTFL v4.0): 40 questões por capítulo e nível K
 export const PLANO = { '1|1': 2, '1|2': 6, '2|1': 2, '2|2': 4, '3|1': 2, '3|2': 2, '4|2': 6, '4|3': 5, '5|1': 1, '5|2': 5, '5|3': 3, '6|1': 1, '6|2': 1 };
 export const TEMPO = 60 * 60, CORTE = 26;
+export const PREMIOS = ['dourado', 'cupom', 'arte'];  // a roleta: cartão dourado + Hall, cupom de curso, arte exclusiva do Vini
+const FOLGA = 120e3;  // a prova entregue até 2 minutos depois dos 60 ainda vale (rede lenta)
+export const CURSOS = { 'vida-de-qa': { nome: 'Vida de QA', slug: 'vida-de-qa' }, cypress: { nome: 'Cypress para leigos', slug: 'cypress-para-leigos-testes-automatizados-do-zero' }, playwright: { nome: 'Playwright para leigos', slug: 'playwright-para-leigos-testes-automatizados-do-zero' } };
 
 const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 const entre = (a, b) => a + Math.floor(rnd() * (b - a + 1));
@@ -95,7 +101,7 @@ const proximaSegunda = (ms) => { const d = new Date(semanaBR(ms) + 'T12:00:00Z')
 
 // ---------- rotas ----------
 export async function rotasCtfl(u, req, ctx) {
-  const { J, h, S, quem, ipH, banco, segredo } = ctx;
+  const { J, h, S, quem, ipH, banco, segredo, cupons = [], arte = null } = ctx;
   if (!u.pathname.startsWith('/ctfl/') || req.method !== 'POST') return null;
   let b = {}; try { b = JSON.parse((await req.text()).slice(0, 20000) || '{}'); } catch { return J({ erro: 'Pedido inválido' }, 400, h); }
   const eh = b.t ? await quem(b.t) : null;
@@ -103,7 +109,46 @@ export async function rotasCtfl(u, req, ctx) {
   const acesso = eh ? await S.temAcesso(eh) : false;
 
   if (u.pathname === '/ctfl/eu') {
-    return J({ conta: !!eh, acesso, gratis: !(await S.usouGratis(`${eh || ipH}|${semanaBR(Date.now())}`)), proxima: proximaSegunda(Date.now()) }, 200, h);
+    return J({ conta: !!eh, acesso, gratis: !(await S.usouGratis(`${eh || ipH}|${semanaBR(Date.now())}`)), proxima: proximaSegunda(Date.now()), premio: eh ? await S.premio(eh) : null }, 200, h);
+  }
+  // ---------- Hall dos gabaritos (público: só o nome que a pessoa escolheu e a data) ----------
+  if (u.pathname === '/ctfl/hall') return J({ itens: (await S.hall()).slice(0, 100) }, 200, h);
+  if (u.pathname === '/ctfl/hall/entrar' || u.pathname === '/ctfl/hall/sair') {
+    if (!eh) return J({ erro: 'Entre na sua conta.' }, 401, h);
+    const pm = await S.premio(eh);
+    if (!pm || pm.premio !== 'dourado') return J({ erro: 'O Hall é pra quem ganhou o cartão dourado na roleta.' }, 403, h);
+    if (u.pathname === '/ctfl/hall/sair') { await S.tiraHall(eh); return J({ ok: true, hall: null }, 200, h); }
+    if (b.aceite !== true) return J({ erro: 'Marque que aceita mostrar seu nome no Hall.' }, 400, h);
+    const nome = String(b.nome || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+    if (!/^[\p{L}][\p{L} .'-]{1,23}$/u.test(nome)) return J({ erro: 'Use só letras, de 2 a 24, do jeito que quer aparecer no Hall.' }, 400, h);
+    await S.poeHall(eh, nome);
+    return J({ ok: true, hall: nome }, 200, h);
+  }
+  // ---------- o prêmio da roleta (fica guardado na conta) ----------
+  if (u.pathname === '/ctfl/premio') {
+    if (!eh) return J({ erro: 'Entre na sua conta.' }, 401, h);
+    const pm = await S.premio(eh);
+    if (!pm) return J({ erro: 'Você ainda não girou a roleta.' }, 404, h);
+    const d = { premio: pm.premio, quando: pm.quando };
+    const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+    if (pm.premio === 'cupom') d.cupons = cupons.filter((x) => CURSOS[x.curso] && x.ate >= hoje).map((x) => ({ curso: x.curso, nome: CURSOS[x.curso].nome, codigo: x.codigo, ate: x.ate, link: `https://www.udemy.com/course/${CURSOS[x.curso].slug}/?couponCode=${encodeURIComponent(x.codigo)}` }));
+    if (pm.premio === 'arte') d.arte = arte;
+    if (pm.premio === 'dourado') d.hall = await S.noHall(eh);
+    return J(d, 200, h);
+  }
+  if (u.pathname === '/ctfl/roleta') {
+    if (!eh) return J({ erro: 'Entre na sua conta pra girar a roleta. O prêmio fica guardado nela.' }, 401, h);
+    const ja = await S.premio(eh);
+    if (ja) return J({ ja: true, ...ja }, 200, h);
+    const pr = b.id ? await S.prova(String(b.id)) : null;
+    // a prova grátis pode ter sido feita antes de entrar na conta: vale a do mesmo lugar
+    if (!pr || (pr.dono !== eh && pr.dono !== ipH)) return J({ erro: 'Prova não encontrada.' }, 404, h);
+    if (pr.modo !== 'prova' || !pr.fim || pr.fim.acertos !== pr.qs.length || !pr.fim.noPrazo) return J({ erro: 'A roleta é pra quem acerta as 40 na prova cronometrada, dentro do tempo.' }, 403, h);
+    if (pr.girou) return J({ erro: 'Essa prova já girou a roleta.' }, 409, h);
+    if (Date.now() - pr.fim.quando > 7 * 864e5) return J({ erro: 'O giro vale até 7 dias depois da prova.' }, 403, h);
+    await S.poePremio(eh, { premio: PREMIOS[Math.floor(rnd() * PREMIOS.length)], quando: Date.now() }, String(b.id));
+    pr.girou = eh; await S.poeProva(String(b.id), pr);
+    return J(await S.premio(eh), 200, h);  // relê: se dois giros chegarem juntos, vale o que foi gravado
   }
   if (u.pathname === '/ctfl/ativar') {
     if (!eh) return J({ erro: 'Entre na sua conta pra ativar o cartão.' }, 401, h);
@@ -130,11 +175,18 @@ export async function rotasCtfl(u, req, ctx) {
     return J({ n: q.n, certo: +b.r === q.certa, ...explica(q) }, 200, h);
   }
   if (u.pathname === '/ctfl/fim') {
-    const r = Array.isArray(b.respostas) ? b.respostas : [];
-    const itens = p.qs.map((q, i) => ({ n: q.n, cap: q.cap, resposta: Number.isInteger(r[i]) ? r[i] : null, certo: r[i] === q.certa, ...(p.acesso ? explica(q) : { certa: q.certa, sec: q.sec }) }));
-    const acertos = itens.filter((x) => x.certo).length, caps = {};
+    // a primeira entrega fica gravada: entregar de novo devolve o mesmo resultado (não dá pra corrigir depois de ver o gabarito)
+    if (!p.fim) {
+      const r = Array.isArray(b.respostas) ? b.respostas : [];
+      const resp = p.qs.map((q, i) => (Number.isInteger(r[i]) && r[i] >= 0 && r[i] < q.alt.length ? r[i] : null));
+      p.fim = { resp, acertos: resp.filter((x, i) => x === p.qs[i].certa).length, quando: Date.now(), noPrazo: Date.now() - p.criado <= TEMPO * 1000 + FOLGA };
+      await S.poeProva(String(b.id), p);
+    }
+    const itens = p.qs.map((q, i) => ({ n: q.n, cap: q.cap, resposta: p.fim.resp[i], certo: p.fim.resp[i] === q.certa, ...(p.acesso ? explica(q) : { certa: q.certa, sec: q.sec }) }));
+    const acertos = p.fim.acertos, caps = {};
     for (const x of itens) { caps[x.cap] = caps[x.cap] || { certas: 0, total: 0 }; caps[x.cap].total++; if (x.certo) caps[x.cap].certas++; }
-    return J({ acertos, total: itens.length, aprovado: acertos >= CORTE, corte: CORTE, caps, itens, acesso: p.acesso }, 200, h);
+    const gabaritou = p.modo === 'prova' && acertos === itens.length && p.fim.noPrazo && !p.girou;
+    return J({ acertos, total: itens.length, aprovado: acertos >= CORTE, corte: CORTE, caps, itens, acesso: p.acesso, gabaritou }, 200, h);
   }
   return J({ erro: 'Rota não encontrada' }, 404, h);
 }
