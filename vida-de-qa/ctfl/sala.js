@@ -523,14 +523,18 @@
       for (var i = 0; i < 24; i++) { c.rotate(Math.PI / 12); c.beginPath(); c.moveTo(0, 0); c.lineTo(700, -26); c.lineTo(700, 26); c.closePath(); c.fillStyle = i % 2 ? 'rgba(255,214,82,.05)' : 'rgba(255,214,82,.10)'; c.fill(); }
       c.restore();
       if (vini) {
-        // a arte já vem sem fundo: o Vini fica dentro da moldura, cortado na borda de baixo
-        c.save(); pill(c, 30, 30, W - 60, H - 60, 12); c.clip(); c.drawImage(vini, 640, 52, 580, 580); c.restore();
+        // a arte do Vini se mistura com os raios: as bordas da esquerda e de cima somem aos poucos (sem quadrado)
+        var t = document.createElement('canvas'); t.width = 520; t.height = 520; var tc = t.getContext('2d');
+        tc.drawImage(vini, 0, 0, 520, 520); tc.globalCompositeOperation = 'destination-in';
+        var gl = tc.createLinearGradient(0, 0, 180, 0); gl.addColorStop(0, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(0,0,0,1)'); tc.fillStyle = gl; tc.fillRect(0, 0, 520, 520);
+        var gt = tc.createLinearGradient(0, 0, 0, 140); gt.addColorStop(0, 'rgba(0,0,0,0)'); gt.addColorStop(1, 'rgba(0,0,0,1)'); tc.fillStyle = gt; tc.fillRect(0, 0, 520, 520);
+        c.drawImage(t, 670, 107);
       }
       // confete (sempre o mesmo desenho: a semente é fixa)
       var sem = 7, rnd = function () { sem = (sem * 9301 + 49297) % 233280; return sem / 233280; }, cores = ['#FFD452', '#FFF1B8', '#F5B81C', '#A78BFA', '#2EE07A'];
       for (var k = 0; k < 70; k++) {
         var x = 520 + rnd() * 660, y = 30 + rnd() * 560, w = 6 + rnd() * 9, h = 3 + rnd() * 5;
-        if (x > 700 && x < 1180 && y > 60) continue;  // não cobre o Vini nem o envelope
+        if (x > 760 && x < 1110 && y > 170) continue;  // não cobre o rosto e o corpo do Vini
         c.save(); c.translate(x, y); c.rotate(rnd() * Math.PI); c.globalAlpha = 0.55 + rnd() * 0.4; c.fillStyle = cores[Math.floor(rnd() * cores.length)]; c.fillRect(-w / 2, -h / 2, w, h); c.restore();
       }
       c.globalAlpha = 1;
