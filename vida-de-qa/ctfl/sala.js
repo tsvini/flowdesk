@@ -223,7 +223,11 @@
     $('#pQuestao').innerHTML = h;
     $('#pQuestao').querySelectorAll('.alt').forEach(function (b) { b.onclick = function () { responde(i, +b.dataset.j); }; });
     $('#pRev').checked = !!P.rev[i];
-    $('#pAnt').disabled = i === 0; $('#pProx').disabled = i === P.qs.length - 1;
+    // na última questão, o "Próxima" vira o caminho pra entregar
+    var ult = i === P.qs.length - 1, px = $('#pProx');
+    $('#pAnt').disabled = i === 0; px.disabled = false;
+    px.textContent = ult ? (P.modo === 'prova' ? 'Revisar e entregar' : 'Terminar o estudo') : 'Próxima';
+    px.classList.toggle('sec', !ult);
     grade();
     // a questão nova aparece inteira, logo abaixo da barra do cronômetro
     var topo = $('.topo').offsetHeight + $('.barra').offsetHeight + 24, y = $('#pQuestao').getBoundingClientRect().top + window.scrollY - topo;
@@ -260,7 +264,7 @@
   });
   addEventListener('beforeunload', function (e) { if (P && !P.fim && P.modo === 'prova' && !$('#sProva').hidden) { e.preventDefault(); e.returnValue = ''; } });
   $('#pAnt').onclick = function () { if (P.i > 0) mostra(P.i - 1); };
-  $('#pProx').onclick = function () { if (P.i < P.qs.length - 1) mostra(P.i + 1); };
+  $('#pProx').onclick = function () { if (P.i < P.qs.length - 1) mostra(P.i + 1); else $('#pEntregar').onclick(); };
   $('#pRev').onchange = function () { P.rev[P.i] = this.checked; salva(); grade(); };
   $('#pEntregar').onclick = function () {
     if (P.modo === 'prova') return abreFinal();
@@ -501,7 +505,7 @@
     if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.lineWidth = lw || 2; c.strokeStyle = stroke; c.stroke(); }
   }
   // o: { acertos, total, corte, usado (segundos ou null), ouro (o cartão dourado de quem gabaritou) }
-  var ARTE_OURO = '';
+  var ARTE_OURO = '../img/vini_ouro.webp';  // o Vini com o envelope dourado, sem fundo
   // o cartão dourado de quem gabaritou: moldura, raios e confete dourados, o 40 em dourado metálico e a medalha de 100%
   function desenhaOuro(cv, o) {
     var c = cv.getContext('2d'), W = 1200, H = 627;
@@ -519,17 +523,14 @@
       for (var i = 0; i < 24; i++) { c.rotate(Math.PI / 12); c.beginPath(); c.moveTo(0, 0); c.lineTo(700, -26); c.lineTo(700, 26); c.closePath(); c.fillStyle = i % 2 ? 'rgba(255,214,82,.05)' : 'rgba(255,214,82,.10)'; c.fill(); }
       c.restore();
       if (vini) {
-        var t = document.createElement('canvas'); t.width = 520; t.height = 520; var tc = t.getContext('2d');
-        tc.drawImage(vini, 0, 0, 520, 520); tc.globalCompositeOperation = 'destination-in';
-        var gl = tc.createLinearGradient(0, 0, 180, 0); gl.addColorStop(0, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(0,0,0,1)'); tc.fillStyle = gl; tc.fillRect(0, 0, 520, 520);
-        var gt = tc.createLinearGradient(0, 0, 0, 140); gt.addColorStop(0, 'rgba(0,0,0,0)'); gt.addColorStop(1, 'rgba(0,0,0,1)'); tc.fillStyle = gt; tc.fillRect(0, 0, 520, 520);
-        c.drawImage(t, 670, 107);
+        // a arte já vem sem fundo: o Vini fica dentro da moldura, cortado na borda de baixo
+        c.save(); pill(c, 30, 30, W - 60, H - 60, 12); c.clip(); c.drawImage(vini, 640, 52, 580, 580); c.restore();
       }
       // confete (sempre o mesmo desenho: a semente é fixa)
       var sem = 7, rnd = function () { sem = (sem * 9301 + 49297) % 233280; return sem / 233280; }, cores = ['#FFD452', '#FFF1B8', '#F5B81C', '#A78BFA', '#2EE07A'];
       for (var k = 0; k < 70; k++) {
         var x = 520 + rnd() * 660, y = 30 + rnd() * 560, w = 6 + rnd() * 9, h = 3 + rnd() * 5;
-        if (x > 760 && x < 1110 && y > 170) continue;  // não cobre o rosto e o corpo do Vini
+        if (x > 700 && x < 1180 && y > 60) continue;  // não cobre o Vini nem o envelope
         c.save(); c.translate(x, y); c.rotate(rnd() * Math.PI); c.globalAlpha = 0.55 + rnd() * 0.4; c.fillStyle = cores[Math.floor(rnd() * cores.length)]; c.fillRect(-w / 2, -h / 2, w, h); c.restore();
       }
       c.globalAlpha = 1;

@@ -97,6 +97,20 @@ export async function codigosValidos(segredo, agora = Date.now()) {
 }
 // semana de segunda a domingo, no horário de Brasília
 const semanaBR = (ms) => { const d = new Date(ms - 3 * 3600e3); const dia = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - dia); return d.toISOString().slice(0, 10); };
+// prova grátis: 1 por semana por conta (ou por rede, pra quem não tem conta), e no máximo 3 contas por rede na semana
+// (criar contas novas não vira prova grátis sem fim; o 3 deixa folga pra quem divide a internet, como escritório e celular)
+const CONTAS_POR_REDE = 3;
+async function podeGratis(S, eh, ipH, sem) {
+  if (await S.usouGratis(`${eh || ipH}|${sem}`)) return false;
+  if (!eh) return true;
+  for (let n = 1; n <= CONTAS_POR_REDE; n++) if (!(await S.usouGratis(`${ipH}|${sem}|c${n}`))) return true;
+  return false;
+}
+async function marcaGratis(S, eh, ipH, sem) {
+  await S.marcaGratis(`${eh || ipH}|${sem}`);
+  if (!eh) return;
+  for (let n = 1; n <= CONTAS_POR_REDE; n++) if (!(await S.usouGratis(`${ipH}|${sem}|c${n}`))) { await S.marcaGratis(`${ipH}|${sem}|c${n}`); return; }
+}
 const proximaSegunda = (ms) => { const d = new Date(semanaBR(ms) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7); return d.toISOString().slice(0, 10); };
 
 // ---------- rotas ----------
@@ -109,7 +123,7 @@ export async function rotasCtfl(u, req, ctx) {
   const acesso = eh ? await S.temAcesso(eh) : false;
 
   if (u.pathname === '/ctfl/eu') {
-    return J({ conta: !!eh, acesso, gratis: !(await S.usouGratis(`${eh || ipH}|${semanaBR(Date.now())}`)), proxima: proximaSegunda(Date.now()), premio: eh ? await S.premio(eh) : null }, 200, h);
+    return J({ conta: !!eh, acesso, gratis: await podeGratis(S, eh, ipH, semanaBR(Date.now())), proxima: proximaSegunda(Date.now()), premio: eh ? await S.premio(eh) : null }, 200, h);
   }
   // ---------- Hall dos gabaritos (público: só o nome que a pessoa escolheu e a data) ----------
   if (u.pathname === '/ctfl/hall') return J({ itens: (await S.hall()).slice(0, 100) }, 200, h);
@@ -160,11 +174,11 @@ export async function rotasCtfl(u, req, ctx) {
   if (u.pathname === '/ctfl/prova') {
     const modo = b.modo === 'estudo' ? 'estudo' : 'prova';
     if (modo === 'estudo' && !acesso) return J({ erro: 'O modo estudo é pra quem tem o cartão de acesso.' }, 403, h);
-    const k = `${eh || ipH}|${semanaBR(Date.now())}`;
-    if (!acesso && (await S.usouGratis(k))) return J({ erro: 'A prova grátis desta semana já foi feita.', proxima: proximaSegunda(Date.now()) }, 429, h);
+    const sem = semanaBR(Date.now());
+    if (!acesso && !(await podeGratis(S, eh, ipH, sem))) return J({ erro: 'A prova grátis desta semana já foi feita.', proxima: proximaSegunda(Date.now()) }, 429, h);
     const p = montaProva(banco), id = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
     await S.poeProva(id, { dono: eh || ipH, modo, acesso, criado: Date.now(), qs: p });
-    if (!acesso) await S.marcaGratis(k);
+    if (!acesso) await marcaGratis(S, eh, ipH, sem);
     return J({ id, modo, acesso, tempo: TEMPO, corte: CORTE, total: p.length, questoes: publica(p) }, 200, h);
   }
   const p = b.id ? await S.prova(String(b.id)) : null;
