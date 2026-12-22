@@ -158,13 +158,40 @@
     $('#pEntregar').innerHTML = P.modo === 'estudo' ? 'Terminar<span class="lg">o estudo</span>' : 'Entregar<span class="lg">prova</span>';
     clearInterval(tic);
     $('#pFolha').open = window.innerWidth > 1000;
+    P.falou = P.falou || {}; $('.fiscal').classList.remove('alerta');
+    if (P.modo === 'estudo') fala('Modo estudo: você responde e eu corrijo na hora.');
+    else if (!P.falou.ini) { P.falou.ini = 1; salva(); fala('Pode começar. São 60 minutos, e eu fico de olho no relógio.'); }
+    else fala('Boa prova. Eu aviso quando o tempo estiver acabando.');
     if (P.modo === 'prova') { tic = setInterval(relogio, 500); relogio(); } else { $('#pRelogio').textContent = 'modo estudo'; $('#pRelogio').classList.remove('pouco'); }
     $('#pRelogio').classList.toggle('estudo', P.modo === 'estudo');
     mostra(P.i || 0);
   }
+  // o Vini, fiscal da prova: fala no começo, na metade do tempo e perto do fim
+  function fala(t) {
+    var f = $('#pFala'); f.innerHTML = '<b>Vini:</b> ' + esc(t);
+    f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; // refaz a animação de entrada
+  }
+  var MARCOS = [[60, 'um'], [300, 'cinco'], [600, 'dez'], [1800, 'meia']];
+  function falaDoTempo(resta) {
+    for (var i = 0; i < MARCOS.length; i++) {
+      var m = MARCOS[i];
+      if (resta <= m[0] && !P.falou[m[1]]) {
+        for (var k = i; k < MARCOS.length; k++) P.falou[MARCOS[k][1]] = 1;
+        salva();
+        var feitas = P.resp.filter(function (x) { return x != null; }).length, rv = P.rev.filter(Boolean).length;
+        if (m[1] === 'meia') fala('Metade do tempo. Você já respondeu ' + feitas + ' de ' + P.qs.length + '.');
+        if (m[1] === 'dez') fala('Faltam 10 minutos. Em branco conta como erro: não deixe nenhuma vazia.');
+        if (m[1] === 'cinco') fala('Faltam 5 minutos.' + (rv ? (rv === 1 ? ' Dá uma olhada na questão que você marcou pra revisar.' : ' Dá uma olhada nas ' + rv + ' que você marcou pra revisar.') : ''));
+        if (m[1] === 'um') fala('Último minuto!');
+        return;
+      }
+    }
+  }
   function relogio() {
     var resta = P.tempo - (Date.now() - P.inicio) / 1000, r = $('#pRelogio');
     r.textContent = mmss(resta); r.classList.toggle('pouco', resta < 300);
+    $('.fiscal').classList.toggle('alerta', resta < 300);
+    falaDoTempo(resta);
     if (resta <= 0) { clearInterval(tic); aviso('O tempo acabou. A prova foi entregue.'); entrega(); }
   }
   function mostra(i) {
@@ -192,7 +219,10 @@
     if (P.modo === 'estudo') {
       var q = P.qs[i];
       pede('/ctfl/resp', { id: P.id, n: q.n, r: j }).then(function (r) { if (r.s === 200) { P.est[q.n] = r.j; salva(); mostra(i); } else aviso((r.j && r.j.erro) || 'Não consegui corrigir agora.'); });
-    } else mostra(i);
+    } else {
+      mostra(i);
+      if (!P.falou.todas && P.resp.every(function (x) { return x != null; })) { P.falou.todas = 1; salva(); fala('Respondeu todas. Quando quiser, é só entregar.'); }
+    }
   }
   function grade() {
     // a folha de respostas: uma linha por questão, com as bolinhas A, B, C e D
@@ -233,7 +263,7 @@
     var C = 2 * Math.PI * 88, fr = R.acertos / R.total, corte = R.corte / R.total, cor = ok ? '#2EE07A' : '#A78BFA';
     var anel = '<div class="anel" role="img" aria-label="' + R.acertos + ' acertos de ' + R.total + '"><svg viewBox="0 0 200 200" aria-hidden="true">' +
       '<circle cx="100" cy="100" r="88" fill="none" stroke="#2E1C4A" stroke-width="14"/>' +
-      '<circle cx="100" cy="100" r="88" fill="none" stroke="' + cor + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (C * fr).toFixed(1) + ' ' + C.toFixed(1) + '" style="filter:drop-shadow(0 0 6px ' + cor + ')"/>' +
+      '<circle class="arco" cx="100" cy="100" r="88" fill="none" stroke="' + cor + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 ' + C.toFixed(1) + '" data-final="' + (C * fr).toFixed(1) + ' ' + C.toFixed(1) + '" style="filter:drop-shadow(0 0 6px ' + cor + ')"/>' +
       '<line x1="' + (100 + 74 * Math.cos(2 * Math.PI * corte)).toFixed(1) + '" y1="' + (100 + 74 * Math.sin(2 * Math.PI * corte)).toFixed(1) + '" x2="' + (100 + 102 * Math.cos(2 * Math.PI * corte)).toFixed(1) + '" y2="' + (100 + 102 * Math.sin(2 * Math.PI * corte)).toFixed(1) + '" stroke="#F5B81C" stroke-width="4" stroke-linecap="round"/>' +
       '</svg><div class="n"><b>' + R.acertos + '</b><span>de ' + R.total + '</span></div></div>';
     var h = '<section class="boletim' + (ok ? ' ok' : '') + '">' + anel + '<div>' +
@@ -242,6 +272,11 @@
       '<h1>' + (ok ? 'Passou da nota de corte de ' + R.corte + ' acertos' : 'Faltaram ' + falta + (falta === 1 ? ' acerto' : ' acertos') + ' pra nota de corte de ' + R.corte) + '</h1>' +
       '<p class="mini">' + (prova.modo === 'prova' ? 'Tempo usado: ' + mmss(usado) + ' de 60:00. ' : '') + 'O risco dourado no anel marca a nota de corte.</p></div>' +
       '<img src="../img/' + (ok ? 'vini_envelope2.webp' : 'vini_pensando.webp') + '" alt=""></section>';
+    var vitoria = ok && prova.modo === 'prova';
+    if (vitoria) h += '<section class="vitoria"><canvas id="rCartao" width="1200" height="627" role="img" aria-label="Cartão: passei no simulado do CTFL 4.0 com ' + R.acertos + ' de ' + R.total + '"></canvas>' +
+      '<div><h2>Passou? Mostra pra galera</h2><p>Baixe o seu cartão de aprovado e poste no LinkedIn. O texto do post já vai pronto, é só anexar o cartão.</p>' +
+      '<div class="acoes"><button type="button" class="btn" id="rBaixar">Baixar o cartão</button><a class="btn sec" id="rLinkedin" target="_blank" rel="noopener">Postar no LinkedIn</a></div>' +
+      '<p class="mini">É um simulado: no post, o texto já deixa claro que não é a prova oficial.</p></div></section>';
     h += '<h2>Resultado por capítulo</h2><div class="caps">' + Object.keys(R.caps).sort().map(function (c) {
       var x = R.caps[c], p = Math.round(100 * x.certas / x.total);
       return '<div class="cap"><span>' + c + '. ' + esc(CAPS[c]) + '</span><span class="trilho"><i class="' + (p >= 65 ? 'ok' : '') + '" style="width:' + p + '%"></i></span><b>' + x.certas + '/' + x.total + '</b></div>';
@@ -256,6 +291,8 @@
     }).join('') + '</div>';
     h += '<p class="acoes" style="margin-top:24px">' + (R.acesso ? '<button type="button" class="btn" id="rDe">Fazer outra prova</button> ' : '') + '<button type="button" class="btn sec" id="rVolta">Voltar ao início</button></p>';
     $('#sRes').innerHTML = h;
+    setTimeout(function () { var a = $('#sRes .arco'); if (a) a.setAttribute('stroke-dasharray', a.dataset.final); }, 80);
+    if (vitoria) cartaoAprovado(R, usado);
     $('#sRes').querySelectorAll('[data-f]').forEach(function (b) {
       b.onclick = function () {
         $('#sRes').querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -265,6 +302,55 @@
     $('#rVolta').onclick = function () { carregaEu(); tela('#sInicio'); };
     var de = $('#rDe'); if (de) de.onclick = function () { comeca('prova', de); };
     P = null;
+  }
+
+  // ---------- o cartão de aprovado (desenhado no canvas: sai igual em qualquer navegador) ----------
+  function carrega(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
+  function pill(c, x, y, w, h, r, fill, stroke, lw) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.lineWidth = lw || 2; c.strokeStyle = stroke; c.stroke(); }
+  }
+  function cartaoAprovado(R, usado) {
+    var cv = $('#rCartao'), c = cv.getContext('2d'), W = 1200, H = 627, tempo = mmss(usado);
+    var link = 'https://tsvini.github.io/flowdesk/vida-de-qa/ctfl/';
+    var txt = 'Passei no simulado do CTFL 4.0 da Sala de Prova do FlowDesk: ' + R.acertos + ' de ' + R.total + ' em ' + tempo + ' (a nota de corte é ' + R.corte + ') ✅\n\nÉ um simulado, não a prova oficial: 40 questões na divisão da prova do ISTQB, 60 minutos, e as questões mudam a cada vez.\n\nTem uma prova grátis por semana, se quiser tentar:\n' + link + '?origem=linkedin-ctfl\n\n#CTFL #ISTQB #QA #testedesoftware';
+    $('#rLinkedin').href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(txt);
+    var fontes = document.fonts ? Promise.all(['700 64px SG', '700 110px SG', '700 28px Inter', '600 44px Inter', '400 26px Inter'].map(function (x) { return document.fonts.load(x, 'Passei 0123456789'); })).catch(function () { }) : Promise.resolve();
+    Promise.all([fontes, carrega('../img/icon.png'), carrega('../img/vini_envelope2.webp')]).then(function (rs) {
+      var icon = rs[1], vini = rs[2];
+      c.fillStyle = '#12061F'; c.fillRect(0, 0, W, H);
+      var g = c.createRadialGradient(260, 170, 0, 260, 170, 660); g.addColorStop(0, 'rgba(139,92,246,.5)'); g.addColorStop(1, 'rgba(139,92,246,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      var g2 = c.createRadialGradient(1000, 600, 0, 1000, 600, 560); g2.addColorStop(0, 'rgba(46,224,122,.22)'); g2.addColorStop(1, 'rgba(46,224,122,0)'); c.fillStyle = g2; c.fillRect(0, 0, W, H);
+      c.fillStyle = 'rgba(212,196,255,.07)'; for (var x = 20; x < W; x += 28) for (var y = 20; y < H; y += 28) c.fillRect(x, y, 2, 2);
+      if (vini) {
+        // a arte do Vini tem fundo próprio: num canvas à parte, as bordas de cima e da esquerda ficam transparentes
+        var o = document.createElement('canvas'); o.width = 510; o.height = 510; var oc = o.getContext('2d');
+        oc.drawImage(vini, 0, 0, 510, 510); oc.globalCompositeOperation = 'destination-in';
+        var gl = oc.createLinearGradient(0, 0, 170, 0); gl.addColorStop(0, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(0,0,0,1)'); oc.fillStyle = gl; oc.fillRect(0, 0, 510, 510);
+        var gt = oc.createLinearGradient(0, 0, 0, 130); gt.addColorStop(0, 'rgba(0,0,0,0)'); gt.addColorStop(1, 'rgba(0,0,0,1)'); oc.fillStyle = gt; oc.fillRect(0, 0, 510, 510);
+        c.drawImage(o, 690, 117);
+      }
+      if (icon) c.drawImage(icon, 60, 50, 46, 46);
+      c.textBaseline = 'middle'; c.fillStyle = '#F5F0FF'; c.font = '700 28px Inter, sans-serif'; c.fillText('FlowDesk · Sala de Prova', 120, 74);
+      c.font = '600 22px Inter, sans-serif'; var chip = 'Simulado CTFL 4.0', cw = c.measureText(chip).width + 36;
+      pill(c, 60, 120, cw, 44, 22, 'rgba(139,92,246,.24)', 'rgba(212,196,255,.5)'); c.fillStyle = '#D4C4FF'; c.fillText(chip, 78, 143);
+      c.textBaseline = 'alphabetic'; c.fillStyle = '#FFFFFF'; c.font = '700 62px SG, Inter, sans-serif';
+      c.fillText('Passei no simulado', 58, 252); c.fillText('do CTFL 4.0', 58, 320);
+      c.fillStyle = '#2EE07A'; c.font = '700 112px SG, Inter, sans-serif'; var n = String(R.acertos); c.fillText(n, 56, 452);
+      var nw = c.measureText(n).width; c.fillStyle = '#D4C4FF'; c.font = '600 44px Inter, sans-serif'; c.fillText('de ' + R.total, 56 + nw + 16, 452);
+      var fimx = 56 + nw + 16 + c.measureText('de ' + R.total).width;
+      c.fillStyle = '#AFA2CC'; c.font = '400 26px Inter, sans-serif'; c.fillText('em ' + tempo + ' · nota de corte ' + R.corte, 60, 500);
+      // o carimbo de aprovado
+      c.save(); c.translate(Math.max(fimx + 40, 400), 392); c.rotate(-0.1);
+      c.font = '700 38px SG, Inter, sans-serif'; var sw = c.measureText('Aprovado').width + 44;
+      pill(c, 0, 0, sw, 64, 12, 'rgba(46,224,122,.1)', '#2EE07A', 4); c.fillStyle = '#2EE07A'; c.textBaseline = 'middle'; c.fillText('Aprovado', 22, 34); c.restore();
+      c.textBaseline = 'alphabetic'; c.fillStyle = '#FFFFFF'; c.font = '700 26px Inter, sans-serif'; c.fillText('Tem prova grátis toda semana:', 60, 558);
+      c.fillStyle = '#D4C4FF'; c.font = '400 24px Inter, sans-serif'; c.fillText('tsvini.github.io/flowdesk/vida-de-qa/ctfl', 60, 594);
+      $('#rBaixar').onclick = function () {
+        var baixa = function (href) { var a = document.createElement('a'); a.href = href; a.download = 'simulado-ctfl-aprovado.png'; document.body.appendChild(a); a.click(); a.remove(); };
+        if (cv.toBlob) cv.toBlob(function (b) { var u = URL.createObjectURL(b); baixa(u); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }, 'image/png'); else baixa(cv.toDataURL('image/png'));
+      };
+    });
   }
 
   // ---------- contador de visitas (o mesmo do site dos cursos: sem cookie, só o dia, a página e de onde veio) ----------
