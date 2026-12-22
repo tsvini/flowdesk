@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-ctfl.jpg">
 <link rel="icon" href="../img/icon.png">
 <link rel="preload" as="image" href="../img/vini_fiscal.webp">
-<link rel="stylesheet" href="sala.css?v=11">
+<link rel="stylesheet" href="sala.css?v=12">
 </head>
 <body>
 <header class="topo"><div class="in">
@@ -46,17 +46,24 @@
     </div>
   </section>
 
-  <section class="hall-sec" id="hall" aria-labelledby="hallT">
-    <div class="pn">
-      <div class="pn-quadro" id="pnQuadro"><span class="pn-haste a" aria-hidden="true"></span><span class="pn-haste b" aria-hidden="true"></span><div class="pn-vidro"><canvas id="pnCanvas" aria-hidden="true"></canvas></div></div>
-      <div class="pn-pe">
-        <div class="pn-tx"><h2 id="hallT">Hall dos gabaritos</h2><p id="pnTx"></p></div>
-        <div class="pn-lado">
-          <div class="pn-abas" role="group" aria-label="Escolher o Hall"><button type="button" data-hall="g" aria-pressed="true">Gabaritos</button><button type="button" data-hall="c" aria-pressed="false">Colecionadores</button></div>
-          <div class="pn-ctl"><span id="pnPag"></span><button type="button" id="pnAnt" aria-label="Nomes mais novos" hidden>‹</button><button type="button" id="pnProx" aria-label="Nomes mais antigos" hidden>›</button><button type="button" id="pnPausa" aria-pressed="false">Pausar</button></div>
-        </div>
+  <section class="hall-sec" id="hall" aria-labelledby="hallT" data-hall="g">
+    <div class="lt-bg" aria-hidden="true"><i class="lt-raios"></i><i class="lt-pontos"></i></div>
+    <div class="lt" id="ltPalco">
+      <h2 id="hallT" class="so-leitor">Hall da Sala de Prova</h2>
+      <div class="lt-abas" role="group" aria-label="Escolher o Hall"><button type="button" data-hall="g" aria-pressed="true">Hall dos gabaritos</button><button type="button" data-hall="c" aria-pressed="false">Hall dos colecionadores</button></div>
+      <div class="lt-topo">
+        <div class="lt-vida a"><p><b id="ltNA"></b><small id="ltPA"></small></p><div class="lt-bar"><i id="ltBA"></i></div></div>
+        <div class="lt-hex"><span><b id="ltHex"></b><small id="ltHex2"></small></span></div>
+        <div class="lt-vida b"><p><b id="ltNB"></b><small id="ltPB"></small></p><div class="lt-bar"><i id="ltBB"></i></div></div>
       </div>
-      <div id="sHallMeu"></div>
+      <div class="lt-meio">
+        <div class="lt-arte"><img id="ltArte" src="../img/vini_lupa.webp" alt="" width="540" height="720"><span class="lt-ko" id="ltKo" aria-hidden="true" hidden></span></div>
+        <div class="lt-tx"><p class="lt-balao" id="ltBalao" hidden></p><p class="lt-nome" id="ltNome"></p><p class="lt-sub" id="ltSub"></p><p class="lt-det" id="ltDet"></p><button type="button" class="lt-bt" id="ltBt" hidden></button><div id="sHallMeu"></div></div>
+      </div>
+      <div class="lt-pe" id="ltPe" hidden>
+        <div class="lt-pe-top"><p id="ltTit"></p><button type="button" class="link" id="ltPausa" aria-pressed="false">Pausar</button></div>
+        <div class="lt-fila"><button type="button" class="lt-seta" id="ltAnt" aria-label="Ver os mais novos">‹</button><div class="lt-li" id="ltLi"></div><button type="button" class="lt-seta" id="ltProx" aria-label="Ver os mais antigos">›</button><button type="button" class="lt-t vc" id="ltVc"><span><b>Você?</b><small></small></span></button></div>
+      </div>
       <div class="so-leitor"><h3>Hall dos gabaritos</h3><ol id="sHallG"></ol><h3>Hall dos colecionadores</h3><ol id="sHallC"></ol></div>
     </div>
   </section>
@@ -272,6 +279,6 @@
 </div>
 <div class="toast" id="sToast" role="status" aria-live="polite"></div>
 <footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a> · <a href="../ache-o-bug/">Ache o bug</a></span></div></footer>
-<script src="sala.js?v=14"></script>
+<script src="sala.js?v=15"></script>
 </body>
 </html>
