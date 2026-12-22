@@ -203,8 +203,8 @@ export async function rotasCtfl(u, req, ctx) {
   // ---------- os Halls (público: só o nome que a pessoa escolheu, a data e em qual ela está) ----------
   if (u.pathname === '/ctfl/hall') {
     const l = await S.hall();
-    return J({ gabaritos: l.filter((x) => x.g).map((x) => ({ nome: x.nome, quando: x.g })).sort((a, b2) => a.quando - b2.quando).slice(0, 100),
-      colecionadores: l.filter((x) => x.c).map((x) => ({ nome: x.nome, quando: x.c })).sort((a, b2) => a.quando - b2.quando).slice(0, 100) }, 200, h);
+    return J({ gabaritos: l.filter((x) => x.g).map((x) => ({ nome: x.nome, quando: x.g })).sort((a, b2) => a.quando - b2.quando).slice(0, 1000),
+      colecionadores: l.filter((x) => x.c).map((x) => ({ nome: x.nome, quando: x.c })).sort((a, b2) => a.quando - b2.quando).slice(0, 1000) }, 200, h);
   }
   if (u.pathname === '/ctfl/hall/entrar' || u.pathname === '/ctfl/hall/sair') {
     if (!eh) return J({ erro: 'Entre com a sua inscrição.' }, 401, h);

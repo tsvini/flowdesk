@@ -258,7 +258,7 @@ export default {
           premio: async (eh) => { const r = await env.DB.prepare('SELECT premio, quando FROM ctfl_premio WHERE email_h = ?1').bind(eh).first(); return r ? { premio: r.premio, quando: r.quando } : null; },
           poePremio: async (eh, o, prova) => env.DB.prepare('INSERT INTO ctfl_premio (email_h, premio, prova, quando) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(email_h) DO NOTHING').bind(eh, o.premio, prova, o.quando).run(),
           // g = quando gabaritou, c = quando completou o álbum
-          hall: async () => ((await env.DB.prepare("SELECT h.nome AS nome, p.quando AS g, a.quando AS c FROM ctfl_hall h LEFT JOIN ctfl_premio p ON p.email_h = h.email_h AND p.premio = 'dourado' LEFT JOIN ctfl_album a ON a.email_h = h.email_h ORDER BY h.quando LIMIT 300").all()).results || []),
+          hall: async () => ((await env.DB.prepare("SELECT h.nome AS nome, p.quando AS g, a.quando AS c FROM ctfl_hall h LEFT JOIN ctfl_premio p ON p.email_h = h.email_h AND p.premio = 'dourado' LEFT JOIN ctfl_album a ON a.email_h = h.email_h ORDER BY h.quando LIMIT 2000").all()).results || []),
           noHall: async (eh) => { const r = await env.DB.prepare('SELECT nome FROM ctfl_hall WHERE email_h = ?1').bind(eh).first(); return r ? r.nome : null; },
           poeHall: async (eh, nome) => env.DB.prepare('INSERT INTO ctfl_hall (email_h, nome, quando) VALUES (?1, ?2, ?3) ON CONFLICT(email_h) DO UPDATE SET nome = excluded.nome').bind(eh, nome, Date.now()).run(),
           tiraHall: async (eh) => env.DB.prepare('DELETE FROM ctfl_hall WHERE email_h = ?1').bind(eh).run(),

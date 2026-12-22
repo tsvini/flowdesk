@@ -883,23 +883,23 @@
     var q = function (s) { return el.querySelector(s); };
     if (prova) el.dataset.prova = prova;
     if (nome) {
-      el.innerHTML = '<p>O seu nome na parede: <b>' + esc(nome) + '</b></p><button type="button" class="link h-sair">Tirar o meu nome</button>';
+      el.innerHTML = '<p>O seu nome no Hall: <b>' + esc(nome) + '</b></p><button type="button" class="link h-sair">Tirar o meu nome</button>';
       q('.h-sair').onclick = function () { pede('/ctfl/hall/sair').then(function (r) { if (r.s === 200) { desenhaHall(el, null, prova); carregaHall(); if (eu) { eu.hall = null; desenhaHallMeu(); } } }); };
       return;
     }
-    el.innerHTML = '<form class="hall-form" novalidate><label>Como o seu nome aparece na placa<input class="h-nome" maxlength="24" autocomplete="name" placeholder="Ex.: Ana Souza"></label>' +
+    el.innerHTML = '<form class="hall-form" novalidate><label>Como o seu nome aparece no Hall<input class="h-nome" maxlength="24" autocomplete="name" placeholder="Ex.: Ana Souza"></label>' +
       '<label class="aceite"><input type="checkbox" class="h-aceite"> Aceito que este nome apareça no Hall, nesta página. Dá pra tirar quando quiser.</label>' +
-      '<p class="erro h-erro" hidden></p><button class="btn" type="submit">Colocar minha placa</button></form>';
+      '<p class="erro h-erro" hidden></p><button class="btn" type="submit">Entrar no Hall</button></form>';
     q('form').addEventListener('submit', function (e) {
       e.preventDefault();
       var erro = function (t) { q('.h-erro').textContent = t; q('.h-erro').hidden = false; }, nm = q('.h-nome').value, ac = q('.h-aceite').checked;
-      if (!nm.trim()) return erro('Escreva o nome que vai na placa.');
+      if (!nm.trim()) return erro('Escreva o nome que vai aparecer no Hall.');
       if (!ac) return erro('Marque que aceita mostrar o seu nome no Hall.');
       comInscricao().then(function (ok) {
         if (!ok) return;
         pede('/ctfl/hall/entrar', { nome: nm, aceite: ac, id: prova }).then(function (r) {
           // quem gabaritou sem inscrição acabou de ganhar uma, e a tela pode ter sido redesenhada: pega o formulário de novo
-          if (r.s === 200) { desenhaHall(el, r.j.hall, prova); carregaHall(); if (eu) { eu.hall = r.j.hall; desenhaHallMeu(); } aviso('Pronto, a sua placa está na parede.'); }
+          if (r.s === 200) { desenhaHall(el, r.j.hall, prova); carregaHall(); if (eu) { eu.hall = r.j.hall; desenhaHallMeu(); } aviso('Pronto, você está no Hall.'); }
           else erro((r.j && r.j.erro) || 'Não deu certo. Tente de novo.');
         });
       });
@@ -907,7 +907,7 @@
   }
   function abreMeuHall() {
     abre('#mPremio'); var el = $('#mpCorpo');
-    el.innerHTML = '<h2 id="mpTit">A sua placa na parede da Sala</h2><div class="pm-hall solto"></div>'; desenhaHall(el.querySelector('.pm-hall'), eu && eu.hall);
+    el.innerHTML = '<h2 id="mpTit">O seu lugar no Hall</h2><div class="pm-hall solto"></div>'; desenhaHall(el.querySelector('.pm-hall'), eu && eu.hall);
   }
 
   // link de suporte: ?giro=ID guarda os giros dessa prova (o servidor confere se a prova é da pessoa e se ainda vale)
@@ -935,29 +935,73 @@
       box.querySelectorAll('.mini-carta.tem, .col-abre').forEach(function (b) { b.onclick = abreColecao; });
     });
   }
-  // a parede: as placas com nome e as que ainda estão livres (sempre pelo menos 3 lugares em cada quadro)
-  var VER = {};
-  function placas(ol, it) {
-    var todas = VER[ol.id], corte = todas ? it.length : 12, h = it.slice(0, corte).map(function (x, i) {
-      return '<li class="placa"><i aria-hidden="true">' + (i + 1) + 'º</i><b>' + esc(x.nome) + '</b><span>' + new Date(x.quando).toLocaleDateString('pt-BR') + '</span></li>';
-    }).join('');
-    for (var n = it.length; n < 3; n++) h += '<li class="placa livre"><i aria-hidden="true">' + (n + 1) + 'º</i><b>' + (n === it.length ? 'Pode ser o seu nome' : 'Livre') + '</b></li>';
-    if (it.length > corte) h += '<li class="mais"><button type="button" class="btn sec peq">Ver as ' + it.length + ' placas</button></li>';
-    ol.innerHTML = h;
-    var b = ol.querySelector('.mais button'); if (b) b.onclick = function () { VER[ol.id] = true; placas(ol, it); };
+  // ---------- o Hall: a praça de quem gabaritou e de quem completou o álbum, com o time acenando e fogos ----------
+  var VER = {}, COROA = '<svg class="av-coroa" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 6l7 6 7-10 7 10 7-6-3 16H5z" fill="#FFD452" stroke="#7A4E00" stroke-width="1.500" stroke-linejoin="round"/><circle cx="16" cy="16" r="2.200" fill="#7C3AED"/></svg>';
+  var iniciais = function (n) { var p = String(n).trim().split(/\s+/); return (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase(); };
+  function praca(el, it, estou, vai) {
+    var LIM = 40, l = VER[el.id] ? it : it.slice(0, LIM);
+    el.innerHTML = l.map(function (x, i) {
+      return '<div class="av' + (i ? '' : ' n1') + (estou && eu.hall === x.nome ? ' eu' : '') + '" style="--d:' + ((i * 0.37) % 3).toFixed(2) + 's">' + (i ? '' : COROA) + '<span class="av-balao" aria-hidden="true"></span><span class="av-bola"><span>' + esc(iniciais(x.nome)) + '</span></span><b class="av-nome">' + esc(x.nome) + '</b><span class="av-num">Nº ' + (i + 1) + '</span><span class="av-dt">' + new Date(x.quando).toLocaleDateString('pt-BR') + '</span></div>';
+    }).join('') + (estou ? '' : '<button type="button" class="av vaga">' + (it.length ? '' : COROA) + '<span class="av-balao" aria-hidden="true"></span><span class="av-bola"><span>+</span></span><b class="av-nome">Seu lugar</b><span class="av-num">Nº ' + (it.length + 1) + '</span></button>') +
+      (it.length > l.length ? '<p class="av-mais"><button type="button" class="btn sec peq">Ver os ' + it.length + ' nomes</button></p>' : '');
+    var m = el.querySelector('.av-mais button'); if (m) m.onclick = function () { VER[el.id] = true; praca(el, it, estou, vai); };
+    var v = el.querySelector('.vaga'); if (v) v.onclick = vai;
+  }
+  var HALL = null;
+  function pintaHall() {
+    if (!HALL) return;
+    var g = HALL.g, c = HALL.c, tem = function (d) { return !!(eu && eu.hall && d); };
+    var rola = function (alvo, foco) { return function () { if (eu && (eu.dourado || eu.album) && !eu.hall) return abreMeuHall(); $(alvo).scrollIntoView({ behavior: reduz() ? 'auto' : 'smooth', block: 'center' }); var b = $(foco); if (b) b.focus({ preventScroll: true }); }; };
+    praca($('#sHallG'), g, tem(eu && eu.dourado), rola('#sAcoes', '#sAcoes .btn'));
+    praca($('#sHallC'), c, tem(eu && eu.album), rola('#sRoda', '#sColecao button'));
+    $('#sHallTopo').textContent = g.length ? (g.length === 1 ? '1 pessoa já gabaritou: ' : g.length + ' pessoas já gabaritaram. A última: ') + g[g.length - 1].nome : 'Ninguém gabaritou ainda. O 1º lugar está livre.';
+    $('#sHallFrase').textContent = g.length ? 'Quem gabarita a prova dentro dos 60 minutos fica aqui, na ordem de chegada. Tem lugar pra todo mundo.' : 'Ninguém gabaritou a prova ainda. O primeiro que conseguir leva a coroa, e depois tem lugar pra todo mundo.';
   }
   function carregaHall() {
-    pede('/ctfl/hall').then(function (r) {
-      var j = r.s === 200 ? r.j : {}, g = j.gabaritos || j.itens || [], c = j.colecionadores || [];
-      placas($('#sHallG'), g); placas($('#sHallC'), c);
-      $('#sHallTopo').textContent = g.length ? (g.length === 1 ? '1 placa na parede: ' : g.length + ' placas na parede. A última: ') + g[g.length - 1].nome : 'Ninguém gabaritou ainda. A 1ª placa está livre.';
-    });
+    pede('/ctfl/hall').then(function (r) { var j = r.s === 200 ? r.j : {}; HALL = { g: j.gabaritos || j.itens || [], c: j.colecionadores || [] }; pintaHall(); });
   }
-  // quem já ganhou o direito de ter uma placa e ainda não colocou o nome
+  // a festa só roda quando o Hall está na tela (e fica parada pra quem pediu menos movimento)
+  (function () {
+    var el = $('#sHallFesta'), palco = $('#sHallTime'), cv = el.querySelector('.hl-fogos'), c = cv.getContext('2d'), visivel = false, P = [], tF = 0, tC = 0, tA = 0, k = 1;
+    // o vídeo do time tem fundo transparente em vp9: o Safari não entende, e lá fica a imagem parada
+    var ua = navigator.userAgent, safari = /iPhone|iPad|iPod/.test(ua) || (/Safari\//.test(ua) && !/Chrome\/|Chromium\/|Android/.test(ua)) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var poeVideo = function () {
+      poeVideo = null; if (safari || reduz()) return;
+      var v = document.createElement('video'); v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute('aria-hidden', 'true'); v.width = 1280; v.height = 420;
+      v.addEventListener('playing', function () { palco.classList.add('vivo'); }, { once: true }); v.src = '../img/time_acena.webm'; palco.insertBefore(v, palco.querySelector('.hl-bancada')); var t = v.play(); if (t && t.catch) t.catch(function () { });
+    };
+    var um = function (l) { return l[Math.floor(Math.random() * l.length)]; }, COR = ['#FFE38A', '#F5B81C', '#A78BFA', '#D4C4FF', '#2EE07A', '#FFFFFF'];
+    var FALA = { sHallG: ['40 de 40!', 'gabaritei!', 'o/', 'GG', '\\o/', 'bora!', '🎉'], sHallC: ['11 de 11!', 'álbum completo!', 'o/', 'GG', '\\o/', '🎉'] }, VAGA = ['falta você!', 'vem!', 'é a sua vez'];
+    var tam = function () { k = Math.min(1.5, window.devicePixelRatio || 1); cv.width = cv.clientWidth * k; cv.height = cv.clientHeight * k; };
+    new IntersectionObserver(function (e) { var a = visivel; visivel = e[0].isIntersecting; if (visivel && poeVideo) poeVideo(); if (visivel && !a && !reduz()) { tam(); requestAnimationFrame(quadro); } }, { rootMargin: '80px' }).observe(el);
+    addEventListener('resize', function () { if (visivel) tam(); });
+    function estoura() { var x = cv.width * (Math.random() < 0.5 ? 0.05 + Math.random() * 0.17 : 0.78 + Math.random() * 0.17), y = (40 + Math.random() * 300) * k, cor = um(COR); for (var i = 0; i < 54; i++) { var a = i / 54 * Math.PI * 2, v = (1.8 + Math.random() * 3) * k; P.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, c: cor, f: true }); } }
+    function anima(av) {
+      var b = av.querySelector('.av-balao'), dono = av.parentNode.id, r = Math.random();
+      if (r < 0.55) { b.textContent = um(av.classList.contains('vaga') ? VAGA : FALA[dono]); av.classList.add('fala'); setTimeout(function () { av.classList.remove('fala'); }, 1700); }
+      av.classList.remove('pula', 'acena'); void av.offsetWidth; av.classList.add(r < 0.7 ? 'pula' : 'acena'); setTimeout(function () { av.classList.remove('pula', 'acena'); }, 950);
+    }
+    function quadro(t) {
+      if (!visivel || $('#sInicio').hidden) { visivel = visivel && !$('#sInicio').hidden; return; }
+      requestAnimationFrame(quadro);
+      if (t - tA > 900) { tA = t; var l = el.querySelectorAll('.av'); if (l.length) anima(l[Math.floor(Math.random() * l.length)]); }
+      if (t - tF > 1700) { tF = t; estoura(); }
+      if (t - tC > 150) { tC = t; P.push({ x: Math.random() * cv.width, y: -10, vx: (Math.random() - 0.5) * k, vy: (1 + Math.random() * 1.3) * k, vida: 1, c: um(COR), r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.2 }); }
+      c.clearRect(0, 0, cv.width, cv.height); P = P.filter(function (p) { return p.vida > 0 && p.y < cv.height + 20; });
+      P.forEach(function (p) {
+        c.fillStyle = p.c;
+        if (p.f) { p.vx *= 0.97; p.vy = p.vy * 0.97 + 0.045 * k; p.vida -= 0.013; c.globalAlpha = Math.max(0, p.vida); c.beginPath(); c.arc(p.x, p.y, 2.1 * k, 0, 7); c.fill(); }
+        else { p.r += p.vr; c.globalAlpha = 0.75; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillRect(-3 * k, -1.5 * k, 6 * k, 3 * k); c.restore(); }
+        p.x += p.vx; p.y += p.vy;
+      });
+      c.globalAlpha = 1;
+    }
+  })();
+  // quem já ganhou o lugar no Hall e ainda não colocou o nome
   function desenhaHallMeu() {
-    var el = $('#sHallMeu'); el.innerHTML = '';
+    var el = $('#sHallMeu'); el.innerHTML = ''; pintaHall();
     if (!eu || !eu.conta || !(eu.dourado || eu.album)) return;
-    el.innerHTML = eu.hall ? '<p class="mini">A sua placa: <b>' + esc(eu.hall) + '</b>. <button type="button" class="link">Mudar</button></p>' : '<button type="button" class="btn ouro">Colocar a minha placa</button>';
+    el.innerHTML = eu.hall ? '<p class="mini">Você está no Hall como <b>' + esc(eu.hall) + '</b>. <button type="button" class="link">Mudar</button></p>' : '<button type="button" class="btn ouro">Colocar o meu nome no Hall</button>';
     el.querySelector('button').onclick = abreMeuHall;
   }
   carregaHall();

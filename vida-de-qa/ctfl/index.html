@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-ctfl.jpg">
 <link rel="icon" href="../img/icon.png">
 <link rel="preload" as="image" href="../img/vini_fiscal.webp">
-<link rel="stylesheet" href="sala.css?v=9">
+<link rel="stylesheet" href="sala.css?v=10">
 </head>
 <body>
 <header class="topo"><div class="in">
@@ -42,30 +42,27 @@
       </div>
       <div class="acoes" id="sAcoes"></div>
       <p class="aviso" id="sAviso" hidden></p>
-      <a class="placa-topo" href="#hall"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v3h5v4a6 6 0 0 1-6 6h-.6a7 7 0 0 1-4 3.300V24h4.600v4H10v-4h4.600v-3.700a7 7 0 0 1-4-3.300H10a6 6 0 0 1-6-6V7h5zm0 6H7v1a3 3 0 0 0 2 2.800zm14 0v3.800A3 3 0 0 0 25 11v-1z"/></svg><span><b>Hall dos gabaritos</b><span id="sHallTopo">Quem acerta as 40 ganha uma placa na parede.</span></span></a>
+      <a class="placa-topo" href="#hall"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v3h5v4a6 6 0 0 1-6 6h-.6a7 7 0 0 1-4 3.300V24h4.600v4H10v-4h4.600v-3.700a7 7 0 0 1-4-3.300H10a6 6 0 0 1-6-6V7h5zm0 6H7v1a3 3 0 0 0 2 2.800zm14 0v3.800A3 3 0 0 0 25 11v-1z"/></svg><span><b>Hall dos gabaritos</b><span id="sHallTopo">Quem acerta as 40 entra no Hall.</span></span></a>
     </div>
   </section>
 
   <section class="hall-sec" id="hall">
-    <div class="hall-in">
-      <div class="hall-cab">
-        <h2>A parede da Sala</h2>
-        <p>Cada placa tem o nome de alguém que gabaritou a prova ou completou o álbum do Vini. Elas ficam na ordem de chegada.</p>
+    <div class="hl"><div class="hl-in" id="sHallFesta">
+      <canvas class="hl-fogos" aria-hidden="true"></canvas><span class="hl-luz l1" aria-hidden="true"></span><span class="hl-luz l2" aria-hidden="true"></span>
+      <div class="hl-topo">
+        <span class="hl-faixa">40 de 40 acertos</span>
+        <h2>Hall dos gabaritos</h2>
+        <p id="sHallFrase">Quem gabarita a prova dentro dos 60 minutos fica aqui, na ordem de chegada. Tem lugar pra todo mundo.</p>
         <div id="sHallMeu"></div>
       </div>
-      <div class="quadros">
-        <section class="quadro q-ouro" aria-labelledby="hqG">
-          <h3 id="hqG">Hall dos gabaritos</h3>
-          <p>Acertou as 40 na prova cronometrada, dentro dos 60 minutos.</p>
-          <ol class="placas" id="sHallG"></ol>
-        </section>
-        <section class="quadro q-album" aria-labelledby="hqC">
-          <h3 id="hqC">Hall dos colecionadores</h3>
-          <p>Juntou as 11 artes da roleta e abriu a arte secreta.</p>
-          <ol class="placas" id="sHallC"></ol>
-        </section>
+      <div class="hl-palco" id="sHallTime"><img src="../img/ctfl_time.webp" alt="O time do FlowDesk acenando" width="1280" height="420" loading="lazy"><span class="hl-bancada" aria-hidden="true"></span></div>
+      <div class="hl-praca" id="sHallG"></div>
+      <div class="hl-cole">
+        <h3>Hall dos colecionadores</h3>
+        <p>Quem junta as 11 artes da roleta e abre a arte secreta.</p>
+        <div class="hl-praca cartas" id="sHallC"></div>
       </div>
-    </div>
+    </div></div>
   </section>
 
   <section class="bloco folha">
@@ -119,7 +116,7 @@
         <li class="pr-comum"><b>6 artes comuns</b><span>Saem em 65% dos giros.</span></li>
         <li class="pr-rara"><b>3 artes raras</b><span>Saem em 30% dos giros.</span></li>
         <li class="pr-lend"><b>2 artes lendárias</b><span>Só 5% dos giros. Achou uma? Você escolhe um curso do Vini na Udemy e leva de graça (um por pessoa).</span></li>
-        <li class="pr-secreta"><b>1 arte secreta</b><span>Não sai na roleta. Só abre pra quem junta as 11, e ainda dá uma placa no Hall dos colecionadores.</span></li>
+        <li class="pr-secreta"><b>1 arte secreta</b><span>Não sai na roleta. Só abre pra quem junta as 11, e ainda dá um lugar no Hall dos colecionadores.</span></li>
         <li class="pr-ouro"><b>Gabaritou?</b><span>Também leva o cartão dourado pra postar e um lugar no Hall dos gabaritos.</span></li>
       </ul>
       <div class="col-inicio" id="sColecao"></div>
@@ -279,6 +276,6 @@
 </div>
 <div class="toast" id="sToast" role="status" aria-live="polite"></div>
 <footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a> · <a href="../ache-o-bug/">Ache o bug</a></span></div></footer>
-<script src="sala.js?v=12"></script>
+<script src="sala.js?v=13"></script>
 </body>
 </html>
