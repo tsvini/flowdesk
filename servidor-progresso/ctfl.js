@@ -52,10 +52,10 @@ export const GERA = {
       const vals = [e, media, m, meio].map(num);
       if (new Set(vals).size < 4) continue;
       return { ...base,
-        q: `Pra estimar o teste do módulo de relatórios, o Vinícius (QA) usou a estimativa de três pontos: otimista de ${a} dias, mais provável de ${m} dias e pessimista de ${b} dias. Qual é a estimativa (E)?`,
+        q: `Para estimar o teste do módulo de relatórios, o Vinícius (QA) usou a estimativa de três pontos: otimista de ${a} dias, mais provável de ${m} dias e pessimista de ${b} dias. Qual é a estimativa (E)?`,
         alt: [
           { t: `${num(e)} dias.`, ok: true, pq: `E = (otimista + 4 × mais provável + pessimista) / 6 = (${a} + ${4 * m} + ${b}) / 6 = ${num(e)}.` },
-          { t: `${num(media)} dias.`, pq: `Essa é a média simples dos três valores. A fórmula dá peso 4 pro mais provável.` },
+          { t: `${num(media)} dias.`, pq: `Essa é a média simples dos três valores. A fórmula dá peso 4 ao mais provável.` },
           { t: `${m} dias.`, pq: `Esse é só o valor mais provável, sem a fórmula.` },
           { t: `${num(meio)} dias.`, pq: `Essa é a média do otimista com o pessimista.` }],
         vini: `Fórmula da prova: E = (a + 4m + b) / 6. O desvio padrão é (b − a) / 6. Aqui deu ${num(e)} dias, com desvio de ${num(dp)}.` };
