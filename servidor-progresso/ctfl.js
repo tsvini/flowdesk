@@ -1,23 +1,24 @@
 // Sala de Prova do CTFL (simulado do FlowDesk): sorteio da prova, correção e cartão de acesso.
 // O banco de questões e o segredo dos códigos ficam em ctfl_banco.js (segredo: está no .gitignore, igual aos lendários).
-// Rotas: POST /ctfl/eu {t} · POST /ctfl/prova {t, modo} · POST /ctfl/resp {t, id, n, r} · POST /ctfl/fim {t, id, respostas} · POST /ctfl/ativar {t, codigo}
-//        POST /ctfl/girar {t, id} · POST /ctfl/giros {t, ids} · POST /ctfl/colecao {t} · POST /ctfl/arte {t, n, tam} · POST /ctfl/hall {} · POST /ctfl/hall/entrar {t, nome, aceite, id} · POST /ctfl/hall/sair {t}
+// Rotas (todas POST, com {t} = a sessão): /ctfl/eu · /ctfl/prova {modo} · /ctfl/resp {id, n, r} · /ctfl/fim {id, respostas} · /ctfl/ativar {codigo}
+//        /ctfl/inscricao {} · /ctfl/entrar {numero} · /ctfl/adota {ids} · /ctfl/girar {id} · /ctfl/giros {ids} · /ctfl/colecao {} · /ctfl/arte {n, tam}
+//        /ctfl/curso {curso} · /ctfl/pedidos {} (só número, curso e data) · /ctfl/hall {} · /ctfl/hall/entrar {nome, aceite, id} · /ctfl/hall/sair {}
+// Inscrição: no lugar do e-mail e da senha, a pessoa ganha um número (VINI-7K2P-93QX). Aqui fica só o hash dele. Quem criou conta com e-mail continua entrando.
 // Roleta: a prova cronometrada aprovada (dentro do tempo, conferido aqui) vale 1 giro, e o gabarito vale 2. Cada giro sorteia aqui
-// uma das artes do Vini (as repetidas podem sair). Quem acha a lendária ganha um curso de graça, uma vez por pessoa.
-// Quem gabarita também ganha o cartão dourado e um lugar no Hall. No máximo GIROS_DIA giros por dia por conta.
+// uma das artes do Vini (as repetidas podem sair). No máximo GIROS_SEMANA giros por semana por inscrição, e GIROS_REDE por internet.
+// Quem acha a lendária escolhe um curso de graça, uma vez por pessoa: o pedido avisa o Vinícius, e o cupom de 100% aparece só pra ela.
+// Quem junta as 11 artes abre a arte secreta e entra pros colecionadores. Quem gabarita ganha o cartão dourado e um lugar no Hall.
 // Grátis: 1 prova por semana, sem as explicações. Com o cartão (código que vem dentro do curso na Udemy): provas sem limite, modo estudo e as explicações do Vini.
-// "S" é o armazenamento (o worker passa o D1; o teste local passa um Map): S.prova(id) / S.poeProva(id, o) / S.temAcesso(eh) / S.poeAcesso(eh, cod) / S.usouGratis(k) / S.marcaGratis(k)
-//   S.premio(eh) / S.poePremio(eh, o, prova) / S.hall() / S.noHall(eh) / S.poeHall(eh, nome) / S.tiraHall(eh)
-//   S.usaGiro(chave) (true só na primeira vez) / S.giroUsado(chave) / S.girosDesde(eh, ms) / S.poeArte(eh, n, prova) / S.colecao(eh) [{arte, qtd, quando}]
-//   S.lendaria(eh) / S.poeLendaria(eh) / S.arte(n, tam) (os bytes da imagem ou null)
+// "S" é o armazenamento (as funções estão no worker.js).
 
 // a divisão oficial da prova (ISTQB, CTFL v4.0): 40 questões por capítulo e nível K
 export const PLANO = { '1|1': 2, '1|2': 6, '2|1': 2, '2|2': 4, '3|1': 2, '3|2': 2, '4|2': 6, '4|3': 5, '5|1': 1, '5|2': 5, '5|3': 3, '6|1': 1, '6|2': 1 };
 export const TEMPO = 60 * 60, CORTE = 26;
 // a coleção: a chance de cada raridade (em %), dividida entre as artes dela. Os nomes e as imagens ficam no servidor (ctfl_premios.js e o D1).
 export const CHANCE = { comum: 65, rara: 30, lendaria: 5 };
-export const GIROS_DIA = 2;
-const SETE_DIAS = 7 * 864e5;
+export const GIROS_SEMANA = 3, GIROS_REDE = 6;
+const VALE_GIRO = 14 * 864e5;  // com 3 giros por semana, sempre sobra uma semana inteira pra usar
+const SECRETA = 12;  // a arte de quem completa as 11: não entra no sorteio
 const FOLGA = 120e3;  // a prova entregue até 2 minutos depois dos 60 ainda vale (rede lenta)
 export const CURSOS = { ctfl: { nome: 'Simulado CTFL 4.0', slug: '' },  'vida-de-qa': { nome: 'Vida de QA', slug: 'vida-de-qa' }, cypress: { nome: 'Cypress para leigos', slug: 'cypress-para-leigos-testes-automatizados-do-zero' }, playwright: { nome: 'Playwright para leigos', slug: 'playwright-para-leigos-testes-automatizados-do-zero' } };
 
@@ -124,14 +125,16 @@ const proximaSegunda = (ms) => { const d = new Date(semanaBR(ms) + 'T12:00:00Z')
 // quantos giros a prova vale: aprovada na prova cronometrada, dentro do tempo, vale 1; o gabarito vale 2
 export const girosDa = (p) => (p && p.modo === 'prova' && p.fim && p.fim.noPrazo ? (p.fim.acertos === p.qs.length ? 2 : p.fim.acertos >= CORTE ? 1 : 0) : 0);
 const gabaritou = (p) => !!(p && p.modo === 'prova' && p.fim && p.fim.noPrazo && p.fim.acertos === p.qs.length);
-export function sorteiaArte(artes, sorte = rnd()) {
+export function sorteiaArte(todas, sorte = rnd()) {
+  const artes = sorteaveis(todas);
   const quantas = (r) => artes.filter((a) => a.r === r).length;
   const peso = (a) => (CHANCE[a.r] || 0) / quantas(a.r);
   let x = sorte * artes.reduce((s, a) => s + peso(a), 0);
   for (const a of artes) { x -= peso(a); if (x < 0) return a; }
   return artes[artes.length - 1];
 }
-const inicioDoDiaBR = (ms) => { const d = new Date(ms - 3 * 3600e3); d.setUTCHours(0, 0, 0, 0); return d.getTime() + 3 * 3600e3; };
+const inicioDaSemanaBR = (ms) => new Date(semanaBR(ms) + 'T03:00:00Z').getTime();  // segunda, meia-noite de Brasília
+const sorteaveis = (artes) => artes.filter((a) => CHANCE[a.r]);
 // a prova grátis pode ter sido feita antes de entrar na conta: vale a do mesmo lugar
 const ehDono = (p, eh, ipH) => !!p && (p.dono === eh || p.dono === ipH);
 async function garanteDourado(S, eh, p, id) {
@@ -143,9 +146,23 @@ async function garanteDourado(S, eh, p, id) {
   return !!de && de.premio === 'dourado';
 }
 
+// ---------- a inscrição ----------
+const ALFA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';  // sem 0/O, 1/I/L
+const novoNumero = () => { let r = ''; while (r.length < 8) { const x = crypto.getRandomValues(new Uint8Array(1))[0]; if (x < 248) r += ALFA[x % 31]; } return `VINI-${r.slice(0, 4)}-${r.slice(4)}`; };
+const limpaNumero = (n) => { const x = String(n || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^VINI/, ''); return /^[2-9A-HJKMNP-Z]{8}$/.test(x) ? `VINI-${x.slice(0, 4)}-${x.slice(4)}` : null; };
+const hashNumero = async (n) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ctfl-insc|' + n)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+// juntou as 11: abre a arte secreta (uma vez) e entra pros colecionadores
+async function garanteAlbum(S, eh, artes, col) {
+  const falta = sorteaveis(artes).some((a) => !col.some((c) => c.arte === a.n));
+  if (falta || !artes.some((a) => a.n === SECRETA)) return false;
+  return await S.poeAlbum(eh, SECRETA);  // true só na primeira vez
+}
+const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+const opcoesCurso = (acesso) => Object.keys(CURSOS).filter((k) => CURSOS[k].slug && !(acesso && k === 'ctfl')).map((k) => ({ curso: k, nome: CURSOS[k].nome }));
+
 // ---------- rotas ----------
 export async function rotasCtfl(u, req, ctx) {
-  const { J, h, S, quem, ipH, banco, segredo, cupons = [], artes = [] } = ctx;
+  const { J, h, S, quem, ipH, banco, segredo, artes = [], passa = async () => true, abreSessao } = ctx;
   if (!u.pathname.startsWith('/ctfl/') || req.method !== 'POST') return null;
   let b = {}; try { b = JSON.parse((await req.text()).slice(0, 20000) || '{}'); } catch { return J({ erro: 'Pedido inválido' }, 400, h); }
   const eh = b.t ? await quem(b.t) : null;
@@ -153,19 +170,49 @@ export async function rotasCtfl(u, req, ctx) {
   const acesso = eh ? await S.temAcesso(eh) : false;
 
   if (u.pathname === '/ctfl/eu') {
-    const col = eh ? await S.colecao(eh) : [], pm = eh ? await S.premio(eh) : null;
-    return J({ conta: !!eh, acesso, gratis: await podeGratis(S, eh, ipH, semanaBR(Date.now())), proxima: proximaSegunda(Date.now()),
-      dourado: !!pm && pm.premio === 'dourado', lendaria: eh ? !!(await S.lendaria(eh)) : false, colecao: { tem: col.length, total: artes.length } }, 200, h);
+    const agora = Date.now(), col = eh ? await S.colecao(eh) : [], pm = eh ? await S.premio(eh) : null, dourado = !!pm && pm.premio === 'dourado', album = eh ? !!(await S.album(eh)) : false;
+    return J({ conta: !!eh, acesso, gratis: await podeGratis(S, eh, ipH, semanaBR(agora)), proxima: proximaSegunda(agora), dourado, album, hall: eh && (dourado || album) ? await S.noHall(eh) : null,
+      lendaria: eh ? !!(await S.lendaria(eh)) : false, giros: { usados: eh ? await S.girosDesde(eh, inicioDaSemanaBR(agora)) : 0, limite: GIROS_SEMANA },
+      colecao: { tem: col.filter((c) => c.arte !== SECRETA).length, total: sorteaveis(artes).length } }, 200, h);
   }
-  // ---------- Hall dos gabaritos (público: só o nome que a pessoa escolheu e a data) ----------
-  if (u.pathname === '/ctfl/hall') return J({ itens: (await S.hall()).slice(0, 100) }, 200, h);
+  // ---------- a inscrição ----------
+  if (u.pathname === '/ctfl/inscricao') {
+    if (eh) return J({ erro: 'Você já tem uma inscrição.' }, 409, h);
+    if (!(await passa('ctfl-insc', 20))) return J({ erro: 'Muitas inscrições novas hoje nesta internet. Tente amanhã.' }, 429, h);
+    for (let i = 0; i < 5; i++) { const n = novoNumero(), hn = await hashNumero(n); if (await S.poeInscricao(hn)) return J({ token: await abreSessao(hn), numero: n }, 201, h); }
+    return J({ erro: 'Não consegui criar a inscrição agora. Tente de novo.' }, 500, h);
+  }
+  if (u.pathname === '/ctfl/entrar') {
+    if (!(await passa('ctfl-ent', 30))) return J({ erro: 'Muitas tentativas hoje nesta internet. Tente amanhã.' }, 429, h);
+    const n = limpaNumero(b.numero), hn = n ? await hashNumero(n) : null;
+    if (!hn || !(await S.temInscricao(hn))) return J({ erro: 'Não achei essa inscrição. Confira o número no seu cartão.' }, 404, h);
+    return J({ token: await abreSessao(hn), numero: n }, 200, h);
+  }
+  // as provas feitas antes de ter a inscrição, neste mesmo lugar, passam pra ela (junto com os giros e a prova grátis da semana)
+  if (u.pathname === '/ctfl/adota') {
+    if (!eh) return J({ erro: 'Entre com a sua inscrição.' }, 401, h);
+    let n = 0;
+    for (const id of (Array.isArray(b.ids) ? b.ids : []).slice(0, 10).map(String)) {
+      const pr = await S.prova(id); if (!pr || pr.dono !== ipH) continue;
+      pr.dono = eh; await S.poeProva(id, pr); await S.trocaDono(id, eh); n++;
+      if (!pr.acesso && semanaBR(pr.criado) === semanaBR(Date.now())) await S.marcaGratis(`${eh}|${semanaBR(Date.now())}`);
+      await garanteDourado(S, eh, pr, id);
+    }
+    return J({ ok: true, adotadas: n }, 200, h);
+  }
+  // ---------- os Halls (público: só o nome que a pessoa escolheu, a data e em qual ela está) ----------
+  if (u.pathname === '/ctfl/hall') {
+    const l = await S.hall();
+    return J({ gabaritos: l.filter((x) => x.g).map((x) => ({ nome: x.nome, quando: x.g })).sort((a, b2) => a.quando - b2.quando).slice(0, 100),
+      colecionadores: l.filter((x) => x.c).map((x) => ({ nome: x.nome, quando: x.c })).sort((a, b2) => a.quando - b2.quando).slice(0, 100) }, 200, h);
+  }
   if (u.pathname === '/ctfl/hall/entrar' || u.pathname === '/ctfl/hall/sair') {
-    if (!eh) return J({ erro: 'Entre na sua conta.' }, 401, h);
+    if (!eh) return J({ erro: 'Entre com a sua inscrição.' }, 401, h);
     // o dourado vem com o gabarito: quem gabaritou sem conta e entrou depois manda o id da prova
     let dourado = false; const pm = await S.premio(eh);
     if (pm && pm.premio === 'dourado') dourado = true;
     else if (b.id) { const pg = await S.prova(String(b.id)); if (ehDono(pg, eh, ipH)) dourado = await garanteDourado(S, eh, pg, String(b.id)); }
-    if (!dourado) return J({ erro: 'O Hall é pra quem gabaritou a prova cronometrada.' }, 403, h);
+    if (!dourado && !(await S.album(eh))) return J({ erro: 'O Hall é pra quem gabaritou a prova cronometrada ou completou o álbum.' }, 403, h);
     if (u.pathname === '/ctfl/hall/sair') { await S.tiraHall(eh); return J({ ok: true, hall: null }, 200, h); }
     if (b.aceite !== true) return J({ erro: 'Marque que aceita mostrar seu nome no Hall.' }, 400, h);
     const nome = String(b.nome || '').normalize('NFC').replace(/\s+/g, ' ').trim();
@@ -175,24 +222,34 @@ export async function rotasCtfl(u, req, ctx) {
   }
   // ---------- a coleção (fica guardada na conta) ----------
   if (u.pathname === '/ctfl/colecao' || u.pathname === '/ctfl/premio') {
-    if (!eh) return J({ erro: 'Entre na sua conta pra ver a sua coleção.' }, 401, h);
-    const col = await S.colecao(eh), pm = await S.premio(eh), le = await S.lendaria(eh), porN = {};
+    if (!eh) return J({ erro: 'Entre com a sua inscrição pra ver a sua coleção.' }, 401, h);
+    let col = await S.colecao(eh); if (await garanteAlbum(S, eh, artes, col)) col = await S.colecao(eh);
+    const pm = await S.premio(eh), le = await S.lendaria(eh), porN = {};
     for (const c of col) porN[c.arte] = c;
-    const d = { total: artes.length, acesso, cartas: artes.map((a) => (porN[a.n] ? { n: a.n, r: a.r, nome: a.nome, qtd: porN[a.n].qtd, quando: porN[a.n].quando } : { n: a.n, r: a.r })),
-      dourado: !!pm && pm.premio === 'dourado', hall: null, lendaria: null };
-    if (d.dourado) d.hall = await S.noHall(eh);
+    const d = { total: sorteaveis(artes).length, acesso, cartas: artes.map((a) => (porN[a.n] ? { n: a.n, r: a.r, nome: a.nome, qtd: porN[a.n].qtd, quando: porN[a.n].quando } : { n: a.n, r: a.r })),
+      dourado: !!pm && pm.premio === 'dourado', album: !!(await S.album(eh)), hall: null, lendaria: null };
+    if (d.dourado || d.album) d.hall = await S.noHall(eh);
     if (le) {
-      // o curso grátis de quem achou a lendária: sem o cartão de acesso, o do CTFL; com o cartão, os outros cursos
-      const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
-      d.lendaria = { quando: le.quando, cursos: cupons.filter((x) => CURSOS[x.curso] && x.ate >= hoje && (acesso ? x.curso !== 'ctfl' : x.curso === 'ctfl')).map((x) => {
-        const slug = x.slug || CURSOS[x.curso].slug;
-        return { curso: x.curso, nome: CURSOS[x.curso].nome, codigo: x.codigo, ate: x.ate, link: slug ? `https://www.udemy.com/course/${slug}/?couponCode=${encodeURIComponent(x.codigo)}` : null };
-      }) };
+      const pe = await S.pedido(eh), c = pe && CURSOS[pe.curso];
+      d.lendaria = { quando: le.quando, opcoes: opcoesCurso(acesso), pedido: c ? { curso: pe.curso, nome: c.nome, quando: pe.quando, codigo: pe.codigo || null, ate: pe.ate || null, vencido: !!pe.codigo && pe.ate < hojeBR(),
+        link: pe.codigo ? `https://www.udemy.com/course/${c.slug}/?couponCode=${encodeURIComponent(pe.codigo)}` : null } : null };
     }
     return J(d, 200, h);
   }
+  // o curso de graça de quem achou a lendária: a pessoa escolhe, o Vinícius é avisado e libera um cupom só dela
+  if (u.pathname === '/ctfl/curso') {
+    if (!eh) return J({ erro: 'Entre com a sua inscrição.' }, 401, h);
+    if (!(await S.lendaria(eh))) return J({ erro: 'O curso de graça é pra quem achou uma arte lendária.' }, 403, h);
+    if (!opcoesCurso(acesso).some((o) => o.curso === b.curso)) return J({ erro: 'Escolha um dos cursos da lista.' }, 400, h);
+    const pe = await S.pedido(eh);
+    if (pe && pe.codigo && pe.ate >= hojeBR()) return J({ erro: 'O seu cupom já saiu e ainda está valendo.' }, 409, h);
+    if (!pe || pe.codigo || pe.curso !== b.curso) await S.poePedido(eh, b.curso, ipH);
+    return J({ ok: true }, 200, h);
+  }
+  // os pedidos sem cupom, pro aviso por e-mail: só o número do pedido, o curso e a data
+  if (u.pathname === '/ctfl/pedidos') return J({ pedidos: (await S.pedidosAbertos()).map((x) => ({ id: x.id, curso: x.curso, nome: (CURSOS[x.curso] || {}).nome || x.curso, quando: x.quando, rede: x.rede })) }, 200, h);
   if (u.pathname === '/ctfl/arte') {
-    if (!eh) return J({ erro: 'Entre na sua conta.' }, 401, h);
+    if (!eh) return J({ erro: 'Entre com a sua inscrição.' }, 401, h);
     const n = +b.n, tam = b.tam === 'p' ? 'p' : 'g';
     if (!artes.some((a) => a.n === n) || !(await S.colecao(eh)).some((c) => c.arte === n)) return J({ erro: 'Essa arte ainda não é sua.' }, 403, h);
     const img = await S.arte(n, tam);
@@ -200,40 +257,44 @@ export async function rotasCtfl(u, req, ctx) {
     return new Response(img, { status: 200, headers: { ...h, 'content-type': 'image/webp', 'cache-control': 'private, max-age=86400' } });
   }
   if (u.pathname === '/ctfl/roleta') return J({ erro: 'A roleta mudou. Recarregue a página.' }, 410, h);
-  // os giros guardados: o navegador lembra os ids das provas aprovadas, e aqui confere quantos giros cada uma ainda tem
+  // os giros guardados: os da inscrição (valem em qualquer navegador) e os das provas que este navegador lembra
   if (u.pathname === '/ctfl/giros') {
-    const ids = (Array.isArray(b.ids) ? b.ids : []).slice(0, 10).map(String), r = [];
+    const ids = [...new Set([...(eh ? await S.provasDe(eh, Date.now() - VALE_GIRO) : []), ...(Array.isArray(b.ids) ? b.ids : []).slice(0, 10).map(String)])].slice(0, 30), r = [];
     for (const id of ids) {
       const pr = await S.prova(id), giros = girosDa(pr);
-      if (!ehDono(pr, eh, ipH) || !giros || Date.now() - pr.fim.quando > SETE_DIAS) continue;
+      if (!ehDono(pr, eh, ipH) || !giros || Date.now() - pr.fim.quando > VALE_GIRO) continue;
       let resta = 0; for (let i = 1; i <= giros; i++) if (!(await S.giroUsado(`${id}#${i}`))) resta++;
-      if (resta) r.push({ id, restantes: resta, gabarito: gabaritou(pr), ate: pr.fim.quando + SETE_DIAS });
+      if (resta) r.push({ id, restantes: resta, gabarito: gabaritou(pr), ate: pr.fim.quando + VALE_GIRO });
     }
     return J({ provas: r }, 200, h);
   }
   if (u.pathname === '/ctfl/girar') {
-    if (!eh) return J({ erro: 'Entre na sua conta pra girar. A arte fica guardada nela.' }, 401, h);
+    if (!eh) return J({ erro: 'Entre com a sua inscrição pra girar. A arte fica guardada nela.' }, 401, h);
     const id = String(b.id || ''), pr = id ? await S.prova(id) : null;
     if (!ehDono(pr, eh, ipH)) return J({ erro: 'Prova não encontrada.' }, 404, h);
     const giros = girosDa(pr);
     if (!giros) return J({ erro: 'O giro é pra quem passa na prova cronometrada, dentro do tempo.' }, 403, h);
-    if (Date.now() - pr.fim.quando > SETE_DIAS) return J({ erro: 'Os giros valem até 7 dias depois da prova.' }, 403, h);
-    if (!artes.length) return J({ erro: 'As artes ainda estão chegando. Seus giros ficam guardados por 7 dias.' }, 503, h);
-    if ((await S.girosDesde(eh, inicioDoDiaBR(Date.now()))) >= GIROS_DIA) return J({ erro: `Hoje você já girou ${GIROS_DIA} vezes. Volte amanhã: os giros desta prova ficam guardados por 7 dias.` }, 429, h);
+    if (Date.now() - pr.fim.quando > VALE_GIRO) return J({ erro: 'Os giros valem até 14 dias depois da prova.' }, 403, h);
+    if (!artes.length) return J({ erro: 'As artes ainda estão chegando. Seus giros ficam guardados por 14 dias.' }, 503, h);
+    const seg = inicioDaSemanaBR(Date.now()), lib = proximaSegunda(Date.now()).split('-').reverse().slice(0, 2).join('/');
+    if ((await S.girosDesde(eh, seg)) >= GIROS_SEMANA) return J({ erro: `Você já usou os seus ${GIROS_SEMANA} giros desta semana. Na segunda, ${lib}, libera de novo.`, limite: true }, 429, h);
+    if ((await S.girosRede(ipH, seg)) >= GIROS_REDE) return J({ erro: `Esta internet já usou os ${GIROS_REDE} giros da semana. Na segunda, ${lib}, libera de novo.`, limite: true }, 429, h);
     // gasta um giro da prova (a chave é única: dois pedidos juntos não gastam o mesmo giro)
     let k = 0;
     for (let i = 1; i <= giros && !k; i++) if (await S.usaGiro(`${id}#${i}`)) k = i;
     if (!k) return J({ erro: 'Os giros desta prova já foram usados.', restantes: 0 }, 409, h);
     const dourado = await garanteDourado(S, eh, pr, id);
     const a = sorteiaArte(artes, ctx.sorte ? ctx.sorte() : rnd());  // ctx.sorte só existe no teste local
-    await S.poeArte(eh, a.n, id);
+    await S.poeArte(eh, a.n, id); await S.contaRede(ipH);
     let curso = false;
     if (a.r === 'lendaria' && !(await S.lendaria(eh))) { await S.poeLendaria(eh); curso = true; }
-    const col = await S.colecao(eh), minha = col.find((c) => c.arte === a.n);
-    return J({ arte: { n: a.n, r: a.r, nome: a.nome }, qtd: minha ? minha.qtd : 1, tem: col.length, total: artes.length, restantes: giros - k, curso, dourado }, 200, h);
+    const col = await S.colecao(eh), minha = col.find((c) => c.arte === a.n), sec = artes.find((x) => x.n === SECRETA);
+    const album = await garanteAlbum(S, eh, artes, col);
+    return J({ arte: { n: a.n, r: a.r, nome: a.nome }, qtd: minha ? minha.qtd : 1, tem: col.filter((c) => c.arte !== SECRETA).length, total: sorteaveis(artes).length, restantes: giros - k, curso, dourado,
+      semana: Math.max(0, GIROS_SEMANA - (await S.girosDesde(eh, seg))), album: album ? { n: sec.n, r: sec.r, nome: sec.nome } : null }, 200, h);
   }
   if (u.pathname === '/ctfl/ativar') {
-    if (!eh) return J({ erro: 'Entre na sua conta pra ativar o cartão.' }, 401, h);
+    if (!eh) return J({ erro: 'Entre com a sua inscrição pra ativar o cartão.' }, 401, h);
     const cod = String(b.codigo || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^CTFL/, 'CTFL-');
     if (!(await codigosValidos(segredo)).includes(cod)) return J({ erro: 'Esse código não vale. Confira o código na mensagem de boas-vindas do curso na Udemy.' }, 400, h);
     await S.poeAcesso(eh, cod);
@@ -250,7 +311,7 @@ export async function rotasCtfl(u, req, ctx) {
     return J({ id, modo, acesso, tempo: TEMPO, corte: CORTE, total: p.length, questoes: publica(p) }, 200, h);
   }
   const p = b.id ? await S.prova(String(b.id)) : null;
-  if (!p || p.dono !== (eh || ipH)) return J({ erro: 'Prova não encontrada.' }, 404, h);
+  if (!ehDono(p, eh, ipH)) return J({ erro: 'Prova não encontrada.' }, 404, h);
   if (u.pathname === '/ctfl/resp') {
     if (p.modo !== 'estudo' || !p.acesso) return J({ erro: 'Só no modo estudo.' }, 403, h);
     const q = p.qs.find((x) => x.n === +b.n); if (!q) return J({ erro: 'Questão não encontrada.' }, 404, h);
@@ -269,7 +330,8 @@ export async function rotasCtfl(u, req, ctx) {
     for (const x of itens) { caps[x.cap] = caps[x.cap] || { certas: 0, total: 0 }; caps[x.cap].total++; if (x.certo) caps[x.cap].certas++; }
     const giros = girosDa(p);
     let restantes = 0;
-    if (giros && Date.now() - p.fim.quando <= SETE_DIAS) for (let i = 1; i <= giros; i++) if (!(await S.giroUsado(`${b.id}#${i}`))) restantes++;
+    if (giros && Date.now() - p.fim.quando <= VALE_GIRO) for (let i = 1; i <= giros; i++) if (!(await S.giroUsado(`${b.id}#${i}`))) restantes++;
+    if (giros) await S.poeAprovada(String(b.id), p.dono, p.fim.quando);
     if (eh && gabaritou(p)) await garanteDourado(S, eh, p, String(b.id));
     return J({ acertos, total: itens.length, aprovado: acertos >= CORTE, corte: CORTE, caps, itens, acesso: p.acesso, gabaritou: gabaritou(p), giros, restantes }, 200, h);
   }

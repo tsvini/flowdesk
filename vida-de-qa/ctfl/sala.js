@@ -23,6 +23,22 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401 && sess && rota.indexOf('/conta/') < 0) { sess = null; LS.del('fd:ctfl:sessao'); } return { s: r.status, j: j }; }); })
       .catch(function () { return { s: 0, j: { erro: 'Sem conexão com o servidor. Tente de novo.' } }; });
   }
+  // ---------- a inscrição: um número no lugar de e-mail e senha (sai sozinho na primeira vez que a pessoa precisa dele) ----------
+  function entrou(j) { sess = { t: j.token, num: j.numero }; LS.set('fd:ctfl:sessao', sess); }
+  // as provas feitas neste navegador antes da inscrição passam pra ela, com os giros
+  function adota() {
+    var ids = (LS.get(GIROS) || []).map(function (x) { return x.id; }).concat(P ? [P.id] : [], ULTIMA ? [ULTIMA] : [], (LS.get(KP) || {}).id || []);
+    return ids.length ? pede('/ctfl/adota', { ids: ids }) : Promise.resolve();
+  }
+  var criando = null, ULTIMA = null;
+  function comInscricao() {
+    if (sess) return Promise.resolve(true);
+    if (!criando) criando = pede('/ctfl/inscricao').then(function (r) {
+      if (r.s !== 201) { criando = null; aviso((r.j && r.j.erro) || 'Não consegui criar a sua inscrição. Tente de novo.'); return false; }
+      entrou(r.j); return adota().then(carregaEu).then(function () { criando = null; aoEntrar(); return true; });
+    });
+    return criando;
+  }
   // a senha nunca sai do navegador: vai só a chave derivada (a mesma conta do FlowDesk)
   function chaveDe(email, senha) {
     return crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']).then(function (k) {
@@ -37,11 +53,15 @@
   function carregaEu() { return pede('/ctfl/eu').then(function (r) { eu = r.s === 200 ? r.j : { conta: false, acesso: false, gratis: false, erro: r.j.erro }; desenhaInicio(); }); }
   function desenhaConta() {
     var c = $('#sConta');
-    if (sess) c.innerHTML = '<b>' + esc(sess.email) + '</b>' + (eu && eu.acesso ? '<span class="tag ok">cartão ativo</span>' : '<span class="tag">sem cartão</span>') + '<button type="button" class="link" id="cSair">Sair</button>';
-    else c.innerHTML = '<button type="button" class="btn sec peq" id="cEntrar">Entrar</button>';
-    var s = $('#cSair'); if (s) s.onclick = function () { sess = null; LS.del('fd:ctfl:sessao'); carregaEu(); };
-    var e = $('#cEntrar'); if (e) e.onclick = function () { abreConta('entrar'); };
+    if (sess) c.innerHTML = (sess.num ? '<button type="button" class="insc" id="cCartao" title="Ver o meu cartão de inscrição"><span>Inscrição</span> <b>' + esc(sess.num) + '</b></button>' : '<b class="insc-email">' + esc(sess.email) + '</b>') +
+      (eu && eu.acesso ? '<span class="tag ok">cartão ativo</span>' : '') + '<button type="button" class="link" id="cSair">Sair</button>';
+    else c.innerHTML = '<button type="button" class="btn sec peq" id="cEntrar">Já tenho inscrição</button>';
+    var liga = function (id, f) { var e = $(id); if (e) e.onclick = f; };
+    liga('#cCartao', abreCarteira);
+    liga('#cEntrar', function () { abre('#mInsc'); });
+    liga('#cSair', function () { if (sess.num) { $('#xNum').textContent = sess.num; abre('#mSair'); } else sai(); });
   }
+  function sai() { sess = null; IMGS = {}; LS.del('fd:ctfl:sessao'); LS.del('fd:ctfl:nome'); $('#mSair').hidden = true; carregaEu(); }
   function desenhaInicio() {
     desenhaConta();
     var a = $('#sAcoes'), av = $('#sAviso'), h = []; av.hidden = true;
@@ -51,16 +71,15 @@
     else {
       if (eu && eu.gratis) h.push('<button type="button" class="btn" data-acao="prova">Fazer a prova grátis da semana</button>');
       else if (eu && !eu.erro) { av.textContent = 'Sua prova grátis desta semana já foi feita. A próxima libera na segunda, ' + dmy(eu.proxima) + '. Com o cartão de acesso, as provas não têm limite.'; av.hidden = false; }
-      if (sess) h.push('<button type="button" class="btn sec" data-acao="cartao">Ativar o cartão de acesso</button>');
-      else h.push('<button type="button" class="btn sec" data-acao="entrar">Tenho o cartão: entrar</button>');
+      h.push('<button type="button" class="btn sec" data-acao="cartao">Ativar o cartão de acesso</button>');
     }
     if (sess && eu && eu.conta) h.push('<button type="button" class="btn sec premio-bt" data-acao="colecao">Minha coleção' + (eu.colecao && eu.colecao.total ? ' <small>' + eu.colecao.tem + '/' + eu.colecao.total + '</small>' : '') + '</button>');
     if (eu && eu.erro) { av.textContent = eu.erro; av.hidden = false; }
     a.innerHTML = h.join('');
     // o fecho da página repete só o botão principal
     $('#sAcoes2').innerHTML = h[0] || '';
-    desenhaColecaoInicio();
-    // os giros de uma prova aprovada que a pessoa ainda não usou (valem 7 dias)
+    desenhaColecaoInicio(); desenhaHallMeu();
+    // os giros de uma prova aprovada que a pessoa ainda não usou (valem 14 dias)
     girosGuardados().then(function (l) {
       var n = l.reduce(function (s, x) { return s + x.restantes; }, 0); if (!n || $('#sAcoes [data-acao="giros"]')) return;
       a.insertAdjacentHTML('afterbegin', '<button type="button" class="btn ouro" data-acao="giros">Girar a roleta <small>' + n + (n > 1 ? ' giros guardados' : ' giro guardado') + '</small></button>');
@@ -73,8 +92,7 @@
         if (x === 'prova') regras(b);
         if (x === 'estudo') comeca(x, b);
         if (x === 'colecao') abreColecao();
-        if (x === 'cartao') abre('#mCartao');
-        if (x === 'entrar') abreConta('entrar');
+        if (x === 'cartao') { $('#kTem').hidden = !!sess; $('#kErro').hidden = true; abre('#mCartao'); }
       };
     });
   }
@@ -136,35 +154,66 @@
     m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('[data-fecha]')) m.hidden = true; });
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(function (m) { m.hidden = true; }); });
-  var modoConta = 'entrar';
-  function abreConta(m) {
-    modoConta = m; $('#cTit').textContent = m === 'criar' ? 'Criar conta' : 'Entrar';
-    $('#cBtn').textContent = m === 'criar' ? 'Criar conta' : 'Entrar';
-    $('#cTroca').textContent = m === 'criar' ? 'Já tenho conta: entrar' : 'Não tenho conta: criar agora';
-    $('#cSenha').autocomplete = m === 'criar' ? 'new-password' : 'current-password';
-    $('#cErro').hidden = true; abre('#mConta');
-  }
-  $('#cTroca').onclick = function () { abreConta(modoConta === 'criar' ? 'entrar' : 'criar'); };
+  $('#iEmail').onclick = function () { $('#mInsc').hidden = true; $('#cErro').hidden = true; abre('#mConta'); };
+  $('#cTroca').onclick = function () { $('#mConta').hidden = true; $('#iErro').hidden = true; abre('#mInsc'); };
+  $('#kTem button').onclick = function () { $('#mCartao').hidden = true; $('#iErro').hidden = true; abre('#mInsc'); };
+  $('#xSim').onclick = sai;
+  $('#xCartao').onclick = function () { $('#mSair').hidden = true; abreCarteira(); };
+  // o número é escrito com os traços enquanto a pessoa digita (dá pra colar de qualquer jeito)
+  $('#iNum').addEventListener('input', function () {
+    if (this.selectionStart !== this.value.length) return;
+    var x = this.value.toUpperCase().replace(/[^0-9A-Z]/g, ''); if (!x || 'VINI'.indexOf(x) === 0) { this.value = x; return; }
+    x = x.replace(/^VINI/, '').slice(0, 8); this.value = 'VINI-' + x.slice(0, 4) + (x.length > 4 ? '-' + x.slice(4) : '');
+  });
+  $('#fInsc').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var er = $('#iErro'), bt = $('#iBtn'); er.hidden = true;
+    if ($('#iNum').value.replace(/[^0-9A-Za-z]/g, '').replace(/^VINI/i, '').length !== 8) { er.textContent = 'O número tem 8 letras e números depois do VINI.'; er.hidden = false; return; }
+    bt.disabled = true;
+    pede('/ctfl/entrar', { numero: $('#iNum').value, t: undefined }).then(function (r) {
+      bt.disabled = false;
+      if (r.s !== 200) { er.textContent = (r.j && r.j.erro) || 'Não deu certo. Tente de novo.'; er.hidden = false; return; }
+      IMGS = {}; entrou(r.j); $('#mInsc').hidden = true; $('#iNum').value = '';
+      adota().then(carregaEu).then(function () { aviso('Pronto, a sua coleção está aqui.'); aoEntrar(); });
+    });
+  });
   $('#fConta').addEventListener('submit', function (e) {
     e.preventDefault();
     var em = $('#cEmail').value.trim(), se = $('#cSenha').value, er = $('#cErro'), bt = $('#cBtn');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { er.textContent = 'Confira o e-mail.'; er.hidden = false; return; }
     if (se.length < 6) { er.textContent = 'A senha tem no mínimo 6 caracteres.'; er.hidden = false; return; }
     bt.disabled = true;
-    chaveDe(em, se).then(function (k) { return pede(modoConta === 'criar' ? '/conta/criar' : '/conta/entrar', { email: em, chave: k }); }).then(function (r) {
+    chaveDe(em, se).then(function (k) { return pede('/conta/entrar', { email: em, chave: k }); }).then(function (r) {
       bt.disabled = false;
-      if (r.j && r.j.token) { sess = { t: r.j.token, email: em.toLowerCase() }; LS.set('fd:ctfl:sessao', sess); $('#mConta').hidden = true; $('#cSenha').value = ''; carregaEu().then(function () { aviso(eu && eu.acesso ? 'Pronto, seu cartão está ativo.' : 'Pronto, você entrou.'); aoEntrar(); }); }
+      if (r.j && r.j.token) { IMGS = {}; sess = { t: r.j.token, email: em.toLowerCase() }; LS.set('fd:ctfl:sessao', sess); $('#mConta').hidden = true; $('#cSenha').value = ''; adota().then(carregaEu).then(function () { aviso('Pronto, você entrou.'); aoEntrar(); }); }
       else { er.textContent = (r.j && r.j.erro) || 'Não deu certo. Tente de novo.'; er.hidden = false; }
     });
   });
   $('#fCartao').addEventListener('submit', function (e) {
     e.preventDefault();
-    var er = $('#kErro'); er.hidden = true;
-    pede('/ctfl/ativar', { codigo: $('#kCod').value }).then(function (r) {
-      if (r.j && r.j.ok) { $('#mCartao').hidden = true; carregaEu().then(function () { aviso('Cartão ativado. Sua conta está liberada.'); }); }
+    var er = $('#kErro'), bt = $('#kBtn'); er.hidden = true;
+    if ($('#kCod').value.replace(/[^0-9A-Za-z]/g, '').replace(/^CTFL/i, '').length !== 6) { er.textContent = 'O código tem 6 letras e números depois do CTFL.'; er.hidden = false; return; }
+    bt.disabled = true;
+    var nova = !sess;
+    comInscricao().then(function (ok) { return ok ? pede('/ctfl/ativar', { codigo: $('#kCod').value }) : { s: 0, j: { erro: 'Não consegui criar a sua inscrição. Tente de novo.' } }; }).then(function (r) {
+      bt.disabled = false;
+      if (r.j && r.j.ok) { $('#mCartao').hidden = true; $('#kCod').value = ''; carregaEu().then(function () { aviso('Cartão ativado. A sala está liberada pra você.'); if (nova) abreCarteira(); }); }
       else { er.textContent = (r.j && r.j.erro) || 'Não deu certo. Tente de novo.'; er.hidden = false; }
     });
   });
+  // o cartão de inscrição: o número, o nome (se a pessoa quiser) e o Vini
+  function abreCarteira() {
+    if (!sess || !sess.num) return;
+    var cv = $('#iCanvas'), nm = $('#iNome'); nm.value = LS.get('fd:ctfl:nome') || '';
+    var redesenha = function () { return desenhaCarteira(cv, sess.num, nm.value.replace(/\s+/g, ' ').trim()); };
+    nm.oninput = function () { LS.set('fd:ctfl:nome', nm.value); redesenha(); };
+    $('#iBaixar').onclick = function () { redesenha().then(function () { baixaCanvas(cv, 'inscricao-' + sess.num.toLowerCase() + '.png'); }); };
+    $('#iCopiar').onclick = function () {
+      var foi = function () { aviso('Número copiado: ' + sess.num); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(sess.num).then(foi, function () { aviso('O seu número é ' + sess.num); }); else aviso('O seu número é ' + sess.num);
+    };
+    redesenha(); abre('#mCarteira');
+  }
 
   // ---------- a prova ----------
   function comeca(modo, bt) {
@@ -349,8 +398,8 @@
       // o Vini só aparece aqui quando não tem o cartão de aprovado embaixo (ele já está no cartão)
       (vitoria ? '' : '<img src="../img/' + (ok ? 'vini_envelope2.webp' : 'vini_pensando.webp') + '" alt="">') + '</section>';
     if (R.giros) h += '<section class="roleta-res"><div class="ro-tx"><h2>' + (R.gabaritou ? 'Gabaritou: você ganhou 2 giros' : 'Passou: você ganhou 1 giro') + '</h2>' +
-      '<p>Cada giro sorteia uma das ' + TOTAL + ' artes do Vini, e as repetidas podem sair. Achou uma lendária? Ganha um curso de graça.</p>' +
-      (R.restantes < R.giros ? '' : '<p class="mini">Os giros ficam guardados por 7 dias, no botão "Girar a roleta" do início da Sala.</p>') + '</div><div class="roleta" id="rRoleta"></div></section>';
+      '<p>Cada giro sorteia uma das ' + TOTAL + ' artes do Vini, e as repetidas podem sair. Achou uma lendária? Você escolhe um curso de graça.</p>' +
+      (R.restantes < R.giros ? '' : '<p class="mini">Os giros ficam guardados por 14 dias, no botão "Girar a roleta" do início da Sala.</p>') + '</div><div class="roleta" id="rRoleta"></div></section>';
     if (R.gabaritou) h += '<section class="premio p-dourado res-ouro"><div><h2>E o cartão dourado</h2><p>Quem gabarita leva o cartão dourado pra postar e um lugar no Hall dos gabaritos, aqui na Sala.</p></div>' +
       '<canvas class="pm-cartao" id="rOuro" width="1200" height="627" role="img" aria-label="Cartão dourado: gabaritei o simulado do CTFL 4.0"></canvas>' +
       '<div class="acoes"><button type="button" class="btn ouro" id="rOuroBaixar">Baixar o cartão dourado</button><a class="btn sec" id="rOuroLinkedin" target="_blank" rel="noopener">Postar no LinkedIn</a></div><div class="pm-hall" id="rHall"></div></section>';
@@ -404,7 +453,7 @@
     $('#sRes').querySelectorAll('.gabarito a').forEach(function (a) { a.onclick = function () { var it = $(a.getAttribute('href')); if (it && it.hidden) { $('#sRes').querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x.dataset.f === 'todas'); }); $('#sRes').querySelectorAll('.item').forEach(function (x) { x.hidden = false; }); } }; });
     $('#rVolta').onclick = function () { carregaEu(); tela('#sInicio'); };
     var de = $('#rDe'); if (de) de.onclick = function () { regras(de); };
-    P = null;
+    ULTIMA = prova.id; P = null;
   }
 
   function vitoriaHTML(R) {
@@ -421,7 +470,7 @@
   // ---------- a roleta das artes do Vini (a arte é sorteada no servidor; aqui a roda só mostra) ----------
   // a raridade de cada número é pública; o nome e a imagem só chegam pra quem já tem a arte
   var RAR = { 1: 'comum', 2: 'comum', 3: 'comum', 4: 'comum', 5: 'comum', 6: 'comum', 7: 'rara', 8: 'rara', 9: 'rara', 10: 'lendaria', 11: 'lendaria' };
-  var CHANCE = { comum: 65, rara: 30, lendaria: 5 }, RNOME = { comum: 'Comum', rara: 'Rara', lendaria: 'Lendária' }, TOTAL = 11;
+  var CHANCE = { comum: 65, rara: 30, lendaria: 5 }, RNOME = { comum: 'Comum', rara: 'Rara', lendaria: 'Lendária', secreta: 'Secreta' }, TOTAL = 11;
   var GIROS = 'fd:ctfl:giros';
   // as fatias seguem as chances do servidor: as raras e as lendárias ficam espalhadas pela roda
   var FATIAS = (function () {
@@ -471,30 +520,48 @@
       document.body.appendChild(x); x.click(); x.remove();
     });
   }
+  var CADEADO = '<svg class="cadeado" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 18 21H6a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 6 10zm2 0h6V8a3 3 0 0 0-6 0zm3 3.500a1.600 1.600 0 0 0-.8 3V18.500h1.600v-2a1.600 1.600 0 0 0-.8-3z"/></svg>';
   // uma carta da coleção: a que a pessoa tem mostra a arte; a que falta fica fechada, só com a raridade
   function cartaHTML(c) {
     var rot = RNOME[c.r] + ' · ' + nr(c.n);
+    if (!c.nome && c.r === 'secreta') return '<div class="carta fechada r-secreta"><span class="cr-img">' + CADEADO + '</span><span class="cr-tx"><b>Complete as ' + TOTAL + ' pra abrir</b><small>Arte secreta</small></span></div>';
     if (!c.nome) return '<div class="carta fechada r-' + c.r + '"><span class="cr-img"><span class="cr-q" aria-hidden="true">?</span></span><span class="cr-tx"><b>Ainda não achou</b><small>' + rot + '</small></span></div>';
     return '<button type="button" class="carta r-' + c.r + '" data-n="' + c.n + '" data-nome="' + esc(c.nome) + '"><span class="cr-img"><img data-n="' + c.n + '" data-tam="p" alt="' + esc(c.nome) + '"></span>' +
       '<span class="cr-tx"><b>' + esc(c.nome) + '</b><small>' + rot + '</small></span>' + (c.qtd > 1 ? '<span class="cr-qtd" title="Repetidas">x' + c.qtd + '</span>' : '') + '</button>';
   }
-  // o curso grátis de quem achou a lendária
-  function cursoHTML(le, acesso) {
+  // o curso de graça de quem achou a lendária: a pessoa escolhe, o pedido chega no Vinícius e o cupom aparece só aqui
+  function cursoHTML(le) {
     if (!le) return '';
-    var h = '<div class="curso-gratis"><p class="cg-tit">Você achou uma lendária e ganhou um curso de graça</p>';
-    if (le.cursos && le.cursos.length) {
-      h += '<p>' + (acesso ? 'Como você já tem o simulado, escolha um destes cursos:' : 'Use o cupom pra pegar o simulado do CTFL na Udemy de graça:') + '</p><div class="cupons">' + le.cursos.map(function (x) {
-        return '<div class="cupom"><b>' + esc(x.nome) + '</b><code>' + esc(x.codigo) + '</code><span>vale até ' + dmy(x.ate) + '/' + x.ate.slice(0, 4) + '</span>' + (x.link ? '<a class="btn" href="' + esc(x.link) + '" target="_blank" rel="noopener">Pegar o curso</a>' : '') + '</div>';
-      }).join('') + '</div><p class="mini">Um curso grátis por pessoa. Se o cupom vencer antes de você usar, o próximo aparece aqui, na sua coleção.</p>';
-    } else h += '<p>O cupom do seu curso grátis ainda não saiu. Ele fica guardado na sua conta e aparece aqui, na sua coleção, assim que sair.</p>';
+    var pe = le.pedido, h = '<div class="curso-gratis"><p class="cg-tit">Você achou uma lendária e ganhou um curso de graça</p>';
+    var escolha = function (tx, bt) {
+      return '<form class="cg-form"><p>' + tx + '</p><div class="cg-op">' + (le.opcoes || []).map(function (o, i) { return '<label><input type="radio" name="cg" value="' + esc(o.curso) + '"' + ((pe ? pe.curso === o.curso : !i) ? ' checked' : '') + '><span>' + esc(o.nome) + '</span></label>'; }).join('') + '</div><button type="submit" class="btn">' + bt + '</button><p class="erro cg-erro" hidden></p></form>';
+    };
+    if (!pe) h += escolha('Escolha qual você quer. É um por pessoa.', 'Quero este curso');
+    else if (!pe.codigo) h += '<p>Pedido feito: <b>' + esc(pe.nome) + '</b>. O pedido vai pro Vinícius, e ele cria o cupom. Quando ficar pronto, ele aparece aqui, na sua coleção.</p>' +
+      (sess && sess.num ? '<p class="mini">Guarde a sua inscrição, <b>' + esc(sess.num) + '</b>: é com ela que você volta pra pegar o cupom.</p>' : '') + '<details class="cg-troca"><summary>Trocar de curso</summary>' + escolha('Dá pra trocar enquanto o cupom não sai.', 'Trocar') + '</details>';
+    else if (pe.vencido) h += escolha('O cupom de ' + esc(pe.nome) + ' venceu em ' + dmy(pe.ate) + '. Peça outro:', 'Pedir outro cupom');
+    else h += '<p>O seu cupom chegou. Com ele, o curso sai de graça na Udemy:</p><div class="cupom"><b>' + esc(pe.nome) + '</b><code>' + esc(pe.codigo) + '</code><span>vale até ' + dmy(pe.ate) + '/' + pe.ate.slice(0, 4) + '</span><a class="btn" href="' + esc(pe.link) + '" target="_blank" rel="noopener">Pegar o curso</a></div>';
     return h + '</div>';
   }
+  function ligaCurso(box, le) {
+    box.querySelectorAll('.cg-form').forEach(function (f) {
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var m = f.querySelector('input:checked'), b = f.querySelector('button'), er = f.querySelector('.cg-erro'); if (!m) return;
+        b.disabled = true; er.hidden = true;
+        pede('/ctfl/curso', { curso: m.value }).then(function (r) {
+          if (r.s === 200) return pede('/ctfl/colecao').then(function (x) { if (x.s === 200) { box.innerHTML = cursoHTML(x.j.lendaria); ligaCurso(box); aviso('Pedido feito.'); } });
+          b.disabled = false; er.textContent = (r.j && r.j.erro) || 'Não deu certo. Tente de novo.'; er.hidden = false;
+        });
+      });
+    });
+  }
   // os giros guardados no navegador (o servidor confere quantos ainda valem)
-  function guardaGiro(id) { var l = (LS.get(GIROS) || []).filter(function (x) { return x.ate > Date.now() && x.id !== id; }); l.push({ id: id, ate: Date.now() + 7 * 864e5 }); LS.set(GIROS, l.slice(-10)); }
+  function guardaGiro(id) { var l = (LS.get(GIROS) || []).filter(function (x) { return x.ate > Date.now() && x.id !== id; }); l.push({ id: id, ate: Date.now() + 14 * 864e5 }); LS.set(GIROS, l.slice(-10)); }
   function tiraGiro(id) { LS.set(GIROS, (LS.get(GIROS) || []).filter(function (x) { return x.id !== id; })); }
   function girosGuardados() {
     var l = (LS.get(GIROS) || []).filter(function (x) { return x.ate > Date.now(); });
-    if (!l.length) return Promise.resolve([]);
+    if (!l.length && !sess) return Promise.resolve([]);
     return pede('/ctfl/giros', { ids: l.map(function (x) { return x.id; }) }).then(function (r) {
       if (r.s !== 200) return [];
       var vivos = r.j.provas.map(function (x) { return x.id; });
@@ -502,11 +569,13 @@
       return r.j.provas;
     });
   }
+  // quantos giros a pessoa ainda pode usar nesta semana (o servidor confere de novo na hora de girar)
+  var naSemana = function () { return eu && eu.giros ? Math.max(0, eu.giros.limite - eu.giros.usados) : 3; };
 
   // ---------- o show da roleta: som (sintetizado, sem arquivo), confete e o brilho da lendária ----------
   var reduz = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
   var SOM = { ctx: null, on: LS.get('fd:ctfl:som') !== false };
-  var CORES = { comum: ['#DFE6EF', '#A78BFA', '#FFFFFF'], rara: ['#3B9EFF', '#7CC0FF', '#FFFFFF', '#A78BFA'], lendaria: ['#E879F9', '#22D3EE', '#F5B81C', '#2EE07A', '#FFFFFF'] };
+  var CORES = { comum: ['#DFE6EF', '#A78BFA', '#FFFFFF'], rara: ['#3B9EFF', '#7CC0FF', '#FFFFFF', '#A78BFA'], lendaria: ['#E879F9', '#22D3EE', '#F5B81C', '#2EE07A', '#FFFFFF'], secreta: ['#2EE07A', '#F5B81C', '#A7FFC9', '#FFE38A', '#FFFFFF'] };
   function som(tipo) {
     if (!SOM.on) return;
     try {
@@ -605,12 +674,16 @@
     me.atualiza = function () {
       if (me.girando) return;
       if (!me.restantes) { acoes.innerHTML = '<p class="mini">' + (me.usou ? 'Os giros desta prova acabaram.' : 'Os giros desta prova já foram usados.') + '</p>'; return; }
-      if (!sess) {
-        acoes.innerHTML = '<button type="button" class="btn ouro">Entrar pra girar</button><p class="mini">As artes ficam guardadas na sua conta. Sem conta? Dá pra criar agora, leva um minuto.</p>';
-        acoes.querySelector('button').onclick = function () { abreConta('criar'); }; return;
-      }
-      acoes.innerHTML = '<button type="button" class="btn ouro">Girar a roleta' + (me.restantes > 1 ? ' (' + me.restantes + ' giros)' : '') + '</button>';
-      acoes.querySelector('button').onclick = gira;
+      var sobra = naSemana();
+      if (sess && !sobra) { acoes.innerHTML = '<p class="ro-limite">Você já usou os 3 giros desta semana. Na segunda, ' + dmy(eu.proxima) + ', libera de novo, e ' + (me.restantes > 1 ? 'estes giros ficam guardados' : 'este giro fica guardado') + ' na sua inscrição.</p>'; return; }
+      acoes.innerHTML = '<button type="button" class="btn ouro">Girar a roleta' + (me.restantes > 1 ? ' (' + me.restantes + ' giros)' : '') + '</button>' +
+        (sess ? '<p class="mini">Nesta semana, você ainda pode girar ' + sobra + (sobra > 1 ? ' vezes' : ' vez') + '.</p>' :
+          '<p class="mini">Ao girar, sai o seu número de inscrição. É nele que as suas artes ficam guardadas, sem e-mail nem senha. <button type="button" class="link ro-tem">Já tenho uma inscrição</button></p>');
+      acoes.querySelector('.btn').onclick = function () {
+        var b = this; b.disabled = true;
+        comInscricao().then(function (ok) { if (ok) gira(); else b.disabled = false; });
+      };
+      var t = acoes.querySelector('.ro-tem'); if (t) t.onclick = function () { $('#iErro').hidden = true; abre('#mInsc'); };
     };
     function gira() {
       if (me.girando) return; me.girando = true;
@@ -619,13 +692,15 @@
       pede('/ctfl/girar', { id: me.id }).then(function (r) {
         if (r.s !== 200 || !r.j.arte) {
           me.girando = false; if (r.j && r.j.restantes === 0) me.restantes = 0;
+          if (r.j && r.j.limite) { fechaPalco(); aviso(r.j.erro); carregaEu().then(me.atualiza); return; }
           fechaPalco(); aviso((r.j && r.j.erro) || 'Não consegui girar agora. Tente de novo.'); me.atualiza(); return;
         }
         var d = r.j; me.restantes = d.restantes; me.usou = true; if (!d.restantes) tiraGiro(me.id);
-        if (eu) { eu.colecao = { tem: d.tem, total: d.total }; if (d.curso) eu.lendaria = true; }
+        if (eu) { eu.colecao = { tem: d.tem, total: d.total }; if (d.curso) eu.lendaria = true; if (d.album) eu.album = true; if (eu.giros && typeof d.semana === 'number') eu.giros.usados = eu.giros.limite - d.semana; }
         palco(d, imgArte(d.arte.n, 'g'), function () {
           me.girando = false; me.atualiza(); if (aoMudar) aoMudar();
-          ultimaTx.innerHTML = 'Última arte: <b>' + esc(d.arte.nome) + '</b> (' + RNOME[d.arte.r].toLowerCase() + ')';
+          ultimaTx.innerHTML = 'Última arte: <b>' + esc(d.arte.nome) + '</b> (' + RNOME[d.arte.r].toLowerCase() + ')' + (sess && sess.num ? '<br>Ela está guardada na inscrição <b>' + esc(sess.num) + '</b>. <button type="button" class="link ro-cart">Baixar o meu cartão</button>' : '');
+          var bc = ultimaTx.querySelector('.ro-cart'); if (bc) bc.onclick = abreCarteira;
         }, gira);
       });
     }
@@ -650,14 +725,15 @@
     }
   }, true);
   function palco(d, imgPronta, acabou, deNovo) {
-    var a = d.arte, rapido = reduz(), f = FATIAS.filter(function (x) { return x.n === a.n; })[0], volta = PALCO ? PALCO.volta : document.activeElement;
+    var a = d.arte, sec = a.r === 'secreta', rapido = reduz(), f = FATIAS.filter(function (x) { return x.n === a.n; })[0], volta = PALCO ? PALCO.volta : document.activeElement;
     if (PALCO) { PALCO.remove(); PALCO = null; }
     var p = PALCO = document.createElement('div'); p.volta = volta; p.className = 'palco'; p.tabIndex = -1;
     p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'Roleta das artes do Vini');
     p.innerHTML = '<div class="pc-fundo" aria-hidden="true"><i class="pc-raios"></i><i class="pc-aurora"></i><i class="pc-luz"></i><i class="pc-feixe"></i></div><div class="pc-roda">' + rodaSVG('p') + '</div><div class="pc-carta" aria-live="polite" hidden></div>';
     document.body.appendChild(p); document.documentElement.classList.add('com-palco'); p.focus();
-    var fx = rapido ? null : Efeitos(p), fundo = p.querySelector('.pc-fundo'), cores = CORES[a.r], lend = a.r === 'lendaria', rara = a.r === 'rara';
+    var fx = rapido ? null : Efeitos(p), fundo = p.querySelector('.pc-fundo'), cores = CORES[a.r], lend = a.r === 'lendaria' || sec, rara = a.r === 'rara';
     var meio = function (e) { var r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
+    if (sec) { p.classList.add('r-secreta'); if (!rapido) p.classList.add('escuro'); p.querySelector('.pc-roda').hidden = true; setTimeout(carta, rapido ? 0 : 500); return; }  // a secreta não sai na roda: vai direto pra carta
     var roda = p.querySelector('.roda'), g = roda.querySelector('.giro'), pont = roda.querySelector('.ponteiro');
     var alvo = 360 - (f.de + f.ate) / 2 + (Math.random() - 0.5) * (f.ate - f.de) * 0.6, fim = 360 * 7 + ((alvo % 360) + 360) % 360, ultima = null;
     setTimeout(function () {
@@ -693,16 +769,18 @@
       p.querySelector('.pc-roda').hidden = true;
       var c = p.querySelector('.pc-carta'); c.hidden = false;
       c.innerHTML = '<div class="pc-pal"><i class="pc-halo" aria-hidden="true"></i><div class="carta pc-c r-' + a.r + (rapido ? '' : ' virada') + '"><span class="cr-img"><img alt="' + esc(a.nome) + '"></span><span class="cr-verso" aria-hidden="true"><img src="../img/icon.png" alt=""></span></div></div>' +
-        '<div class="pc-tx"><p class="pc-r r-' + a.r + '">' + RNOME[a.r] + '</p><h2>' + esc(a.nome) + '</h2><p>' + (d.qtd === 1 ? 'Nova na sua coleção: ' + d.tem + ' de ' + d.total : 'Repetida: você tem ' + d.qtd + ' desta') + '</p>' +
+        '<div class="pc-tx"><p class="pc-r r-' + a.r + '">' + RNOME[a.r] + '</p><h2>' + esc(a.nome) + '</h2><p>' + (sec ? 'Você completou o álbum: as ' + d.total + ' artes do Vini' : d.qtd === 1 ? 'Nova na sua coleção: ' + d.tem + ' de ' + d.total : 'Repetida: você tem ' + d.qtd + ' desta') + '</p>' +
         (d.curso ? '<div class="pc-curso"><p class="mini">Carregando o seu curso grátis…</p></div>' : '') +
-        '<div class="acoes">' + (d.restantes ? '<button type="button" class="btn ouro pc-mais">Girar de novo</button>' : '') + '<button type="button" class="btn' + (d.restantes ? ' sec' : '') + ' pc-baixa">Baixar a arte</button><button type="button" class="btn sec pc-col">Minha coleção</button></div><button type="button" class="link pc-fecha">Fechar</button></div>';
+        '<div class="acoes">' + (d.album ? '<button type="button" class="btn ouro pc-sec">Abrir a arte secreta</button>' : '') + (sec ? '<button type="button" class="btn ouro pc-hall">Colocar meu nome no Hall</button>' : '') + (d.restantes && d.semana !== 0 && !d.album && !sec ? '<button type="button" class="btn ouro pc-mais">Girar de novo</button>' : '') + '<button type="button" class="btn' + (d.restantes || d.album || sec ? ' sec' : '') + ' pc-baixa">Baixar a arte</button><button type="button" class="btn sec pc-col">Minha coleção</button></div><button type="button" class="link pc-fecha">Fechar</button></div>';
       var q = function (x) { return c.querySelector(x); }, ct = q('.pc-c'), pal = q('.pc-pal'), im = q('.cr-img img');
       var carregou = imgPronta.then(function (u) { if (u) { im.src = u; q('.cr-img').classList.add('ok'); } });
       q('.pc-baixa').onclick = function () { baixaArte(a.n, a.nome); };
       q('.pc-col').onclick = function () { fechaPalco(); abreColecao(); };
       q('.pc-fecha').onclick = fechaPalco;
-      if (d.restantes) q('.pc-mais').onclick = function () { this.disabled = true; deNovo(); };
-      if (d.curso) pede('/ctfl/colecao').then(function (r) { var x = q('.pc-curso'); if (x) x.innerHTML = r.s === 200 ? cursoHTML(r.j.lendaria, r.j.acesso) : ''; });
+      if (q('.pc-mais')) q('.pc-mais').onclick = function () { this.disabled = true; deNovo(); };
+      if (q('.pc-hall')) q('.pc-hall').onclick = function () { fechaPalco(); abreMeuHall(); };
+      if (q('.pc-sec')) q('.pc-sec').onclick = function () { this.disabled = true; abreSecreta(d); };
+      if (d.curso) pede('/ctfl/colecao').then(function (r) { var x = q('.pc-curso'); if (x) { x.innerHTML = r.s === 200 ? cursoHTML(r.j.lendaria) : ''; ligaCurso(x); } });
       var abriu = function () { p.classList.add('fim'); c.style.transform = ''; acabou(); var b = q('.acoes button'); if (b) b.focus({ preventScroll: true }); };
       if (rapido) { abriu(); return; }
       // a carta fechada treme no meio da tela; quando abre, sobe e dá lugar ao texto
@@ -743,27 +821,36 @@
         if (lend) {
           // clarão, a carta abre dentro dele, e o LENDÁRIA bate na tela antes do resto
           var cl = document.createElement('i'); cl.className = 'pc-clarao'; p.appendChild(cl); vira(380);
-          setTimeout(function () { if (!p.isConnected) return; var t = document.createElement('b'); t.className = 'pc-slam'; t.setAttribute('aria-hidden', 'true'); t.textContent = 'LENDÁRIA'; p.appendChild(t); setTimeout(function () { if (!p.isConnected) return; som('boom'); tremor([t, c, fundo], 14, 450); }, 260); }, 800);
+          setTimeout(function () { if (!p.isConnected) return; var t = document.createElement('b'); t.className = 'pc-slam'; t.setAttribute('aria-hidden', 'true'); t.textContent = sec ? 'SECRETA' : 'LENDÁRIA'; p.appendChild(t); setTimeout(function () { if (!p.isConnected) return; som('boom'); tremor([t, c, fundo], 14, 450); }, 260); }, 800);
           setTimeout(function () { if (p.isConnected) { cl.remove(); abriu(); } }, 2700);
         } else { ct.classList.add('meia'); vira(260); setTimeout(function () { if (p.isConnected) abriu(); }, rara ? 1000 : 560); }
       });
     }
   }
+  // a arte secreta de quem juntou as 11 (se a imagem ainda não chegou no servidor, ela aparece na coleção depois)
+  function abreSecreta(d) {
+    imgArte(d.album.n, 'g').then(function (u) {
+      if (!u) { fechaPalco(); aviso('Álbum completo! A arte secreta vai aparecer na sua coleção.'); abreColecao(); return; }
+      palco({ arte: d.album, qtd: 1, tem: d.tem, total: d.total, restantes: 0 }, Promise.resolve(u), function () { carregaEu(); });
+    });
+  }
   var RODAS = [];
-  function aoEntrar() { RODAS.forEach(function (r) { r.atualiza(); }); document.querySelectorAll('.pm-hall[data-prova]').forEach(function (el) { desenhaHall(el, null, el.dataset.prova); }); }
+  function aoEntrar() { RODAS.forEach(function (r) { r.atualiza(); }); }
 
   // a coleção (no botão "Minha coleção" do início e no fim de um giro)
   function mostraColecao(el) {
     el.innerHTML = '<p class="mini">Carregando a sua coleção…</p>';
     pede('/ctfl/colecao').then(function (r) {
       if (r.s !== 200) { el.innerHTML = '<p class="erro">' + esc((r.j && r.j.erro) || 'Não consegui carregar a coleção.') + '</p>'; return; }
-      var d = r.j, tem = d.cartas.filter(function (c) { return c.nome; }).length;
-      var h = '<h2 id="mpTit">Minha coleção</h2><p class="col-conta"><b>' + tem + '</b> de ' + d.total + ' artes do Vini</p>' + cursoHTML(d.lendaria, d.acesso) +
+      var d = r.j, tem = contaArtes(d);
+      var h = '<h2 id="mpTit">Minha coleção</h2><p class="col-conta"><b>' + tem + '</b> de ' + d.total + ' artes do Vini' + (d.album ? ' <span class="tag ok">álbum completo</span>' : '') + '</p><div class="cg-box">' + cursoHTML(d.lendaria) + '</div>' +
         '<div class="colecao">' + d.cartas.map(cartaHTML).join('') + '</div>' +
-        '<p class="mini">Cada prova cronometrada aprovada vale 1 giro, e o gabarito vale 2. As lendárias saem em 5% dos giros e dão um curso de graça.</p>';
+        '<p class="mini">Cada prova cronometrada aprovada vale 1 giro, e o gabarito vale 2, até 3 giros por semana. As lendárias saem em 5% dos giros e dão um curso de graça. Quem junta as ' + d.total + ' abre a arte secreta.</p>';
+      if (d.album && !d.dourado) h += '<div class="premio p-album"><h3>O seu lugar no Hall dos colecionadores</h3><div class="pm-hall"></div></div>';
       if (d.dourado) h += '<div class="premio p-dourado"><h3>Cartão dourado de quem gabaritou</h3><canvas class="pm-cartao" width="1200" height="627" role="img" aria-label="Cartão dourado: gabaritei o simulado do CTFL 4.0"></canvas>' +
         '<div class="acoes"><button type="button" class="btn ouro pm-baixar">Baixar o cartão dourado</button><a class="btn sec pm-linkedin" target="_blank" rel="noopener">Postar no LinkedIn</a></div><div class="pm-hall"></div></div>';
-      el.innerHTML = h; poeImgs(el);
+      el.innerHTML = h; poeImgs(el); ligaCurso(el.querySelector('.cg-box'));
+      if (d.album && !d.dourado) desenhaHall(el.querySelector('.p-album .pm-hall'), d.hall);
       el.querySelectorAll('.carta[data-n]').forEach(function (b) { b.onclick = function () { verArte(el, +b.dataset.n, b.dataset.nome, d); }; });
       if (d.dourado) {
         var q = function (s) { return el.querySelector(s); }, o = { acertos: 40, total: 40, corte: 26, usado: null, ouro: true };
@@ -775,13 +862,14 @@
   function verArte(el, n, nome, d) {
     var c = d.cartas.filter(function (x) { return x.n === n; })[0];
     el.innerHTML = '<button type="button" class="link ver-volta">‹ Voltar pra coleção</button><div class="ver-arte"><div class="carta grande r-' + c.r + '"><span class="cr-img"><img data-n="' + n + '" data-tam="g" alt="' + esc(nome) + '"></span></div>' +
-      '<div><p class="rv-r r-' + c.r + '">' + RNOME[c.r] + ' · ' + nr(n) + ' de ' + d.total + '</p><h3>' + esc(nome) + '</h3>' + (c.qtd > 1 ? '<p>Você tem ' + c.qtd + ' desta.</p>' : '') +
+      '<div><p class="rv-r r-' + c.r + '">' + RNOME[c.r] + (c.r === 'secreta' ? '' : ' · ' + nr(n) + ' de ' + d.total) + '</p><h3>' + esc(nome) + '</h3>' + (c.qtd > 1 ? '<p>Você tem ' + c.qtd + ' desta.</p>' : '') +
       '<div class="acoes"><button type="button" class="btn ver-baixar">Baixar a arte</button></div></div></div>';
     poeImgs(el);
     el.querySelector('.ver-volta').onclick = function () { mostraColecao(el); };
     el.querySelector('.ver-baixar').onclick = function () { baixaArte(n, nome); };
     el.closest('.modal').scrollTop = 0;
   }
+  var contaArtes = function (d) { return d.cartas.filter(function (c) { return c.nome && c.r !== 'secreta'; }).length; };
   function abreColecao() { abre('#mPremio'); mostraColecao($('#mpCorpo')); }
   // os giros guardados: abre a roleta da prova que ainda tem giro
   function abreGiros(lista) {
@@ -795,21 +883,31 @@
     var q = function (s) { return el.querySelector(s); };
     if (prova) el.dataset.prova = prova;
     if (nome) {
-      el.innerHTML = '<p>Seu nome no Hall dos gabaritos: <b>' + esc(nome) + '</b></p><button type="button" class="link h-sair">Tirar meu nome do Hall</button>';
-      q('.h-sair').onclick = function () { pede('/ctfl/hall/sair').then(function (r) { if (r.s === 200) { desenhaHall(el, null, prova); carregaHall(); } }); };
+      el.innerHTML = '<p>O seu nome na parede: <b>' + esc(nome) + '</b></p><button type="button" class="link h-sair">Tirar o meu nome</button>';
+      q('.h-sair').onclick = function () { pede('/ctfl/hall/sair').then(function (r) { if (r.s === 200) { desenhaHall(el, null, prova); carregaHall(); if (eu) { eu.hall = null; desenhaHallMeu(); } } }); };
       return;
     }
-    if (!sess) { el.innerHTML = '<p>Entre na sua conta pra colocar o seu nome no Hall dos gabaritos.</p><button type="button" class="btn sec h-entrar">Entrar</button>'; q('.h-entrar').onclick = function () { abreConta('criar'); }; return; }
-    el.innerHTML = '<form class="hall-form" novalidate><label>Como seu nome aparece no Hall<input class="h-nome" maxlength="24" autocomplete="name" placeholder="Ex.: Ana Souza"></label>' +
-      '<label class="aceite"><input type="checkbox" class="h-aceite"> Aceito que este nome apareça no Hall dos gabaritos, nesta página. Dá pra tirar quando quiser.</label>' +
-      '<p class="erro h-erro" hidden></p><button class="btn" type="submit">Entrar pro Hall</button></form>';
+    el.innerHTML = '<form class="hall-form" novalidate><label>Como o seu nome aparece na placa<input class="h-nome" maxlength="24" autocomplete="name" placeholder="Ex.: Ana Souza"></label>' +
+      '<label class="aceite"><input type="checkbox" class="h-aceite"> Aceito que este nome apareça no Hall, nesta página. Dá pra tirar quando quiser.</label>' +
+      '<p class="erro h-erro" hidden></p><button class="btn" type="submit">Colocar minha placa</button></form>';
     q('form').addEventListener('submit', function (e) {
       e.preventDefault();
-      pede('/ctfl/hall/entrar', { nome: q('.h-nome').value, aceite: q('.h-aceite').checked, id: prova }).then(function (r) {
-        if (r.s === 200) { desenhaHall(el, r.j.hall, prova); carregaHall(); aviso('Pronto, seu nome está no Hall.'); }
-        else { q('.h-erro').textContent = (r.j && r.j.erro) || 'Não deu certo. Tente de novo.'; q('.h-erro').hidden = false; }
+      var erro = function (t) { q('.h-erro').textContent = t; q('.h-erro').hidden = false; }, nm = q('.h-nome').value, ac = q('.h-aceite').checked;
+      if (!nm.trim()) return erro('Escreva o nome que vai na placa.');
+      if (!ac) return erro('Marque que aceita mostrar o seu nome no Hall.');
+      comInscricao().then(function (ok) {
+        if (!ok) return;
+        pede('/ctfl/hall/entrar', { nome: nm, aceite: ac, id: prova }).then(function (r) {
+          // quem gabaritou sem inscrição acabou de ganhar uma, e a tela pode ter sido redesenhada: pega o formulário de novo
+          if (r.s === 200) { desenhaHall(el, r.j.hall, prova); carregaHall(); if (eu) { eu.hall = r.j.hall; desenhaHallMeu(); } aviso('Pronto, a sua placa está na parede.'); }
+          else erro((r.j && r.j.erro) || 'Não deu certo. Tente de novo.');
+        });
       });
     });
+  }
+  function abreMeuHall() {
+    abre('#mPremio'); var el = $('#mpCorpo');
+    el.innerHTML = '<h2 id="mpTit">A sua placa na parede da Sala</h2><div class="pm-hall solto"></div>'; desenhaHall(el.querySelector('.pm-hall'), eu && eu.hall);
   }
 
   // link de suporte: ?giro=ID guarda os giros dessa prova (o servidor confere se a prova é da pessoa e se ainda vale)
@@ -822,26 +920,45 @@
   function desenhaColecaoInicio() {
     var box = $('#sColecao'); if (!box) return;
     if (!sess || !eu || !eu.conta) {
-      box.innerHTML = '<div class="mini-cartas" role="img" aria-label="As 11 artes da coleção, ainda fechadas: 6 comuns, 3 raras e 2 lendárias">' + fechadas() + '</div>' +
-        (sess ? '' : '<p class="mini col-entrar">Já girou? <button type="button" class="link">Entre na sua conta</button> pra ver as artes que você achou.</p>');
-      var b = box.querySelector('.col-entrar button'); if (b) b.onclick = function () { abreConta('entrar'); };
+      box.innerHTML = '<div class="mini-cartas" role="img" aria-label="As 11 artes da coleção, ainda fechadas: 6 comuns, 3 raras e 2 lendárias. E a arte secreta, trancada.">' + fechadas() + '<span class="mini-carta r-secreta" title="Secreta">' + CADEADO + '</span></div>' +
+        (sess ? '' : '<p class="mini col-entrar">Já girou em outro navegador? <button type="button" class="link">Entre com a sua inscrição</button>.</p>');
+      var b = box.querySelector('.col-entrar button'); if (b) b.onclick = function () { $('#iErro').hidden = true; abre('#mInsc'); };
       return;
     }
     pede('/ctfl/colecao').then(function (r) {
       if (r.s !== 200) return;
-      var d = r.j, tem = d.cartas.filter(function (c) { return c.nome; }).length;
+      var d = r.j, tem = contaArtes(d);
       box.innerHTML = '<div class="col-in"><div class="col-in-top"><b>Sua coleção</b><span>' + tem + ' de ' + d.total + ' artes</span></div><div class="mini-cartas grandes">' + d.cartas.map(function (c) {
-        return c.nome ? '<button type="button" class="mini-carta tem r-' + c.r + '" title="' + esc(c.nome) + '"><img data-n="' + c.n + '" data-tam="p" alt="' + esc(c.nome) + '">' + (c.qtd > 1 ? '<i>x' + c.qtd + '</i>' : '') + '</button>' : '<span class="mini-carta r-' + c.r + '" title="' + RNOME[c.r] + ', ainda não achou">?</span>';
+        return c.nome ? '<button type="button" class="mini-carta tem r-' + c.r + '" title="' + esc(c.nome) + '"><img data-n="' + c.n + '" data-tam="p" alt="' + esc(c.nome) + '">' + (c.qtd > 1 ? '<i>x' + c.qtd + '</i>' : '') + '</button>' : '<span class="mini-carta r-' + c.r + '" title="' + (c.r === 'secreta' ? 'Secreta: junte as 11 pra abrir' : RNOME[c.r] + ', ainda não achou') + '">' + (c.r === 'secreta' ? CADEADO : '?') + '</span>';
       }).join('') + '</div><button type="button" class="btn sec col-abre">Abrir minha coleção</button></div>';
       poeImgs(box);
       box.querySelectorAll('.mini-carta.tem, .col-abre').forEach(function (b) { b.onclick = abreColecao; });
     });
   }
+  // a parede: as placas com nome e as que ainda estão livres (sempre pelo menos 3 lugares em cada quadro)
+  var VER = {};
+  function placas(ol, it) {
+    var todas = VER[ol.id], corte = todas ? it.length : 12, h = it.slice(0, corte).map(function (x, i) {
+      return '<li class="placa"><i aria-hidden="true">' + (i + 1) + 'º</i><b>' + esc(x.nome) + '</b><span>' + new Date(x.quando).toLocaleDateString('pt-BR') + '</span></li>';
+    }).join('');
+    for (var n = it.length; n < 3; n++) h += '<li class="placa livre"><i aria-hidden="true">' + (n + 1) + 'º</i><b>' + (n === it.length ? 'Pode ser o seu nome' : 'Livre') + '</b></li>';
+    if (it.length > corte) h += '<li class="mais"><button type="button" class="btn sec peq">Ver as ' + it.length + ' placas</button></li>';
+    ol.innerHTML = h;
+    var b = ol.querySelector('.mais button'); if (b) b.onclick = function () { VER[ol.id] = true; placas(ol, it); };
+  }
   function carregaHall() {
     pede('/ctfl/hall').then(function (r) {
-      var it = (r.s === 200 && r.j.itens) || [];
-      $('#sHall').innerHTML = '<h3>Hall dos gabaritos</h3>' + (it.length ? '<ol>' + it.map(function (x) { return '<li><b>' + esc(x.nome) + '</b><span>' + new Date(x.quando).toLocaleDateString('pt-BR') + '</span></li>'; }).join('') + '</ol>' : '<p class="mini">Ninguém gabaritou ainda. O primeiro nome pode ser o seu.</p>');
+      var j = r.s === 200 ? r.j : {}, g = j.gabaritos || j.itens || [], c = j.colecionadores || [];
+      placas($('#sHallG'), g); placas($('#sHallC'), c);
+      $('#sHallTopo').textContent = g.length ? (g.length === 1 ? '1 placa na parede: ' : g.length + ' placas na parede. A última: ') + g[g.length - 1].nome : 'Ninguém gabaritou ainda. A 1ª placa está livre.';
     });
+  }
+  // quem já ganhou o direito de ter uma placa e ainda não colocou o nome
+  function desenhaHallMeu() {
+    var el = $('#sHallMeu'); el.innerHTML = '';
+    if (!eu || !eu.conta || !(eu.dourado || eu.album)) return;
+    el.innerHTML = eu.hall ? '<p class="mini">A sua placa: <b>' + esc(eu.hall) + '</b>. <button type="button" class="link">Mudar</button></p>' : '<button type="button" class="btn ouro">Colocar a minha placa</button>';
+    el.querySelector('button').onclick = abreMeuHall;
   }
   carregaHall();
 
@@ -951,15 +1068,48 @@
       c.fillStyle = ouro ? '#FFE08A' : '#D4C4FF'; c.font = '400 24px Inter, sans-serif'; c.fillText('tsvini.github.io/flowdesk/vida-de-qa/ctfl', 60, 594);
     });
   }
+  // o cartão de inscrição: o número grande, o nome e o Vini fiscal
+  function desenhaCarteira(cv, num, nome) {
+    var c = cv.getContext('2d'), W = 1200, H = 675;
+    var fontes = document.fonts ? Promise.all(['700 88px SG', '700 40px SG', '700 27px Inter', '600 24px Inter', '400 23px Inter'].map(function (x) { return document.fonts.load(x, 'VINI 0123456789ç'); })).catch(function () { }) : Promise.resolve();
+    return Promise.all([fontes, carrega('../img/icon.png'), carrega('../img/vini_fiscal.webp')]).then(function (rs) {
+      var icon = rs[1], vini = rs[2];
+      c.save(); c.clearRect(0, 0, W, H); pill(c, 0, 0, W, H, 36, '#160A29'); c.clip();
+      var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#35196A'); g.addColorStop(0.55, '#1C0D36'); g.addColorStop(1, '#12061F'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      if (vini) {
+        // a foto 3x4 some pra dentro do cartão: borda da esquerda e de baixo transparentes
+        var t = document.createElement('canvas'); t.width = 540; t.height = H; var tc = t.getContext('2d');
+        tc.drawImage(vini, 60, 120, 966, 966 * H / 540, 0, 0, 540, H); tc.globalCompositeOperation = 'destination-in';
+        var gl = tc.createLinearGradient(0, 0, 210, 0); gl.addColorStop(0, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(0,0,0,1)'); tc.fillStyle = gl; tc.fillRect(0, 0, 540, H);
+        c.drawImage(t, W - 540, 0);
+      }
+      // a faixa de cima e o fundo da numeração
+      if (icon) c.drawImage(icon, 60, 52, 46, 46);
+      c.textBaseline = 'middle'; c.fillStyle = '#F5F0FF'; c.font = '700 27px Inter, sans-serif'; c.fillText('FlowDesk · Sala de Prova', 122, 76);
+      c.textBaseline = 'alphabetic'; c.fillStyle = '#D4C4FF'; c.font = '600 24px Inter, sans-serif'; c.fillText('Cartão de inscrição', 60, 186);
+      c.fillStyle = '#FFFFFF'; var tam = 46; do { c.font = '700 ' + tam + 'px SG, Inter, sans-serif'; tam -= 2; } while (c.measureText(nome || 'Candidato do CTFL 4.0').width > 560 && tam > 24);
+      c.fillText(nome || 'Candidato do CTFL 4.0', 58, 240);
+      c.fillStyle = '#D4C4FF'; c.font = '600 24px Inter, sans-serif'; c.fillText('Número', 60, 326);
+      pill(c, 58, 346, 592, 116, 20, 'rgba(18,6,31,.72)', 'rgba(255,214,82,.75)', 3);
+      var foil = c.createLinearGradient(60, 350, 700, 480); foil.addColorStop(0, '#FFF6C9'); foil.addColorStop(0.4, '#FFD452'); foil.addColorStop(0.7, '#F5B81C'); foil.addColorStop(1, '#FFE38A');
+      c.fillStyle = foil; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 60px Inter, sans-serif'; c.fillText(num, 354, 407); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      c.fillStyle = '#CDBFE6'; c.font = '400 23px Inter, sans-serif'; c.fillText('Abre a sua coleção em qualquer navegador:', 60, 542);
+      c.fillStyle = '#FFFFFF'; c.font = '700 23px Inter, sans-serif'; c.fillText('tsvini.github.io/flowdesk/vida-de-qa/ctfl', 60, 576);
+      c.fillStyle = '#AFA2CC'; c.font = '400 20px Inter, sans-serif'; c.fillText('Este número é só seu. Não compartilhe.', 60, 620);
+      c.restore(); pill(c, 2, 2, W - 4, H - 4, 35, null, 'rgba(167,139,250,.6)', 4);
+    });
+  }
+  function baixaCanvas(cv, nome) {
+    var baixa = function (href) { var x = document.createElement('a'); x.href = href; x.download = nome; document.body.appendChild(x); x.click(); x.remove(); };
+    if (cv.toBlob) cv.toBlob(function (b) { var u = URL.createObjectURL(b); baixa(u); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }, 'image/png'); else baixa(cv.toDataURL('image/png'));
+  }
   function ligaCartao(cv, bt, a, o) {
     var link = 'https://tsvini.github.io/flowdesk/vida-de-qa/ctfl/', tempo = o.usado != null ? ' em ' + mmss(o.usado) : '';
     var txt = (o.ouro ? 'Gabaritei o simulado do CTFL 4.0 da Sala de Prova do FlowDesk: ' + o.acertos + ' de ' + o.total + tempo + ' 🏆' : 'Passei no simulado do CTFL 4.0 da Sala de Prova do FlowDesk: ' + o.acertos + ' de ' + o.total + tempo + ' (a nota de corte é ' + o.corte + ') ✅') +
       '\n\nÉ um simulado, não a prova oficial: 40 questões na divisão da prova do ISTQB, 60 minutos, e as questões mudam a cada vez.\n\nTem uma prova grátis por semana, se quiser tentar:\n' + link + '?origem=linkedin-ctfl\n\n#CTFL #ISTQB #QA #testedesoftware';
     a.href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(txt);
     bt.onclick = function () {
-      var nome = o.ouro ? 'simulado-ctfl-gabaritou.png' : 'simulado-ctfl-aprovado.png';
-      var baixa = function (href) { var x = document.createElement('a'); x.href = href; x.download = nome; document.body.appendChild(x); x.click(); x.remove(); };
-      if (cv.toBlob) cv.toBlob(function (b) { var u = URL.createObjectURL(b); baixa(u); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }, 'image/png'); else baixa(cv.toDataURL('image/png'));
+      baixaCanvas(cv, o.ouro ? 'simulado-ctfl-gabaritou.png' : 'simulado-ctfl-aprovado.png');
     };
   }
 

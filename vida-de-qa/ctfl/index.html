@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-ctfl.jpg">
 <link rel="icon" href="../img/icon.png">
 <link rel="preload" as="image" href="../img/vini_fiscal.webp">
-<link rel="stylesheet" href="sala.css?v=8">
+<link rel="stylesheet" href="sala.css?v=9">
 </head>
 <body>
 <header class="topo"><div class="in">
@@ -42,6 +42,29 @@
       </div>
       <div class="acoes" id="sAcoes"></div>
       <p class="aviso" id="sAviso" hidden></p>
+      <a class="placa-topo" href="#hall"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v3h5v4a6 6 0 0 1-6 6h-.6a7 7 0 0 1-4 3.300V24h4.600v4H10v-4h4.600v-3.700a7 7 0 0 1-4-3.300H10a6 6 0 0 1-6-6V7h5zm0 6H7v1a3 3 0 0 0 2 2.800zm14 0v3.800A3 3 0 0 0 25 11v-1z"/></svg><span><b>Hall dos gabaritos</b><span id="sHallTopo">Quem acerta as 40 ganha uma placa na parede.</span></span></a>
+    </div>
+  </section>
+
+  <section class="hall-sec" id="hall">
+    <div class="hall-in">
+      <div class="hall-cab">
+        <h2>A parede da Sala</h2>
+        <p>Cada placa tem o nome de alguém que gabaritou a prova ou completou o álbum do Vini. Elas ficam na ordem de chegada.</p>
+        <div id="sHallMeu"></div>
+      </div>
+      <div class="quadros">
+        <section class="quadro q-ouro" aria-labelledby="hqG">
+          <h3 id="hqG">Hall dos gabaritos</h3>
+          <p>Acertou as 40 na prova cronometrada, dentro dos 60 minutos.</p>
+          <ol class="placas" id="sHallG"></ol>
+        </section>
+        <section class="quadro q-album" aria-labelledby="hqC">
+          <h3 id="hqC">Hall dos colecionadores</h3>
+          <p>Juntou as 11 artes da roleta e abriu a arte secreta.</p>
+          <ol class="placas" id="sHallC"></ol>
+        </section>
+      </div>
     </div>
   </section>
 
@@ -91,15 +114,15 @@
     <div class="rs-roda" id="sRoda" aria-hidden="true"></div>
     <div class="rs-tx">
       <h2>Passou na prova? Gire a roleta</h2>
-      <p>Cada prova cronometrada aprovada, dentro dos 60 minutos, vale 1 giro. Gabaritou, vale 2. Cada giro sorteia uma das 11 artes do Vini pra sua coleção, e as repetidas podem sair.</p>
+      <p>Cada prova cronometrada aprovada, dentro dos 60 minutos, vale 1 giro. Gabaritou, vale 2. Cada giro sorteia uma das 11 artes do Vini pra sua coleção, e as repetidas podem sair. Dá pra girar até 3 vezes por semana.</p>
       <ul class="premios">
         <li class="pr-comum"><b>6 artes comuns</b><span>Saem em 65% dos giros.</span></li>
         <li class="pr-rara"><b>3 artes raras</b><span>Saem em 30% dos giros.</span></li>
-        <li class="pr-lend"><b>2 artes lendárias</b><span>Só 5% dos giros. Achou uma? Ganha um curso de graça na Udemy (um por pessoa).</span></li>
+        <li class="pr-lend"><b>2 artes lendárias</b><span>Só 5% dos giros. Achou uma? Você escolhe um curso do Vini na Udemy e leva de graça (um por pessoa).</span></li>
+        <li class="pr-secreta"><b>1 arte secreta</b><span>Não sai na roleta. Só abre pra quem junta as 11, e ainda dá uma placa no Hall dos colecionadores.</span></li>
         <li class="pr-ouro"><b>Gabaritou?</b><span>Também leva o cartão dourado pra postar e um lugar no Hall dos gabaritos.</span></li>
       </ul>
       <div class="col-inicio" id="sColecao"></div>
-      <div class="hall" id="sHall"></div>
     </div>
   </section>
 
@@ -121,7 +144,7 @@
         <li><b>Modo estudo</b><span>Questão por questão, com a correção na hora.</span></li>
         <li><b>O Vini explica todas</b><span>Por que a certa é a certa, por que cada errada está errada e qual seção do programa reler.</span></li>
       </ul>
-      <p class="mini">O código do cartão vem na mensagem de boas-vindas do curso de simulados na Udemy. Ativou uma vez, fica liberado pra sempre na sua conta.</p>
+      <p class="mini">O código do cartão vem na mensagem de boas-vindas do curso de simulados na Udemy. Ativou uma vez, fica liberado pra sempre na sua inscrição.</p>
       <p class="gratis"><span class="tag ok">Sem cartão</span>Toda segunda libera 1 prova grátis completa, com os 60 minutos, a nota, o resultado por capítulo e o gabarito.</p>
     </div>
   </section>
@@ -169,26 +192,58 @@
 
 <main id="sRes" class="tela-res" hidden></main>
 
+<div class="modal" id="mInsc" hidden>
+  <form class="caixa" id="fInsc" novalidate>
+    <button type="button" class="fecha" data-fecha aria-label="Fechar">×</button>
+    <h2>Já tenho inscrição</h2>
+    <p class="mini">Digite o número do seu cartão de inscrição. As suas artes, os seus giros e o cartão de acesso aparecem neste navegador.</p>
+    <label>Número de inscrição<input id="iNum" placeholder="VINI-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"></label>
+    <p class="erro" id="iErro" hidden></p>
+    <button class="btn" type="submit" id="iBtn">Entrar</button>
+    <p class="mini">Ainda não tem? Não precisa fazer nada: o número sai sozinho quando você gira a roleta ou ativa o cartão de acesso.</p>
+    <p class="mini troca"><button type="button" class="link" id="iEmail">Minha conta é com e-mail e senha</button></p>
+  </form>
+</div>
 <div class="modal" id="mConta" hidden>
   <form class="caixa" id="fConta" novalidate>
     <button type="button" class="fecha" data-fecha aria-label="Fechar">×</button>
-    <h2 id="cTit">Entrar</h2>
-    <p class="mini" id="cSub">Use a mesma conta do FlowDesk.</p>
+    <h2>Entrar com e-mail</h2>
+    <p class="mini">Pra quem já tem conta no FlowDesk.</p>
     <label>E-mail<input type="email" id="cEmail" autocomplete="email" required></label>
     <label>Senha<input type="password" id="cSenha" autocomplete="current-password" required minlength="6"></label>
     <p class="erro" id="cErro" hidden></p>
     <button class="btn" type="submit" id="cBtn">Entrar</button>
-    <p class="mini troca"><button type="button" class="link" id="cTroca">Não tenho conta: criar agora</button></p>
+    <p class="mini troca"><button type="button" class="link" id="cTroca">Voltar pro número de inscrição</button></p>
   </form>
+</div>
+<div class="modal" id="mCarteira" hidden>
+  <div class="caixa larga">
+    <button type="button" class="fecha" data-fecha aria-label="Fechar">×</button>
+    <h2>Seu cartão de inscrição</h2>
+    <p class="mini">É com este número que você abre a sua coleção em outro computador ou no celular. Guarde o cartão: a Sala não tem o seu e-mail, então não dá pra recuperar um número perdido.</p>
+    <canvas id="iCanvas" width="1200" height="675" role="img" aria-label="Cartão de inscrição da Sala de Prova"></canvas>
+    <label>Seu nome no cartão (opcional)<input id="iNome" maxlength="24" autocomplete="name" placeholder="Ex.: Ana Souza"></label>
+    <p class="mini">O nome fica só na imagem, ele não vai pro servidor.</p>
+    <div class="acoes"><button type="button" class="btn" id="iBaixar">Baixar o cartão</button><button type="button" class="btn sec" id="iCopiar">Copiar o número</button></div>
+    <p class="mini aten">Não poste este cartão: quem tem o número entra na sua coleção.</p>
+  </div>
+</div>
+<div class="modal" id="mSair" hidden>
+  <div class="caixa">
+    <h2>Já guardou o seu número?</h2>
+    <p>Pra abrir a sua coleção de novo, você vai precisar dele: <b class="num" id="xNum"></b></p>
+    <div class="linha"><button type="button" class="btn sec" id="xCartao">Ver o meu cartão</button><button type="button" class="btn" id="xSim">Já guardei, sair</button></div>
+  </div>
 </div>
 <div class="modal" id="mCartao" hidden>
   <form class="caixa" id="fCartao" novalidate>
     <button type="button" class="fecha" data-fecha aria-label="Fechar">×</button>
     <h2>Ativar o cartão de acesso</h2>
-    <p class="mini">O código está na mensagem de boas-vindas do curso de simulados na Udemy. Depois de ativado, sua conta fica liberada pra sempre.</p>
+    <p class="mini">O código está na mensagem de boas-vindas do curso de simulados na Udemy. Depois de ativado, a sua inscrição fica liberada pra sempre.</p>
     <label>Código<input id="kCod" placeholder="CTFL-XXXXXX" autocomplete="off" autocapitalize="characters"></label>
     <p class="erro" id="kErro" hidden></p>
-    <button class="btn" type="submit">Ativar</button>
+    <button class="btn" type="submit" id="kBtn">Ativar</button>
+    <p class="mini troca" id="kTem"><button type="button" class="link">Já tenho inscrição: entrar antes</button></p>
   </form>
 </div>
 <div class="modal" id="mEntrega" hidden>
@@ -224,6 +279,6 @@
 </div>
 <div class="toast" id="sToast" role="status" aria-live="polite"></div>
 <footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a> · <a href="../ache-o-bug/">Ache o bug</a></span></div></footer>
-<script src="sala.js?v=11"></script>
+<script src="sala.js?v=12"></script>
 </body>
 </html>

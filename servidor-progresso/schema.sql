@@ -73,3 +73,15 @@ CREATE INDEX IF NOT EXISTS ctfl_colecao_quem ON ctfl_colecao (email_h, quando);
 CREATE TABLE IF NOT EXISTS ctfl_lendaria (email_h TEXT PRIMARY KEY, quando INTEGER NOT NULL);
 -- as imagens das artes, em pedaços de base64 (o ctfl_artes.sql, que não vai pro GitHub, enche esta tabela)
 CREATE TABLE IF NOT EXISTS ctfl_arte (n INTEGER NOT NULL, tam TEXT NOT NULL, parte INTEGER NOT NULL, dados TEXT NOT NULL, PRIMARY KEY (n, tam, parte));
+-- a inscrição da Sala de Prova: só o hash do número (VINI-XXXX-XXXX), sem e-mail nem nome
+CREATE TABLE IF NOT EXISTS ctfl_inscricao (num_h TEXT PRIMARY KEY, quando INTEGER NOT NULL);
+-- de quem é cada prova aprovada (os giros guardados aparecem em qualquer navegador)
+CREATE TABLE IF NOT EXISTS ctfl_aprovada (prova TEXT PRIMARY KEY, dono TEXT NOT NULL, quando INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ctfl_aprovada_dono ON ctfl_aprovada (dono, quando);
+-- os giros por internet (o limite da semana)
+CREATE TABLE IF NOT EXISTS ctfl_giro_rede (id INTEGER PRIMARY KEY AUTOINCREMENT, ip_h TEXT NOT NULL, quando INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ctfl_giro_rede_ip ON ctfl_giro_rede (ip_h, quando);
+-- quem completou as 11 artes
+CREATE TABLE IF NOT EXISTS ctfl_album (email_h TEXT PRIMARY KEY, quando INTEGER NOT NULL);
+-- o curso de graça de quem achou a lendária: o cupom entra pelo dar-curso.ps1
+CREATE TABLE IF NOT EXISTS ctfl_pedido (id INTEGER PRIMARY KEY AUTOINCREMENT, email_h TEXT NOT NULL, curso TEXT NOT NULL, codigo TEXT, ate TEXT, ip_h TEXT, quando INTEGER NOT NULL);

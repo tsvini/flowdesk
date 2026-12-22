@@ -10,7 +10,7 @@
 import { LEND, RAROS, MIT } from './lendarios.js';  // segredo: fica só no servidor (está no .gitignore)
 import { rotasCtfl } from './ctfl.js';  // Sala de Prova do CTFL (simulado)
 import { BANCO as CTFL_BANCO, SEGREDO as CTFL_SEGREDO } from './ctfl_banco.js';  // segredo: questões e códigos do cartão (está no .gitignore)
-import { CUPONS as CTFL_CUPONS, ARTES as CTFL_ARTES } from './ctfl_premios.js';  // segredo: cupons grátis e os nomes das artes da roleta do CTFL (está no .gitignore)
+import { ARTES as CTFL_ARTES } from './ctfl_premios.js';  // segredo: os nomes das artes da roleta do CTFL (está no .gitignore)
 const ORIGENS = ['https://tsvini.github.io'];
 const MAX = 400 * 1024;  // 400 KB por aluno
 const ALFA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';  // sem 0/O, 1/I/L
@@ -30,6 +30,7 @@ const emailH = (e) => sha('email|' + String(e || '').trim().toLowerCase());
 const chaveOk = (k) => typeof k === 'string' && /^[0-9a-f]{64}$/.test(k);
 const emailOk = (e) => typeof e === 'string' && e.length <= 160 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 function novoToken() { return [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+const mudou = (r) => ((r && r.meta) || {}).changes > 0;
 async function abreSessao(env, eh) { const t = novoToken(); await env.DB.prepare('INSERT INTO sessoes (token_h, email_h, criado) VALUES (?1, ?2, ?3)').bind(await sha(t), eh, Date.now()).run(); return t; }
 const lerCorpo = async (req) => { const txt = await req.text(); if (txt.length > MAX + 400) throw new Error('grande'); return JSON.parse(txt); };
 async function contaRotas(u, req, env, h) {
@@ -246,7 +247,7 @@ export default {
       if (u.pathname.startsWith('/lend/')) { const r = await lendRotas(u, req, env, h); if (r) return r; }
       if (u.pathname.startsWith('/mit/')) { const r = await mitRotas(u, req, env, h); if (r) return r; }
       if (u.pathname.startsWith('/ctfl/')) {
-        if (!(await passa(env, req, 'ctfl', 600))) return J({ erro: 'Muitos pedidos hoje neste lugar. Tenta amanhã.' }, 429, h);
+        if (!(await passa(env, req, 'ctfl', 1500))) return J({ erro: 'Muitos pedidos hoje neste lugar. Tenta amanhã.' }, 429, h);
         const S = {
           prova: async (id) => { const r = await env.DB.prepare('SELECT dados FROM ctfl_provas WHERE id = ?1').bind(id).first(); return r ? JSON.parse(r.dados) : null; },
           poeProva: async (id, o) => { await env.DB.prepare('INSERT INTO ctfl_provas (id, dados, criado) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET dados = excluded.dados').bind(id, JSON.stringify(o), Date.now()).run(); if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM ctfl_provas WHERE criado < ?1').bind(Date.now() - 30 * 864e5).run(); },
@@ -256,18 +257,35 @@ export default {
           marcaGratis: async (k) => env.DB.prepare('INSERT INTO ctfl_gratis (quem, quando) VALUES (?1, ?2) ON CONFLICT(quem) DO NOTHING').bind(await sha(k), Date.now()).run(),
           premio: async (eh) => { const r = await env.DB.prepare('SELECT premio, quando FROM ctfl_premio WHERE email_h = ?1').bind(eh).first(); return r ? { premio: r.premio, quando: r.quando } : null; },
           poePremio: async (eh, o, prova) => env.DB.prepare('INSERT INTO ctfl_premio (email_h, premio, prova, quando) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(email_h) DO NOTHING').bind(eh, o.premio, prova, o.quando).run(),
-          hall: async () => ((await env.DB.prepare('SELECT nome, quando FROM ctfl_hall ORDER BY quando LIMIT 100').all()).results || []),
+          // g = quando gabaritou, c = quando completou o álbum
+          hall: async () => ((await env.DB.prepare("SELECT h.nome AS nome, p.quando AS g, a.quando AS c FROM ctfl_hall h LEFT JOIN ctfl_premio p ON p.email_h = h.email_h AND p.premio = 'dourado' LEFT JOIN ctfl_album a ON a.email_h = h.email_h ORDER BY h.quando LIMIT 300").all()).results || []),
           noHall: async (eh) => { const r = await env.DB.prepare('SELECT nome FROM ctfl_hall WHERE email_h = ?1').bind(eh).first(); return r ? r.nome : null; },
           poeHall: async (eh, nome) => env.DB.prepare('INSERT INTO ctfl_hall (email_h, nome, quando) VALUES (?1, ?2, ?3) ON CONFLICT(email_h) DO UPDATE SET nome = excluded.nome').bind(eh, nome, Date.now()).run(),
           tiraHall: async (eh) => env.DB.prepare('DELETE FROM ctfl_hall WHERE email_h = ?1').bind(eh).run(),
           // a coleção de artes: cada giro gasta uma chave única da prova; as imagens ficam no D1 em pedaços de base64 (fora do código do worker)
           usaGiro: async (k) => (((await env.DB.prepare('INSERT INTO ctfl_giro (chave, quando) VALUES (?1, ?2) ON CONFLICT(chave) DO NOTHING').bind(k, Date.now()).run()).meta || {}).changes || 0) > 0,
           giroUsado: async (k) => !!(await env.DB.prepare('SELECT 1 FROM ctfl_giro WHERE chave = ?1').bind(k).first()),
-          girosDesde: async (eh, ms) => ((await env.DB.prepare('SELECT COUNT(*) AS n FROM ctfl_colecao WHERE email_h = ?1 AND quando >= ?2').bind(eh, ms).first()) || {}).n || 0,
+          girosDesde: async (eh, ms) => ((await env.DB.prepare('SELECT COUNT(*) AS n FROM ctfl_colecao WHERE email_h = ?1 AND quando >= ?2 AND arte < 12').bind(eh, ms).first()) || {}).n || 0,
+          girosRede: async (ip, ms) => ((await env.DB.prepare('SELECT COUNT(*) AS n FROM ctfl_giro_rede WHERE ip_h = ?1 AND quando >= ?2').bind(ip, ms).first()) || {}).n || 0,
+          contaRede: async (ip) => env.DB.prepare('INSERT INTO ctfl_giro_rede (ip_h, quando) VALUES (?1, ?2)').bind(ip, Date.now()).run(),
           poeArte: async (eh, n, prova) => env.DB.prepare('INSERT INTO ctfl_colecao (email_h, arte, prova, quando) VALUES (?1, ?2, ?3, ?4)').bind(eh, n, prova, Date.now()).run(),
           colecao: async (eh) => ((await env.DB.prepare('SELECT arte, COUNT(*) AS qtd, MIN(quando) AS quando FROM ctfl_colecao WHERE email_h = ?1 GROUP BY arte').bind(eh).all()).results || []),
           lendaria: async (eh) => (await env.DB.prepare('SELECT quando FROM ctfl_lendaria WHERE email_h = ?1').bind(eh).first()) || null,
           poeLendaria: async (eh) => env.DB.prepare('INSERT INTO ctfl_lendaria (email_h, quando) VALUES (?1, ?2) ON CONFLICT(email_h) DO NOTHING').bind(eh, Date.now()).run(),
+          // a inscrição (só o hash do número), as provas aprovadas de cada uma, o álbum completo e o pedido do curso de graça
+          poeInscricao: async (hn) => mudou(await env.DB.prepare('INSERT INTO ctfl_inscricao (num_h, quando) VALUES (?1, ?2) ON CONFLICT(num_h) DO NOTHING').bind(hn, Date.now()).run()),
+          temInscricao: async (hn) => !!(await env.DB.prepare('SELECT 1 FROM ctfl_inscricao WHERE num_h = ?1').bind(hn).first()),
+          poeAprovada: async (id, dono, quando) => env.DB.prepare('INSERT INTO ctfl_aprovada (prova, dono, quando) VALUES (?1, ?2, ?3) ON CONFLICT(prova) DO NOTHING').bind(id, dono, quando).run(),
+          trocaDono: async (id, dono) => env.DB.prepare('UPDATE ctfl_aprovada SET dono = ?2 WHERE prova = ?1').bind(id, dono).run(),
+          provasDe: async (dono, desde) => ((await env.DB.prepare('SELECT prova FROM ctfl_aprovada WHERE dono = ?1 AND quando >= ?2 ORDER BY quando DESC LIMIT 20').bind(dono, desde).all()).results || []).map((x) => x.prova),
+          album: async (eh) => (await env.DB.prepare('SELECT quando FROM ctfl_album WHERE email_h = ?1').bind(eh).first()) || null,
+          poeAlbum: async (eh, n) => {
+            if (!mudou(await env.DB.prepare('INSERT INTO ctfl_album (email_h, quando) VALUES (?1, ?2) ON CONFLICT(email_h) DO NOTHING').bind(eh, Date.now()).run())) return false;
+            await env.DB.prepare("INSERT INTO ctfl_colecao (email_h, arte, prova, quando) VALUES (?1, ?2, 'album', ?3)").bind(eh, n, Date.now()).run(); return true;
+          },
+          pedido: async (eh) => (await env.DB.prepare('SELECT id, curso, codigo, ate, quando FROM ctfl_pedido WHERE email_h = ?1 ORDER BY id DESC LIMIT 1').bind(eh).first()) || null,
+          poePedido: async (eh, curso, ip) => { await env.DB.prepare('DELETE FROM ctfl_pedido WHERE email_h = ?1 AND codigo IS NULL').bind(eh).run(); await env.DB.prepare('INSERT INTO ctfl_pedido (email_h, curso, ip_h, quando) VALUES (?1, ?2, ?3, ?4)').bind(eh, curso, ip, Date.now()).run(); },
+          pedidosAbertos: async () => ((await env.DB.prepare('SELECT p.id AS id, p.curso AS curso, p.quando AS quando, (SELECT COUNT(DISTINCT o.email_h) FROM ctfl_pedido o WHERE o.ip_h = p.ip_h) AS rede FROM ctfl_pedido p WHERE p.codigo IS NULL ORDER BY p.id LIMIT 50').all()).results || []),
           arte: async (n, tam) => {
             const rs = (await env.DB.prepare('SELECT dados FROM ctfl_arte WHERE n = ?1 AND tam = ?2 ORDER BY parte').bind(n, tam).all()).results || [];
             if (!rs.length) return null;
@@ -279,7 +297,7 @@ export default {
           },
         };
         const ipH = await sha('ctfl-ip|' + (req.headers.get('cf-connecting-ip') || 'x'));
-        const r = await rotasCtfl(u, req, { J, h, S, quem: (t) => quem(env, t), ipH, banco: CTFL_BANCO, segredo: CTFL_SEGREDO, cupons: CTFL_CUPONS, artes: CTFL_ARTES });
+        const r = await rotasCtfl(u, req, { J, h, S, quem: (t) => quem(env, t), ipH, banco: CTFL_BANCO, segredo: CTFL_SEGREDO, artes: CTFL_ARTES, passa: (rota, n) => passa(env, req, rota, n), abreSessao: (x) => abreSessao(env, x), sorte: env.SORTE ? () => +env.SORTE : undefined });
         if (r) return r;
       }
       if (u.pathname === '/erro' && req.method === 'POST') return await anotaErro(req, env, h);
