@@ -341,7 +341,7 @@ footer a{color:var(--mut)}
 /* ---------- a roleta ---------- */
 .btn.ouro{background:linear-gradient(135deg,#FFE08A,#F5B81C 55%,#D99A06);color:#2a1a00;box-shadow:0 10px 30px rgba(245,184,28,.4),inset 0 1px 0 rgba(255,255,255,.5)}
 .roda{position:relative;width:min(300px,100%);aspect-ratio:1;margin:0 auto}
-.roda .giro{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 8px #1F1036,0 0 0 10px rgba(212,196,255,.35),0 24px 60px rgba(0,0,0,.5);transition:transform 5.8s cubic-bezier(.12,.72,.08,1)}
+.roda .giro{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 8px #1F1036,0 0 0 10px rgba(212,196,255,.35),0 24px 60px rgba(0,0,0,.5);will-change:transform}
 .roda svg{display:block;width:100%;height:100%}
 .roda .ponteiro{position:absolute;left:50%;top:-14px;z-index:2;width:0;height:0;margin-left:-14px;border-left:14px solid transparent;border-right:14px solid transparent;border-top:28px solid #fff;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 .roda .miolo{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #1F1036;box-shadow:0 0 0 2px rgba(212,196,255,.6)}
@@ -418,9 +418,8 @@ button.carta:hover{transform:translateY(-3px)}
 .col-conta{margin:0;color:var(--mut)}
 .col-conta b{color:var(--tx);font:700 24px SG,Inter,sans-serif}
 .carta.grande{width:100%;max-width:280px;padding:8px}
-.carta.grande.virando{transform:perspective(900px) rotateY(90deg);opacity:.2}
-.carta.grande:not(.virando){animation:cVira .6s ease-out}
-.carta.grande.r-lendaria:not(.virando){animation:cVira .6s ease-out,cGira 3s linear infinite}
+.ver-arte .carta.grande{animation:cVira .6s ease-out}
+.ver-arte .carta.grande.r-lendaria{animation:cVira .6s ease-out,cGira 3s linear infinite}
 .revelacao,.ver-arte{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:22px;align-items:center}
 .revelacao{padding:18px;border-radius:20px;background:rgba(18,6,31,.55);border:1px solid var(--line)}
 .ver-arte{margin-top:12px}
@@ -441,6 +440,70 @@ button.carta:hover{transform:translateY(-3px)}
 .mini-carta.r-lendaria{--rc:#F0ABFC;border-color:transparent;background:repeating-linear-gradient(45deg,#1F1036 0 6px,#24133F 6px 12px) padding-box,conic-gradient(from var(--cAng),#E879F9,#22D3EE,#F5B81C,#2EE07A,#E879F9) border-box;animation:cGira 3s linear infinite}
 .premios .pr-comum::before{background:#DFE6EF}.premios .pr-rara::before{background:#3B9EFF}
 .premios .pr-lend::before{background:conic-gradient(from var(--cAng),#E879F9,#22D3EE,#F5B81C,#2EE07A,#E879F9);animation:cGira 3s linear infinite}
+/* o show da roleta: luzes, ponteiro, destaque da fatia, a carta que chega fechada, treme e vira */
+.roda .luzes circle{fill:#4B3B70}
+.roda .luzes .l0{fill:#C9A64A}
+.roda.girando .luzes circle{animation:rlPisca .28s steps(1) infinite}
+.roda.girando .luzes .l1{animation-delay:-.14s}
+.roda.ganhou{--lc:#FFE08A}
+.roda.g-rara{--lc:#7CC0FF}
+.roda.g-lendaria{--lc:#F0ABFC}
+.roda.ganhou .luzes circle{animation:rlGanha .2s steps(1) 8}
+.roda.ganhou .luzes .l1{animation-delay:-.1s}
+@keyframes rlPisca{0%{fill:#FFE08A}50%{fill:#4B3B70}}
+@keyframes rlGanha{0%{fill:var(--lc)}50%{fill:#2A1F45}}
+.roda .alvo path{fill:rgba(255,255,255,.2);stroke:#fff;stroke-width:4;animation:rlAlvo .45s ease-in-out 6 alternate}
+@keyframes rlAlvo{to{fill:rgba(255,255,255,.04);stroke-width:2}}
+.roda .ponteiro{transform-origin:50% 0}
+.roda .ponteiro.bate{animation:rlBate .13s ease-out}
+@keyframes rlBate{40%{transform:rotate(-18deg)}}
+.roda.ganhou .miolo{animation:rlPula .45s ease-out 2}
+@keyframes rlPula{50%{transform:translate(-50%,-50%) scale(1.18)}}
+.ro-som{justify-self:start;font-size:13px}
+.cr-palco{position:relative;width:100%;max-width:240px;perspective:1100px}
+.revelacao .carta.grande{max-width:none;transition:transform .3s ease-in}
+.revelacao .carta.grande:not(.r-lendaria){animation:none}
+/* a virada em duas metades: gira até ficar de lado, troca o verso pela arte e volta (funciona igual em todo navegador) */
+.revelacao .carta.grande.meia{transform:rotateY(90deg)}
+.revelacao .carta.grande.volta{transition:transform .38s cubic-bezier(.2,.8,.3,1.25)}
+.revelacao .carta.grande.virada .cr-verso{display:grid}
+.cr-verso{position:absolute;inset:8px;display:none;place-items:center;border-radius:12px;background:radial-gradient(circle at 50% 42%,rgba(139,92,246,.55),transparent 62%),repeating-linear-gradient(45deg,#1F1036 0 12px,#28164A 12px 24px)}
+.cr-verso img{width:42%;filter:drop-shadow(0 0 14px rgba(167,139,250,.9))}
+.revelacao{--glow:rgba(223,230,239,.6)}
+.revelacao.r-rara{--glow:rgba(59,158,255,.9)}
+.revelacao.r-lendaria{--glow:rgba(232,121,249,.95)}
+.revelacao.surgindo .cr-palco{animation:rvSurge .4s ease-out}
+@keyframes rvSurge{from{transform:translateY(40px) scale(.55);opacity:0}to{transform:none;opacity:1}}
+.cr-palco.treme{animation:rvTreme .8s ease-in-out}
+.revelacao.r-rara .cr-palco.treme{animation:rvTreme 1.1s ease-in-out}
+.revelacao.r-lendaria .cr-palco.treme{animation:rvTreme 1.5s ease-in-out}
+.cr-palco.treme .carta{box-shadow:0 0 50px 6px var(--glow)}
+@keyframes rvTreme{0%,100%{transform:none}10%{transform:rotate(-3deg) translateX(-5px)}20%{transform:rotate(3deg) translateX(5px)}30%{transform:rotate(-4deg) translateX(-6px) scale(1.02)}40%{transform:rotate(4deg) translateX(6px) scale(1.03)}50%{transform:rotate(-5deg) translateX(-7px) scale(1.04)}60%{transform:rotate(5deg) translateX(7px) scale(1.05)}70%{transform:rotate(-4deg) translateX(-5px) scale(1.06)}80%{transform:rotate(3deg) translateX(4px) scale(1.06)}90%{transform:rotate(-2deg) scale(1.04)}}
+.revelacao .rv-tx{opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}
+.revelacao.aberta .rv-tx{opacity:1;transform:none}
+.rv-lend{position:absolute;left:50%;top:-14px;z-index:3;transform:translateX(-50%) scale(0);padding:6px 16px;border-radius:999px;font:700 20px SG,Inter,sans-serif;color:#1A0B2C;white-space:nowrap;background:linear-gradient(90deg,#F0ABFC,#67E8F9,#FDE68A,#86EFAC,#F0ABFC);background-size:200% 100%;box-shadow:0 8px 30px rgba(232,121,249,.6)}
+.lend-pop .rv-lend{animation:rvLend .6s cubic-bezier(.2,1.6,.4,1) forwards,rvLendCor 2s linear .6s infinite}
+@keyframes rvLend{to{transform:translateX(-50%) scale(1)}}
+@keyframes rvLendCor{to{background-position:200% 0}}
+.confete{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:300}
+.flash{position:fixed;inset:0;z-index:299;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.75),rgba(232,121,249,.35) 35%,rgba(34,211,238,.15) 60%,transparent 80%);animation:rvFlash .85s ease-out forwards}
+@keyframes rvFlash{from{opacity:1}to{opacity:0}}
+/* a coleção no meio da página */
+.col-inicio{margin-top:22px}
+.col-inicio .mini-cartas{margin-top:0}
+.col-entrar{margin:10px 0 0}
+.col-in{padding:16px 18px;border-radius:18px;background:var(--p1);border:1px solid var(--line)}
+.col-in-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:12px}
+.col-in-top b{font:700 18px SG,Inter,sans-serif}
+.col-in-top span{color:var(--mut);font-size:14px}
+.mini-cartas.grandes{gap:8px}
+.mini-cartas.grandes .mini-carta{width:52px;height:66px;font-size:22px}
+.mini-carta.tem{position:relative;padding:0;overflow:hidden;cursor:pointer;font:inherit}
+.mini-carta.tem img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.mini-carta.tem img.ok{opacity:1}
+.mini-carta.tem i{position:absolute;right:2px;bottom:2px;padding:0 4px;border-radius:6px;background:rgba(18,6,31,.85);font:700 11px SG,Inter,sans-serif;font-style:normal;color:#fff}
+.mini-carta.tem:hover{transform:translateY(-2px)}
+.col-in .col-abre{margin-top:14px}
 .res-ouro{margin-top:28px;padding:26px;border-radius:26px;background:linear-gradient(160deg,#2A1A08,#170A18);border:1px solid rgba(245,184,28,.55)}
 .res-ouro h2{margin:0 0 6px}
 .res-ouro p{margin:0}
