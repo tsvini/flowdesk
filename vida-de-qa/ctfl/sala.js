@@ -54,18 +54,24 @@
       if (sess) h.push('<button type="button" class="btn sec" data-acao="cartao">Ativar o cartão de acesso</button>');
       else h.push('<button type="button" class="btn sec" data-acao="entrar">Tenho o cartão: entrar</button>');
     }
-    if (eu && eu.premio) h.push('<button type="button" class="btn sec premio-bt" data-acao="premio">Meu prêmio</button>');
+    if (sess && eu && eu.conta) h.push('<button type="button" class="btn sec premio-bt" data-acao="colecao">Minha coleção' + (eu.colecao && eu.colecao.total ? ' <small>' + eu.colecao.tem + '/' + eu.colecao.total + '</small>' : '') + '</button>');
     if (eu && eu.erro) { av.textContent = eu.erro; av.hidden = false; }
     a.innerHTML = h.join('');
     // o fecho da página repete só o botão principal
     $('#sAcoes2').innerHTML = h[0] || '';
+    // os giros de uma prova aprovada que a pessoa ainda não usou (valem 7 dias)
+    girosGuardados().then(function (l) {
+      var n = l.reduce(function (s, x) { return s + x.restantes; }, 0); if (!n || $('#sAcoes [data-acao="giros"]')) return;
+      a.insertAdjacentHTML('afterbegin', '<button type="button" class="btn ouro" data-acao="giros">Girar a roleta <small>' + n + (n > 1 ? ' giros guardados' : ' giro guardado') + '</small></button>');
+      a.querySelector('[data-acao="giros"]').onclick = function () { abreGiros(l); };
+    });
     document.querySelectorAll('#sAcoes [data-acao], #sAcoes2 [data-acao]').forEach(function (b) {
       b.onclick = function () {
         var x = b.dataset.acao;
         if (x === 'continuar') { P = salva; abreProva(); }
         if (x === 'prova') regras(b);
         if (x === 'estudo') comeca(x, b);
-        if (x === 'premio') abrePremio();
+        if (x === 'colecao') abreColecao();
         if (x === 'cartao') abre('#mCartao');
         if (x === 'entrar') abreConta('entrar');
       };
@@ -144,7 +150,7 @@
     bt.disabled = true;
     chaveDe(em, se).then(function (k) { return pede(modoConta === 'criar' ? '/conta/criar' : '/conta/entrar', { email: em, chave: k }); }).then(function (r) {
       bt.disabled = false;
-      if (r.j && r.j.token) { sess = { t: r.j.token, email: em.toLowerCase() }; LS.set('fd:ctfl:sessao', sess); $('#mConta').hidden = true; $('#cSenha').value = ''; carregaEu().then(function () { aviso(eu && eu.acesso ? 'Pronto, seu cartão está ativo.' : 'Pronto, você entrou.'); botaoGiro(); }); }
+      if (r.j && r.j.token) { sess = { t: r.j.token, email: em.toLowerCase() }; LS.set('fd:ctfl:sessao', sess); $('#mConta').hidden = true; $('#cSenha').value = ''; carregaEu().then(function () { aviso(eu && eu.acesso ? 'Pronto, seu cartão está ativo.' : 'Pronto, você entrou.'); aoEntrar(); }); }
       else { er.textContent = (r.j && r.j.erro) || 'Não deu certo. Tente de novo.'; er.hidden = false; }
     });
   });
@@ -339,8 +345,13 @@
       (dados.length ? '<div class="dados">' + dados.join('') + '</div>' : '') + '</div>' +
       // o Vini só aparece aqui quando não tem o cartão de aprovado embaixo (ele já está no cartão)
       (vitoria ? '' : '<img src="../img/' + (ok ? 'vini_envelope2.webp' : 'vini_pensando.webp') + '" alt="">') + '</section>';
-    if (R.gabaritou) h += '<section class="roleta" id="rRoleta"><div class="ro-roda" id="rRoda"></div><div class="ro-tx"><h2>Você gabaritou. Gire a roleta!</h2><p>Um giro por conta, e o prêmio fica guardado nela: cartão dourado e um lugar no Hall, um cupom de desconto num curso ou a arte exclusiva do Vini.</p><div class="acoes" id="rGiroAcoes"></div><div id="rPremio" aria-live="polite"></div></div></section>';
-    if (vitoria && !R.gabaritou) h += vitoriaHTML(R);
+    if (R.giros) h += '<section class="roleta-res"><div class="ro-tx"><h2>' + (R.gabaritou ? 'Gabaritou: você ganhou 2 giros' : 'Passou: você ganhou 1 giro') + '</h2>' +
+      '<p>Cada giro sorteia uma das ' + TOTAL + ' artes do Vini, e as repetidas podem sair. Achou uma lendária? Ganha um curso de graça.</p>' +
+      (R.restantes < R.giros ? '' : '<p class="mini">Os giros ficam guardados por 7 dias, no botão "Girar a roleta" do início da Sala.</p>') + '</div><div class="roleta" id="rRoleta"></div></section>';
+    if (R.gabaritou) h += '<section class="premio p-dourado res-ouro"><div><h2>E o cartão dourado</h2><p>Quem gabarita leva o cartão dourado pra postar e um lugar no Hall dos gabaritos, aqui na Sala.</p></div>' +
+      '<canvas class="pm-cartao" id="rOuro" width="1200" height="627" role="img" aria-label="Cartão dourado: gabaritei o simulado do CTFL 4.0"></canvas>' +
+      '<div class="acoes"><button type="button" class="btn ouro" id="rOuroBaixar">Baixar o cartão dourado</button><a class="btn sec" id="rOuroLinkedin" target="_blank" rel="noopener">Postar no LinkedIn</a></div><div class="pm-hall" id="rHall"></div></section>';
+    else if (vitoria) h += vitoriaHTML(R);
     // os capítulos abaixo de 65%, do mais fraco pro menos fraco (até 3, pra dar um foco)
     var taxa = function (c) { return R.caps[c].certas / R.caps[c].total; };
     var fracos = Object.keys(R.caps).filter(function (c) { return taxa(c) < 0.65; }).sort(function (a, b) { return taxa(a) - taxa(b) || a - b; }).slice(0, 3);
@@ -374,7 +385,12 @@
     $('#sRes').innerHTML = h;
     setTimeout(function () { var a = $('#sRes .arco'); if (a) a.setAttribute('stroke-dasharray', a.dataset.final); }, 80);
     if (vitoria && !R.gabaritou) ligaVitoria(R, usado);
-    if (R.gabaritou) { ROLETA.prova = prova.id; ROLETA.usado = usado; ROLETA.R = R; $('#rRoda').innerHTML = rodaSVG(); botaoGiro(); }
+    if (R.giros) { if (R.restantes) guardaGiro(prova.id); Roleta($('#rRoleta'), prova.id, R.restantes, null); }
+    if (R.gabaritou) {
+      var oo = { acertos: R.acertos, total: R.total, corte: R.corte, usado: usado, ouro: true };
+      desenhaCartao($('#rOuro'), oo).then(function () { ligaCartao($('#rOuro'), $('#rOuroBaixar'), $('#rOuroLinkedin'), oo); });
+      if (sess) pede('/ctfl/colecao').then(function (r) { desenhaHall($('#rHall'), r.s === 200 ? r.j.hall : null, prova.id); }); else desenhaHall($('#rHall'), null, prova.id);
+    }
     $('#sRes').querySelectorAll('[data-f]').forEach(function (b) {
       b.onclick = function () {
         $('#sRes').querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -399,97 +415,205 @@
     desenhaCartao($('#rCartao'), o).then(function () { ligaCartao($('#rCartao'), $('#rBaixar'), $('#rLinkedin'), o); });
   }
 
-  // ---------- a roleta de quem gabarita (o prêmio é sorteado no servidor; aqui a roda só mostra) ----------
-  var PREMIOS = { dourado: { rot: ['Cartão', 'dourado'], cor: '#F5B81C', tx: '#3A2600' }, cupom: { rot: ['Cupom', 'de curso'], cor: '#8B5CF6', tx: '#FFFFFF' }, arte: { rot: ['Arte', 'do Vini'], cor: '#2EE07A', tx: '#06301A' } };
-  var FATIAS = ['dourado', 'cupom', 'arte', 'dourado', 'cupom', 'arte'];
-  var ROLETA = { prova: null, usado: null, girando: false };
-  function rodaSVG() {
-    var cx = 150, r = 140, s = '';
-    FATIAS.forEach(function (k, i) {
-      var a0 = (i * 60 - 90) * Math.PI / 180, a1 = ((i + 1) * 60 - 90) * Math.PI / 180, p = PREMIOS[k];
-      s += '<path d="M' + cx + ' ' + cx + ' L' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cx + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cx + r * Math.sin(a1)).toFixed(1) + ' Z" fill="' + p.cor + '" stroke="#12061F" stroke-width="3"/>';
-      s += '<text transform="rotate(' + (i * 60 + 30) + ' 150 150)" x="150" y="62" text-anchor="middle" fill="' + p.tx + '" font-family="SG, Inter, sans-serif" font-weight="700" font-size="15">' + p.rot.map(function (w, n) { return '<tspan x="150" dy="' + (n ? 17 : 0) + '">' + w + '</tspan>'; }).join('') + '</text>';
+  // ---------- a roleta das artes do Vini (a arte é sorteada no servidor; aqui a roda só mostra) ----------
+  // a raridade de cada número é pública; o nome e a imagem só chegam pra quem já tem a arte
+  var RAR = { 1: 'comum', 2: 'comum', 3: 'comum', 4: 'comum', 5: 'comum', 6: 'comum', 7: 'rara', 8: 'rara', 9: 'rara', 10: 'lendaria', 11: 'lendaria' };
+  var CHANCE = { comum: 65, rara: 30, lendaria: 5 }, RNOME = { comum: 'Comum', rara: 'Rara', lendaria: 'Lendária' }, TOTAL = 11;
+  var GIROS = 'fd:ctfl:giros';
+  // as fatias seguem as chances do servidor: as raras e as lendárias ficam espalhadas pela roda
+  var FATIAS = (function () {
+    var quantas = {}, a = 0; Object.keys(RAR).forEach(function (n) { quantas[RAR[n]] = (quantas[RAR[n]] || 0) + 1; });
+    return [1, 7, 2, 10, 3, 8, 4, 5, 9, 11, 6].map(function (n) { var g = 3.6 * CHANCE[RAR[n]] / quantas[RAR[n]], f = { n: n, r: RAR[n], de: a, ate: a + g }; a += g; return f; });
+  })();
+  var nr = function (n) { return '#' + (n < 10 ? '0' : '') + n; };
+  function rodaSVG(pre) {
+    var c = 150, r = 140, s = '', pt = function (ang, rr) { var t = (ang - 90) * Math.PI / 180; return (c + rr * Math.cos(t)).toFixed(1) + ' ' + (c + rr * Math.sin(t)).toFixed(1); };
+    var estrela = function (x, y, R) { var p = []; for (var i = 0; i < 10; i++) { var t = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.45 : R; p.push((x + rr * Math.cos(t)).toFixed(1) + ',' + (y + rr * Math.sin(t)).toFixed(1)); } return p.join(' '); };
+    FATIAS.forEach(function (f, i) {
+      var cor = f.r === 'lendaria' ? 'url(#' + pre + 'Lend)' : f.r === 'rara' ? '#2563EB' : (i % 2 ? '#3B2C61' : '#2A1F45');
+      s += '<path d="M' + c + ' ' + c + ' L' + pt(f.de, r) + ' A' + r + ' ' + r + ' 0 0 1 ' + pt(f.ate, r) + ' Z" fill="' + cor + '" stroke="#12061F" stroke-width="2"/>';
+      var meio = (f.de + f.ate) / 2;
+      // a comum leva uma cartinha (fica igual de cabeça pra baixo), a rara uma estrela
+      if (f.r === 'comum') s += '<rect transform="rotate(' + meio.toFixed(1) + ' 150 150)" x="142" y="24" width="16" height="21" rx="3" fill="none" stroke="#DFE6EF" stroke-width="2.6"/>';
+      if (f.r === 'rara') s += '<polygon transform="rotate(' + meio.toFixed(1) + ' 150 150)" points="' + estrela(150, 36, 11) + '" fill="#FFFFFF"/>';
     });
-    return '<div class="roda"><span class="ponteiro"></span><div class="giro"><svg viewBox="0 0 300 300">' + s + '<circle cx="150" cy="150" r="146" fill="none" stroke="rgba(212,196,255,.6)" stroke-width="4"/></svg></div><img class="miolo" src="../img/vini_fiscal_rosto.webp" alt=""></div>';
+    var defs = '<defs><linearGradient id="' + pre + 'Lend" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="300"><stop offset="0" stop-color="#E879F9"/><stop offset=".25" stop-color="#22D3EE"/><stop offset=".5" stop-color="#F5B81C"/><stop offset=".75" stop-color="#2EE07A"/><stop offset="1" stop-color="#E879F9"/>' +
+      '<animateTransform attributeName="gradientTransform" type="rotate" from="0 150 150" to="360 150 150" dur="2.4s" repeatCount="indefinite"/></linearGradient></defs>';
+    return '<div class="roda"><span class="ponteiro"></span><div class="giro"><svg viewBox="0 0 300 300">' + defs + s + '<circle cx="150" cy="150" r="146" fill="none" stroke="rgba(212,196,255,.6)" stroke-width="4"/></svg></div><img class="miolo" src="../img/vini_fiscal_rosto.webp" alt=""></div>';
   }
-  function botaoGiro() {
-    var a = $('#rGiroAcoes'); if (!a) return;
-    if (eu && eu.premio) { a.innerHTML = ''; mostraPremioEm($('#rPremio'), true); return; }
-    if (!sess) { a.innerHTML = '<button type="button" class="btn" id="rEntrarGiro">Entrar pra girar</button>'; $('#rEntrarGiro').onclick = function () { abreConta('criar'); }; $('#rPremio').innerHTML = '<p class="mini">O prêmio fica guardado na sua conta. Sem conta? Dá pra criar agora, leva um minuto.</p>'; return; }
-    a.innerHTML = '<button type="button" class="btn ouro" id="rGirar">Girar a roleta</button>'; $('#rPremio').innerHTML = '';
-    $('#rGirar').onclick = girar;
+  // as imagens vêm do servidor só pra quem tem a arte (ficam guardadas enquanto a página está aberta)
+  var IMGS = {};
+  function imgArte(n, tam) {
+    var k = n + tam; if (IMGS[k]) return IMGS[k];
+    IMGS[k] = fetch(API + '/ctfl/arte', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: sess && sess.t, n: n, tam: tam }) })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.blob(); }).then(function (b) { return URL.createObjectURL(b); })
+      .catch(function () { delete IMGS[k]; return null; });
+    return IMGS[k];
   }
-  function girar() {
-    if (ROLETA.girando) return; ROLETA.girando = true; $('#rGirar').disabled = true;
-    pede('/ctfl/roleta', { id: ROLETA.prova }).then(function (r) {
-      if (r.s !== 200 || !r.j.premio) { ROLETA.girando = false; $('#rGirar').disabled = false; aviso((r.j && r.j.erro) || 'Não consegui girar agora. Tente de novo.'); if (r.s === 401) botaoGiro(); return; }
-      var k = r.j.premio, opcoes = FATIAS.map(function (x, i) { return x === k ? i : -1; }).filter(function (i) { return i >= 0; });
-      var i = opcoes[Math.floor(Math.random() * opcoes.length)], jit = Math.random() * 30 - 15;
-      var g = $('#rRoda .giro'), fim = 360 * 6 + (360 - (i * 60 + 30)) + jit;
-      var pronto = function () {
-        if (!ROLETA.girando) return; ROLETA.girando = false;
-        eu = eu || {}; eu.premio = { premio: k, quando: r.j.quando };
-        $('#rGiroAcoes').innerHTML = ''; mostraPremioEm($('#rPremio'), true);
-      };
-      g.addEventListener('transitionend', pronto, { once: true });
-      setTimeout(pronto, matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 6200);
-      requestAnimationFrame(function () { g.style.transform = 'rotate(' + fim.toFixed(1) + 'deg)'; });
+  function poeImgs(el) {
+    el.querySelectorAll('img[data-n]').forEach(function (im) {
+      imgArte(+im.dataset.n, im.dataset.tam || 'p').then(function (u) { if (u) { im.src = u; im.closest('.cr-img').classList.add('ok'); } });
     });
   }
-  // o painel do prêmio (o mesmo no resultado e no botão "Meu prêmio" do início)
-  function mostraPremioEm(el, aqui) {
-    el.innerHTML = '<p class="mini">Carregando o seu prêmio…</p>';
-    pede('/ctfl/premio').then(function (r) {
-      if (r.s !== 200) { el.innerHTML = '<p class="erro">' + esc((r.j && r.j.erro) || 'Não consegui carregar o prêmio.') + '</p>'; return; }
-      var d = r.j, h = '<div class="premio p-' + d.premio + '"><p class="pm-tit">Seu prêmio</p>';
-      if (d.premio === 'dourado') {
-        h += '<h3>Cartão dourado e um lugar no Hall dos gabaritos</h3><canvas class="pm-cartao" width="1200" height="627" role="img" aria-label="Cartão dourado: gabaritei o simulado do CTFL 4.0"></canvas>' +
-          '<div class="acoes"><button type="button" class="btn ouro pm-baixar">Baixar o cartão dourado</button><a class="btn sec pm-linkedin" target="_blank" rel="noopener">Postar no LinkedIn</a></div>' +
-          '<div class="pm-hall"></div>';
-      } else if (d.premio === 'cupom') {
-        h += '<h3>Um cupom de desconto num curso</h3>';
-        if (d.cupons && d.cupons.length) h += '<div class="cupons">' + d.cupons.map(function (c) { return '<div class="cupom"><b>' + esc(c.nome) + '</b><code>' + esc(c.codigo) + '</code><span>vale até ' + dmy(c.ate) + '/' + c.ate.slice(0, 4) + '</span><a class="btn" href="' + esc(c.link) + '" target="_blank" rel="noopener">Usar o cupom</a></div>'; }).join('') + '</div><p class="mini">O seu vale é pra sempre: quando um cupom vence, o próximo aparece aqui. É só voltar pelo botão "Meu prêmio".</p>';
-        else h += '<p>O cupom deste mês ainda não saiu. O seu vale é pra sempre e fica guardado na sua conta: quando o cupom sair, ele aparece aqui, no botão "Meu prêmio" do início da Sala.</p>';
-      } else if (d.premio === 'arte') {
-        h += '<h3>A arte exclusiva do Vini</h3>';
-        if (d.arte) h += '<img class="pm-arte" src="' + esc(d.arte) + '" alt="Arte exclusiva do Vini para quem gabaritou"><div class="acoes"><a class="btn" href="' + esc(d.arte) + '" download="vini-arte-exclusiva-ctfl.webp">Baixar a arte</a></div>';
-        else h += '<p>A arte está sendo finalizada. Ela fica guardada na sua conta: quando ficar pronta, aparece aqui, no botão "Meu prêmio" do início da Sala.</p>';
+  function baixaArte(n, nome) {
+    imgArte(n, 'g').then(function (u) {
+      if (!u) { aviso('Não consegui baixar a arte. Tente de novo.'); return; }
+      var x = document.createElement('a'); x.href = u; x.download = 'vini-' + nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.webp';
+      document.body.appendChild(x); x.click(); x.remove();
+    });
+  }
+  // uma carta da coleção: a que a pessoa tem mostra a arte; a que falta fica fechada, só com a raridade
+  function cartaHTML(c) {
+    var rot = RNOME[c.r] + ' · ' + nr(c.n);
+    if (!c.nome) return '<div class="carta fechada r-' + c.r + '"><span class="cr-img"><span class="cr-q" aria-hidden="true">?</span></span><span class="cr-tx"><b>Ainda não achou</b><small>' + rot + '</small></span></div>';
+    return '<button type="button" class="carta r-' + c.r + '" data-n="' + c.n + '" data-nome="' + esc(c.nome) + '"><span class="cr-img"><img data-n="' + c.n + '" data-tam="p" alt="' + esc(c.nome) + '"></span>' +
+      '<span class="cr-tx"><b>' + esc(c.nome) + '</b><small>' + rot + '</small></span>' + (c.qtd > 1 ? '<span class="cr-qtd" title="Repetidas">x' + c.qtd + '</span>' : '') + '</button>';
+  }
+  // o curso grátis de quem achou a lendária
+  function cursoHTML(le, acesso) {
+    if (!le) return '';
+    var h = '<div class="curso-gratis"><p class="cg-tit">Você achou uma lendária e ganhou um curso de graça</p>';
+    if (le.cursos && le.cursos.length) {
+      h += '<p>' + (acesso ? 'Como você já tem o simulado, escolha um destes cursos:' : 'Use o cupom pra pegar o simulado do CTFL na Udemy de graça:') + '</p><div class="cupons">' + le.cursos.map(function (x) {
+        return '<div class="cupom"><b>' + esc(x.nome) + '</b><code>' + esc(x.codigo) + '</code><span>vale até ' + dmy(x.ate) + '/' + x.ate.slice(0, 4) + '</span>' + (x.link ? '<a class="btn" href="' + esc(x.link) + '" target="_blank" rel="noopener">Pegar o curso</a>' : '') + '</div>';
+      }).join('') + '</div><p class="mini">Um curso grátis por pessoa. Se o cupom vencer antes de você usar, o próximo aparece aqui, na sua coleção.</p>';
+    } else h += '<p>O cupom do seu curso grátis ainda não saiu. Ele fica guardado na sua conta e aparece aqui, na sua coleção, assim que sair.</p>';
+    return h + '</div>';
+  }
+  // os giros guardados no navegador (o servidor confere quantos ainda valem)
+  function guardaGiro(id) { var l = (LS.get(GIROS) || []).filter(function (x) { return x.ate > Date.now() && x.id !== id; }); l.push({ id: id, ate: Date.now() + 7 * 864e5 }); LS.set(GIROS, l.slice(-10)); }
+  function tiraGiro(id) { LS.set(GIROS, (LS.get(GIROS) || []).filter(function (x) { return x.id !== id; })); }
+  function girosGuardados() {
+    var l = (LS.get(GIROS) || []).filter(function (x) { return x.ate > Date.now(); });
+    if (!l.length) return Promise.resolve([]);
+    return pede('/ctfl/giros', { ids: l.map(function (x) { return x.id; }) }).then(function (r) {
+      if (r.s !== 200) return [];
+      var vivos = r.j.provas.map(function (x) { return x.id; });
+      LS.set(GIROS, l.filter(function (x) { return vivos.indexOf(x.id) >= 0; }));
+      return r.j.provas;
+    });
+  }
+
+  // a roleta montada num lugar da página: el recebe a roda, o botão e a carta revelada
+  function Roleta(el, id, restantes, aoMudar) {
+    var me = { id: id, restantes: restantes, girando: false, ang: 0 };
+    el.innerHTML = '<div class="ro-roda">' + rodaSVG('r' + id.slice(0, 6)) + '</div><div class="ro-lado"><div class="acoes ro-acoes"></div><div class="ro-revela" aria-live="polite"></div></div>';
+    var acoes = el.querySelector('.ro-acoes'), rev = el.querySelector('.ro-revela'), g = el.querySelector('.giro');
+    me.atualiza = function () {
+      if (me.girando) return;
+      if (!me.restantes) { acoes.innerHTML = '<p class="mini">' + (rev.innerHTML ? 'Os giros desta prova acabaram.' : 'Os giros desta prova já foram usados.') + '</p>'; return; }
+      if (!sess) {
+        acoes.innerHTML = '<button type="button" class="btn ouro">Entrar pra girar</button><p class="mini">As artes ficam guardadas na sua conta. Sem conta? Dá pra criar agora, leva um minuto.</p>';
+        acoes.querySelector('button').onclick = function () { abreConta('criar'); }; return;
       }
-      el.innerHTML = h + '</div>';
-      var q = function (s) { return el.querySelector(s); };
-      if (d.premio === 'dourado') {
-        var o = { acertos: 40, total: 40, corte: 26, usado: aqui ? ROLETA.usado : null, ouro: true };
+      acoes.innerHTML = '<button type="button" class="btn ouro">Girar a roleta' + (me.restantes > 1 ? ' (' + me.restantes + ' giros)' : '') + '</button>';
+      acoes.querySelector('button').onclick = gira;
+    };
+    function gira() {
+      if (me.girando) return; me.girando = true; acoes.querySelector('button').disabled = true;
+      pede('/ctfl/girar', { id: me.id }).then(function (r) {
+        if (r.s !== 200 || !r.j.arte) {
+          me.girando = false; if (r.j && r.j.restantes === 0) me.restantes = 0;
+          aviso((r.j && r.j.erro) || 'Não consegui girar agora. Tente de novo.'); me.atualiza(); return;
+        }
+        var d = r.j, f = FATIAS.filter(function (x) { return x.n === d.arte.n; })[0];
+        var larg = f.ate - f.de, jit = (Math.random() - 0.5) * larg * 0.6, alvo = 360 - (f.de + f.ate) / 2 + jit;
+        me.ang = Math.ceil(me.ang / 360) * 360 + 360 * 6 + ((alvo % 360) + 360) % 360;
+        me.restantes = d.restantes; if (!d.restantes) tiraGiro(me.id);
+        var imgPronta = imgArte(d.arte.n, 'g');
+        var pronto = function () {
+          if (!me.girando) return; me.girando = false;
+          revela(d, imgPronta); me.atualiza(); if (aoMudar) aoMudar();
+        };
+        g.addEventListener('transitionend', pronto, { once: true });
+        setTimeout(pronto, matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : 6400);
+        requestAnimationFrame(function () { g.style.transform = 'rotate(' + me.ang.toFixed(1) + 'deg)'; });
+      });
+    }
+    function revela(d, imgPronta) {
+      var a = d.arte, nova = d.qtd === 1;
+      rev.innerHTML = '<div class="revelacao"><div class="carta grande r-' + a.r + ' virando"><span class="cr-img"><img alt="' + esc(a.nome) + '"></span></div>' +
+        '<div class="rv-tx"><p class="rv-r r-' + a.r + '">' + RNOME[a.r] + ' · ' + nr(a.n) + ' de ' + d.total + '</p><h3>' + esc(a.nome) + '</h3>' +
+        '<p>' + (nova ? 'Nova na sua coleção! Agora você tem ' + d.tem + ' de ' + d.total + '.' : 'Repetida: agora você tem ' + d.qtd + ' desta.') + '</p>' +
+        (d.curso ? '<div class="rv-curso"><p class="mini">Carregando o seu curso grátis…</p></div>' : '') +
+        '<div class="acoes"><button type="button" class="btn rv-baixar">Baixar a arte</button><button type="button" class="btn sec rv-colecao">Ver minha coleção</button></div></div></div>';
+      var carta = rev.querySelector('.carta'), im = carta.querySelector('img');
+      imgPronta.then(function (u) { if (u) { im.src = u; carta.querySelector('.cr-img').classList.add('ok'); } setTimeout(function () { carta.classList.remove('virando'); }, 60); });
+      rev.querySelector('.rv-baixar').onclick = function () { baixaArte(a.n, a.nome); };
+      rev.querySelector('.rv-colecao').onclick = abreColecao;
+      if (d.curso) pede('/ctfl/colecao').then(function (r) { var c = rev.querySelector('.rv-curso'); if (c) c.innerHTML = r.s === 200 ? cursoHTML(r.j.lendaria, r.j.acesso) : ''; });
+      if (eu) { eu.colecao = { tem: d.tem, total: d.total }; if (d.curso) eu.lendaria = true; }
+      rev.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+    }
+    me.atualiza(); RODAS.push(me);
+    return me;
+  }
+  var RODAS = [];
+  function aoEntrar() { RODAS.forEach(function (r) { r.atualiza(); }); document.querySelectorAll('.pm-hall[data-prova]').forEach(function (el) { desenhaHall(el, null, el.dataset.prova); }); }
+
+  // a coleção (no botão "Minha coleção" do início e no fim de um giro)
+  function mostraColecao(el) {
+    el.innerHTML = '<p class="mini">Carregando a sua coleção…</p>';
+    pede('/ctfl/colecao').then(function (r) {
+      if (r.s !== 200) { el.innerHTML = '<p class="erro">' + esc((r.j && r.j.erro) || 'Não consegui carregar a coleção.') + '</p>'; return; }
+      var d = r.j, tem = d.cartas.filter(function (c) { return c.nome; }).length;
+      var h = '<h2 id="mpTit">Minha coleção</h2><p class="col-conta"><b>' + tem + '</b> de ' + d.total + ' artes do Vini</p>' + cursoHTML(d.lendaria, d.acesso) +
+        '<div class="colecao">' + d.cartas.map(cartaHTML).join('') + '</div>' +
+        '<p class="mini">Cada prova cronometrada aprovada vale 1 giro, e o gabarito vale 2. As lendárias saem em 5% dos giros e dão um curso de graça.</p>';
+      if (d.dourado) h += '<div class="premio p-dourado"><h3>Cartão dourado de quem gabaritou</h3><canvas class="pm-cartao" width="1200" height="627" role="img" aria-label="Cartão dourado: gabaritei o simulado do CTFL 4.0"></canvas>' +
+        '<div class="acoes"><button type="button" class="btn ouro pm-baixar">Baixar o cartão dourado</button><a class="btn sec pm-linkedin" target="_blank" rel="noopener">Postar no LinkedIn</a></div><div class="pm-hall"></div></div>';
+      el.innerHTML = h; poeImgs(el);
+      el.querySelectorAll('.carta[data-n]').forEach(function (b) { b.onclick = function () { verArte(el, +b.dataset.n, b.dataset.nome, d); }; });
+      if (d.dourado) {
+        var q = function (s) { return el.querySelector(s); }, o = { acertos: 40, total: 40, corte: 26, usado: null, ouro: true };
         desenhaCartao(q('.pm-cartao'), o).then(function () { ligaCartao(q('.pm-cartao'), q('.pm-baixar'), q('.pm-linkedin'), o); });
         desenhaHall(q('.pm-hall'), d.hall);
-      } else if (aqui && ROLETA.R && !$('#sRes .vitoria')) {
-        // quem gabaritou e não ganhou o dourado leva o cartão de aprovado (com o 40 de 40)
-        $('#rRoleta').insertAdjacentHTML('afterend', vitoriaHTML(ROLETA.R)); ligaVitoria(ROLETA.R, ROLETA.usado);
       }
     });
   }
-  function desenhaHall(el, nome) {
+  function verArte(el, n, nome, d) {
+    var c = d.cartas.filter(function (x) { return x.n === n; })[0];
+    el.innerHTML = '<button type="button" class="link ver-volta">‹ Voltar pra coleção</button><div class="ver-arte"><div class="carta grande r-' + c.r + '"><span class="cr-img"><img data-n="' + n + '" data-tam="g" alt="' + esc(nome) + '"></span></div>' +
+      '<div><p class="rv-r r-' + c.r + '">' + RNOME[c.r] + ' · ' + nr(n) + ' de ' + d.total + '</p><h3>' + esc(nome) + '</h3>' + (c.qtd > 1 ? '<p>Você tem ' + c.qtd + ' desta.</p>' : '') +
+      '<div class="acoes"><button type="button" class="btn ver-baixar">Baixar a arte</button></div></div></div>';
+    poeImgs(el);
+    el.querySelector('.ver-volta').onclick = function () { mostraColecao(el); };
+    el.querySelector('.ver-baixar').onclick = function () { baixaArte(n, nome); };
+    el.closest('.modal').scrollTop = 0;
+  }
+  function abreColecao() { abre('#mPremio'); mostraColecao($('#mpCorpo')); }
+  // os giros guardados: abre a roleta da prova que ainda tem giro
+  function abreGiros(lista) {
+    abre('#mPremio');
+    var p = lista[0], el = $('#mpCorpo');
+    el.innerHTML = '<h2 id="mpTit">Seus giros guardados</h2><p class="mini">Da sua prova ' + (p.gabarito ? 'gabaritada' : 'aprovada') + '. Valem até ' + new Date(p.ate).toLocaleDateString('pt-BR') + '.</p><section class="roleta no-modal"></section>';
+    Roleta(el.querySelector('.roleta'), p.id, p.restantes, function () { carregaEu(); });
+  }
+  function desenhaHall(el, nome, prova) {
     if (!el) return;
     var q = function (s) { return el.querySelector(s); };
+    if (prova) el.dataset.prova = prova;
     if (nome) {
       el.innerHTML = '<p>Seu nome no Hall dos gabaritos: <b>' + esc(nome) + '</b></p><button type="button" class="link h-sair">Tirar meu nome do Hall</button>';
-      q('.h-sair').onclick = function () { pede('/ctfl/hall/sair').then(function (r) { if (r.s === 200) { desenhaHall(el, null); carregaHall(); } }); };
+      q('.h-sair').onclick = function () { pede('/ctfl/hall/sair').then(function (r) { if (r.s === 200) { desenhaHall(el, null, prova); carregaHall(); } }); };
       return;
     }
+    if (!sess) { el.innerHTML = '<p>Entre na sua conta pra colocar o seu nome no Hall dos gabaritos.</p><button type="button" class="btn sec h-entrar">Entrar</button>'; q('.h-entrar').onclick = function () { abreConta('criar'); }; return; }
     el.innerHTML = '<form class="hall-form" novalidate><label>Como seu nome aparece no Hall<input class="h-nome" maxlength="24" autocomplete="name" placeholder="Ex.: Ana Souza"></label>' +
       '<label class="aceite"><input type="checkbox" class="h-aceite"> Aceito que este nome apareça no Hall dos gabaritos, nesta página. Dá pra tirar quando quiser.</label>' +
       '<p class="erro h-erro" hidden></p><button class="btn" type="submit">Entrar pro Hall</button></form>';
     q('form').addEventListener('submit', function (e) {
       e.preventDefault();
-      pede('/ctfl/hall/entrar', { nome: q('.h-nome').value, aceite: q('.h-aceite').checked }).then(function (r) {
-        if (r.s === 200) { desenhaHall(el, r.j.hall); carregaHall(); aviso('Pronto, seu nome está no Hall.'); }
+      pede('/ctfl/hall/entrar', { nome: q('.h-nome').value, aceite: q('.h-aceite').checked, id: prova }).then(function (r) {
+        if (r.s === 200) { desenhaHall(el, r.j.hall, prova); carregaHall(); aviso('Pronto, seu nome está no Hall.'); }
         else { q('.h-erro').textContent = (r.j && r.j.erro) || 'Não deu certo. Tente de novo.'; q('.h-erro').hidden = false; }
       });
     });
   }
-  function abrePremio() { abre('#mPremio'); mostraPremioEm($('#mpCorpo'), false); }
 
-  // ---------- a roleta e o Hall no início da página ----------
-  $('#sRoda').innerHTML = rodaSVG();
+  // ---------- a roleta, a coleção e o Hall no início da página ----------
+  $('#sRoda').innerHTML = rodaSVG('s');
+  $('#sCartas').innerHTML = FATIAS.slice().sort(function (a, b) { return a.n - b.n; }).map(function (f) { return '<span class="mini-carta r-' + f.r + '" title="' + RNOME[f.r] + '">?</span>'; }).join('');
   function carregaHall() {
     pede('/ctfl/hall').then(function (r) {
       var it = (r.s === 200 && r.j.itens) || [];

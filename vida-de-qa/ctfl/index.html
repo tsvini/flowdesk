@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-ctfl.jpg">
 <link rel="icon" href="../img/icon.png">
 <link rel="preload" as="image" href="../img/vini_fiscal.webp">
-<link rel="stylesheet" href="sala.css?v=5">
+<link rel="stylesheet" href="sala.css?v=6">
 </head>
 <body>
 <header class="topo"><div class="in">
@@ -90,13 +90,15 @@
   <section class="bloco roleta-sec">
     <div class="rs-roda" id="sRoda" aria-hidden="true"></div>
     <div class="rs-tx">
-      <h2>Acertou as 40? Gire a roleta</h2>
-      <p>Quem gabarita a prova cronometrada, dentro dos 60 minutos, gira a roleta uma vez e leva um destes prêmios:</p>
+      <h2>Passou na prova? Gire a roleta</h2>
+      <p>Cada prova cronometrada aprovada, dentro dos 60 minutos, vale 1 giro. Gabaritou, vale 2. Cada giro sorteia uma das 11 artes do Vini pra sua coleção, e as repetidas podem sair.</p>
       <ul class="premios">
-        <li class="pr-ouro"><b>Cartão dourado e um lugar no Hall</b><span>O cartão "Gabaritei" pra postar e o seu nome no Hall dos gabaritos, aqui na Sala.</span></li>
-        <li class="pr-cupom"><b>Cupom de desconto num curso</b><span>Fica guardado na sua conta e mostra sempre o cupom que estiver valendo.</span></li>
-        <li class="pr-arte"><b>Arte exclusiva do Vini</b><span>Uma ilustração que só quem gabarita consegue baixar.</span></li>
+        <li class="pr-comum"><b>6 artes comuns</b><span>Saem em 65% dos giros.</span></li>
+        <li class="pr-rara"><b>3 artes raras</b><span>Saem em 30% dos giros.</span></li>
+        <li class="pr-lend"><b>2 artes lendárias</b><span>Só 5% dos giros. Achou uma? Ganha um curso de graça na Udemy (um por pessoa).</span></li>
+        <li class="pr-ouro"><b>Gabaritou?</b><span>Também leva o cartão dourado pra postar e um lugar no Hall dos gabaritos.</span></li>
       </ul>
+      <div class="mini-cartas" id="sCartas" role="img" aria-label="As 11 artes da coleção, ainda fechadas: 6 comuns, 3 raras e 2 lendárias"></div>
       <div class="hall" id="sHall"></div>
     </div>
   </section>
@@ -207,7 +209,7 @@
       <li><b>26 acertos pra passar.</b> Questão em branco conta como erro.</li>
       <li>Dá pra <b>marcar pra revisar</b> e voltar nelas. Antes de entregar, tem a revisão final.</li>
       <li>Se fechar a página, a prova continua <b>neste navegador</b>, e o relógio continua correndo.</li>
-      <li class="rg-ouro">Acertou as 40 dentro do tempo? Você <b>gira a roleta</b> de prêmios.</li>
+      <li class="rg-ouro">Passou dentro do tempo? Você <b>gira a roleta</b> das artes do Vini. Gabaritou, gira 2 vezes.</li>
     </ul>
     <p class="mini rg-atalhos">No teclado: A, B, C e D respondem, as setas trocam de questão e R marca pra revisar.</p>
     <p class="mini" id="rgGratis" hidden>Esta é a sua prova grátis da semana.</p>
@@ -222,6 +224,6 @@
 </div>
 <div class="toast" id="sToast" role="status" aria-live="polite"></div>
 <footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a> · <a href="../ache-o-bug/">Ache o bug</a></span></div></footer>
-<script src="sala.js?v=6"></script>
+<script src="sala.js?v=7"></script>
 </body>
 </html>

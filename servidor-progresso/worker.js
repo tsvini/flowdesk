@@ -10,7 +10,7 @@
 import { LEND, RAROS, MIT } from './lendarios.js';  // segredo: fica só no servidor (está no .gitignore)
 import { rotasCtfl } from './ctfl.js';  // Sala de Prova do CTFL (simulado)
 import { BANCO as CTFL_BANCO, SEGREDO as CTFL_SEGREDO } from './ctfl_banco.js';  // segredo: questões e códigos do cartão (está no .gitignore)
-import { CUPONS as CTFL_CUPONS, ARTE as CTFL_ARTE } from './ctfl_premios.js';  // segredo: cupons e a arte exclusiva da roleta do CTFL (está no .gitignore)
+import { CUPONS as CTFL_CUPONS, ARTES as CTFL_ARTES } from './ctfl_premios.js';  // segredo: cupons grátis e os nomes das artes da roleta do CTFL (está no .gitignore)
 const ORIGENS = ['https://tsvini.github.io'];
 const MAX = 400 * 1024;  // 400 KB por aluno
 const ALFA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';  // sem 0/O, 1/I/L
@@ -260,9 +260,26 @@ export default {
           noHall: async (eh) => { const r = await env.DB.prepare('SELECT nome FROM ctfl_hall WHERE email_h = ?1').bind(eh).first(); return r ? r.nome : null; },
           poeHall: async (eh, nome) => env.DB.prepare('INSERT INTO ctfl_hall (email_h, nome, quando) VALUES (?1, ?2, ?3) ON CONFLICT(email_h) DO UPDATE SET nome = excluded.nome').bind(eh, nome, Date.now()).run(),
           tiraHall: async (eh) => env.DB.prepare('DELETE FROM ctfl_hall WHERE email_h = ?1').bind(eh).run(),
+          // a coleção de artes: cada giro gasta uma chave única da prova; as imagens ficam no D1 em pedaços de base64 (fora do código do worker)
+          usaGiro: async (k) => (((await env.DB.prepare('INSERT INTO ctfl_giro (chave, quando) VALUES (?1, ?2) ON CONFLICT(chave) DO NOTHING').bind(k, Date.now()).run()).meta || {}).changes || 0) > 0,
+          giroUsado: async (k) => !!(await env.DB.prepare('SELECT 1 FROM ctfl_giro WHERE chave = ?1').bind(k).first()),
+          girosDesde: async (eh, ms) => ((await env.DB.prepare('SELECT COUNT(*) AS n FROM ctfl_colecao WHERE email_h = ?1 AND quando >= ?2').bind(eh, ms).first()) || {}).n || 0,
+          poeArte: async (eh, n, prova) => env.DB.prepare('INSERT INTO ctfl_colecao (email_h, arte, prova, quando) VALUES (?1, ?2, ?3, ?4)').bind(eh, n, prova, Date.now()).run(),
+          colecao: async (eh) => ((await env.DB.prepare('SELECT arte, COUNT(*) AS qtd, MIN(quando) AS quando FROM ctfl_colecao WHERE email_h = ?1 GROUP BY arte').bind(eh).all()).results || []),
+          lendaria: async (eh) => (await env.DB.prepare('SELECT quando FROM ctfl_lendaria WHERE email_h = ?1').bind(eh).first()) || null,
+          poeLendaria: async (eh) => env.DB.prepare('INSERT INTO ctfl_lendaria (email_h, quando) VALUES (?1, ?2) ON CONFLICT(email_h) DO NOTHING').bind(eh, Date.now()).run(),
+          arte: async (n, tam) => {
+            const rs = (await env.DB.prepare('SELECT dados FROM ctfl_arte WHERE n = ?1 AND tam = ?2 ORDER BY parte').bind(n, tam).all()).results || [];
+            if (!rs.length) return null;
+            const b64 = rs.map((x) => x.dados).join('');
+            if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(b64);  // nativo: gasta quase nada de CPU
+            const bin = atob(b64), u8 = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+            return u8;
+          },
         };
         const ipH = await sha('ctfl-ip|' + (req.headers.get('cf-connecting-ip') || 'x'));
-        const r = await rotasCtfl(u, req, { J, h, S, quem: (t) => quem(env, t), ipH, banco: CTFL_BANCO, segredo: CTFL_SEGREDO, cupons: CTFL_CUPONS, arte: CTFL_ARTE });
+        const r = await rotasCtfl(u, req, { J, h, S, quem: (t) => quem(env, t), ipH, banco: CTFL_BANCO, segredo: CTFL_SEGREDO, cupons: CTFL_CUPONS, artes: CTFL_ARTES });
         if (r) return r;
       }
       if (u.pathname === '/erro' && req.method === 'POST') return await anotaErro(req, env, h);

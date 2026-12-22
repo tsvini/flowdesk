@@ -65,3 +65,11 @@ CREATE TABLE IF NOT EXISTS ctfl_acesso (email_h TEXT PRIMARY KEY, codigo TEXT NO
 CREATE TABLE IF NOT EXISTS ctfl_gratis (quem TEXT PRIMARY KEY, quando INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS ctfl_premio (email_h TEXT PRIMARY KEY, premio TEXT NOT NULL, prova TEXT, quando INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS ctfl_hall (email_h TEXT PRIMARY KEY, nome TEXT NOT NULL, quando INTEGER NOT NULL);
+-- a coleção de artes da roleta: cada giro gasta uma chave da prova (prova#1, prova#2), a arte sorteada vai pra coleção da conta
+CREATE TABLE IF NOT EXISTS ctfl_giro (chave TEXT PRIMARY KEY, quando INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS ctfl_colecao (id INTEGER PRIMARY KEY AUTOINCREMENT, email_h TEXT NOT NULL, arte INTEGER NOT NULL, prova TEXT, quando INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ctfl_colecao_quem ON ctfl_colecao (email_h, quando);
+-- quem achou a lendária (um curso grátis por pessoa)
+CREATE TABLE IF NOT EXISTS ctfl_lendaria (email_h TEXT PRIMARY KEY, quando INTEGER NOT NULL);
+-- as imagens das artes, em pedaços de base64 (o ctfl_artes.sql, que não vai pro GitHub, enche esta tabela)
+CREATE TABLE IF NOT EXISTS ctfl_arte (n INTEGER NOT NULL, tam TEXT NOT NULL, parte INTEGER NOT NULL, dados TEXT NOT NULL, PRIMARY KEY (n, tam, parte));
