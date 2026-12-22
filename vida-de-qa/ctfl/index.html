@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sala de Prova do CTFL: simulado CTFL 4.0 igual à prova de verdade</title>
+<meta name="description" content="Simulado CTFL 4.0 em português: 40 questões na divisão oficial, 60 minutos, aprovação com 26. A prova muda a cada vez, as questões de técnica têm números novos e o Vini explica cada questão.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/ctfl/">
+<meta property="og:title" content="Sala de Prova do CTFL">
+<meta property="og:description" content="Simulado CTFL 4.0 igual à prova de verdade. Uma prova grátis por semana.">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="sala.css?v=1">
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="./"><img src="../img/icon.png" alt=""><span>Sala de Prova<small>simulado CTFL 4.0 · FlowDesk</small></span></a>
+  <div class="conta" id="sConta"></div>
+</div></header>
+
+<main id="sInicio" class="tela-inicio">
+  <section class="hero">
+    <div class="hero-tx">
+      <p class="selo">CTFL 4.0 · em português</p>
+      <h1>A sala de prova do CTFL</h1>
+      <p class="lead">O simulado igual à prova de verdade: <b>40 questões</b> na divisão oficial dos capítulos, <b>60 minutos</b> e aprovação com <b>26 acertos</b>. A prova muda a cada vez, e o Vini explica cada questão.</p>
+      <div class="acoes" id="sAcoes"></div>
+      <p class="aviso" id="sAviso" hidden></p>
+    </div>
+    <figure class="hero-vini"><img src="../img/vinicius_lupa_v2.png" alt="O Vini, fiscal da sala de prova" width="540" height="720"></figure>
+  </section>
+
+  <section class="faixa">
+    <div><b>Igual à prova</b><span>8 questões de nível K1, 24 de K2 e 8 de K3, na mesma quantidade por capítulo da prova oficial.</span></div>
+    <div><b>Nunca a mesma prova</b><span>As questões são sorteadas a cada vez, e as de técnica saem com números novos. Decorar gabarito não adianta.</span></div>
+    <div><b>O Vini explica</b><span>Por que a certa é a certa e por que cada errada está errada, com a seção do programa oficial pra reler.</span></div>
+    <div><b>Resultado por capítulo</b><span>No fim, você vê onde foi bem e o que estudar antes da prova.</span></div>
+  </section>
+
+  <section class="planos">
+    <div class="plano">
+      <h2>Grátis</h2>
+      <ul><li>1 prova completa por semana</li><li>Nota e resultado por capítulo</li><li>Gabarito de cada questão</li></ul>
+    </div>
+    <div class="plano dest">
+      <h2>Com o cartão de acesso</h2>
+      <ul><li>Provas sem limite</li><li>Modo estudo, questão por questão</li><li>As explicações do Vini em todas as questões</li></ul>
+      <p class="mini">O cartão vem dentro do curso de simulados na Udemy.</p>
+    </div>
+  </section>
+</main>
+
+<main id="sProva" class="tela-prova" hidden>
+  <div class="barra">
+    <span class="cont" id="pCont">Questão 1 de 40</span>
+    <span class="relogio" id="pRelogio" aria-live="off">60:00</span>
+    <button type="button" class="btn peq" id="pEntregar">Entregar prova</button>
+  </div>
+  <article class="questao" id="pQuestao" aria-live="polite"></article>
+  <div class="nav-q">
+    <button type="button" class="btn sec" id="pAnt">Anterior</button>
+    <label class="revisar"><input type="checkbox" id="pRev"> Marcar pra revisar</label>
+    <button type="button" class="btn sec" id="pProx">Próxima</button>
+  </div>
+  <details class="grade-box" open><summary>Todas as questões</summary><div class="grade" id="pGrade"></div></details>
+</main>
+
+<main id="sRes" class="tela-res" hidden></main>
+
+<div class="modal" id="mConta" hidden>
+  <form class="caixa" id="fConta" novalidate>
+    <button type="button" class="fecha" data-fecha aria-label="Fechar">×</button>
+    <h2 id="cTit">Entrar</h2>
+    <p class="mini" id="cSub">Use a mesma conta do FlowDesk.</p>
+    <label>E-mail<input type="email" id="cEmail" autocomplete="email" required></label>
+    <label>Senha<input type="password" id="cSenha" autocomplete="current-password" required minlength="6"></label>
+    <p class="erro" id="cErro" hidden></p>
+    <button class="btn" type="submit" id="cBtn">Entrar</button>
+    <p class="mini troca"><button type="button" class="link" id="cTroca">Não tenho conta: criar agora</button></p>
+  </form>
+</div>
+<div class="modal" id="mCartao" hidden>
+  <form class="caixa" id="fCartao" novalidate>
+    <button type="button" class="fecha" data-fecha aria-label="Fechar">×</button>
+    <h2>Ativar o cartão de acesso</h2>
+    <p class="mini">O código está na mensagem de boas-vindas do curso de simulados na Udemy. Depois de ativado, sua conta fica liberada pra sempre.</p>
+    <label>Código<input id="kCod" placeholder="CTFL-XXXXXX" autocomplete="off" autocapitalize="characters"></label>
+    <p class="erro" id="kErro" hidden></p>
+    <button class="btn" type="submit">Ativar</button>
+  </form>
+</div>
+<div class="modal" id="mEntrega" hidden>
+  <div class="caixa">
+    <h2>Entregar a prova?</h2>
+    <p id="eTxt"></p>
+    <div class="linha"><button type="button" class="btn sec" data-fecha>Voltar pra prova</button><button type="button" class="btn" id="eSim">Entregar</button></div>
+  </div>
+</div>
+<div class="toast" id="sToast" role="status" aria-live="polite"></div>
+<footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a> · <a href="../ache-o-bug/">Ache o bug</a></span></div></footer>
+<script src="sala.js?v=1"></script>
+</body>
+</html>

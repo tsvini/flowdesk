@@ -8,6 +8,8 @@
 // Conta de aluno (e-mail e senha): POST /conta/criar {email, chave} · POST /conta/entrar {email, chave} · POST /conta/salvar {t, conta, dados, bestiario}
 // A "chave" é a senha já derivada no navegador (PBKDF2, 100 mil voltas): a senha nunca chega aqui. O e-mail fica só como hash.
 import { LEND, RAROS, MIT } from './lendarios.js';  // segredo: fica só no servidor (está no .gitignore)
+import { rotasCtfl } from './ctfl.js';  // Sala de Prova do CTFL (simulado)
+import { BANCO as CTFL_BANCO, SEGREDO as CTFL_SEGREDO } from './ctfl_banco.js';  // segredo: questões e códigos do cartão (está no .gitignore)
 const ORIGENS = ['https://tsvini.github.io'];
 const MAX = 400 * 1024;  // 400 KB por aluno
 const ALFA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';  // sem 0/O, 1/I/L
@@ -242,6 +244,20 @@ export default {
       if (u.pathname.startsWith('/conta/')) { const r = await contaRotas(u, req, env, h); if (r) return r; }
       if (u.pathname.startsWith('/lend/')) { const r = await lendRotas(u, req, env, h); if (r) return r; }
       if (u.pathname.startsWith('/mit/')) { const r = await mitRotas(u, req, env, h); if (r) return r; }
+      if (u.pathname.startsWith('/ctfl/')) {
+        if (!(await passa(env, req, 'ctfl', 600))) return J({ erro: 'Muitos pedidos hoje neste lugar. Tenta amanhã.' }, 429, h);
+        const S = {
+          prova: async (id) => { const r = await env.DB.prepare('SELECT dados FROM ctfl_provas WHERE id = ?1').bind(id).first(); return r ? JSON.parse(r.dados) : null; },
+          poeProva: async (id, o) => { await env.DB.prepare('INSERT INTO ctfl_provas (id, dados, criado) VALUES (?1, ?2, ?3)').bind(id, JSON.stringify(o), Date.now()).run(); if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM ctfl_provas WHERE criado < ?1').bind(Date.now() - 30 * 864e5).run(); },
+          temAcesso: async (eh) => !!(await env.DB.prepare('SELECT 1 FROM ctfl_acesso WHERE email_h = ?1').bind(eh).first()),
+          poeAcesso: async (eh, c) => env.DB.prepare('INSERT INTO ctfl_acesso (email_h, codigo, quando) VALUES (?1, ?2, ?3) ON CONFLICT(email_h) DO NOTHING').bind(eh, c, Date.now()).run(),
+          usouGratis: async (k) => !!(await env.DB.prepare('SELECT 1 FROM ctfl_gratis WHERE quem = ?1').bind(await sha(k)).first()),
+          marcaGratis: async (k) => env.DB.prepare('INSERT INTO ctfl_gratis (quem, quando) VALUES (?1, ?2) ON CONFLICT(quem) DO NOTHING').bind(await sha(k), Date.now()).run(),
+        };
+        const ipH = await sha('ctfl-ip|' + (req.headers.get('cf-connecting-ip') || 'x'));
+        const r = await rotasCtfl(u, req, { J, h, S, quem: (t) => quem(env, t), ipH, banco: CTFL_BANCO, segredo: CTFL_SEGREDO });
+        if (r) return r;
+      }
       if (u.pathname === '/erro' && req.method === 'POST') return await anotaErro(req, env, h);
       if (u.pathname === '/vitrine' && req.method === 'GET') return await vitrine(req, env, h);
       // efetivações (júnior/pleno) de quem salva na nuvem: só o nível e a data, nada de aluno (o contador do site importa as de antes de 17/12)
