@@ -380,91 +380,54 @@ footer a{color:var(--mut)}
 .premios span{color:#d0c6e6}
 .premio-bt{border-color:rgba(245,184,28,.6) !important;color:#ffe08a !important}
 
-/* ---------- o Hall: a festa de quem gabaritou e de quem completou o álbum ---------- */
+/* ---------- o Hall: o painel de letras que viram ---------- */
 .placa-topo{display:inline-flex;align-items:center;gap:14px;max-width:100%;margin-top:22px;padding:10px 20px 10px 14px;border-radius:14px;background:linear-gradient(100deg,rgba(245,184,28,.2),rgba(245,184,28,.05));border:1px solid rgba(245,184,28,.6);color:var(--tx);text-decoration:none}
 .placa-topo:hover{background:linear-gradient(100deg,rgba(245,184,28,.32),rgba(245,184,28,.1))}
 .placa-topo svg{flex:none;width:32px;height:32px;fill:var(--gold);filter:drop-shadow(0 0 8px rgba(245,184,28,.55))}
 .placa-topo>span{display:grid;min-width:0;line-height:1.35}
 .placa-topo b{font:700 16px/1.35 SG,Inter,sans-serif;color:#ffe08a}
 .placa-topo span span{font-size:14px;color:#e4dcf5;overflow-wrap:anywhere}
-.hall-sec{max-width:1200px;margin:0 auto;padding:8px 24px 24px;scroll-margin-top:var(--topo,57px)}
-@property --hAng{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes hGira{to{--hAng:360deg}}
-@keyframes hBrilho{0%,100%{background-position:100% 0}50%{background-position:0 0}}
-@keyframes hFlutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes hPulo{0%,100%{transform:translateY(0)}35%{transform:translateY(-22px) rotate(-8deg)}70%{transform:translateY(0) rotate(6deg)}}
-@keyframes hAcena{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(8deg)}}
-@keyframes hVarre{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(20deg)}}
-@keyframes hOnda{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
-.hl{border-radius:28px;padding:3px;background:conic-gradient(from var(--hAng),#FFF3C4,#F5B81C,#7C3AED,#FFD866,#8A5A06,#A78BFA,#FFF3C4);animation:hGira 8s linear infinite;box-shadow:0 0 60px rgba(245,184,28,.16)}
-.hl-in{position:relative;overflow:hidden;border-radius:25px;padding:34px 28px 40px;text-align:center;background:radial-gradient(70% 46% at 50% 0,rgba(245,184,28,.26),transparent 70%),radial-gradient(70% 40% at 50% 62%,rgba(124,58,237,.3),transparent 70%),#10071d}
-.hl-fogos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hl-luz{position:absolute;top:-40px;width:240px;height:640px;pointer-events:none;background:linear-gradient(180deg,rgba(255,227,138,.3),rgba(245,184,28,.09) 45%,transparent 75%);filter:blur(6px);transform-origin:50% 0;mix-blend-mode:screen}
-.hl-luz.l1{left:8%;animation:hVarre 7s ease-in-out infinite}.hl-luz.l2{right:8%;animation:hVarre 7s ease-in-out infinite reverse}
-.hl-topo,.hl-palco,.hl-praca,.hl-cole{position:relative;z-index:2}
-.hl-faixa{display:inline-block;margin-bottom:12px;padding:5px 18px;border-radius:99px;background:linear-gradient(90deg,#F5B81C,#FFE99A,#F5B81C);background-size:200% 100%;animation:hBrilho 3s linear infinite;font-weight:700;font-size:14px;color:#2A1A00;box-shadow:0 0 24px rgba(245,184,28,.5)}
-.hl-topo h2{margin:0;font-size:clamp(36px,5.4vw,64px);line-height:1.05;background:linear-gradient(100deg,#FFE38A 0,#fff 28%,#F5B81C 50%,#fff 72%,#FFE38A 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hBrilho 5s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(245,184,28,.45))}
-.hl-topo p{margin:10px auto 0;max-width:60ch;color:#E4DCF5}
-#sHallMeu{margin-top:14px}
+.hall-sec{--luz:255,214,90;position:relative;overflow:hidden;scroll-margin-top:var(--topo,57px);border-block:1px solid var(--line);background:radial-gradient(60% 90% at 50% 34%,rgba(var(--luz),.13),transparent 70%),repeating-linear-gradient(90deg,rgba(255,255,255,.014) 0 1px,transparent 1px 88px),linear-gradient(180deg,#1C0F31,#120722)}
+.hall-sec[data-qual=c]{--luz:103,232,249}
+.pn{position:relative;max-width:1200px;margin:0 auto;padding:44px 24px 52px}
+.pn-abas{display:flex;padding:4px;border-radius:14px;background:#0B0415;border:1px solid #4A3478}
+.pn-abas button{padding:10px 18px;border:0;border-radius:10px;background:none;color:#cfc3e8;font-weight:700;font-size:15px}
+.pn-abas button:hover{color:#fff}
+.pn-abas button[aria-pressed=true]{background:#FFD65A;color:#2A1A00}
+.pn-abas button[data-hall=c][aria-pressed=true]{background:#8BF3FF;color:#06222B}
+/* o painel pendurado: duas hastes, a caixa de metal e as plaquinhas no fundo */
+.pn-quadro{position:relative;padding:22px;border-radius:16px;background:linear-gradient(180deg,#4B3570,#2A1A45 7%,#1D1032 92%,#0E0619);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(0,0,0,.5),0 18px 34px -10px rgba(0,0,0,.6),0 0 90px rgba(var(--luz),.12)}
+.pn-quadro::before,.pn-quadro::after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#B7A3DC,#4B3570 70%)}
+.pn-quadro::before{left:7px}.pn-quadro::after{right:7px}
+.pn-haste{position:absolute;bottom:100%;width:10px;height:60px;background:linear-gradient(90deg,#2A1A45,#7C64AB 45%,#2A1A45)}
+.pn-haste::after{content:"";position:absolute;left:-10px;right:-10px;bottom:0;height:10px;border-radius:5px 5px 0 0;background:#4B3570}
+.pn-haste.a{left:12%}.pn-haste.b{right:12%}
+.pn-vidro{padding:0;border-radius:8px;background:#07030D;box-shadow:0 0 0 8px #07030D,inset 0 0 30px rgba(0,0,0,.8)}
+.pn-vidro canvas{display:block;width:100%}
+.pn-pe{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:20px 40px;margin-top:26px}
+.pn-tx h2{margin:0 0 6px}
+.pn-tx p{margin:0;color:#d0c6e6;max-width:58ch}
+.pn-lado{flex:none;display:grid;justify-items:end;gap:12px}
+.pn-ctl{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;min-height:42px}
+.pn-ctl span{margin-right:4px}.pn-ctl span:empty{display:none}
+.pn-ctl button{min-width:42px;height:42px;padding:0 14px;border-radius:11px;border:1px solid #4A3478;background:rgba(255,255,255,.04);color:var(--tx);font-weight:600;font-size:15px}
+.pn-ctl button:hover{border-color:var(--roxo2);background:rgba(139,92,246,.14)}
+#pnAnt,#pnProx{font-size:22px;line-height:1}
+#sHallMeu{margin-top:18px}
 #sHallMeu:empty{display:none}
-#sHallMeu .mini{color:#ffe08a}
-.hl-palco{width:min(640px,100%);aspect-ratio:1280/420;margin:20px auto 0}
-.hl-palco img,.hl-palco video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.hl-palco video{opacity:0}.hl-palco.vivo video{opacity:1}.hl-palco.vivo img{visibility:hidden}
-.hl-bancada{position:absolute;left:3%;right:3%;bottom:-6px;height:13%;min-height:18px;border-radius:12px 12px 6px 6px;background:linear-gradient(180deg,#3a2466 0,#24163f 38%,#160e2a);border-top:1px solid rgba(255,227,138,.7);box-shadow:0 -10px 24px -8px rgba(245,184,28,.5),0 14px 30px rgba(0,0,0,.55)}
-.hl-praca{display:flex;flex-wrap:wrap;justify-content:center;gap:46px 12px;margin-top:20px;padding-top:44px}
-.av{position:relative;display:flex;flex-direction:column;align-items:center;width:126px;padding:0;border:0;background:none;color:inherit;font:inherit}
-.av-bola{position:relative;display:block;width:74px;height:74px;padding:3px;border-radius:50%;background:conic-gradient(from var(--hAng),#FFF3C4,#F5B81C,#8A5A06,#FFD866,#FFF3C4);animation:hGira 4s linear infinite,hFlutua 3.2s ease-in-out infinite;animation-delay:0s,var(--d,0s);box-shadow:0 0 18px rgba(245,184,28,.5),0 0 40px rgba(124,58,237,.25)}
-.av-bola>span{display:grid;place-items:center;width:100%;height:100%;border-radius:inherit;background:radial-gradient(circle at 35% 30%,#4A2D7E,#180C2C);font:700 25px SG,Inter,sans-serif;color:#fff}
-.av:not(.vaga) .av-bola::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(255,227,138,.5);animation:hOnda 2.4s ease-out infinite;animation-delay:var(--d,0s)}
-.av.n1 .av-bola{width:88px;height:88px;margin-top:-14px}
-.av-coroa{position:absolute;top:-40px;width:38px;height:28px;z-index:1;filter:drop-shadow(0 0 8px rgba(245,184,28,.8))}
-.av-nome{margin-top:12px;max-width:126px;padding:3px 10px;border-radius:9px;background:rgba(12,5,22,.88);border:1px solid rgba(245,184,28,.45);font:600 14px/1.35 Inter,sans-serif;color:#fff;overflow-wrap:anywhere}
-.av.eu .av-nome{background:#F5B81C;border-color:#FFE38A;color:#2A1A00}
-.av-num{margin-top:5px;font-weight:700;font-size:13px;color:#ffe08a}
-.av-dt{font-size:12px;color:#bdb1d6}
-.av-balao{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translate(-50%,6px) scale(.6);padding:4px 10px;border-radius:10px;background:#fff;color:#1a1030;font-weight:700;font-size:13px;white-space:nowrap;opacity:0;transition:.25s cubic-bezier(.3,1.5,.5,1);pointer-events:none;z-index:3}
-.av-balao::after{content:"";position:absolute;bottom:-5px;left:50%;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#fff}
-.av.fala .av-balao{opacity:1;transform:translate(-50%,0) scale(1)}
-.av.n1 .av-balao,.av:has(.av-coroa) .av-balao{bottom:calc(100% + 42px)}
-.av.pula .av-bola{animation:hGira 4s linear infinite,hPulo .7s cubic-bezier(.3,1.6,.5,1);box-shadow:0 0 30px rgba(245,184,28,.9)}
-.av.acena .av-bola{animation:hGira 4s linear infinite,hAcena .9s ease-in-out}
-.av.vaga{cursor:pointer}
-.av.vaga .av-bola{padding:0;background:none;border:2px dashed rgba(255,227,138,.75);box-shadow:none;animation:hFlutua 3.2s ease-in-out infinite}
-.av.vaga.pula .av-bola{animation:hPulo .7s cubic-bezier(.3,1.6,.5,1)}
-.av.vaga.acena .av-bola{animation:hAcena .9s ease-in-out}
-.av.vaga .av-bola>span{background:rgba(245,184,28,.07);color:#ffe08a;font-size:32px}
-.av.vaga:hover .av-bola{border-style:solid;background:rgba(245,184,28,.22)}
-.av.vaga .av-nome{border-style:dashed;color:#ffe08a}
-.av-mais{flex-basis:100%;margin:0}
-.hl-cole{margin-top:36px;padding-top:28px}
-.hl-cole::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,#A78BFA,#67E8F9,#F0ABFC,transparent)}
-.hl-cole h3{margin:0;font-size:clamp(25px,3.2vw,36px);background:linear-gradient(100deg,#F0ABFC,#A5F3FC 35%,#FDE68A 65%,#A7FFC9);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hl-cole p{margin:6px 0 0;color:#d0c6e6}
-/* quem completou o álbum aparece como uma carta, não como medalha */
-.hl-praca.cartas{margin-top:14px;padding-top:80px}
-.cartas .av-bola{width:66px;height:84px;border-radius:13px;background:conic-gradient(from var(--hAng),#E879F9,#22D3EE,#F5B81C,#2EE07A,#E879F9);box-shadow:0 0 20px rgba(232,121,249,.4)}
-.cartas .av.n1 .av-bola{width:76px;height:98px}
-.cartas .av:not(.vaga) .av-bola::after{border-radius:18px;border-color:rgba(165,243,252,.5)}
-.cartas .av-nome{border-color:rgba(165,243,252,.5)}
-.cartas .av-num{color:#A5F3FC}
-.cartas .av.vaga .av-bola{border-color:rgba(165,243,252,.7)}
-.cartas .av.vaga .av-bola>span{background:rgba(34,211,238,.07);color:#A5F3FC}
-.cartas .av.vaga:hover .av-bola{background:rgba(34,211,238,.2)}
-.cartas .av.vaga .av-nome{color:#A5F3FC}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pm-hall.solto{margin:0;padding:0;border:0}
-@media (max-width:1000px){.hall-sec{padding:0 20px 20px}}
+@media (max-width:1000px){.pn{padding:40px 20px 44px}}
+@media (max-width:820px){.pn-pe{flex-direction:column}.pn-lado{justify-items:start}}
 @media (max-width:640px){
-  .hall-sec{padding:0 14px 10px}
-  .hl{border-radius:22px}.hl-in{border-radius:19px;padding:26px 10px 30px}
-  .hl-luz{width:130px}
-  .av{width:102px}
-  .av-bola{width:62px;height:62px}.av.n1 .av-bola{width:74px;height:74px}
-  .av-bola>span{font-size:21px}
-  .av-nome{font-size:13px;max-width:102px;padding:3px 8px}
+  .pn{padding:34px 14px 38px}
+  .pn-lado{width:100%;justify-items:stretch}
+  .pn-abas button{flex:1;padding:11px 8px}
+  .pn-quadro{padding:16px 14px;border-radius:14px}
+  .pn-quadro::before,.pn-quadro::after{display:none}
+  .pn-vidro{box-shadow:0 0 0 6px #07030D}
   .placa-topo{display:flex}
 }
-@media (prefers-reduced-motion:reduce){.hl,.hl *{animation:none !important}.hl-fogos{display:none}}
 
 /* ---------- a inscrição ---------- */
 .insc{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:10px;border:1px solid rgba(245,184,28,.5);background:rgba(245,184,28,.08);color:var(--mut);font-size:14px}

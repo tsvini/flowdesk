@@ -598,6 +598,7 @@
       if (tipo === 'carga-rara') sobe(110, 660, 1.9, 0.03);
       if (tipo === 'carga-lendaria') { sobe(55, 880, 3.2, 0.04); sobe(82, 1320, 3.2, 0.025); }
       if (tipo === 'zap') ruido(0, 0.12, 0.035, 7000, 1200);
+      if (tipo === 'aba') ruido(0, 0.035, 0.03, 5200, 900);
       if (tipo === 'boom') { ruido(0, 1.3, 0.3, 900, 40); nota(55, 0, 1, 0.22, 'sine'); }
       if (tipo === 'pof') ruido(0, 0.35, 0.1, 1800, 150);
       if (tipo === 'tic') nota(1700, 0, 0.035, 0.03, 'square');
@@ -935,68 +936,116 @@
       box.querySelectorAll('.mini-carta.tem, .col-abre').forEach(function (b) { b.onclick = abreColecao; });
     });
   }
-  // ---------- o Hall: a praça de quem gabaritou e de quem completou o álbum, com o time acenando e fogos ----------
-  var VER = {}, COROA = '<svg class="av-coroa" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 6l7 6 7-10 7 10 7-6-3 16H5z" fill="#FFD452" stroke="#7A4E00" stroke-width="1.500" stroke-linejoin="round"/><circle cx="16" cy="16" r="2.200" fill="#7C3AED"/></svg>';
-  var iniciais = function (n) { var p = String(n).trim().split(/\s+/); return (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase(); };
-  function praca(el, it, estou, vai) {
-    var LIM = 40, l = VER[el.id] ? it : it.slice(0, LIM);
-    el.innerHTML = l.map(function (x, i) {
-      return '<div class="av' + (i ? '' : ' n1') + (estou && eu.hall === x.nome ? ' eu' : '') + '" style="--d:' + ((i * 0.37) % 3).toFixed(2) + 's">' + (i ? '' : COROA) + '<span class="av-balao" aria-hidden="true"></span><span class="av-bola"><span>' + esc(iniciais(x.nome)) + '</span></span><b class="av-nome">' + esc(x.nome) + '</b><span class="av-num">Nº ' + (i + 1) + '</span><span class="av-dt">' + new Date(x.quando).toLocaleDateString('pt-BR') + '</span></div>';
-    }).join('') + (estou ? '' : '<button type="button" class="av vaga">' + (it.length ? '' : COROA) + '<span class="av-balao" aria-hidden="true"></span><span class="av-bola"><span>+</span></span><b class="av-nome">Seu lugar</b><span class="av-num">Nº ' + (it.length + 1) + '</span></button>') +
-      (it.length > l.length ? '<p class="av-mais"><button type="button" class="btn sec peq">Ver os ' + it.length + ' nomes</button></p>' : '');
-    var m = el.querySelector('.av-mais button'); if (m) m.onclick = function () { VER[el.id] = true; praca(el, it, estou, vai); };
-    var v = el.querySelector('.vaga'); if (v) v.onclick = vai;
-  }
-  var HALL = null;
+  // ---------- o Hall: um painel de letras que viram (como os de aeroporto), com os nomes em páginas ----------
+  var HALL = null, PAINEL = null;
   function pintaHall() {
     if (!HALL) return;
-    var g = HALL.g, c = HALL.c, tem = function (d) { return !!(eu && eu.hall && d); };
-    var rola = function (alvo, foco) { return function () { if (eu && (eu.dourado || eu.album) && !eu.hall) return abreMeuHall(); $(alvo).scrollIntoView({ behavior: reduz() ? 'auto' : 'smooth', block: 'center' }); var b = $(foco); if (b) b.focus({ preventScroll: true }); }; };
-    praca($('#sHallG'), g, tem(eu && eu.dourado), rola('#sAcoes', '#sAcoes .btn'));
-    praca($('#sHallC'), c, tem(eu && eu.album), rola('#sRoda', '#sColecao button'));
-    $('#sHallTopo').textContent = g.length ? (g.length === 1 ? '1 pessoa já gabaritou: ' : g.length + ' pessoas já gabaritaram. A última: ') + g[g.length - 1].nome : 'Ninguém gabaritou ainda. O 1º lugar está livre.';
-    $('#sHallFrase').textContent = g.length ? 'Quem gabarita a prova dentro dos 60 minutos fica aqui, na ordem de chegada. Tem lugar pra todo mundo.' : 'Ninguém gabaritou a prova ainda. O primeiro que conseguir leva a coroa, e depois tem lugar pra todo mundo.';
+    var g = HALL.g, li = function (l) { return l.map(function (x) { return '<li>' + esc(x.nome) + ', ' + new Date(x.quando).toLocaleDateString('pt-BR') + '</li>'; }).join('') || '<li>Ninguém ainda.</li>'; };
+    $('#sHallG').innerHTML = li(g); $('#sHallC').innerHTML = li(HALL.c);
+    $('#sHallTopo').textContent = g.length ? (g.length === 1 ? '1 pessoa já gabaritou: ' : g.length + ' pessoas já gabaritaram. A última: ') + g[g.length - 1].nome : 'Ninguém gabaritou ainda. O primeiro nome pode ser o seu.';
+    if (PAINEL) PAINEL.dados();
   }
   function carregaHall() {
     pede('/ctfl/hall').then(function (r) { var j = r.s === 200 ? r.j : {}; HALL = { g: j.gabaritos || j.itens || [], c: j.colecionadores || [] }; pintaHall(); });
   }
-  // a festa só roda quando o Hall está na tela (e fica parada pra quem pediu menos movimento)
-  (function () {
-    var el = $('#sHallFesta'), palco = $('#sHallTime'), cv = el.querySelector('.hl-fogos'), c = cv.getContext('2d'), visivel = false, P = [], tF = 0, tC = 0, tA = 0, k = 1;
-    // o vídeo do time tem fundo transparente em vp9: o Safari não entende, e lá fica a imagem parada
-    var ua = navigator.userAgent, safari = /iPhone|iPad|iPod/.test(ua) || (/Safari\//.test(ua) && !/Chrome\/|Chromium\/|Android/.test(ua)) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    var poeVideo = function () {
-      poeVideo = null; if (safari || reduz()) return;
-      var v = document.createElement('video'); v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute('aria-hidden', 'true'); v.width = 1280; v.height = 420;
-      v.addEventListener('playing', function () { palco.classList.add('vivo'); }, { once: true }); v.src = '../img/time_acena.webm'; palco.insertBefore(v, palco.querySelector('.hl-bancada')); var t = v.play(); if (t && t.catch) t.catch(function () { });
+  PAINEL = (function () {
+    var cv = $('#pnCanvas'), c = cv.getContext('2d'), sec = $('#hall'), me = {}, qual = 'g', pag = 0, usou = false, pausado = false, visivel = false, rodando = false, proxima = 0, celulas = [], linhas = [], L = {}, K = 1, mapa = {}, pronto = false;
+    var COR = { t: '#FFFFFF', g: '#FFD65A', c: '#8BF3FF', eu: '#5CF59A', m: '#B9A9D9', v: '#E9DEFF' }, GLIFOS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    var TIT = { g: 'HALL DOS GABARITOS', c: 'HALL DOS COLECIONADORES' }, TX = { g: 'Quem acerta as 40 dentro dos 60 minutos entra no painel. Os nomes mais novos aparecem em cima.', c: 'Quem junta as 11 artes da roleta e abre a arte secreta entra no painel. Os nomes mais novos aparecem em cima.' };
+    // quebra o texto em linhas de n letras, sem cortar palavra (a não ser que ela não caiba)
+    function quebra(t, n) { var r = [], a = ''; t.split(' ').forEach(function (w) { while (w.length > n) { if (a) { r.push(a); a = ''; } r.push(w.slice(0, n)); w = w.slice(n); } if (!a) a = w; else if ((a + ' ' + w).length <= n) a += ' ' + w; else { r.push(a); a = w; } }); if (a) r.push(a); return r; }
+    function meio(t, n) { var e = Math.floor((n - t.length) / 2); return new Array(Math.max(0, e) + 1).join(' ') + t; }
+    function mede() {
+      var W = cv.parentNode.clientWidth, cel = W < 640; K = Math.min(2, window.devicePixelRatio || 1);
+      // no computador: número, nome e data na mesma linha. No celular: o nome embaixo do número e da data
+      L = cel ? { cel: true, n: 14, por: 3, vao: 0 } : { cel: false, n: 35, por: 7, vao: 0.7 };
+      L.w = Math.floor((W - (cel ? 0 : 2 * L.vao * (W / 37))) / L.n * 100) / 100; L.h = Math.round(L.w * (cel ? 1.38 : 1.5)); L.gy = cel ? 3 : 6;
+      celulas = []; linhas = []; var y = 0, lin = function (tipo, seg, h) { var l = { tipo: tipo, cels: [] }; seg.forEach(function (q) { for (var i = 0; i < q[1]; i++) { var o = { x: q[0] + i * L.w, y: y, w: L.w, h: h || L.h, a: ' ', cor: 'g', fila: null }; l.cels.push(o); celulas.push(o); } }); linhas.push(l); y += (h || L.h) + L.gy; };
+      if (cel) { lin('t', [[0, 14]]); lin('t', [[0, 14]]); y += 12; for (var i = 0; i < L.por; i++) { lin('m', [[0, 14]]); lin('n', [[0, 14]]); lin('n', [[0, 14]]); y += 9; } y -= 9; }
+      else { var v = L.vao * L.w; lin('t', [[0, 3], [3 * L.w + v, 24], [27 * L.w + 2 * v, 8]]); y += 14; for (var k = 0; k < L.por; k++) lin('n', [[0, 3], [3 * L.w + v, 24], [27 * L.w + 2 * v, 8]]); }
+      y -= L.gy; cv.style.height = y + 'px'; cv.width = Math.round(W * K); cv.height = Math.round(y * K); mapa = {};
+    }
+    // uma plaquinha pronta (letra + cor), guardada pra só copiar na hora de desenhar
+    function placa(ch, cor, w, h) {
+      var id = ch + cor + w + 'x' + h; if (mapa[id]) return mapa[id];
+      var t = document.createElement('canvas'), W = t.width = Math.max(1, Math.round(w * K)), H = t.height = Math.max(1, Math.round(h * K)), x = t.getContext('2d'), m = Math.max(1, Math.round(W * 0.045)), r = Math.round(W * 0.13);
+      var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#33204F'); g.addColorStop(0.495, '#281840'); g.addColorStop(0.505, '#201335'); g.addColorStop(1, '#2A1A44');
+      pill(x, m, m, W - 2 * m, H - 2 * m, r, g);
+      if (ch !== ' ') { x.fillStyle = COR[cor]; x.font = '700 ' + Math.round(H * 0.62) + 'px Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; var lg = x.measureText(ch).width, cabe = W - 4 * m; x.save(); x.translate(W / 2, H * 0.722); if (lg > cabe) x.scale(cabe / lg, 1); x.fillText(ch, 0, 0); x.restore(); }
+      x.fillStyle = 'rgba(8,3,15,.6)'; x.fillRect(m, Math.round(H / 2), W - 2 * m, 1);
+      return (mapa[id] = t);
+    }
+    function desenhaCel(o, t) {
+      var x = Math.round(o.x * K), y = Math.round(o.y * K), A = placa(o.a, o.cor, o.w, o.h), H = A.height, W = A.width, M = H >> 1;
+      c.clearRect(x, y, W, H);
+      if (!o.fila || t < o.t0) { c.drawImage(A, x, y); return !!o.fila; }
+      var B = placa(o.fila[0].a, o.fila[0].cor, o.w, o.h), p = Math.min(1, (t - o.t0) / o.passo), k = Math.cos(p * Math.PI);
+      // atrás: a metade de cima da letra nova e a de baixo da antiga. Na frente, a aba que está caindo
+      c.drawImage(B, 0, 0, W, M, x, y, W, M); c.drawImage(A, 0, M, W, H - M, x, y + M, W, H - M);
+      if (k > 0) { var a1 = Math.max(1, M * k); c.drawImage(A, 0, 0, W, M, x, y + M - a1, W, a1); c.fillStyle = 'rgba(0,0,0,' + (0.45 * (1 - k)).toFixed(2) + ')'; c.fillRect(x + 1, y + M - a1, W - 2, a1); }
+      else { var a2 = Math.max(1, (H - M) * -k); c.drawImage(B, 0, M, W, H - M, x, y + M, W, a2); c.fillStyle = 'rgba(255,255,255,' + (0.1 * (1 + k)).toFixed(2) + ')'; c.fillRect(x + 1, y + M, W - 2, a2); }
+      if (p >= 1) { o.a = o.fila[0].a; o.cor = o.fila[0].cor; o.fila.shift(); o.t0 = t; if (!o.fila.length) { o.fila = null; c.clearRect(x, y, W, H); c.drawImage(placa(o.a, o.cor, o.w, o.h), x, y); return false; } }
+      return true;
+    }
+    function quadro(t) { var vivo = false; celulas.forEach(function (o) { if (o.fila) vivo = desenhaCel(o, t) || vivo; }); if (vivo && visivel) requestAnimationFrame(quadro); else { rodando = false; if (!vivo) return; celulas.forEach(function (o) { if (o.fila) { var u = o.fila[o.fila.length - 1]; o.a = u.a; o.cor = u.cor; o.fila = null; desenhaCel(o, t); } }); } }
+    function anda() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
+    var letra = function () { return GLIFOS.charAt(Math.floor(Math.random() * GLIFOS.length)); };
+    function manda(o, ch, cor, espera, voltas) {
+      var fim = o.fila ? o.fila[o.fila.length - 1] : o; if (fim.a === ch && (fim.cor === cor || ch === ' ')) return;
+      if (reduz() || !visivel) { o.a = ch; o.cor = cor; o.fila = null; desenhaCel(o, 0); return; }
+      var f = []; for (var i = 0; i < voltas; i++) f.push({ a: letra(), cor: cor }); f.push({ a: ch, cor: cor });
+      o.fila = f; o.t0 = performance.now() + espera; o.passo = 62 + Math.random() * 26;
+    }
+    // o texto de cada linha do painel, na página de agora
+    function conteudo() {
+      var it = (HALL ? HALL[qual] : []).map(function (x, i) { return { n: i + 1, nome: x.nome, quando: x.quando }; }).reverse(), souEu = eu && eu.hall && (qual === 'g' ? eu.dourado : eu.album);
+      // quem ainda não está no Hall vê a próxima linha esperando o nome dele
+      if (HALL && !souEu) it.unshift({ n: it.length + 1, vaga: true, nome: 'Aqui entra o seu nome' });
+      var tot = Math.max(1, Math.ceil(it.length / L.por)); pag = (pag % tot + tot) % tot; me.tot = tot;
+      return it.slice(pag * L.por, pag * L.por + L.por).map(function (x) { return { n: ('00' + x.n).slice(-Math.max(3, String(x.n).length)), nome: x.nome.normalize('NFC').toLocaleUpperCase('pt-BR'), data: x.vaga ? '' : new Date(x.quando).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }), cor: x.vaga ? 'v' : souEu && x.nome === eu.hall ? 'eu' : qual }; });
+    }
+    function mostra() {
+      if (!pronto) return;
+      var it = conteudo(), txt = [], cor = [], poe = function (t, c2) { txt.push(t); cor.push(c2); };
+      if (L.cel) { var tt = quebra(TIT[qual], 14); poe(meio(tt[0] || '', 14), 't'); poe(meio(tt[1] || '', 14), 't'); for (var i = 0; i < L.por; i++) { var x = it[i], q = x ? quebra(x.nome, 14) : []; poe(x ? (x.n + '           ').slice(0, 14 - x.data.length) + x.data : '', 'm'); poe(q[0] || '', x ? x.cor : qual); poe(q[1] || '', x ? x.cor : qual); } }
+      else { poe('   ' + (TIT[qual] + '                        ').slice(0, 24), 't'); for (var k = 0; k < L.por; k++) { var z = it[k]; poe(z ? z.n.slice(-3) + (z.nome + '                        ').slice(0, 24) + z.data : '', z ? z.cor : qual); } }
+      linhas.forEach(function (l, i) { l.cels.forEach(function (o, j) { manda(o, txt[i].charAt(j) || ' ', cor[i], i * 55 + j * 16 + Math.random() * 70, 2 + Math.floor(Math.random() * 4)); }); });
+      anda();
+      document.querySelectorAll('.pn-abas button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.hall === qual ? 'true' : 'false'); });
+      sec.dataset.qual = qual; $('#pnTx').textContent = TX[qual]; $('#hallT').textContent = qual === 'g' ? 'Hall dos gabaritos' : 'Hall dos colecionadores';
+      $('#pnPag').textContent = me.tot > 1 ? 'Página ' + (pag + 1) + ' de ' + me.tot : ''; $('#pnAnt').hidden = $('#pnProx').hidden = me.tot < 2;
+      proxima = performance.now() + 9000;
+    }
+    function vai(q, p, clique) { if (clique) { usou = true; pausa(true); if (SOM.on && visivel) for (var i = 0; i < 9; i++) setTimeout(function () { som('aba'); }, 60 + i * 75); } qual = q; pag = p; mostra(); }
+    function pausa(p) { pausado = p; $('#pnPausa').textContent = p ? 'Continuar' : 'Pausar'; $('#pnPausa').setAttribute('aria-pressed', p ? 'true' : 'false'); proxima = performance.now() + 2500; }
+    document.querySelectorAll('.pn-abas button').forEach(function (b) { b.onclick = function () { vai(b.dataset.hall, 0, true); }; });
+    $('#pnAnt').onclick = function () { vai(qual, pag - 1, true); }; $('#pnProx').onclick = function () { vai(qual, pag + 1, true); };
+    $('#pnPausa').onclick = function () { pausa(!pausado); };
+    if (reduz()) { pausado = true; $('#pnPausa').hidden = true; }
+    // sozinho: passa as páginas de um Hall e depois vai pro outro. Parado, uma ou outra plaquinha vazia vira
+    setInterval(function () {
+      if (!visivel || !pronto || reduz() || $('#sInicio').hidden || document.hidden) return;
+      if (!pausado && performance.now() > proxima) { if (pag + 1 < me.tot) vai(qual, pag + 1); else vai(qual === 'g' ? 'c' : 'g', 0); return; }
+      if (pausado) return;
+      // só nas linhas vazias, pra não parecer que a letra faz parte de um nome
+      var v = []; linhas.forEach(function (l) { if (l.tipo === 'n' && l.cels.every(function (o) { return o.a === ' ' && !o.fila; })) v = v.concat(l.cels); });
+      for (var i = 0; i < 3 && v.length; i++) { var o = v[Math.floor(Math.random() * v.length)]; if (!o.fila) { o.fila = [{ a: letra(), cor: 'm' }, { a: letra(), cor: 'm' }, { a: ' ', cor: 'm' }]; o.t0 = performance.now() + i * 120; o.passo = 120; } } anda();
+    }, 1600);
+    new IntersectionObserver(function (e) { var antes = visivel; visivel = e[0].isIntersecting; if (visivel && !antes) { if (!me.abriu && !reduz()) { me.abriu = true; celulas.forEach(function (o) { o.a = ' '; o.fila = null; }); tudo(); } mostra(); } }, { rootMargin: '-60px' }).observe($('#pnQuadro'));
+    function tudo() { c.clearRect(0, 0, cv.width, cv.height); celulas.forEach(function (o) { desenhaCel(o, 0); }); }
+    function monta() { mede(); tudo(); var v = visivel; visivel = false; mostra(); visivel = v; }
+    var larg = 0; new ResizeObserver(function () { var w = cv.parentNode.clientWidth; if (w && w !== larg) { larg = w; if (pronto) monta(); } }).observe(cv.parentNode);
+    mede(); tudo();
+    (document.fonts ? document.fonts.load('700 40px Inter', 'AÇÃO 0123') : Promise.resolve()).catch(function () { }).then(function () { pronto = true; larg = cv.parentNode.clientWidth; monta(); });
+    // abre no nome da pessoa, se ela estiver no Hall
+    me.dados = function () {
+      if (!usou && eu && eu.hall && HALL && !me.achou) { me.achou = true; ['g', 'c'].some(function (q) { var i = HALL[q].map(function (x) { return x.nome; }).lastIndexOf(eu.hall); if (i < 0 || !(q === 'g' ? eu.dourado : eu.album)) return false; qual = q; pag = Math.floor((HALL[q].length - 1 - i) / L.por); return true; }); }
+      mostra();
     };
-    var um = function (l) { return l[Math.floor(Math.random() * l.length)]; }, COR = ['#FFE38A', '#F5B81C', '#A78BFA', '#D4C4FF', '#2EE07A', '#FFFFFF'];
-    var FALA = { sHallG: ['40 de 40!', 'gabaritei!', 'o/', 'GG', '\\o/', 'bora!', '🎉'], sHallC: ['11 de 11!', 'álbum completo!', 'o/', 'GG', '\\o/', '🎉'] }, VAGA = ['falta você!', 'vem!', 'é a sua vez'];
-    var tam = function () { k = Math.min(1.5, window.devicePixelRatio || 1); cv.width = cv.clientWidth * k; cv.height = cv.clientHeight * k; };
-    new IntersectionObserver(function (e) { var a = visivel; visivel = e[0].isIntersecting; if (visivel && poeVideo) poeVideo(); if (visivel && !a && !reduz()) { tam(); requestAnimationFrame(quadro); } }, { rootMargin: '80px' }).observe(el);
-    addEventListener('resize', function () { if (visivel) tam(); });
-    function estoura() { var x = cv.width * (Math.random() < 0.5 ? 0.05 + Math.random() * 0.17 : 0.78 + Math.random() * 0.17), y = (40 + Math.random() * 300) * k, cor = um(COR); for (var i = 0; i < 54; i++) { var a = i / 54 * Math.PI * 2, v = (1.8 + Math.random() * 3) * k; P.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, c: cor, f: true }); } }
-    function anima(av) {
-      var b = av.querySelector('.av-balao'), dono = av.parentNode.id, r = Math.random();
-      if (r < 0.55) { b.textContent = um(av.classList.contains('vaga') ? VAGA : FALA[dono]); av.classList.add('fala'); setTimeout(function () { av.classList.remove('fala'); }, 1700); }
-      av.classList.remove('pula', 'acena'); void av.offsetWidth; av.classList.add(r < 0.7 ? 'pula' : 'acena'); setTimeout(function () { av.classList.remove('pula', 'acena'); }, 950);
-    }
-    function quadro(t) {
-      if (!visivel || $('#sInicio').hidden) { visivel = visivel && !$('#sInicio').hidden; return; }
-      requestAnimationFrame(quadro);
-      if (t - tA > 900) { tA = t; var l = el.querySelectorAll('.av'); if (l.length) anima(l[Math.floor(Math.random() * l.length)]); }
-      if (t - tF > 1700) { tF = t; estoura(); }
-      if (t - tC > 150) { tC = t; P.push({ x: Math.random() * cv.width, y: -10, vx: (Math.random() - 0.5) * k, vy: (1 + Math.random() * 1.3) * k, vida: 1, c: um(COR), r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.2 }); }
-      c.clearRect(0, 0, cv.width, cv.height); P = P.filter(function (p) { return p.vida > 0 && p.y < cv.height + 20; });
-      P.forEach(function (p) {
-        c.fillStyle = p.c;
-        if (p.f) { p.vx *= 0.97; p.vy = p.vy * 0.97 + 0.045 * k; p.vida -= 0.013; c.globalAlpha = Math.max(0, p.vida); c.beginPath(); c.arc(p.x, p.y, 2.1 * k, 0, 7); c.fill(); }
-        else { p.r += p.vr; c.globalAlpha = 0.75; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillRect(-3 * k, -1.5 * k, 6 * k, 3 * k); c.restore(); }
-        p.x += p.vx; p.y += p.vy;
-      });
-      c.globalAlpha = 1;
-    }
+    me.texto = function () { return linhas.map(function (l) { return l.cels.map(function (o) { return (o.fila ? o.fila[o.fila.length - 1] : o).a; }).join(''); }); };
+    return me;
   })();
+  if (qs.get('api') === 'local') window.__painel = PAINEL;  // só pros testes
   // quem já ganhou o lugar no Hall e ainda não colocou o nome
   function desenhaHallMeu() {
     var el = $('#sHallMeu'); el.innerHTML = ''; pintaHall();

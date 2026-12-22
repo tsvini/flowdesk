@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-ctfl.jpg">
 <link rel="icon" href="../img/icon.png">
 <link rel="preload" as="image" href="../img/vini_fiscal.webp">
-<link rel="stylesheet" href="sala.css?v=10">
+<link rel="stylesheet" href="sala.css?v=11">
 </head>
 <body>
 <header class="topo"><div class="in">
@@ -46,23 +46,19 @@
     </div>
   </section>
 
-  <section class="hall-sec" id="hall">
-    <div class="hl"><div class="hl-in" id="sHallFesta">
-      <canvas class="hl-fogos" aria-hidden="true"></canvas><span class="hl-luz l1" aria-hidden="true"></span><span class="hl-luz l2" aria-hidden="true"></span>
-      <div class="hl-topo">
-        <span class="hl-faixa">40 de 40 acertos</span>
-        <h2>Hall dos gabaritos</h2>
-        <p id="sHallFrase">Quem gabarita a prova dentro dos 60 minutos fica aqui, na ordem de chegada. Tem lugar pra todo mundo.</p>
-        <div id="sHallMeu"></div>
+  <section class="hall-sec" id="hall" aria-labelledby="hallT">
+    <div class="pn">
+      <div class="pn-quadro" id="pnQuadro"><span class="pn-haste a" aria-hidden="true"></span><span class="pn-haste b" aria-hidden="true"></span><div class="pn-vidro"><canvas id="pnCanvas" aria-hidden="true"></canvas></div></div>
+      <div class="pn-pe">
+        <div class="pn-tx"><h2 id="hallT">Hall dos gabaritos</h2><p id="pnTx"></p></div>
+        <div class="pn-lado">
+          <div class="pn-abas" role="group" aria-label="Escolher o Hall"><button type="button" data-hall="g" aria-pressed="true">Gabaritos</button><button type="button" data-hall="c" aria-pressed="false">Colecionadores</button></div>
+          <div class="pn-ctl"><span id="pnPag"></span><button type="button" id="pnAnt" aria-label="Nomes mais novos" hidden>‹</button><button type="button" id="pnProx" aria-label="Nomes mais antigos" hidden>›</button><button type="button" id="pnPausa" aria-pressed="false">Pausar</button></div>
+        </div>
       </div>
-      <div class="hl-palco" id="sHallTime"><img src="../img/ctfl_time.webp" alt="O time do FlowDesk acenando" width="1280" height="420" loading="lazy"><span class="hl-bancada" aria-hidden="true"></span></div>
-      <div class="hl-praca" id="sHallG"></div>
-      <div class="hl-cole">
-        <h3>Hall dos colecionadores</h3>
-        <p>Quem junta as 11 artes da roleta e abre a arte secreta.</p>
-        <div class="hl-praca cartas" id="sHallC"></div>
-      </div>
-    </div></div>
+      <div id="sHallMeu"></div>
+      <div class="so-leitor"><h3>Hall dos gabaritos</h3><ol id="sHallG"></ol><h3>Hall dos colecionadores</h3><ol id="sHallC"></ol></div>
+    </div>
   </section>
 
   <section class="bloco folha">
@@ -276,6 +272,6 @@
 </div>
 <div class="toast" id="sToast" role="status" aria-live="polite"></div>
 <footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a> · <a href="../ache-o-bug/">Ache o bug</a></span></div></footer>
-<script src="sala.js?v=13"></script>
+<script src="sala.js?v=14"></script>
 </body>
 </html>
