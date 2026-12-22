@@ -501,7 +501,68 @@
     if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.lineWidth = lw || 2; c.strokeStyle = stroke; c.stroke(); }
   }
   // o: { acertos, total, corte, usado (segundos ou null), ouro (o cartão dourado de quem gabaritou) }
+  var ARTE_OURO = '';
+  // o cartão dourado de quem gabaritou: moldura, raios e confete dourados, o 40 em dourado metálico e a medalha de 100%
+  function desenhaOuro(cv, o) {
+    var c = cv.getContext('2d'), W = 1200, H = 627;
+    var fontes = document.fonts ? Promise.all(['700 60px SG', '700 140px SG', '700 30px SG', '700 26px Inter', '600 44px Inter', '400 24px Inter'].map(function (x) { return document.fonts.load(x, 'Gabaritei 0123456789%'); })).catch(function () { }) : Promise.resolve();
+    // a arte própria do cartão dourado entra aqui quando ficar pronta; até lá, vai a do envelope
+    return Promise.all([fontes, carrega('../img/icon.png'), carrega(ARTE_OURO || '../img/vini_envelope2.webp')]).then(function (rs) {
+      var icon = rs[1], vini = rs[2];
+      var foil = function (x0, y0, x1, y1) { var g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#FFF6C9'); g.addColorStop(0.35, '#FFD452'); g.addColorStop(0.6, '#E0A10E'); g.addColorStop(0.8, '#FFE38A'); g.addColorStop(1, '#B9780A'); return g; };
+      c.fillStyle = '#0E0614'; c.fillRect(0, 0, W, H);
+      var g1 = c.createRadialGradient(180, 120, 0, 180, 120, 620); g1.addColorStop(0, 'rgba(124,58,237,.38)'); g1.addColorStop(1, 'rgba(124,58,237,0)'); c.fillStyle = g1; c.fillRect(0, 0, W, H);
+      var cx = 935, cy = 300;
+      var g2 = c.createRadialGradient(cx, cy, 0, cx, cy, 460); g2.addColorStop(0, 'rgba(245,184,28,.42)'); g2.addColorStop(1, 'rgba(245,184,28,0)'); c.fillStyle = g2; c.fillRect(0, 0, W, H);
+      // os raios atrás do Vini
+      c.save(); c.translate(cx, cy);
+      for (var i = 0; i < 24; i++) { c.rotate(Math.PI / 12); c.beginPath(); c.moveTo(0, 0); c.lineTo(700, -26); c.lineTo(700, 26); c.closePath(); c.fillStyle = i % 2 ? 'rgba(255,214,82,.05)' : 'rgba(255,214,82,.10)'; c.fill(); }
+      c.restore();
+      if (vini) {
+        var t = document.createElement('canvas'); t.width = 520; t.height = 520; var tc = t.getContext('2d');
+        tc.drawImage(vini, 0, 0, 520, 520); tc.globalCompositeOperation = 'destination-in';
+        var gl = tc.createLinearGradient(0, 0, 180, 0); gl.addColorStop(0, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(0,0,0,1)'); tc.fillStyle = gl; tc.fillRect(0, 0, 520, 520);
+        var gt = tc.createLinearGradient(0, 0, 0, 140); gt.addColorStop(0, 'rgba(0,0,0,0)'); gt.addColorStop(1, 'rgba(0,0,0,1)'); tc.fillStyle = gt; tc.fillRect(0, 0, 520, 520);
+        c.drawImage(t, 670, 107);
+      }
+      // confete (sempre o mesmo desenho: a semente é fixa)
+      var sem = 7, rnd = function () { sem = (sem * 9301 + 49297) % 233280; return sem / 233280; }, cores = ['#FFD452', '#FFF1B8', '#F5B81C', '#A78BFA', '#2EE07A'];
+      for (var k = 0; k < 70; k++) {
+        var x = 520 + rnd() * 660, y = 30 + rnd() * 560, w = 6 + rnd() * 9, h = 3 + rnd() * 5;
+        if (x > 760 && x < 1110 && y > 170) continue;  // não cobre o rosto e o corpo do Vini
+        c.save(); c.translate(x, y); c.rotate(rnd() * Math.PI); c.globalAlpha = 0.55 + rnd() * 0.4; c.fillStyle = cores[Math.floor(rnd() * cores.length)]; c.fillRect(-w / 2, -h / 2, w, h); c.restore();
+      }
+      c.globalAlpha = 1;
+      // a moldura dupla, com losangos nos cantos
+      c.lineWidth = 4; c.strokeStyle = foil(0, 0, W, H); pill(c, 16, 16, W - 32, H - 32, 18, null, foil(0, 0, W, H), 4);
+      pill(c, 30, 30, W - 60, H - 60, 12, null, 'rgba(255,214,82,.35)', 1.5);
+      [[30, 30], [W - 30, 30], [30, H - 30], [W - 30, H - 30]].forEach(function (p) { c.save(); c.translate(p[0], p[1]); c.rotate(Math.PI / 4); c.fillStyle = '#FFD452'; c.fillRect(-7, -7, 14, 14); c.restore(); });
+      if (icon) c.drawImage(icon, 64, 56, 44, 44);
+      c.textBaseline = 'middle'; c.fillStyle = '#FFF3D1'; c.font = '700 27px Inter, sans-serif'; c.fillText('FlowDesk · Sala de Prova', 122, 79);
+      c.font = '600 21px Inter, sans-serif'; var chip = 'Simulado CTFL 4.0', cw = c.measureText(chip).width + 34;
+      pill(c, 64, 122, cw, 42, 21, 'rgba(245,184,28,.12)', 'rgba(255,214,82,.7)'); c.fillStyle = '#FFE38A'; c.fillText(chip, 81, 144);
+      c.textBaseline = 'alphabetic'; c.fillStyle = '#FFFFFF'; c.font = '700 58px SG, Inter, sans-serif';
+      c.fillText('Gabaritei o simulado', 62, 236); c.fillText('do CTFL 4.0', 62, 298);
+      // o 40 em dourado metálico
+      c.font = '700 140px SG, Inter, sans-serif'; c.fillStyle = foil(60, 330, 260, 470);
+      c.shadowColor = 'rgba(245,184,28,.45)'; c.shadowBlur = 24; c.fillText(String(o.acertos), 58, 452); c.shadowBlur = 0;
+      var nw = c.measureText(String(o.acertos)).width; c.fillStyle = '#FFE38A'; c.font = '600 44px Inter, sans-serif'; c.fillText('de ' + o.total, 58 + nw + 16, 452);
+      var fimx = 58 + nw + 16 + c.measureText('de ' + o.total).width;
+      // a medalha de 100%, com as fitas
+      var mx = Math.max(fimx + 90, 440), my = 396;
+      c.fillStyle = '#6D28D9'; c.beginPath(); c.moveTo(mx - 34, my + 30); c.lineTo(mx - 52, my + 96); c.lineTo(mx - 30, my + 84); c.lineTo(mx - 14, my + 104); c.lineTo(mx - 4, my + 40); c.closePath(); c.fill();
+      c.fillStyle = '#8B5CF6'; c.beginPath(); c.moveTo(mx + 34, my + 30); c.lineTo(mx + 52, my + 96); c.lineTo(mx + 30, my + 84); c.lineTo(mx + 14, my + 104); c.lineTo(mx + 4, my + 40); c.closePath(); c.fill();
+      c.beginPath(); c.arc(mx, my, 58, 0, Math.PI * 2); c.fillStyle = foil(mx - 58, my - 58, mx + 58, my + 58); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 18; c.fill(); c.shadowBlur = 0;
+      c.beginPath(); c.arc(mx, my, 47, 0, Math.PI * 2); c.lineWidth = 3; c.strokeStyle = 'rgba(90,55,0,.55)'; c.stroke();
+      c.textAlign = 'center'; c.fillStyle = '#3A2600'; c.font = '700 30px SG, Inter, sans-serif'; c.fillText('100%', mx, my + 6);
+      c.font = '700 13px Inter, sans-serif'; c.fillText('ACERTOS', mx, my + 26); c.textAlign = 'left';
+      c.fillStyle = '#CDBFE6'; c.font = '400 24px Inter, sans-serif'; c.fillText((o.usado != null ? 'em ' + mmss(o.usado) + ' · ' : '') + 'nota de corte ' + o.corte, 64, 498);
+      c.fillStyle = '#FFFFFF'; c.font = '700 25px Inter, sans-serif'; c.fillText('Tem prova grátis toda semana:', 64, 546);
+      c.fillStyle = '#FFE38A'; c.font = '400 23px Inter, sans-serif'; c.fillText('tsvini.github.io/flowdesk/vida-de-qa/ctfl', 64, 578);
+    });
+  }
   function desenhaCartao(cv, o) {
+    if (o.ouro) return desenhaOuro(cv, o);
     var c = cv.getContext('2d'), W = 1200, H = 627, ouro = !!o.ouro, destaque = ouro ? '#F5B81C' : '#2EE07A';
     var fontes = document.fonts ? Promise.all(['700 64px SG', '700 110px SG', '700 28px Inter', '600 44px Inter', '400 26px Inter'].map(function (x) { return document.fonts.load(x, 'Passei 0123456789'); })).catch(function () { }) : Promise.resolve();
     return Promise.all([fontes, carrega('../img/icon.png'), carrega('../img/vini_envelope2.webp')]).then(function (rs) {
