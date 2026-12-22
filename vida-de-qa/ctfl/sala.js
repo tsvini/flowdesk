@@ -578,13 +578,15 @@
     return h + '</div>';
   }
   function ligaCurso(box, le) {
+    // quem já foi pegar o curso não precisa mais do botão no começo da página (o cupom continua na coleção)
+    var pg = box.querySelector('.cupom a'); if (pg) pg.onclick = function () { LS.set('fd:ctfl:cupom', box.querySelector('.cupom code').textContent); noTopo('curso', ''); };
     box.querySelectorAll('.cg-form').forEach(function (f) {
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var m = f.querySelector('input:checked'), b = f.querySelector('button'), er = f.querySelector('.cg-erro'); if (!m) return;
         b.disabled = true; er.hidden = true;
         pede('/ctfl/curso', { curso: m.value }).then(function (r) {
-          if (r.s === 200) return pede('/ctfl/colecao').then(function (x) { if (x.s === 200) { box.innerHTML = cursoHTML(x.j.lendaria); ligaCurso(box); aviso('Pedido feito.'); } });
+          if (r.s === 200) return pede('/ctfl/colecao').then(function (x) { if (x.s === 200) { box.innerHTML = cursoHTML(x.j.lendaria); ligaCurso(box); noTopo('curso', ''); aviso('Pedido feito.'); } });
           b.disabled = false; er.textContent = (r.j && r.j.erro) || 'Não deu certo. Tente de novo.'; er.hidden = false;
         });
       });
@@ -985,8 +987,16 @@
       box.querySelectorAll('.mini-carta.tem, .col-abre').forEach(function (b) { b.onclick = abreColecao; });
       // álbum completo e a secreta ainda fechada: o convite vai pro começo da página
       var bs = box.querySelector('.abre-sec');
-      if (bs) { bs.onclick = abreDaColecao; if (!$('#sAcoes [data-acao="secreta"]')) { $('#sAcoes').insertAdjacentHTML('afterbegin', '<button type="button" class="btn ouro" data-acao="secreta">Abrir a arte secreta</button>'); $('#sAcoes [data-acao="secreta"]').onclick = abreDaColecao; } }
+      if (bs) { bs.onclick = abreDaColecao; noTopo('secreta', 'Abrir a arte secreta', abreDaColecao); }
+      // o curso de graça da lendária também: escolher, pegar o cupom que chegou ou pedir outro
+      var le = d.lendaria, pe = le && le.pedido, tx = !le ? '' : !pe ? 'Escolher o meu curso grátis' : !pe.codigo ? '' : pe.vencido ? 'Pedir outro cupom do curso' : LS.get('fd:ctfl:cupom') === pe.codigo ? '' : 'Pegar o meu curso grátis';
+      noTopo('curso', tx, abreColecao);
     });
+  }
+  // um botão dourado no começo da página (sem texto, ele sai)
+  function noTopo(acao, tx, f) {
+    var a = $('#sAcoes'), b = a.querySelector('[data-acao="' + acao + '"]'); if (b) b.remove(); if (!tx) return;
+    a.insertAdjacentHTML('afterbegin', '<button type="button" class="btn ouro" data-acao="' + acao + '">' + tx + '</button>'); a.querySelector('[data-acao="' + acao + '"]').onclick = f;
   }
   // ---------- o Hall: uma tela de jogo de luta. O Vini é o chefão da Sala, e quem gabarita derruba ele ----------
   var HALL = null, LUTA = null;
