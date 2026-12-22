@@ -814,3 +814,17 @@ html.com-palco{overflow:hidden}
   .cta .cartao-ac{max-width:240px;margin:0 auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+/* a lista de aviso do curso de CTFL */
+.avc{margin:18px 0 0;padding:18px 20px;border-radius:18px;background:rgba(245,184,28,.08);border:1px solid rgba(245,184,28,.5)}
+.avc label{display:block;margin:0 0 10px;font:700 19px/1.25 SG,Inter,sans-serif;color:#FFE8A3}
+.avc-l{display:flex;gap:10px}
+.avc-l input{flex:1;min-width:0;padding:13px 16px;border-radius:14px;border:1px solid #6B5A94;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+.avc-l input:focus-visible{outline:3px solid #F5B81C;outline-offset:2px}
+.avc-l input[aria-invalid=true]{border-color:#FF7A8A}
+.avc-l .btn{flex:none}
+.avc .mini{margin:10px 0 0}.avc .erro{margin:8px 0 0}
+.avc-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.avc.feito{display:flex;align-items:center;gap:16px;padding:10px 20px 0;background:rgba(46,224,122,.1);border-color:rgba(46,224,122,.5)}
+.avc.feito img{flex:none;width:92px;height:92px;object-fit:contain;object-position:bottom}
+.avc.feito p{margin:0 0 10px;color:var(--tx)}.avc.feito b{display:block;font:700 19px/1.25 SG,Inter,sans-serif;color:#b6f7d0}
+@media (max-width:420px){.avc{padding:16px}.avc-l{flex-wrap:wrap}.avc-l input{flex:1 1 100%}.avc-l .btn{flex:1}}

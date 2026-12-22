@@ -411,6 +411,31 @@
     });
   }
 
+  // ---------- lista de aviso do curso de CTFL: um e-mail só, no dia em que ele sair ----------
+  var LISTA = 'https://flowdesk-caca-bugs.tsvini111.workers.dev/aviso-ctfl';
+  function avisoHTML(onde) {
+    if (CARTAO) return '';
+    if (LS.get('fd:ctfl:aviso')) return '<div class="avc feito"><img src="../img/vini_envelope2.webp" alt="" width="92" height="92"><p><b>Você está na lista.</b><span>O Vini te avisa no dia em que o curso sair.</span></p></div>';
+    return '<form class="avc" data-onde="' + onde + '" novalidate><label for="av-' + onde + '">Quer saber quando o curso sair?</label><div class="avc-l"><input id="av-' + onde + '" type="email" name="email" autocomplete="email" inputmode="email" placeholder="seu@email.com" maxlength="190"><button type="submit" class="btn">Me avisa</button></div><input class="avc-hp" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="mini">É um e-mail só, no dia do lançamento. Nada de spam.</p><p class="erro" role="alert" hidden></p></form>';
+  }
+  function ligaAviso(box) {
+    var f = box && box.querySelector('form.avc'); if (!f) return;
+    var em = f.querySelector('[type=email]'), bt = f.querySelector('button'), er = f.querySelector('.erro'), diz = function (t) { er.textContent = t; er.hidden = !t; em.setAttribute('aria-invalid', t ? 'true' : 'false'); if (t) em.focus(); };
+    em.oninput = function () { if (!er.hidden) diz(''); };
+    f.onsubmit = function (e) {
+      e.preventDefault(); var v = em.value.trim();
+      if (!/^[^\s@<>"']{1,64}@[a-z0-9.-]{1,120}\.[a-z]{2,24}$/i.test(v)) return diz('Esse e-mail parece incompleto. Confira e tente de novo.');
+      var o = ''; try { o = sessionStorage.getItem('fd_origem') || ''; } catch (x) { }
+      bt.disabled = true; bt.textContent = 'Salvando…'; diz('');
+      fetch(qs.get('api') === 'local' ? API + '/_aviso' : LISTA, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: v, onde: f.dataset.onde, origem: o, site: f.querySelector('.avc-hp').value }) })
+        .then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (j) {
+          if (j.ok) { LS.set('fd:ctfl:aviso', 1); poeAviso(); aviso(j.ja ? 'Esse e-mail já estava na lista.' : 'Pronto, você está na lista!'); return; }
+          bt.disabled = false; bt.textContent = 'Me avisa';
+          diz(j.erro === 'email' ? 'Esse e-mail parece incompleto. Confira e tente de novo.' : j.erro === 'muitos' ? 'Muitas tentativas seguidas. Tente daqui a uma hora.' : 'Não consegui salvar agora. Tente de novo em alguns minutos.');
+        });
+    };
+  }
+  function poeAviso() { document.querySelectorAll('[data-aviso]').forEach(function (d) { d.innerHTML = avisoHTML(d.dataset.aviso); ligaAviso(d); }); }
   // ---------- resultado ----------
   function viniHTML(x, curto) {
     var ref = x.sec ? '<span class="ref">Programa CTFL 4.0, seção ' + esc(x.sec) + (x.lo ? ' (' + esc(x.lo) + ')' : '') + '</span>' : '';
@@ -468,7 +493,7 @@
         return '<div class="ev-b' + (x.a >= R.corte ? ' ok' : '') + (i === ult.length - 1 ? ' agora' : '') + '"><b>' + x.a + '</b><i style="height:' + Math.max(4, Math.round(140 * x.a / R.total)) + 'px"></i><span>' + (i === ult.length - 1 ? 'agora' : new Date(x.q).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })) + '</span></div>';
       }).join('') + '<span class="ev-corte" style="bottom:' + (24 + Math.round(140 * R.corte / R.total)) + 'px"><em>' + R.corte + '</em></span></div><p class="mini">As suas últimas provas cronometradas neste navegador. A linha dourada é a nota de corte.</p></div>';
     }
-    if (!R.acesso) h += '<div class="cta"><div><h2>Quer saber por que errou?</h2>' + (CARTAO ? '<p>Com o cartão de acesso, o Vini explica cada questão: por que a certa é a certa, por que cada errada está errada e qual seção do programa reler. E as provas não têm limite.</p><p class="mini">O código do cartão vem na mensagem de boas-vindas do curso de CTFL na Udemy.</p>' : '<p>Na revisão aqui embaixo, cada questão mostra a resposta certa e a seção do programa pra você reler.</p><p>Em breve, com o cartão de acesso, o Vini explica cada alternativa e as provas ficam sem limite. O cartão vem com o curso de CTFL do Vini na Udemy.</p>') + '</div>' +
+    if (!R.acesso) h += '<div class="cta"><div><h2>Quer saber por que errou?</h2>' + (CARTAO ? '<p>Com o cartão de acesso, o Vini explica cada questão: por que a certa é a certa, por que cada errada está errada e qual seção do programa reler. E as provas não têm limite.</p><p class="mini">O código do cartão vem na mensagem de boas-vindas do curso de CTFL na Udemy.</p>' : '<p>Na revisão aqui embaixo, cada questão mostra a resposta certa e a seção do programa pra você reler.</p><p>Em breve, com o cartão de acesso, o Vini explica cada alternativa e as provas ficam sem limite. O cartão vem com o curso de CTFL do Vini na Udemy.</p>') + '<div data-aviso="resultado"></div></div>' +
       '<div class="cartao-ac" aria-hidden="true"><span class="ca-holo"></span><span class="ca-topo"><img src="../img/icon.png" alt=""><b>FlowDesk</b></span><span class="ca-chip"></span><span class="ca-nome">Cartão de acesso</span><span class="ca-sub">Sala de Prova · CTFL 4.0</span></div></div>';
     // o gabarito: as 40 de uma vez (clicar leva à questão) e, embaixo, a revisão de cada uma
     var erradas = R.itens.filter(function (it) { return !it.certo; }).length;
@@ -481,7 +506,7 @@
         '</div>' + (it.vini ? viniHTML(it) : (it.sec ? '<span class="ref">Programa CTFL 4.0, seção ' + esc(it.sec) + '</span>' : '')) + '</div>';
     }).join('') + '</div>';
     h += '<p class="acoes" style="margin-top:24px">' + (R.acesso ? '<button type="button" class="btn" id="rDe">Fazer outra prova</button> ' : '') + '<button type="button" class="btn sec" id="rVolta">Voltar ao início</button></p>';
-    $('#sRes').innerHTML = h;
+    $('#sRes').innerHTML = h; poeAviso();
     setTimeout(function () { var a = $('#sRes .arco'); if (a) a.setAttribute('stroke-dasharray', a.dataset.final); }, 80);
     if (vitoria && !R.gabaritou) ligaVitoria(R, usado);
     if (R.giros) { if (R.restantes) guardaGiro(prova.id); Roleta($('#rRoleta'), prova.id, R.restantes, null); }
@@ -1285,6 +1310,7 @@
   })();
 
   function ajustaTopo() { document.documentElement.style.setProperty('--topo', $('.topo').offsetHeight + 'px'); }
+  poeAviso();
   addEventListener('resize', ajustaTopo); new ResizeObserver(ajustaTopo).observe($('.topo'));
   carregaEu();
 })();
