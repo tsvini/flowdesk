@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ache o bug: o desafio de QA da semana</title>
+<meta name="description" content="Uma tela do FlowDesk com 5 bugs escondidos e um card com os critérios de aceite. Teste como QA, marque o que está errado e compare com os amigos. Desafio novo toda segunda.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/ache-o-bug/">
+<meta property="og:title" content="Ache o bug: o desafio de QA da semana">
+<meta property="og:description" content="5 bugs escondidos numa tela. Quantos você acha?">
+<meta property="og:url" content="https://tsvini.github.io/flowdesk/vida-de-qa/ache-o-bug/">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="ache.css?v=2">
+</head>
+<body>
+<header class="topo"><div class="in">
+  <a class="marca" href="./"><img src="../img/icon.png" alt=""><span>Ache o bug<small>o desafio de QA da semana</small></span></a>
+  <nav><a href="#anteriores">Desafios anteriores</a><a href="../">Cursos</a></nav>
+</div></header>
+<main>
+  <section class="intro">
+    <p class="selo-sem" id="abSemana"></p>
+    <h1 id="abTitulo">Ache o bug</h1>
+    <p class="lead">Uma tela do FlowDesk com <b>5 bugs escondidos</b> e o card com os critérios de aceite. Use a tela como um usuário. Quando achar algo errado, ligue <b>Marcar bug</b> e clique em cima.</p>
+    <p class="desafiado" id="abDesafiado" hidden></p>
+  </section>
+
+  <section class="jogo" id="abJogo">
+    <div class="janela">
+      <div class="jbar"><i></i><i></i><i></i><span id="abEnd">flowdesk.app</span></div>
+      <div class="tela" id="abTela"></div>
+      <div class="capa" id="abCapa">
+        <div><p>O cronômetro começa quando você clicar.</p><button type="button" class="btn" id="abComeca">Começar o desafio</button></div>
+      </div>
+    </div>
+    <aside class="painel">
+      <div class="barra">
+      <div class="placar">
+        <div><span>Tempo</span><b id="abTempo">0:00</b></div>
+        <div><span>Achados</span><b id="abConta">0 de 5</b></div>
+        <div><span>Cliques errados</span><b id="abErros">0</b></div>
+      </div>
+      <div class="modo" role="group" aria-label="Modo">
+        <button type="button" class="on" data-modo="usar" aria-pressed="true">Usar<span class="lg"> a tela</span></button>
+        <button type="button" data-modo="marcar" aria-pressed="false">🔍 Marcar<span class="lg"> bug</span></button>
+      </div>
+      <p class="dica" id="abDica">No modo <b>Usar a tela</b> você digita e clica como um usuário. No modo <b>Marcar bug</b> cada clique é um palpite.</p>
+      </div>
+      <details class="card" open>
+        <summary><span id="abCardId"></span> <b id="abCardTit"></b></summary>
+        <p class="cap">Critérios de aceite</p>
+        <ol id="abCrit"></ol>
+      </details>
+      <ol class="achados" id="abAchados"></ol>
+      <button type="button" class="btn sec" id="abFim">Terminar e ver os que faltaram</button>
+    </aside>
+  </section>
+
+  <section class="fim" id="abRes" hidden>
+    <div class="res-topo">
+      <div>
+        <p class="selo-sem" id="abResSem"></p>
+        <h2 id="abResTit"></h2>
+        <p class="res-sub" id="abResSub"></p>
+      </div>
+      <canvas id="abCartao" width="1200" height="627" aria-label="Seu cartão do desafio"></canvas>
+    </div>
+    <div class="acoes">
+      <a class="btn" id="abLinkedin" target="_blank" rel="noopener">Postar no LinkedIn</a>
+      <button type="button" class="btn sec" id="abBaixar">Baixar a imagem</button>
+      <button type="button" class="btn sec" id="abAmigo">Copiar link pra desafiar alguém</button>
+    </div>
+    <p class="mini">No LinkedIn, cole o texto e anexe a imagem que você baixou.</p>
+    <div class="faltaram" id="abFaltaram"></div>
+
+    <form class="lista" id="abLista" novalidate>
+      <h3>Quer o desafio novo toda segunda?</h3>
+      <p>Uma tela nova, 5 bugs novos. Chega no seu e-mail junto com uma dica de QA.</p>
+      <div class="linha"><input type="email" id="abEmail" placeholder="seu@email.com" autocomplete="email" aria-label="Seu e-mail"><button class="btn" type="submit">Quero receber</button></div>
+      <label class="aceite"><input type="checkbox" id="abAceite"> Aceito receber por e-mail o desafio da semana e novidades dos cursos do Vinícius Torales. Dá pra sair quando quiser, pelo link que vem em todo e-mail.</label>
+      <p class="msg" id="abListaMsg" hidden></p>
+    </form>
+
+    <div class="curso">
+      <img src="../img/vinicius_lupa_v2.png" alt="" loading="lazy">
+      <div>
+        <h3>Caçar bug é o dia a dia do QA</h3>
+        <p>No curso <b>Vida de QA</b> você entra como estagiário no FlowDesk e vai até pleno: lê o card, conversa com o time, testa, reporta bug com evidência e automatiza com Cypress. E cada bug que você pega vira um monstro no bestiário.</p>
+        <p class="cta"><a class="btn" data-curso>Ver o curso na Udemy</a> <a class="btn sec" href="../?origem=ache-o-bug">Conhecer o curso</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="anteriores" id="anteriores">
+    <h2>Desafios anteriores</h2>
+    <ul id="abLista2"></ul>
+  </section>
+</main>
+<div class="toast" id="abToast" role="status" aria-live="polite"></div>
+<footer><div class="in"><span>© 2026 Vinícius Torales</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a> · <a href="https://tsvini.github.io/flowdesk/">FlowDesk</a> · <a href="https://www.youtube.com/@viniqaoficial">Vini QA no YouTube</a></span></div></footer>
+<script src="desafios.js?v=1"></script>
+<script src="ache.js?v=2"></script>
+</body>
+</html>
