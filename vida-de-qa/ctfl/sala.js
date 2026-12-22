@@ -11,7 +11,7 @@
   var L = 'ABCD';
   var CAPS = { 1: 'Fundamentos de teste', 2: 'Teste ao longo do ciclo de vida', 3: 'Teste estático', 4: 'Análise e modelagem de teste', 5: 'Gerenciamento das atividades de teste', 6: 'Ferramentas de teste' };
   var sess = LS.get('fd:ctfl:sessao'), eu = null, P = null, tic = null;
-  // a prova em andamento fica no navegador: fechar a aba sem querer não perde a prova (nem a grátis da semana)
+  // a prova em andamento fica no navegador: fechar a aba sem querer não perde a prova (nem a grátis do dia)
   var KP = 'fd:ctfl:prova';
   (function () { var velha = SS.get(KP); if (velha && !LS.get(KP)) LS.set(KP, velha); SS.del(KP); })();
   var HIST = 'fd:ctfl:historico';
@@ -74,20 +74,21 @@
     if (salva && !salva.fim) h.push('<button type="button" class="btn" data-acao="continuar">Continuar a prova</button>');
     if (eu && eu.acesso) { h.push('<button type="button" class="btn" data-acao="prova">Começar uma prova</button>', '<button type="button" class="btn sec" data-acao="estudo">Modo estudo</button>'); }
     else {
-      if (eu && eu.gratis) h.push('<button type="button" class="btn" data-acao="prova">Fazer a prova grátis da semana</button>');
-      else if (eu && !eu.erro && eu.rede) { av.textContent = 'Esta internet já usou todas as provas grátis da semana. Tente por outra rede, como a do celular, ou volte na segunda, ' + dmy(eu.proxima) + '.'; av.hidden = false; }
-      else if (eu && !eu.erro) { av.textContent = 'Sua prova grátis desta semana já foi feita. A próxima libera na segunda, ' + dmy(eu.proxima) + '.' + (CARTAO ? ' Com o cartão de acesso, as provas não têm limite.' : ''); av.hidden = false; }
+      if (eu && eu.gratis) h.push('<button type="button" class="btn" data-acao="prova">Fazer a prova grátis de hoje</button>');
+      else if (eu && !eu.erro && eu.rede) { av.textContent = 'Esta internet já usou todas as provas grátis de hoje. Tente por outra rede, como a do celular, ou volte amanhã.'; av.hidden = false; }
+      else if (eu && !eu.erro) { av.textContent = 'Sua prova grátis de hoje já foi feita. Amanhã libera outra.' + (CARTAO ? ' Com o cartão de acesso, as provas não têm limite.' : ''); av.hidden = false; }
       if (CARTAO) h.push('<button type="button" class="btn sec" data-acao="cartao">Ativar o cartão de acesso</button>');
     }
     if (sess && eu && eu.conta) h.push('<button type="button" class="btn sec premio-bt" data-acao="colecao">Minha coleção' + (eu.colecao && eu.colecao.total ? ' <small>' + eu.colecao.tem + '/' + eu.colecao.total + '</small>' : '') + '</button>');
     if (eu && eu.erro) { av.textContent = eu.erro; av.hidden = false; }
     a.innerHTML = h.join('');
     // o fecho da página repete só o botão principal
-    $('#sAcoes2').innerHTML = eu && !eu.erro && !eu.acesso && !eu.gratis && !(salva && !salva.fim) && !CARTAO ? '<p class="aviso">A próxima prova grátis libera na segunda, ' + dmy(eu.proxima) + '.</p>' : h[0] || '';
+    $('#sAcoes2').innerHTML = eu && !eu.erro && !eu.acesso && !eu.gratis && !(salva && !salva.fim) && !CARTAO ? '<p class="aviso">A próxima prova grátis libera amanhã.</p>' : h[0] || '';
     desenhaColecaoInicio(); pintaHall();
     // os giros de uma prova aprovada que a pessoa ainda não usou (valem 14 dias)
     girosGuardados().then(function (l) {
-      var n = l.reduce(function (s, x) { return s + x.restantes; }, 0); if (!n || $('#sAcoes [data-acao="giros"]')) return;
+      var n = l.reduce(function (s, x) { return s + x.restantes; }, 0); if (!n || $('#sAcoes [data-acao="giros"], #sAcoes .giros-esp')) return;
+      if (sess && eu && eu.proxima && !naSemana()) { a.insertAdjacentHTML('beforeend', '<p class="giros-esp">Você tem ' + (n > 1 ? n + ' giros guardados' : '1 giro guardado') + '. O próximo giro libera na segunda, ' + dmy(eu.proxima) + '.</p>'); return; }
       a.insertAdjacentHTML('afterbegin', '<button type="button" class="btn ouro" data-acao="giros">Girar a roleta <small>' + n + (n > 1 ? ' giros guardados' : ' giro guardado') + '</small></button>');
       a.querySelector('[data-acao="giros"]').onclick = function () { abreGiros(l); };
     });
@@ -645,7 +646,7 @@
     });
   }
   // quantos giros a pessoa ainda pode usar nesta semana (o servidor confere de novo na hora de girar)
-  var naSemana = function () { return eu && eu.giros ? Math.max(0, eu.giros.limite - eu.giros.usados) : 3; };
+  var naSemana = function () { return eu && eu.giros ? Math.max(0, eu.giros.limite - eu.giros.usados) : 1; };
 
   // ---------- o show da roleta: som (sintetizado, sem arquivo), confete e o brilho da lendária ----------
   var reduz = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
@@ -750,7 +751,7 @@
       if (me.girando) return;
       if (!me.restantes) { acoes.innerHTML = '<p class="mini">' + (me.usou ? 'Os giros desta prova acabaram.' : 'Os giros desta prova já foram usados.') + '</p>'; return; }
       var sobra = naSemana();
-      if (sess && !sobra) { acoes.innerHTML = '<p class="ro-limite">Você já usou os 3 giros desta semana. Na segunda, ' + dmy(eu.proxima) + ', libera de novo, e ' + (me.restantes > 1 ? 'estes giros ficam guardados' : 'este giro fica guardado') + ' na sua inscrição.</p>'; return; }
+      if (sess && !sobra) { acoes.innerHTML = '<p class="ro-limite">Você já usou o seu giro desta semana. Na segunda, ' + dmy(eu.proxima) + ', libera outro, e ' + (me.restantes > 1 ? 'estes giros ficam guardados' : 'este giro fica guardado') + ' na sua inscrição.</p>'; return; }
       acoes.innerHTML = '<button type="button" class="btn ouro">Girar a roleta' + (me.restantes > 1 ? ' (' + me.restantes + ' giros)' : '') + '</button>' +
         (sess ? '<p class="mini">Nesta semana, você ainda pode girar ' + sobra + (sobra > 1 ? ' vezes' : ' vez') + '.</p>' :
           '<p class="mini">Ao girar, sai o seu número de inscrição. É nele que as suas artes ficam guardadas, sem e-mail nem senha. <button type="button" class="link ro-tem">Já tenho uma inscrição</button></p>');
@@ -935,7 +936,7 @@
       var d = r.j, tem = contaArtes(d);
       var h = '<h2 id="mpTit">Minha coleção</h2><p class="col-conta"><b>' + tem + '</b> de ' + d.total + ' artes do Vini' + (d.album ? ' <span class="tag ok">álbum completo</span>' : '') + '</p><div class="cg-box">' + cursoHTML(d.lendaria) + '</div>' +
         '<div class="colecao">' + d.cartas.map(cartaHTML).join('') + '</div>' +
-        '<p class="mini">Cada prova cronometrada aprovada vale 1 giro, e o gabarito vale 2, até 3 giros por semana. As lendárias saem em 5% dos giros e dão um curso de graça. Quem junta as ' + d.total + ' abre a arte secreta.</p>';
+        '<p class="mini">Cada prova cronometrada aprovada vale 1 giro, e o gabarito vale 2. Dá pra girar 1 vez por semana. As lendárias saem em 5% dos giros e dão um curso de graça. Quem junta as ' + d.total + ' abre a arte secreta.</p>';
       if (d.album && !d.dourado) h += '<div class="premio p-album"><h3>O seu lugar no Hall dos colecionadores</h3><div class="pm-hall"></div></div>';
       if (d.dourado) h += '<div class="premio p-dourado"><h3>Cartão dourado de quem gabaritou</h3><canvas class="pm-cartao" width="1200" height="627" role="img" aria-label="Cartão dourado: gabaritei o simulado do CTFL 4.0"></canvas>' +
         '<div class="acoes"><button type="button" class="btn ouro pm-baixar">Baixar o cartão dourado</button><a class="btn sec pm-linkedin" target="_blank" rel="noopener">Postar no LinkedIn</a></div><div class="pm-hall"></div></div>';
@@ -1210,7 +1211,7 @@
       c.textAlign = 'center'; c.fillStyle = '#3A2600'; c.font = '700 30px SG, Inter, sans-serif'; c.fillText('100%', mx, my + 6);
       c.font = '700 13px Inter, sans-serif'; c.fillText('ACERTOS', mx, my + 26); c.textAlign = 'left';
       c.fillStyle = '#CDBFE6'; c.font = '400 24px Inter, sans-serif'; c.fillText((o.usado != null ? 'em ' + mmss(o.usado) + ' · ' : '') + 'nota de corte ' + o.corte, 64, 498);
-      c.fillStyle = '#FFFFFF'; c.font = '700 25px Inter, sans-serif'; c.fillText('Tem prova grátis toda semana:', 64, 546);
+      c.fillStyle = '#FFFFFF'; c.font = '700 25px Inter, sans-serif'; c.fillText('Tem prova grátis todo dia:', 64, 546);
       c.fillStyle = '#FFE38A'; c.font = '400 23px Inter, sans-serif'; c.fillText('tsvini.github.io/flowdesk/vida-de-qa/ctfl', 64, 578);
     });
   }
@@ -1248,7 +1249,7 @@
       c.save(); c.translate(Math.max(fimx + 40, 400), 392); c.rotate(-0.1);
       c.font = '700 38px SG, Inter, sans-serif'; var sw = c.measureText(selo).width + 44;
       pill(c, 0, 0, sw, 64, 12, ouro ? 'rgba(245,184,28,.12)' : 'rgba(46,224,122,.1)', destaque, 4); c.fillStyle = destaque; c.textBaseline = 'middle'; c.fillText(selo, 22, 34); c.restore();
-      c.textBaseline = 'alphabetic'; c.fillStyle = '#FFFFFF'; c.font = '700 26px Inter, sans-serif'; c.fillText('Tem prova grátis toda semana:', 60, 558);
+      c.textBaseline = 'alphabetic'; c.fillStyle = '#FFFFFF'; c.font = '700 26px Inter, sans-serif'; c.fillText('Tem prova grátis todo dia:', 60, 558);
       c.fillStyle = ouro ? '#FFE08A' : '#D4C4FF'; c.font = '400 24px Inter, sans-serif'; c.fillText('tsvini.github.io/flowdesk/vida-de-qa/ctfl', 60, 594);
     });
   }
@@ -1290,7 +1291,7 @@
   function ligaCartao(cv, bt, a, o) {
     var link = 'https://tsvini.github.io/flowdesk/vida-de-qa/ctfl/', tempo = o.usado != null ? ' em ' + mmss(o.usado) : '';
     var txt = (o.ouro ? 'Gabaritei o simulado do CTFL 4.0 da Sala de Prova do FlowDesk: ' + o.acertos + ' de ' + o.total + tempo + ' 🏆' : 'Passei no simulado do CTFL 4.0 da Sala de Prova do FlowDesk: ' + o.acertos + ' de ' + o.total + tempo + ' (a nota de corte é ' + o.corte + ') ✅') +
-      '\n\nÉ um simulado, não a prova oficial: 40 questões na divisão da prova do ISTQB, 60 minutos, e as questões mudam a cada vez.\n\nTem uma prova grátis por semana, se quiser tentar:\n' + link + '?origem=linkedin-ctfl\n\n#CTFL #ISTQB #QA #testedesoftware';
+      '\n\nÉ um simulado, não a prova oficial: 40 questões na divisão da prova do ISTQB, 60 minutos, e as questões mudam a cada vez.\n\nTem uma prova grátis por dia, se quiser tentar:\n' + link + '?origem=linkedin-ctfl\n\n#CTFL #ISTQB #QA #testedesoftware';
     a.href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(txt);
     bt.onclick = function () {
       baixaCanvas(cv, o.ouro ? 'simulado-ctfl-gabaritou.png' : 'simulado-ctfl-aprovado.png');

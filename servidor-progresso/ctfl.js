@@ -8,7 +8,7 @@
 // uma das artes do Vini (as repetidas podem sair). No máximo GIROS_SEMANA giros por semana por inscrição, e GIROS_REDE por internet.
 // Quem acha a lendária escolhe um curso de graça, uma vez por pessoa: o pedido avisa o Vinícius, e o cupom de 100% aparece só pra ela.
 // Quem junta as 11 artes abre a arte secreta e entra pros colecionadores. Quem gabarita ganha o cartão dourado e um lugar no Hall.
-// Grátis: 1 prova por semana, sem as explicações. Com o cartão (código que vem dentro do curso na Udemy): provas sem limite, modo estudo e as explicações do Vini.
+// Grátis: 1 prova por dia, sem as explicações. Com o cartão (código que vem dentro do curso na Udemy): provas sem limite, modo estudo e as explicações do Vini.
 // "S" é o armazenamento (as funções estão no worker.js).
 
 // a divisão oficial da prova (ISTQB, CTFL v4.0): 40 questões por capítulo e nível K
@@ -16,8 +16,8 @@ export const PLANO = { '1|1': 2, '1|2': 6, '2|1': 2, '2|2': 4, '3|1': 2, '3|2': 
 export const TEMPO = 60 * 60, CORTE = 26;
 // a coleção: a chance de cada raridade (em %), dividida entre as artes dela. Os nomes e as imagens ficam no servidor (ctfl_premios.js e o D1).
 export const CHANCE = { comum: 65, rara: 30, lendaria: 5 };
-export const GIROS_SEMANA = 3, GIROS_REDE = 6;
-const VALE_GIRO = 14 * 864e5;  // com 3 giros por semana, sempre sobra uma semana inteira pra usar
+export const GIROS_SEMANA = 1, GIROS_REDE = 6;
+const VALE_GIRO = 14 * 864e5;  // 14 dias sempre pegam duas segundas: o segundo giro do gabarito dá pra usar na semana seguinte
 const SECRETA = 12;  // a arte de quem completa as 11: não entra no sorteio
 const FOLGA = 120e3;  // a prova entregue até 2 minutos depois dos 60 ainda vale (rede lenta)
 export const CURSOS = { ctfl: { nome: 'Simulado CTFL 4.0', slug: '' },  'vida-de-qa': { nome: 'Vida de QA', slug: 'vida-de-qa' }, cypress: { nome: 'Cypress para leigos', slug: 'cypress-para-leigos-testes-automatizados-do-zero' }, playwright: { nome: 'Playwright para leigos', slug: 'playwright-para-leigos-testes-automatizados-do-zero' } };
@@ -72,11 +72,12 @@ export const GERA = {
 };
 
 // monta uma prova de 40 questões na divisão oficial; a ordem das alternativas muda a cada prova
-export function montaProva(banco) {
-  const qs = [];
+// vistas: os ids que a pessoa já viu, da mais antiga pra mais recente. Saem primeiro as que ela nunca viu e, depois, as que viu há mais tempo
+export function montaProva(banco, vistas = []) {
+  const qs = [], vez = new Map(vistas.map((id, i) => [id, i + 1])), quando = (q) => vez.get(q.id) || 0;
   for (const [chave, n] of Object.entries(PLANO)) {
     const [cap, k] = chave.split('|').map(Number);
-    const pool = embaralha(banco.filter((q) => q.cap === cap && q.k === k));
+    const pool = embaralha(banco.filter((q) => q.cap === cap && q.k === k)).sort((a, b) => quando(a) - quando(b));
     if (pool.length < n) throw new Error(`banco sem questões suficientes em ${chave}`);
     qs.push(...pool.slice(0, n));
   }
@@ -105,19 +106,20 @@ export async function codigosValidos(segredo, agora = Date.now()) {
 }
 // semana de segunda a domingo, no horário de Brasília
 const semanaBR = (ms) => { const d = new Date(ms - 3 * 3600e3); const dia = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - dia); return d.toISOString().slice(0, 10); };
-// prova grátis: 1 por semana por pessoa (a inscrição, ou o navegador de quem ainda não tem), e no máximo 15 por rede na semana
+const diaBR = (ms) => new Date(ms - 3 * 3600e3).toISOString().slice(0, 10);
+// prova grátis: 1 por dia por pessoa (a inscrição, ou o navegador de quem ainda não tem), e no máximo 15 por rede no dia
 // (limpar o navegador não vira prova grátis sem fim; o 15 deixa folga pra quem divide a internet, como escritório e celular)
 const PROVAS_POR_REDE = 15;
-const daRede = (ipH, sem) => Array.from({ length: PROVAS_POR_REDE }, (_, i) => `${ipH}|${sem}|c${i + 1}`);
+const daRede = (ipH, dia) => Array.from({ length: PROVAS_POR_REDE }, (_, i) => `${ipH}|${dia}|c${i + 1}`);
 // 'sim', 'fez' (essa pessoa já fez) ou 'rede' (essa internet já usou todas)
-async function podeGratis(S, eh, nav, ipH, sem) {
-  if (await S.usouGratis(`${eh || nav}|${sem}`)) return 'fez';
-  return (await S.quantosGratis(daRede(ipH, sem))) < PROVAS_POR_REDE ? 'sim' : 'rede';
+async function podeGratis(S, eh, nav, ipH, dia) {
+  if (await S.usouGratis(`${eh || nav}|${dia}`)) return 'fez';
+  return (await S.quantosGratis(daRede(ipH, dia))) < PROVAS_POR_REDE ? 'sim' : 'rede';
 }
-async function marcaGratis(S, eh, nav, ipH, sem) {
-  if (eh) await S.marcaGratis(`${eh}|${sem}`);
-  await S.marcaGratis(`${nav}|${sem}`);  // quem sai da inscrição não ganha outra prova neste navegador
-  const n = await S.quantosGratis(daRede(ipH, sem)); await S.marcaGratis(`${ipH}|${sem}|c${n + 1}`);
+async function marcaGratis(S, eh, nav, ipH, dia) {
+  if (eh) await S.marcaGratis(`${eh}|${dia}`);
+  await S.marcaGratis(`${nav}|${dia}`);  // quem sai da inscrição não ganha outra prova neste navegador
+  const n = await S.quantosGratis(daRede(ipH, dia)); await S.marcaGratis(`${ipH}|${dia}|c${n + 1}`);
 }
 const proximaSegunda = (ms) => { const d = new Date(semanaBR(ms) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7); return d.toISOString().slice(0, 10); };
 
@@ -174,8 +176,9 @@ export async function rotasCtfl(u, req, ctx) {
 
   if (u.pathname === '/ctfl/eu') {
     const agora = Date.now(), col = eh ? await S.colecao(eh) : [], pm = eh ? await S.premio(eh) : null, dourado = !!pm && pm.premio === 'dourado', album = eh ? !!(await S.album(eh)) : false;
-    const pode = await podeGratis(S, eh, nav, ipH, semanaBR(agora));
-    return J({ conta: !!eh, acesso, gratis: pode === 'sim', rede: pode === 'rede', proxima: proximaSegunda(agora), dourado, album, hall: eh && (dourado || album) ? await S.noHall(eh) : null,
+    const pode = await podeGratis(S, eh, nav, ipH, diaBR(agora));
+    // proxima: a segunda em que os giros liberam de novo (a prova grátis libera todo dia)
+    return J({ conta: !!eh, acesso, ritmo: 'dia', gratis: pode === 'sim', rede: pode === 'rede', proxima: proximaSegunda(agora), dourado, album, hall: eh && (dourado || album) ? await S.noHall(eh) : null,
       lendaria: eh ? !!(await S.lendaria(eh)) : false, giros: { usados: eh ? await S.girosDesde(eh, inicioDaSemanaBR(agora)) : 0, limite: GIROS_SEMANA },
       colecao: { tem: col.filter((c) => c.arte !== SECRETA).length, total: sorteaveis(artes).length } }, 200, h);
   }
@@ -192,14 +195,14 @@ export async function rotasCtfl(u, req, ctx) {
     if (!hn || !(await S.temInscricao(hn))) return J({ erro: 'Não achei essa inscrição. Confira o número no seu cartão.' }, 404, h);
     return J({ token: await abreSessao(hn), numero: n }, 200, h);
   }
-  // as provas feitas antes de ter a inscrição, neste mesmo lugar, passam pra ela (junto com os giros e a prova grátis da semana)
+  // as provas feitas antes de ter a inscrição, neste mesmo lugar, passam pra ela (junto com os giros e a prova grátis do dia)
   if (u.pathname === '/ctfl/adota') {
     if (!eh) return J({ erro: 'Entre com a sua inscrição.' }, 401, h);
     let n = 0;
     for (const id of (Array.isArray(b.ids) ? b.ids : []).slice(0, 10).map(String)) {
       const pr = await S.prova(id); if (!pr || pr.dono === eh || !ehDono(pr, eh, nav, ipH)) continue;
       pr.dono = eh; await S.poeProva(id, pr); await S.trocaDono(id, eh); n++;
-      if (!pr.acesso && semanaBR(pr.criado) === semanaBR(Date.now())) await S.marcaGratis(`${eh}|${semanaBR(Date.now())}`);
+      if (!pr.acesso && diaBR(pr.criado) === diaBR(Date.now())) await S.marcaGratis(`${eh}|${diaBR(Date.now())}`);
       await garanteDourado(S, eh, pr, id);
     }
     return J({ ok: true, adotadas: n }, 200, h);
@@ -281,7 +284,7 @@ export async function rotasCtfl(u, req, ctx) {
     if (Date.now() - pr.fim.quando > VALE_GIRO) return J({ erro: 'Os giros valem até 14 dias depois da prova.' }, 403, h);
     if (!artes.length) return J({ erro: 'As artes ainda estão chegando. Seus giros ficam guardados por 14 dias.' }, 503, h);
     const seg = inicioDaSemanaBR(Date.now()), lib = proximaSegunda(Date.now()).split('-').reverse().slice(0, 2).join('/');
-    if ((await S.girosDesde(eh, seg)) >= GIROS_SEMANA) return J({ erro: `Você já usou os seus ${GIROS_SEMANA} giros desta semana. Na segunda, ${lib}, libera de novo.`, limite: true }, 429, h);
+    if ((await S.girosDesde(eh, seg)) >= GIROS_SEMANA) return J({ erro: `Você já usou o seu giro desta semana. Na segunda, ${lib}, libera outro.`, limite: true }, 429, h);
     if ((await S.girosRede(ipH, seg)) >= GIROS_REDE) return J({ erro: `Esta internet já usou os ${GIROS_REDE} giros da semana. Na segunda, ${lib}, libera de novo.`, limite: true }, 429, h);
     // gasta um giro da prova (a chave é única: dois pedidos juntos não gastam o mesmo giro)
     let k = 0;
@@ -307,12 +310,15 @@ export async function rotasCtfl(u, req, ctx) {
   if (u.pathname === '/ctfl/prova') {
     const modo = b.modo === 'estudo' ? 'estudo' : 'prova';
     if (modo === 'estudo' && !acesso) return J({ erro: 'O modo estudo é pra quem tem o cartão de acesso.' }, 403, h);
-    const sem = semanaBR(Date.now());
-    const pode = acesso ? 'sim' : await podeGratis(S, eh, nav, ipH, sem);
-    if (pode !== 'sim') return J({ erro: pode === 'rede' ? 'Esta internet já usou todas as provas grátis da semana.' : 'A prova grátis desta semana já foi feita.', proxima: proximaSegunda(Date.now()) }, 429, h);
-    const p = montaProva(banco), id = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    const dia = diaBR(Date.now());
+    const pode = acesso ? 'sim' : await podeGratis(S, eh, nav, ipH, dia);
+    if (pode !== 'sim') return J({ erro: pode === 'rede' ? 'Esta internet já usou todas as provas grátis de hoje.' : 'A prova grátis de hoje já foi feita. Amanhã libera outra.', proxima: proximaSegunda(Date.now()) }, 429, h);
+    // quem entrou com a inscrição leva junto o que este navegador já viu
+    const vistas = [...new Set([...(eh ? await S.vistas(nav) : []), ...(await S.vistas(eh || nav))].reverse())].reverse();
+    const p = montaProva(banco, vistas), id = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
     await S.poeProva(id, { dono: eh || nav, modo, acesso, criado: Date.now(), qs: p });
-    if (!acesso) await marcaGratis(S, eh, nav, ipH, sem);
+    const novas = p.map((q) => q.id); await S.poeVistas(eh || nav, [...vistas.filter((x) => !novas.includes(x)), ...novas]);
+    if (!acesso) await marcaGratis(S, eh, nav, ipH, dia);
     return J({ id, modo, acesso, tempo: TEMPO, corte: CORTE, total: p.length, questoes: publica(p) }, 200, h);
   }
   const p = b.id ? await S.prova(String(b.id)) : null;

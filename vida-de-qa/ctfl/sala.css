@@ -828,3 +828,6 @@ html.com-palco{overflow:hidden}
 .avc.feito img{flex:none;width:92px;height:92px;object-fit:contain;object-position:bottom}
 .avc.feito p{margin:0 0 10px;color:var(--tx)}.avc.feito b{display:block;font:700 19px/1.25 SG,Inter,sans-serif;color:#b6f7d0}
 @media (max-width:420px){.avc{padding:16px}.avc-l{flex-wrap:wrap}.avc-l input{flex:1 1 100%}.avc-l .btn{flex:1}}
+
+/* os giros guardados quando o giro desta semana já foi usado */
+.giros-esp{flex-basis:100%;margin:4px 0 0;font-size:14px;line-height:1.5;color:#fde68a}

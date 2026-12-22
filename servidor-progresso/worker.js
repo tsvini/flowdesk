@@ -255,7 +255,10 @@ export default {
           poeAcesso: async (eh, c) => env.DB.prepare('INSERT INTO ctfl_acesso (email_h, codigo, quando) VALUES (?1, ?2, ?3) ON CONFLICT(email_h) DO NOTHING').bind(eh, c, Date.now()).run(),
           usouGratis: async (k) => !!(await env.DB.prepare('SELECT 1 FROM ctfl_gratis WHERE quem = ?1').bind(await sha(k)).first()),
           quantosGratis: async (ks) => { const l = await Promise.all(ks.map(sha)); return ((await env.DB.prepare('SELECT COUNT(*) AS n FROM ctfl_gratis WHERE quem IN (' + l.map((_, i) => '?' + (i + 1)).join(',') + ')').bind(...l).first()) || {}).n || 0; },
-          marcaGratis: async (k) => env.DB.prepare('INSERT INTO ctfl_gratis (quem, quando) VALUES (?1, ?2) ON CONFLICT(quem) DO NOTHING').bind(await sha(k), Date.now()).run(),
+          marcaGratis: async (k) => { await env.DB.prepare('INSERT INTO ctfl_gratis (quem, quando) VALUES (?1, ?2) ON CONFLICT(quem) DO NOTHING').bind(await sha(k), Date.now()).run(); if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM ctfl_gratis WHERE quando < ?1').bind(Date.now() - 30 * 864e5).run(); },
+          // as questões já vistas só ajudam o sorteio: se der erro aqui, a prova sai do mesmo jeito
+          vistas: async (k) => { try { const r = await env.DB.prepare('SELECT ids FROM ctfl_vistas WHERE dono = ?1').bind(k).first(); const l = r ? JSON.parse(r.ids) : []; return Array.isArray(l) ? l : []; } catch { return []; } },
+          poeVistas: async (k, l) => { try { await env.DB.prepare('INSERT INTO ctfl_vistas (dono, ids, quando) VALUES (?1, ?2, ?3) ON CONFLICT(dono) DO UPDATE SET ids = excluded.ids, quando = excluded.quando').bind(k, JSON.stringify(l.slice(-400)), Date.now()).run(); } catch {} },
           premio: async (eh) => { const r = await env.DB.prepare('SELECT premio, quando FROM ctfl_premio WHERE email_h = ?1').bind(eh).first(); return r ? { premio: r.premio, quando: r.quando } : null; },
           poePremio: async (eh, o, prova) => env.DB.prepare('INSERT INTO ctfl_premio (email_h, premio, prova, quando) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(email_h) DO NOTHING').bind(eh, o.premio, prova, o.quando).run(),
           // g = quando gabaritou, c = quando completou o álbum

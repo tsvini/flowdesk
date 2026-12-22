@@ -59,10 +59,12 @@ CREATE TABLE IF NOT EXISTS erros (h TEXT PRIMARY KEY, msg TEXT, fonte TEXT, linh
 -- Quem voltou em cada mês: 1 lendário de um mês anterior que ninguém pegou (escolhido no primeiro pedido do mês e guardado)
 CREATE TABLE IF NOT EXISTS lend_mes (mes TEXT PRIMARY KEY, volta TEXT NOT NULL DEFAULT '', quando INTEGER NOT NULL);
 
--- Sala de Prova do CTFL: as provas sorteadas (com o gabarito, que nunca vai pra página antes do fim), quem ativou o cartão e a prova grátis da semana
+-- Sala de Prova do CTFL: as provas sorteadas (com o gabarito, que nunca vai pra página antes do fim), quem ativou o cartão e a prova grátis do dia
 CREATE TABLE IF NOT EXISTS ctfl_provas (id TEXT PRIMARY KEY, dados TEXT NOT NULL, criado INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS ctfl_acesso (email_h TEXT PRIMARY KEY, codigo TEXT NOT NULL, quando INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS ctfl_gratis (quem TEXT PRIMARY KEY, quando INTEGER NOT NULL);
+-- as questões que cada pessoa já viu (só os ids, da mais antiga pra mais recente), pra próxima prova sortear primeiro as novas
+CREATE TABLE IF NOT EXISTS ctfl_vistas (dono TEXT PRIMARY KEY, ids TEXT NOT NULL, quando INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS ctfl_premio (email_h TEXT PRIMARY KEY, premio TEXT NOT NULL, prova TEXT, quando INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS ctfl_hall (email_h TEXT PRIMARY KEY, nome TEXT NOT NULL, quando INTEGER NOT NULL);
 -- a coleção de artes da roleta: cada giro gasta uma chave da prova (prova#1, prova#2), a arte sorteada vai pra coleção da conta
