@@ -611,6 +611,9 @@
     });
   }
 
+  // link de suporte: ?giro=ID guarda os giros dessa prova (o servidor confere se a prova é da pessoa e se ainda vale)
+  if (qs.get('giro')) guardaGiro(String(qs.get('giro')).replace(/[^0-9a-f]/g, '').slice(0, 40));
+
   // ---------- a roleta, a coleção e o Hall no início da página ----------
   $('#sRoda').innerHTML = rodaSVG('s');
   $('#sCartas').innerHTML = FATIAS.slice().sort(function (a, b) { return a.n - b.n; }).map(function (f) { return '<span class="mini-carta r-' + f.r + '" title="' + RNOME[f.r] + '">?</span>'; }).join('');
