@@ -268,7 +268,7 @@ button.alt:hover:not(:disabled){border-color:var(--roxo2);background:rgba(139,92
 .fecha{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:var(--p3);color:var(--mut);font-size:20px}
 .erro{color:#ffd0d6;font-size:14px}
 .troca{text-align:center}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;width:max-content;max-width:min(92vw,520px);padding:12px 18px;border-radius:14px;background:var(--p2);border:1px solid var(--line);transition:.25s;z-index:70;pointer-events:none;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;width:max-content;max-width:min(92vw,520px);padding:12px 18px;border-radius:14px;background:var(--p2);border:1px solid var(--line);transition:.25s;z-index:400;pointer-events:none;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 footer a{color:var(--mut)}
@@ -514,6 +514,9 @@ footer a{color:var(--mut)}
 .insc b{color:#ffe08a;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .insc-email{overflow-wrap:anywhere}
 .num{color:#ffe08a;white-space:nowrap}
+.boa{padding:10px 14px;border-radius:12px;background:rgba(46,224,122,.12);border:1px solid rgba(46,224,122,.5);color:#b6f7d0;font-size:15px}
+.num-linha{text-align:center}
+.num-linha .num{font-size:20px;user-select:all;-webkit-user-select:all}
 #iNum{font-weight:700;font-size:18px;letter-spacing:.5px}
 #mCarteira canvas{display:block;width:100%;height:auto;max-width:640px;margin:2px auto;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .aten{color:#ffe08a}

@@ -196,7 +196,7 @@
     return comInscricao().then(function (ok) { return ok ? pede('/ctfl/ativar', { codigo: cod }) : { s: 0, j: { erro: 'Não consegui criar a sua inscrição. Tente de novo.' } }; }).then(function (r) {
       bt.disabled = false;
       if (!(r.j && r.j.ok)) return diz(er, (r.j && r.j.erro) || 'Não deu certo. Tente de novo.');
-      limpaCodigos(); carregaEu().then(function () { aviso('Cartão ativado. A sala está liberada pra você.'); if (nova) abreCarteira(); });
+      limpaCodigos(); carregaEu().then(function () { if (nova) abreCarteira('Cartão ativado: a sala está liberada pra você. Este é o seu número de inscrição.'); else aviso('Cartão ativado. A sala está liberada pra você.'); });
     });
   }
   function usaCodigo(valor, er, bt, padrao) {
@@ -220,16 +220,30 @@
     });
   });
   $('#fCartao').addEventListener('submit', function (e) { e.preventDefault(); usaCodigo($('#kCod').value, $('#kErro'), $('#kBtn'), 'ctfl'); });
+  // copia um texto e diz se deu certo. O jeito antigo vem primeiro: ele não depende de permissão do navegador
+  function copia(txt, dentro) {
+    var foi = false, t = document.createElement('textarea'), foco = document.activeElement;
+    try { t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px'; (dentro || document.body).appendChild(t); t.select(); t.setSelectionRange(0, txt.length); foi = document.execCommand('copy'); } catch (e) { }
+    t.remove(); if (foco && foco.focus) foco.focus({ preventScroll: true });
+    if (foi) return Promise.resolve(true);
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return Promise.resolve(false);
+    return navigator.clipboard.writeText(txt).then(function () { return true; }, function () { return false; });
+  }
   // o cartão de inscrição: o número, o nome (se a pessoa quiser) e o Vini
-  function abreCarteira() {
+  function abreCarteira(msg) {
+    msg = typeof msg === 'string' ? msg : ''; $('#iMsg').textContent = msg; $('#iMsg').hidden = !msg;
     if (!sess || !sess.num) return;
     var cv = $('#iCanvas'), nm = $('#iNome'); nm.value = LS.get('fd:ctfl:nome') || '';
     var redesenha = function () { return desenhaCarteira(cv, sess.num, nm.value.replace(/\s+/g, ' ').trim()); };
     nm.oninput = function () { LS.set('fd:ctfl:nome', nm.value); redesenha(); };
     $('#iBaixar').onclick = function () { redesenha().then(function () { baixaCanvas(cv, 'inscricao-' + sess.num.toLowerCase() + '.png'); }); };
-    $('#iCopiar').onclick = function () {
-      var foi = function () { aviso('Número copiado: ' + sess.num); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(sess.num).then(foi, function () { aviso('O seu número é ' + sess.num); }); else aviso('O seu número é ' + sess.num);
+    $('#iNumTx').textContent = sess.num;
+    var bc = $('#iCopiar'); bc.textContent = 'Copiar o número';
+    bc.onclick = function () {
+      copia(sess.num, $('#mCarteira .caixa')).then(function (ok) {
+        if (!ok) { var r = document.createRange(), sl = getSelection(); r.selectNodeContents($('#iNumTx')); sl.removeAllRanges(); sl.addRange(r); }  // não deu: deixa o número selecionado
+        bc.textContent = ok ? 'Copiado!' : 'Aperte Ctrl+C pra copiar'; clearTimeout(bc.t); bc.t = setTimeout(function () { bc.textContent = 'Copiar o número'; }, ok ? 2500 : 8000);
+      });
     };
     redesenha(); abre('#mCarteira');
   }

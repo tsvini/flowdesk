@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-ctfl.jpg">
 <link rel="icon" href="../img/icon.png">
 <link rel="preload" as="image" href="../img/vini_fiscal.webp">
-<link rel="stylesheet" href="sala.css?v=12">
+<link rel="stylesheet" href="sala.css?v=13">
 </head>
 <body>
 <header class="topo"><div class="in">
@@ -221,8 +221,10 @@
   <div class="caixa larga">
     <button type="button" class="fecha" data-fecha aria-label="Fechar">×</button>
     <h2>Seu cartão de inscrição</h2>
+    <p class="boa" id="iMsg" hidden></p>
     <p class="mini">É com este número que você abre a sua coleção em outro computador ou no celular. Guarde o cartão: a Sala não tem o seu e-mail, então não dá pra recuperar um número perdido.</p>
     <canvas id="iCanvas" width="1200" height="675" role="img" aria-label="Cartão de inscrição da Sala de Prova"></canvas>
+    <p class="num-linha">Seu número: <b class="num" id="iNumTx"></b></p>
     <label>Seu nome no cartão (opcional)<input id="iNome" maxlength="24" autocomplete="name" placeholder="Ex.: Ana Souza"></label>
     <p class="mini">O nome fica só na imagem, ele não vai pro servidor.</p>
     <div class="acoes"><button type="button" class="btn" id="iBaixar">Baixar o cartão</button><button type="button" class="btn sec" id="iCopiar">Copiar o número</button></div>
@@ -281,6 +283,6 @@
 </div>
 <div class="toast" id="sToast" role="status" aria-live="polite"></div>
 <footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a> · <a href="../ache-o-bug/">Ache o bug</a></span></div></footer>
-<script src="sala.js?v=17"></script>
+<script src="sala.js?v=18"></script>
 </body>
 </html>
