@@ -101,8 +101,11 @@
     if (alvo && tela.contains(alvo)) {
       var ids = alvo.getAttribute('data-bug').split(/\s+/), novo = ids.filter(function (id) { return achados.indexOf(id) < 0; })[0];
       if (novo) return achou(novo);
+      var q0 = e.target.closest('[data-quase]'); if (q0 && tela.contains(q0)) return aviso(q0.getAttribute('data-quase'));
       return aviso('Esse você já achou. Procure outro.');
     }
+    // quase: o valor está errado, mas o sistema ainda não aceitou (não conta como erro)
+    var q = e.target.closest('[data-quase]'); if (q && tela.contains(q)) return aviso(q.getAttribute('data-quase'));
     erros++; $('#abErros').textContent = erros;
     var rc = janela.getBoundingClientRect(), x = document.createElement('i'); x.className = 'erro-x';
     x.style.left = (e.clientX - rc.left) + 'px'; x.style.top = (e.clientY - rc.top) + 'px'; janela.appendChild(x); setTimeout(function () { x.remove(); }, 900);

@@ -40,8 +40,8 @@
           '<h3>Crie sua conta no FlowDesk</h3>',
           '<p class="ab-sub" data-bug="acentos">Voce organiza as tarefas do time em um só lugar.</p>',
           '<label>Nome completo<input name="nome" autocomplete="off" placeholder="Ana Souza"></label>',
-          '<label>E-mail<input name="email" autocomplete="off" placeholder="ana@empresa.com"></label>',
-          '<label data-bug="senha-visivel">Senha<input name="senha" type="text" autocomplete="off" placeholder="mínimo 8 caracteres"></label>',
+          '<label class="l-email">E-mail<input name="email" autocomplete="off" placeholder="ana@empresa.com"></label>',
+          '<label class="l-senha" data-bug="senha-visivel">Senha<input name="senha" type="text" autocomplete="off" placeholder="mínimo 8 caracteres"></label>',
           '<label class="ab-check" data-bug="termos"><input name="termos" type="checkbox" checked> Li e aceito os termos de uso</label>',
           '<p class="ab-erro" hidden></p>',
           '<button class="ab-btn" type="submit">Criar conta</button>',
@@ -67,8 +67,18 @@
           ok.innerHTML = '<b>Conta criada!</b> Enviamos um e-mail de confirmação para <span></span>.';
           ok.querySelector('span').textContent = email;
           marca(ok, bugs); ok.hidden = false;
+          // o sistema aceitou: o campo com o valor errado também é o bug
+          marca(lE, bugs.indexOf('email-invalido') >= 0 ? ['email-invalido'] : []);
+          marca(lS, ['senha-visivel'].concat(bugs.indexOf('senha-curta') >= 0 ? ['senha-curta'] : []));
         });
-        ['input', 'change'].forEach(function (ev) { f.addEventListener(ev, function () { ok.hidden = true; }); });
+        var lE = f.querySelector('.l-email'), lS = f.querySelector('.l-senha');
+        // antes de criar a conta, o valor errado ainda não foi aceito: clicar nele dá uma pista em vez de contar erro
+        function pistas() {
+          var em = f.email.value.trim(), se = f.senha.value;
+          if (em && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) lE.setAttribute('data-quase', 'Esse e-mail está errado mesmo. Agora tente criar a conta e veja se o sistema aceita.'); else lE.removeAttribute('data-quase');
+          if (se && se.length < 8) lS.setAttribute('data-quase', 'Essa senha é curta mesmo. Agora tente criar a conta e veja se o sistema aceita.'); else lS.removeAttribute('data-quase');
+        }
+        ['input', 'change'].forEach(function (ev) { f.addEventListener(ev, function () { ok.hidden = true; marca(lE, []); marca(lS, ['senha-visivel']); pistas(); }); });
       }
     },
     // ---------------------------------------------------------------- 2
@@ -222,7 +232,7 @@
           '<label>Nome<input name="nome" value="Ana Souza" autocomplete="off"></label>',
           '<label>Bio<textarea name="bio" rows="3" maxlength="160" placeholder="Conte um pouco sobre você"></textarea><small class="ab-cont">0/160</small></label>',
           '<label>Telefone<input name="tel" placeholder="48999990000" autocomplete="off"></label>',
-          '<label>Data de nascimento<input name="nasc" type="date"></label>',
+          '<label class="l-nasc">Data de nascimento<input name="nasc" type="date"></label>',
           '<label class="ab-check ab-sw"><input name="news" type="checkbox" checked><span class="ab-swtxt">Ligado</span> Receber novidades por e-mail</label>',
           '<p class="ab-erro" hidden></p>',
           '<button class="ab-btn" type="submit">Salvar</button>',
@@ -231,6 +241,10 @@
         root.appendChild(f);
         var cont = f.querySelector('.ab-cont'), sw = f.querySelector('.ab-swtxt'), ok = f.querySelector('.ab-ok'), erro = f.querySelector('.ab-erro'), topo = f.querySelector('.ab-nometopo');
         f.bio.addEventListener('input', function () { marca(cont, f.bio.value.length ? ['contador'] : []); }); // o bug: o número não muda
+        f.nasc.addEventListener('input', function () {
+          var ln = f.querySelector('.l-nasc'); marca(ln, []); ok.hidden = true;
+          if (f.nasc.value && f.nasc.value > hojeBR().toISOString().slice(0, 10)) ln.setAttribute('data-quase', 'Essa data está no futuro mesmo. Agora salve e veja se o sistema aceita.'); else ln.removeAttribute('data-quase');
+        });
         f.tel.addEventListener('input', function () { marca(f.tel, /[^\d\s()+-]/.test(f.tel.value) ? ['telefone'] : []); });
         f.news.addEventListener('change', function () { sw.textContent = f.news.checked ? 'Desligado' : 'Ligado'; marca(sw, ['chave']); }); // o bug: invertido depois de mexer
         f.addEventListener('submit', function (e) {
@@ -240,6 +254,7 @@
           if (d && d > hojeBR().toISOString().slice(0, 10)) bugs.push('nascimento');
           if (/[^\d\s()+-]/.test(f.tel.value)) bugs.push('telefone');
           ok.textContent = 'Perfil salvo.'; marca(ok, bugs); ok.hidden = false;
+          marca(f.querySelector('.l-nasc'), bugs.indexOf('nascimento') >= 0 ? ['nascimento'] : []);
           marca(topo, f.nome.value.trim() !== topo.textContent ? ['nome-topo'] : []); // o bug: o topo não muda
         });
       }
