@@ -254,6 +254,7 @@ export default {
           temAcesso: async (eh) => !!(await env.DB.prepare('SELECT 1 FROM ctfl_acesso WHERE email_h = ?1').bind(eh).first()),
           poeAcesso: async (eh, c) => env.DB.prepare('INSERT INTO ctfl_acesso (email_h, codigo, quando) VALUES (?1, ?2, ?3) ON CONFLICT(email_h) DO NOTHING').bind(eh, c, Date.now()).run(),
           usouGratis: async (k) => !!(await env.DB.prepare('SELECT 1 FROM ctfl_gratis WHERE quem = ?1').bind(await sha(k)).first()),
+          quantosGratis: async (ks) => { const l = await Promise.all(ks.map(sha)); return ((await env.DB.prepare('SELECT COUNT(*) AS n FROM ctfl_gratis WHERE quem IN (' + l.map((_, i) => '?' + (i + 1)).join(',') + ')').bind(...l).first()) || {}).n || 0; },
           marcaGratis: async (k) => env.DB.prepare('INSERT INTO ctfl_gratis (quem, quando) VALUES (?1, ?2) ON CONFLICT(quem) DO NOTHING').bind(await sha(k), Date.now()).run(),
           premio: async (eh) => { const r = await env.DB.prepare('SELECT premio, quando FROM ctfl_premio WHERE email_h = ?1').bind(eh).first(); return r ? { premio: r.premio, quando: r.quando } : null; },
           poePremio: async (eh, o, prova) => env.DB.prepare('INSERT INTO ctfl_premio (email_h, premio, prova, quando) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(email_h) DO NOTHING').bind(eh, o.premio, prova, o.quando).run(),

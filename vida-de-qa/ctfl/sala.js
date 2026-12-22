@@ -17,8 +17,11 @@
   var HIST = 'fd:ctfl:historico';
 
   function aviso(t) { var e = $('#sToast'); e.textContent = t; e.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(function () { e.classList.remove('on'); }, 3500); }
+  // um número sorteado que diz pro servidor que é o mesmo navegador (a prova grátis é por pessoa, não por internet)
+  var NAV = LS.get('fd:ctfl:nav');
+  if (!/^[0-9a-f]{32}$/.test(NAV || '')) { NAV = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function (x) { return x.toString(16).padStart(2, '0'); }).join(''); LS.set('fd:ctfl:nav', NAV); }
   function pede(rota, corpo) {
-    var b = Object.assign({}, sess ? { t: sess.t } : {}, corpo || {});
+    var b = Object.assign({ nav: NAV }, sess ? { t: sess.t } : {}, corpo || {});
     return fetch(API + rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401 && sess && rota.indexOf('/conta/') < 0) { sess = null; LS.del('fd:ctfl:sessao'); } return { s: r.status, j: j }; }); })
       .catch(function () { return { s: 0, j: { erro: 'Sem conexão com o servidor. Tente de novo.' } }; });
@@ -72,6 +75,7 @@
     if (eu && eu.acesso) { h.push('<button type="button" class="btn" data-acao="prova">Começar uma prova</button>', '<button type="button" class="btn sec" data-acao="estudo">Modo estudo</button>'); }
     else {
       if (eu && eu.gratis) h.push('<button type="button" class="btn" data-acao="prova">Fazer a prova grátis da semana</button>');
+      else if (eu && !eu.erro && eu.rede) { av.textContent = 'Esta internet já usou todas as provas grátis da semana. Tente por outra rede, como a do celular, ou volte na segunda, ' + dmy(eu.proxima) + '.'; av.hidden = false; }
       else if (eu && !eu.erro) { av.textContent = 'Sua prova grátis desta semana já foi feita. A próxima libera na segunda, ' + dmy(eu.proxima) + '.' + (CARTAO ? ' Com o cartão de acesso, as provas não têm limite.' : ''); av.hidden = false; }
       if (CARTAO) h.push('<button type="button" class="btn sec" data-acao="cartao">Ativar o cartão de acesso</button>');
     }

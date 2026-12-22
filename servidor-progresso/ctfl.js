@@ -105,19 +105,19 @@ export async function codigosValidos(segredo, agora = Date.now()) {
 }
 // semana de segunda a domingo, no horário de Brasília
 const semanaBR = (ms) => { const d = new Date(ms - 3 * 3600e3); const dia = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - dia); return d.toISOString().slice(0, 10); };
-// prova grátis: 1 por semana por conta (ou por rede, pra quem não tem conta), e no máximo 3 contas por rede na semana
-// (criar contas novas não vira prova grátis sem fim; o 3 deixa folga pra quem divide a internet, como escritório e celular)
-const CONTAS_POR_REDE = 3;
-async function podeGratis(S, eh, ipH, sem) {
-  if (await S.usouGratis(`${eh || ipH}|${sem}`)) return false;
-  if (!eh) return true;
-  for (let n = 1; n <= CONTAS_POR_REDE; n++) if (!(await S.usouGratis(`${ipH}|${sem}|c${n}`))) return true;
-  return false;
+// prova grátis: 1 por semana por pessoa (a inscrição, ou o navegador de quem ainda não tem), e no máximo 15 por rede na semana
+// (limpar o navegador não vira prova grátis sem fim; o 15 deixa folga pra quem divide a internet, como escritório e celular)
+const PROVAS_POR_REDE = 15;
+const daRede = (ipH, sem) => Array.from({ length: PROVAS_POR_REDE }, (_, i) => `${ipH}|${sem}|c${i + 1}`);
+// 'sim', 'fez' (essa pessoa já fez) ou 'rede' (essa internet já usou todas)
+async function podeGratis(S, eh, nav, ipH, sem) {
+  if (await S.usouGratis(`${eh || nav}|${sem}`)) return 'fez';
+  return (await S.quantosGratis(daRede(ipH, sem))) < PROVAS_POR_REDE ? 'sim' : 'rede';
 }
-async function marcaGratis(S, eh, ipH, sem) {
-  await S.marcaGratis(`${eh || ipH}|${sem}`);
-  if (!eh) return;
-  for (let n = 1; n <= CONTAS_POR_REDE; n++) if (!(await S.usouGratis(`${ipH}|${sem}|c${n}`))) { await S.marcaGratis(`${ipH}|${sem}|c${n}`); return; }
+async function marcaGratis(S, eh, nav, ipH, sem) {
+  if (eh) await S.marcaGratis(`${eh}|${sem}`);
+  await S.marcaGratis(`${nav}|${sem}`);  // quem sai da inscrição não ganha outra prova neste navegador
+  const n = await S.quantosGratis(daRede(ipH, sem)); await S.marcaGratis(`${ipH}|${sem}|c${n + 1}`);
 }
 const proximaSegunda = (ms) => { const d = new Date(semanaBR(ms) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7); return d.toISOString().slice(0, 10); };
 
@@ -136,7 +136,8 @@ export function sorteiaArte(todas, sorte = rnd()) {
 const inicioDaSemanaBR = (ms) => new Date(semanaBR(ms) + 'T03:00:00Z').getTime();  // segunda, meia-noite de Brasília
 const sorteaveis = (artes) => artes.filter((a) => CHANCE[a.r]);
 // a prova grátis pode ter sido feita antes de entrar na conta: vale a do mesmo lugar
-const ehDono = (p, eh, ipH) => !!p && (p.dono === eh || p.dono === ipH);
+// quem ainda não tem inscrição é reconhecido pelo navegador, não pela internet: dá pra começar no Wi-Fi e entregar no 4G
+const ehDono = (p, eh, nav, ipH) => !!p && (p.dono === eh || p.dono === nav || p.dono === ipH);
 async function garanteDourado(S, eh, p, id) {
   if (!gabaritou(p)) return false;
   const pm = await S.premio(eh);
@@ -150,7 +151,8 @@ async function garanteDourado(S, eh, p, id) {
 const ALFA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';  // sem 0/O, 1/I/L
 const novoNumero = () => { let r = ''; while (r.length < 8) { const x = crypto.getRandomValues(new Uint8Array(1))[0]; if (x < 248) r += ALFA[x % 31]; } return `VINI-${r.slice(0, 4)}-${r.slice(4)}`; };
 const limpaNumero = (n) => { const x = String(n || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^VINI/, ''); return /^[2-9A-HJKMNP-Z]{8}$/.test(x) ? `VINI-${x.slice(0, 4)}-${x.slice(4)}` : null; };
-const hashNumero = async (n) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ctfl-insc|' + n)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+const hashNumero = (n) => sha('ctfl-insc|' + n);
 // juntou as 11: abre a arte secreta (uma vez) e entra pros colecionadores
 async function garanteAlbum(S, eh, artes, col) {
   const falta = sorteaveis(artes).some((a) => !col.some((c) => c.arte === a.n));
@@ -168,10 +170,12 @@ export async function rotasCtfl(u, req, ctx) {
   const eh = b.t ? await quem(b.t) : null;
   if (b.t && !eh) return J({ erro: 'Sua sessão acabou. Entre de novo.' }, 401, h);
   const acesso = eh ? await S.temAcesso(eh) : false;
+  const nav = /^[0-9a-f]{32}$/.test(String(b.nav || '')) ? await sha(`ctfl-nav|${b.nav}`) : ipH;
 
   if (u.pathname === '/ctfl/eu') {
     const agora = Date.now(), col = eh ? await S.colecao(eh) : [], pm = eh ? await S.premio(eh) : null, dourado = !!pm && pm.premio === 'dourado', album = eh ? !!(await S.album(eh)) : false;
-    return J({ conta: !!eh, acesso, gratis: await podeGratis(S, eh, ipH, semanaBR(agora)), proxima: proximaSegunda(agora), dourado, album, hall: eh && (dourado || album) ? await S.noHall(eh) : null,
+    const pode = await podeGratis(S, eh, nav, ipH, semanaBR(agora));
+    return J({ conta: !!eh, acesso, gratis: pode === 'sim', rede: pode === 'rede', proxima: proximaSegunda(agora), dourado, album, hall: eh && (dourado || album) ? await S.noHall(eh) : null,
       lendaria: eh ? !!(await S.lendaria(eh)) : false, giros: { usados: eh ? await S.girosDesde(eh, inicioDaSemanaBR(agora)) : 0, limite: GIROS_SEMANA },
       colecao: { tem: col.filter((c) => c.arte !== SECRETA).length, total: sorteaveis(artes).length } }, 200, h);
   }
@@ -193,7 +197,7 @@ export async function rotasCtfl(u, req, ctx) {
     if (!eh) return J({ erro: 'Entre com a sua inscrição.' }, 401, h);
     let n = 0;
     for (const id of (Array.isArray(b.ids) ? b.ids : []).slice(0, 10).map(String)) {
-      const pr = await S.prova(id); if (!pr || pr.dono !== ipH) continue;
+      const pr = await S.prova(id); if (!pr || pr.dono === eh || !ehDono(pr, eh, nav, ipH)) continue;
       pr.dono = eh; await S.poeProva(id, pr); await S.trocaDono(id, eh); n++;
       if (!pr.acesso && semanaBR(pr.criado) === semanaBR(Date.now())) await S.marcaGratis(`${eh}|${semanaBR(Date.now())}`);
       await garanteDourado(S, eh, pr, id);
@@ -211,7 +215,7 @@ export async function rotasCtfl(u, req, ctx) {
     // o dourado vem com o gabarito: quem gabaritou sem conta e entrou depois manda o id da prova
     let dourado = false; const pm = await S.premio(eh);
     if (pm && pm.premio === 'dourado') dourado = true;
-    else if (b.id) { const pg = await S.prova(String(b.id)); if (ehDono(pg, eh, ipH)) dourado = await garanteDourado(S, eh, pg, String(b.id)); }
+    else if (b.id) { const pg = await S.prova(String(b.id)); if (ehDono(pg, eh, nav, ipH)) dourado = await garanteDourado(S, eh, pg, String(b.id)); }
     if (!dourado && !(await S.album(eh))) return J({ erro: 'O Hall é pra quem gabaritou a prova cronometrada ou completou o álbum.' }, 403, h);
     if (u.pathname === '/ctfl/hall/sair') { await S.tiraHall(eh); return J({ ok: true, hall: null }, 200, h); }
     if (b.aceite !== true) return J({ erro: 'Marque que aceita mostrar seu nome no Hall.' }, 400, h);
@@ -262,7 +266,7 @@ export async function rotasCtfl(u, req, ctx) {
     const ids = [...new Set([...(eh ? await S.provasDe(eh, Date.now() - VALE_GIRO) : []), ...(Array.isArray(b.ids) ? b.ids : []).slice(0, 10).map(String)])].slice(0, 30), r = [];
     for (const id of ids) {
       const pr = await S.prova(id), giros = girosDa(pr);
-      if (!ehDono(pr, eh, ipH) || !giros || Date.now() - pr.fim.quando > VALE_GIRO) continue;
+      if (!ehDono(pr, eh, nav, ipH) || !giros || Date.now() - pr.fim.quando > VALE_GIRO) continue;
       let resta = 0; for (let i = 1; i <= giros; i++) if (!(await S.giroUsado(`${id}#${i}`))) resta++;
       if (resta) r.push({ id, restantes: resta, gabarito: gabaritou(pr), ate: pr.fim.quando + VALE_GIRO });
     }
@@ -271,7 +275,7 @@ export async function rotasCtfl(u, req, ctx) {
   if (u.pathname === '/ctfl/girar') {
     if (!eh) return J({ erro: 'Entre com a sua inscrição pra girar. A arte fica guardada nela.' }, 401, h);
     const id = String(b.id || ''), pr = id ? await S.prova(id) : null;
-    if (!ehDono(pr, eh, ipH)) return J({ erro: 'Prova não encontrada.' }, 404, h);
+    if (!ehDono(pr, eh, nav, ipH)) return J({ erro: 'Prova não encontrada.' }, 404, h);
     const giros = girosDa(pr);
     if (!giros) return J({ erro: 'O giro é pra quem passa na prova cronometrada, dentro do tempo.' }, 403, h);
     if (Date.now() - pr.fim.quando > VALE_GIRO) return J({ erro: 'Os giros valem até 14 dias depois da prova.' }, 403, h);
@@ -304,14 +308,15 @@ export async function rotasCtfl(u, req, ctx) {
     const modo = b.modo === 'estudo' ? 'estudo' : 'prova';
     if (modo === 'estudo' && !acesso) return J({ erro: 'O modo estudo é pra quem tem o cartão de acesso.' }, 403, h);
     const sem = semanaBR(Date.now());
-    if (!acesso && !(await podeGratis(S, eh, ipH, sem))) return J({ erro: 'A prova grátis desta semana já foi feita.', proxima: proximaSegunda(Date.now()) }, 429, h);
+    const pode = acesso ? 'sim' : await podeGratis(S, eh, nav, ipH, sem);
+    if (pode !== 'sim') return J({ erro: pode === 'rede' ? 'Esta internet já usou todas as provas grátis da semana.' : 'A prova grátis desta semana já foi feita.', proxima: proximaSegunda(Date.now()) }, 429, h);
     const p = montaProva(banco), id = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    await S.poeProva(id, { dono: eh || ipH, modo, acesso, criado: Date.now(), qs: p });
-    if (!acesso) await marcaGratis(S, eh, ipH, sem);
+    await S.poeProva(id, { dono: eh || nav, modo, acesso, criado: Date.now(), qs: p });
+    if (!acesso) await marcaGratis(S, eh, nav, ipH, sem);
     return J({ id, modo, acesso, tempo: TEMPO, corte: CORTE, total: p.length, questoes: publica(p) }, 200, h);
   }
   const p = b.id ? await S.prova(String(b.id)) : null;
-  if (!ehDono(p, eh, ipH)) return J({ erro: 'Prova não encontrada.' }, 404, h);
+  if (!ehDono(p, eh, nav, ipH)) return J({ erro: 'Prova não encontrada.' }, 404, h);
   if (u.pathname === '/ctfl/resp') {
     if (p.modo !== 'estudo' || !p.acesso) return J({ erro: 'Só no modo estudo.' }, 403, h);
     const q = p.qs.find((x) => x.n === +b.n); if (!q) return J({ erro: 'Questão não encontrada.' }, 404, h);
