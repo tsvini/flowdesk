@@ -6,64 +6,125 @@
 <title>Sala de Prova do CTFL: simulado CTFL 4.0 igual à prova de verdade</title>
 <meta name="description" content="Simulado CTFL 4.0 em português: 40 questões na divisão oficial, 60 minutos, aprovação com 26. A prova muda a cada vez, as questões de técnica têm números novos e o Vini explica cada questão.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#12061F">
 <link rel="canonical" href="https://tsvini.github.io/flowdesk/vida-de-qa/ctfl/">
 <meta property="og:title" content="Sala de Prova do CTFL">
 <meta property="og:description" content="Simulado CTFL 4.0 igual à prova de verdade. Uma prova grátis por semana.">
-<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-udemy.jpg">
+<meta property="og:image" content="https://tsvini.github.io/flowdesk/vida-de-qa/img/og-ctfl.jpg">
 <link rel="icon" href="../img/icon.png">
-<link rel="stylesheet" href="sala.css?v=1">
+<link rel="preload" as="image" href="../img/vini_fiscal.webp">
+<link rel="stylesheet" href="sala.css?v=2">
 </head>
 <body>
 <header class="topo"><div class="in">
-  <a class="marca" href="./"><img src="../img/icon.png" alt=""><span>Sala de Prova<small>simulado CTFL 4.0 · FlowDesk</small></span></a>
+  <a class="marca" href="./"><img src="../img/icon.png" alt=""><span>Sala de Prova <em>CTFL 4.0</em></span></a>
   <div class="conta" id="sConta"></div>
 </div></header>
 
 <main id="sInicio" class="tela-inicio">
   <section class="hero">
+    <figure class="hero-arte"><img src="../img/vini_fiscal.webp" alt="O Vini, fiscal da sala de prova, com o cronômetro e a prancheta" width="1086" height="1448"></figure>
     <div class="hero-tx">
-      <p class="selo">CTFL 4.0 · em português</p>
-      <h1>A sala de prova do CTFL</h1>
-      <p class="lead">O simulado igual à prova de verdade: <b>40 questões</b> na divisão oficial dos capítulos, <b>60 minutos</b> e aprovação com <b>26 acertos</b>. A prova muda a cada vez, e o Vini explica cada questão.</p>
+      <p class="aberta"><i></i>Sala aberta · simulado em português</p>
+      <h1>Faça a prova do CTFL antes da prova de verdade</h1>
+      <p class="lead">O Vini é o fiscal. A prova tem o formato da oficial e muda cada vez que você entra.</p>
+      <div class="ticket" role="group" aria-label="Como é a prova">
+        <div class="tk-main">
+          <p class="tk-head"><img src="../img/icon.png" alt=""><span>Cartão de confirmação</span><b>CTFL 4.0</b></p>
+          <dl>
+            <div><dt>Questões</dt><dd>40</dd></div>
+            <div><dt>Tempo</dt><dd>60<small> min</small></dd></div>
+            <div><dt>Pra passar</dt><dd>26<small> acertos</small></dd></div>
+            <div><dt>Fiscal</dt><dd class="nome">Vini</dd></div>
+          </dl>
+        </div>
+        <div class="tk-stub"><span>Prova grátis</span><b>1 por semana</b><i class="barras" aria-hidden="true"></i></div>
+      </div>
       <div class="acoes" id="sAcoes"></div>
       <p class="aviso" id="sAviso" hidden></p>
     </div>
-    <figure class="hero-vini"><img src="../img/vinicius_lupa_v2.png" alt="O Vini, fiscal da sala de prova" width="540" height="720"></figure>
   </section>
 
-  <section class="faixa">
-    <div><b>Igual à prova</b><span>8 questões de nível K1, 24 de K2 e 8 de K3, na mesma quantidade por capítulo da prova oficial.</span></div>
-    <div><b>Nunca a mesma prova</b><span>As questões são sorteadas a cada vez, e as de técnica saem com números novos. Decorar gabarito não adianta.</span></div>
-    <div><b>O Vini explica</b><span>Por que a certa é a certa e por que cada errada está errada, com a seção do programa oficial pra reler.</span></div>
-    <div><b>Resultado por capítulo</b><span>No fim, você vê onde foi bem e o que estudar antes da prova.</span></div>
-  </section>
-
-  <section class="planos">
-    <div class="plano">
-      <h2>Grátis</h2>
-      <ul><li>1 prova completa por semana</li><li>Nota e resultado por capítulo</li><li>Gabarito de cada questão</li></ul>
+  <section class="bloco folha">
+    <div class="folha-tx">
+      <h2>A mesma divisão da prova oficial</h2>
+      <p>As 40 questões saem dos 6 capítulos do programa, na quantidade de cada capítulo e de cada nível de conhecimento da prova oficial. A cada prova, as questões são sorteadas de novo.</p>
+      <ul class="legenda">
+        <li><i class="k1"></i><b>K1</b> lembrar <span>8 questões</span></li>
+        <li><i class="k2"></i><b>K2</b> entender <span>24 questões</span></li>
+        <li><i class="k3"></i><b>K3</b> aplicar <span>8 questões</span></li>
+      </ul>
     </div>
-    <div class="plano dest">
-      <h2>Com o cartão de acesso</h2>
-      <ul><li>Provas sem limite</li><li>Modo estudo, questão por questão</li><li>As explicações do Vini em todas as questões</li></ul>
-      <p class="mini">O cartão vem dentro do curso de simulados na Udemy.</p>
+    <div class="cartela" id="sCartela"></div>
+  </section>
+
+  <section class="bloco demo">
+    <div class="demo-tx">
+      <h2>Errou? O Vini mostra por quê</h2>
+      <p>No modo estudo, a correção aparece na hora: por que a certa é a certa, por que cada errada está errada e qual seção do programa reler.</p>
+      <p>As questões de técnica saem com números novos a cada prova. Decorar o gabarito não adianta.</p>
+      <button type="button" class="btn sec" id="dSorteia">Sortear outros números</button>
+    </div>
+    <div class="demo-q">
+      <p class="demo-et"><span>Questão de exemplo</span><span>Capítulo 4 · K3</span></p>
+      <div id="dQ" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="bloco planos">
+    <h2>Grátis toda semana, sem limite com o cartão</h2>
+    <div class="planos-g">
+      <div class="plano">
+        <h3>Grátis</h3>
+        <p class="preco">1 prova por semana</p>
+        <ul><li>A prova completa, com os 60 minutos</li><li>Nota e resultado por capítulo</li><li>O gabarito de cada questão</li></ul>
+        <p class="mini">Libera de novo toda segunda.</p>
+      </div>
+      <div class="plano dest">
+        <div class="cartao-ac" aria-hidden="true">
+          <span class="ca-holo"></span>
+          <span class="ca-topo"><img src="../img/icon.png" alt=""><b>FlowDesk</b></span>
+          <span class="ca-chip"></span>
+          <span class="ca-nome">Cartão de acesso</span>
+          <span class="ca-sub">Sala de Prova · CTFL 4.0</span>
+        </div>
+        <h3>Com o cartão de acesso</h3>
+        <ul><li>Provas sem limite</li><li>Modo estudo, questão por questão</li><li>As explicações do Vini em todas as questões</li></ul>
+        <p class="mini">O código do cartão vem na mensagem de boas-vindas do curso de simulados na Udemy. Ativou uma vez, fica liberado pra sempre na sua conta.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sala-fim">
+    <img src="../img/ctfl_sala.webp" srcset="../img/ctfl_sala_p.webp 836w, ../img/ctfl_sala.webp 1672w" sizes="(max-width:1240px) 100vw, 1200px" alt="A sala de prova do FlowDesk: a Gabriela e o Lucas fazendo a prova e o Vini, com o cronômetro, apontando pra você" width="1672" height="941" loading="lazy">
+    <div class="sf-tx">
+      <h2>Sua vez de sentar na sala</h2>
+      <p>O relógio só começa quando você clicar. No fim, você vê a nota, o resultado de cada capítulo e o que estudar antes da prova de verdade.</p>
+      <div class="acoes" id="sAcoes2"></div>
     </div>
   </section>
 </main>
 
 <main id="sProva" class="tela-prova" hidden>
   <div class="barra">
-    <span class="cont" id="pCont">Questão 1 de 40</span>
+    <div class="b-esq"><span class="cont" id="pCont">Questão 1 de 40</span><span class="prog" aria-hidden="true"><i id="pProg"></i></span></div>
     <span class="relogio" id="pRelogio" aria-live="off">60:00</span>
-    <button type="button" class="btn peq" id="pEntregar">Entregar prova</button>
+    <button type="button" class="btn peq" id="pEntregar">Entregar</button>
   </div>
-  <article class="questao" id="pQuestao" aria-live="polite"></article>
-  <div class="nav-q">
-    <button type="button" class="btn sec" id="pAnt">Anterior</button>
-    <label class="revisar"><input type="checkbox" id="pRev"> Marcar pra revisar</label>
-    <button type="button" class="btn sec" id="pProx">Próxima</button>
+  <div class="prova-g">
+    <div class="prova-col">
+      <article class="questao" id="pQuestao" aria-live="polite"></article>
+      <div class="nav-q">
+        <button type="button" class="btn sec" id="pAnt">Anterior</button>
+        <label class="revisar"><input type="checkbox" id="pRev"> Marcar pra revisar</label>
+        <button type="button" class="btn sec" id="pProx">Próxima</button>
+      </div>
+    </div>
+    <aside class="folha-resp">
+      <details id="pFolha" open><summary>Folha de respostas <span id="pResp">0 de 40</span></summary><div class="fr" id="pGrade"></div>
+      <p class="fr-leg"><span><i class="on"></i>respondida</span><span><i class="rv"></i>pra revisar</span></p></details>
+    </aside>
   </div>
-  <details class="grade-box" open><summary>Todas as questões</summary><div class="grade" id="pGrade"></div></details>
 </main>
 
 <main id="sRes" class="tela-res" hidden></main>
@@ -99,6 +160,6 @@
 </div>
 <div class="toast" id="sToast" role="status" aria-live="polite"></div>
 <footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><a href="../">Cursos</a> · <a href="../tutoriais/">Tutoriais grátis</a> · <a href="../ache-o-bug/">Ache o bug</a></span></div></footer>
-<script src="sala.js?v=1"></script>
+<script src="sala.js?v=2"></script>
 </body>
 </html>
