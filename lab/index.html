@@ -348,7 +348,7 @@ function clima(c){if(c<=1)return'sol';if(c<=3)return'nublado';if(c===45||c===48)
 let fonte='';
 const CORR=new Set((new URLSearchParams(location.search).get('corrigido')||'').split(',').map(s=>s.trim()).filter(Boolean));
 const corr=id=>CORR.has(id)||CORR.has('tudo');
-if(corr('contraste')){const e=document.createElement('style');e.textContent='.trancado-nav{opacity:1}.nav.on,.barra .pill.roxa{background:#7C3AED;border-color:#7C3AED}.c-neve .mm small{color:#E8EEFF}';document.head.appendChild(e)}
+if(corr('contraste')){const e=document.createElement('style');e.textContent='.trancado-nav{opacity:1}.nav.on,.barra .pill.roxa{background:#7C3AED;border-color:#7C3AED}.mm small{color:#E8EEFF}';document.head.appendChild(e)}
 const NF=corr('nome-falado');
 if(corr('anuncio-flowbot')){const f=document.getElementById('flowbot');f.setAttribute('role','status');f.setAttribute('aria-live','polite')}
 const arred=v=>(corr('arredonda')&&!(DEPOIS_DA_25&&!corr('refatoracao')))?Math.sign(v)*Math.round(Math.abs(v)):Math.round(v);
