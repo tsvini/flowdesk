@@ -303,7 +303,7 @@ export async function rotasCtfl(u, req, ctx) {
   if (u.pathname === '/ctfl/ativar') {
     if (!eh) return J({ erro: 'Entre com a sua inscrição pra ativar o cartão.' }, 401, h);
     const cod = String(b.codigo || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^CTFL/, 'CTFL-');
-    if (!(await codigosValidos(segredo)).includes(cod)) return J({ erro: 'Esse código não vale. Confira o código na mensagem de boas-vindas do curso na Udemy.' }, 400, h);
+    if (!(await codigosValidos(segredo)).includes(cod)) return J({ erro: 'Esse código não vale. Confira o código nos recursos da aula de Setup do curso.' }, 400, h);
     await S.poeAcesso(eh, cod);
     return J({ ok: true, acesso: true }, 200, h);
   }
