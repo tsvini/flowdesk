@@ -16,6 +16,15 @@
   (function () { var velha = SS.get(KP); if (velha && !LS.get(KP)) LS.set(KP, velha); SS.del(KP); })();
   var HIST = 'fd:ctfl:historico';
 
+  // quem chega pela aula de Setup do curso (Udemy) não vê prêmio de curso, cupom nem pedido de e-mail. Vale daí em diante, neste navegador
+  // (o número é o momento em que virou aluno: uma lendária achada antes disso continua valendo o prêmio)
+  var ALUNO = +LS.get('fd:ctfl:aluno') || 0;
+  function viraAluno() { if (!ALUNO) { ALUNO = Date.now(); LS.set('fd:ctfl:aluno', ALUNO); } }
+  if (qs.get('origem') === 'udemy') viraAluno();
+  var semCurso = function (le) { return !!ALUNO && !(le && (le.pedido || le.quando < ALUNO)); };
+  function telaDoAluno() { if (ALUNO) document.documentElement.classList.add('aluno'); }
+  telaDoAluno();
+
   function aviso(t) { var e = $('#sToast'); e.textContent = t; e.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(function () { e.classList.remove('on'); }, 3500); }
   // um número sorteado que diz pro servidor que é o mesmo navegador (a prova grátis é por pessoa, não por internet)
   var NAV = LS.get('fd:ctfl:nav');
@@ -55,7 +64,7 @@
   function tela(id) { ['#sInicio', '#sProva', '#sRes'].forEach(function (x) { $(x).hidden = x !== id; }); window.scrollTo(0, 0); }
   // o cartão de acesso ainda não saiu: ele vem com o curso de CTFL. No lançamento, virar pra true e trocar os "em breve" do index.html
   var CARTAO = false;
-  function carregaEu() { return pede('/ctfl/eu').then(function (r) { eu = r.s === 200 ? r.j : { conta: false, acesso: false, gratis: false, erro: r.j.erro }; desenhaInicio(); }); }
+  function carregaEu() { return pede('/ctfl/eu').then(function (r) { eu = r.s === 200 ? r.j : { conta: false, acesso: false, gratis: false, erro: r.j.erro }; if (eu.acesso && !ALUNO) { viraAluno(); telaDoAluno(); poeAviso(); } desenhaInicio(); }); }
   function desenhaConta() {
     var c = $('#sConta');
     if (sess) c.innerHTML = (sess.num ? '<button type="button" class="insc" id="cCartao" title="Ver o meu cartão de inscrição"><span>Inscrição</span> <b>' + esc(sess.num) + '</b></button>' : '<b class="insc-email">' + esc(sess.email) + '</b>') +
@@ -415,7 +424,7 @@
   // ---------- lista de aviso do curso de CTFL: um e-mail só, no dia em que ele sair ----------
   var LISTA = 'https://flowdesk-caca-bugs.tsvini111.workers.dev/aviso-ctfl';
   function avisoHTML(onde) {
-    if (CARTAO) return '';
+    if (CARTAO || ALUNO) return '';
     if (LS.get('fd:ctfl:aviso')) return '<div class="avc feito"><img src="../img/vini_envelope2.webp" alt="" width="92" height="92"><p><b>Você está na lista.</b><span>O Vini te avisa no dia em que o curso sair.</span></p></div>';
     return '<form class="avc" data-onde="' + onde + '" novalidate><label for="av-' + onde + '">Quer saber quando o curso sair?</label><div class="avc-l"><input id="av-' + onde + '" type="email" name="email" autocomplete="email" inputmode="email" placeholder="seu@email.com" maxlength="190"><button type="submit" class="btn">Me avisa</button></div><input class="avc-hp" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="mini">É um e-mail só, no dia do lançamento. Nada de spam.</p><p class="erro" role="alert" hidden></p></form>';
   }
@@ -471,7 +480,7 @@
       // o Vini só aparece aqui quando não tem o cartão de aprovado embaixo (ele já está no cartão)
       (vitoria ? '' : '<img src="../img/' + (ok ? 'vini_envelope2.webp' : 'vini_pensando.webp') + '" alt="">') + '</section>';
     if (R.giros) h += '<section class="roleta-res"><div class="ro-tx"><h2>' + (R.gabaritou ? 'Gabaritou: você ganhou 2 giros' : 'Passou: você ganhou 1 giro') + '</h2>' +
-      '<p>Cada giro sorteia uma das ' + TOTAL + ' artes do Vini, e as repetidas podem sair. Achou uma lendária? Você escolhe um curso de graça.</p>' +
+      '<p>Cada giro sorteia uma das ' + TOTAL + ' artes do Vini, e as repetidas podem sair.' + (ALUNO ? '' : ' Achou uma lendária? Você escolhe um curso de graça.') + '</p>' +
       (R.restantes < R.giros ? '' : '<p class="mini">Os giros ficam guardados por 14 dias, no botão "Girar a roleta" do início da Sala.</p>') + '</div><div class="roleta" id="rRoleta"></div></section>';
     if (R.gabaritou) h += '<section class="premio p-dourado res-ouro"><div><h2>E o cartão dourado</h2><p>Quem gabarita leva o cartão dourado pra postar e um lugar no Hall dos gabaritos, aqui na Sala.</p></div>' +
       '<canvas class="pm-cartao" id="rOuro" width="1200" height="627" role="img" aria-label="Cartão dourado: gabaritei o simulado do CTFL 4.0"></canvas>' +
@@ -605,7 +614,7 @@
   }
   // o curso de graça de quem achou a lendária: a pessoa escolhe, o pedido chega no Vinícius e o cupom aparece só aqui
   function cursoHTML(le) {
-    if (!le) return '';
+    if (!le || semCurso(le)) return '';
     var pe = le.pedido, h = '<div class="curso-gratis"><p class="cg-tit">Você achou uma lendária e ganhou um curso de graça</p>';
     var escolha = function (tx, bt) {
       return '<form class="cg-form"><p>' + tx + '</p><div class="cg-op">' + (le.opcoes || []).map(function (o, i) { return '<label><input type="radio" name="cg" value="' + esc(o.curso) + '"' + ((pe ? pe.curso === o.curso : !i) ? ' checked' : '') + '><span>' + esc(o.nome) + '</span></label>'; }).join('') + '</div><button type="submit" class="btn">' + bt + '</button><p class="erro cg-erro" hidden></p></form>';
@@ -847,7 +856,7 @@
       var c = p.querySelector('.pc-carta'); c.hidden = false;
       c.innerHTML = '<div class="pc-pal"><i class="pc-halo" aria-hidden="true"></i><div class="carta pc-c r-' + a.r + (rapido ? '' : ' virada') + '"><span class="cr-img"><img alt="' + esc(a.nome) + '"></span><span class="cr-verso" aria-hidden="true"><img src="../img/icon.png" alt=""></span></div></div>' +
         '<div class="pc-tx"><p class="pc-r r-' + a.r + '">' + RNOME[a.r] + '</p><h2>' + esc(a.nome) + '</h2><p>' + (sec ? 'Você completou o álbum: as ' + d.total + ' artes do Vini' : d.qtd === 1 ? 'Nova na sua coleção: ' + d.tem + ' de ' + d.total : 'Repetida: você tem ' + d.qtd + ' desta') + '</p>' +
-        (d.curso ? '<div class="pc-curso"><p class="mini">Carregando o seu curso grátis…</p></div>' : '') +
+        (d.curso && !ALUNO ? '<div class="pc-curso"><p class="mini">Carregando o seu curso grátis…</p></div>' : '') +
         '<div class="acoes">' + (d.album ? '<button type="button" class="btn ouro pc-sec">Abrir a arte secreta</button>' : '') + (sec ? '<button type="button" class="btn ouro pc-hall">Colocar meu nome no Hall</button>' : '') + (d.restantes && d.semana !== 0 && !d.album && !sec ? '<button type="button" class="btn ouro pc-mais">Girar de novo</button>' : '') + '<button type="button" class="btn' + (d.restantes || d.album || sec ? ' sec' : '') + ' pc-baixa">Baixar a arte</button><button type="button" class="btn sec pc-col">Minha coleção</button></div><button type="button" class="link pc-fecha">Fechar</button></div>';
       var q = function (x) { return c.querySelector(x); }, ct = q('.pc-c'), pal = q('.pc-pal'), im = q('.cr-img img');
       var carregou = imgPronta.then(function (u) { if (u) { im.src = u; q('.cr-img').classList.add('ok'); } });
@@ -857,7 +866,7 @@
       if (q('.pc-mais')) q('.pc-mais').onclick = function () { this.disabled = true; deNovo(); };
       if (q('.pc-hall')) q('.pc-hall').onclick = function () { fechaPalco(); abreMeuHall(); };
       if (q('.pc-sec')) q('.pc-sec').onclick = function () { this.disabled = true; abreSecreta(d); };
-      if (d.curso) pede('/ctfl/colecao').then(function (r) { var x = q('.pc-curso'); if (x) { x.innerHTML = r.s === 200 ? cursoHTML(r.j.lendaria) : ''; ligaCurso(x); } });
+      if (d.curso && !ALUNO) pede('/ctfl/colecao').then(function (r) { var x = q('.pc-curso'); if (x) { x.innerHTML = r.s === 200 ? cursoHTML(r.j.lendaria) : ''; ligaCurso(x); } });
       var abriu = function () { p.classList.add('fim'); c.style.transform = ''; acabou(); var b = q('.acoes button'); if (b) b.focus({ preventScroll: true }); };
       if (rapido) { abriu(); return; }
       // a carta fechada treme no meio da tela; quando abre, sobe e dá lugar ao texto
@@ -936,7 +945,7 @@
       var d = r.j, tem = contaArtes(d);
       var h = '<h2 id="mpTit">Minha coleção</h2><p class="col-conta"><b>' + tem + '</b> de ' + d.total + ' artes do Vini' + (d.album ? ' <span class="tag ok">álbum completo</span>' : '') + '</p><div class="cg-box">' + cursoHTML(d.lendaria) + '</div>' +
         '<div class="colecao">' + d.cartas.map(cartaHTML).join('') + '</div>' +
-        '<p class="mini">Cada prova cronometrada aprovada vale 1 giro, e o gabarito vale 2. Dá pra girar 1 vez por semana. As lendárias saem em 5% dos giros e dão um curso de graça. Quem junta as ' + d.total + ' abre a arte secreta.</p>';
+        '<p class="mini">Cada prova cronometrada aprovada vale 1 giro, e o gabarito vale 2. Dá pra girar 1 vez por semana. As lendárias saem em 5% dos giros' + (ALUNO ? '' : ' e dão um curso de graça') + '. Quem junta as ' + d.total + ' abre a arte secreta.</p>';
       if (d.album && !d.dourado) h += '<div class="premio p-album"><h3>O seu lugar no Hall dos colecionadores</h3><div class="pm-hall"></div></div>';
       if (d.dourado) h += '<div class="premio p-dourado"><h3>Cartão dourado de quem gabaritou</h3><canvas class="pm-cartao" width="1200" height="627" role="img" aria-label="Cartão dourado: gabaritei o simulado do CTFL 4.0"></canvas>' +
         '<div class="acoes"><button type="button" class="btn ouro pm-baixar">Baixar o cartão dourado</button><a class="btn sec pm-linkedin" target="_blank" rel="noopener">Postar no LinkedIn</a></div><div class="pm-hall"></div></div>';
@@ -1030,7 +1039,7 @@
       var bs = box.querySelector('.abre-sec');
       if (bs) { bs.onclick = abreDaColecao; noTopo('secreta', 'Abrir a arte secreta', abreDaColecao); }
       // o curso de graça da lendária também: escolher, pegar o cupom que chegou ou pedir outro
-      var le = d.lendaria, pe = le && le.pedido, tx = !le ? '' : !pe ? 'Escolher o meu curso grátis' : !pe.codigo ? '' : pe.vencido ? 'Pedir outro cupom do curso' : LS.get('fd:ctfl:cupom') === pe.codigo ? '' : 'Pegar o meu curso grátis';
+      var le = d.lendaria, pe = le && le.pedido, tx = !le || semCurso(le) ? '' : !pe ? 'Escolher o meu curso grátis' : !pe.codigo ? '' : pe.vencido ? 'Pedir outro cupom do curso' : LS.get('fd:ctfl:cupom') === pe.codigo ? '' : 'Pegar o meu curso grátis';
       noTopo('curso', tx, abreColecao);
     });
   }

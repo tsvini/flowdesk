@@ -831,3 +831,7 @@ html.com-palco{overflow:hidden}
 
 /* os giros guardados quando o giro desta semana já foi usado */
 .giros-esp{flex-basis:100%;margin:4px 0 0;font-size:14px;line-height:1.5;color:#fde68a}
+
+/* o que não aparece pra quem veio da aula de Setup do curso */
+.so-fora{font-style:inherit}
+html.aluno .so-fora{display:none}
