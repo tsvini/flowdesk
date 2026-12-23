@@ -8,7 +8,37 @@
   var mk = function (st) { return { get: function (k) { try { return JSON.parse(st.getItem(k)); } catch (e) { return null; } }, set: function (k, v) { try { st.setItem(k, JSON.stringify(v)); } catch (e) { } }, del: function (k) { try { st.removeItem(k); } catch (e) { } } }; };
   var LS = mk(window.localStorage), SS = mk(window.sessionStorage);
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var L = 'ABCD';
+  var L = 'ABCDE';
+  // a resposta é um número ou, nas questões de duas respostas, uma lista
+  function tem(r, j) { return Array.isArray(r) ? r.indexOf(j) >= 0 : r === j; }
+  function feita(q, r) { return q.sel ? Array.isArray(r) && r.length === q.sel : r != null; }
+  function letras(r) { return r == null ? '' : (Array.isArray(r) ? r.map(function (j) { return L[j]; }).join(' e ') : L[r]); }
+  function respondidas() { return P.qs.filter(function (q, i) { return feita(q, P.resp[i]); }).length; }
+  // ---------- o quadro da questão: lista, pares pra associar, tabela, história, código e diagrama de estados ----------
+  function figHTML(f) {
+    if (!f) return '';
+    var li = function (r, t) { return '<li><b>' + r + '.</b><span>' + esc(t) + '</span></li>'; };
+    if (f.tipo === 'lista') return '<ul class="fg fg-lista">' + f.itens.map(function (t, i) { return li(f.num ? i + 1 : ['i', 'ii', 'iii', 'iv', 'v'][i], t); }).join('') + '</ul>';
+    if (f.tipo === 'pares') return '<div class="fg fg-pares"><ul>' + f.a.map(function (t, i) { return li(i + 1, t); }).join('') + '</ul><ul>' + f.b.map(function (t, i) { return li(L[i], t); }).join('') + '</ul></div>';
+    if (f.tipo === 'tabela') return '<div class="fg fg-rola" tabindex="0" role="group" aria-label="Tabela da questão"><table class="fg-tab"><thead><tr>' + f.cab.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + f.lin.map(function (l) { return '<tr>' + l.map(function (c, i) { return i ? '<td>' + esc(c) + '</td>' : '<th scope="row">' + esc(c) + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' + (f.nota ? '<p class="fg-nota">' + esc(f.nota) + '</p>' : '');
+    if (f.tipo === 'texto') return '<div class="fg fg-tx"><b>' + esc(f.tit) + '</b>' + f.lin.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
+    if (f.tipo === 'codigo') return '<pre class="fg fg-cod" tabindex="0">' + f.lin.map(esc).join('\n') + '</pre>';
+    if (f.tipo === 'estados') return '<div class="fg fg-rola" tabindex="0" role="group" aria-label="Diagrama de estados">' + estadosSVG(f) + '</div>';
+    return '';
+  }
+  function estadosSVG(f) {
+    var N = {}, W = 760, r1 = function (v) { return Math.round(v * 10) / 10; };
+    f.nos.forEach(function (n) { N[n[0]] = { x: n[1], y: n[2], w: Math.max(74, n[0].length * 9.4 + 30) / 2, h: 23 }; });
+    var borda = function (n, px, py, folga) { var dx = px - n.x, dy = py - n.y, t = Math.min(dx ? (n.w + folga) / Math.abs(dx) : 1e9, dy ? (n.h + folga) / Math.abs(dy) : 1e9); return [n.x + dx * t, n.y + dy * t]; };
+    var setas = f.setas.map(function (s) {
+      var a = N[s[0]], b = N[s[1]], c = s[3] || 0, dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy), cx = (a.x + b.x) / 2 - dy / d * c, cy = (a.y + b.y) / 2 + dx / d * c;
+      var p = borda(a, cx, cy, 1), q = borda(b, cx, cy, 4), mx = (p[0] + 2 * cx + q[0]) / 4, my = (p[1] + 2 * cy + q[1]) / 4, reta = Math.abs(dy) < 5;
+      return '<path d="M' + r1(p[0]) + ' ' + r1(p[1]) + 'Q' + r1(cx) + ' ' + r1(cy) + ' ' + r1(q[0]) + ' ' + r1(q[1]) + '" marker-end="url(#fgSeta)"/><text x="' + r1(mx) + '" y="' + r1(reta ? (c && dx < 0 ? my + 19 : my - 9) : my + 5) + '">' + esc(s[2]) + '</text>';
+    }).join('');
+    return '<svg class="fg-est" viewBox="0 0 ' + W + ' ' + f.h + '" width="' + W + '" height="' + f.h + '" role="img" aria-label="' + esc(f.setas.map(function (s) { return s[0] + ' vai pra ' + s[1] + ' com ' + s[2]; }).join('; ')) + '"><defs><marker id="fgSeta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>' + setas +
+      f.nos.map(function (n) { var o = N[n[0]]; return '<g><rect x="' + r1(o.x - o.w) + '" y="' + (o.y - o.h) + '" width="' + r1(o.w * 2) + '" height="' + o.h * 2 + '" rx="12"/><text x="' + o.x + '" y="' + (o.y + 5) + '">' + esc(n[0]) + '</text></g>'; }).join('') + '</svg>';
+  }
+  function enunHTML(q) { return '<p class="enun">' + esc(q.q) + '</p>' + figHTML(q.fig) + (q.q2 ? '<p class="enun">' + esc(q.q2) + '</p>' : ''); }
   var CAPS = { 1: 'Fundamentos de teste', 2: 'Teste ao longo do ciclo de vida', 3: 'Teste estático', 4: 'Análise e modelagem de teste', 5: 'Gerenciamento das atividades de teste', 6: 'Ferramentas de teste' };
   var sess = LS.get('fd:ctfl:sessao'), eu = null, P = null, tic = null;
   // a prova em andamento fica no navegador: fechar a aba sem querer não perde a prova (nem a grátis do dia)
@@ -316,7 +346,7 @@
       if (resta <= m[0] && !P.falou[m[1]]) {
         for (var k = i; k < MARCOS.length; k++) P.falou[MARCOS[k][1]] = 1;
         salva();
-        var feitas = P.resp.filter(function (x) { return x != null; }).length, rv = P.rev.filter(Boolean).length;
+        var feitas = respondidas(), rv = P.rev.filter(Boolean).length;
         if (m[1] === 'meia') fala('Metade do tempo. Você já respondeu ' + feitas + ' de ' + P.qs.length + '.');
         if (m[1] === 'dez') fala('Faltam 10 minutos. Em branco conta como erro: não deixe nenhuma vazia.');
         if (m[1] === 'cinco') fala('Faltam 5 minutos.' + (rv ? (rv === 1 ? ' Dá uma olhada na questão que você marcou pra revisar.' : ' Dá uma olhada nas ' + rv + ' que você marcou pra revisar.') : ''));
@@ -336,15 +366,17 @@
     P.i = i; salva();
     var q = P.qs[i], est = P.est[q.n];
     $('#pCont').innerHTML = '<span class="lg">Questão </span>' + (i + 1) + '<span class="lg"> de </span><span class="sm"> / </span>' + P.qs.length;
-    var feitas = P.resp.filter(function (x) { return x != null; }).length;
+    var feitas = respondidas();
     $('#pProg').style.width = (100 * feitas / P.qs.length) + '%';
     $('#pResp').textContent = feitas + ' de ' + P.qs.length;
-    var h = '<p class="q-n">Questão ' + (i + 1) + '</p><p class="enun">' + esc(q.q) + '</p><div class="alts">' + q.alt.map(function (t, j) {
-      var cl = 'alt' + (P.resp[i] === j ? ' marcada' : '') + (est ? (j === est.certa ? ' certa' : (P.resp[i] === j ? ' errada' : '')) : '');
-      return '<button type="button" class="' + cl + '" data-j="' + j + '"' + (est ? ' disabled' : '') + '><span class="l">' + L[j] + '</span><span>' + esc(t) + '</span>' + (est ? '<span class="pq">' + esc(est.pq[j]) + '</span>' : '') + '</button>';
-    }).join('') + '</div>' + (est ? viniHTML(est, true) : '');
+    var r = P.resp[i], n = q.sel ? (r || []).length : 0;
+    var h = '<p class="q-n">Questão ' + (i + 1) + '</p>' + enunHTML(q) + '<p class="sel">' + (q.sel ? 'Selecione DUAS opções.' + (est ? '' : '<span>' + (n === 0 ? '' : n === 1 ? 'Falta marcar 1' : 'As duas marcadas') + '</span>') : 'Selecione UMA opção.') + '</p><div class="alts">' + q.alt.map(function (t, j) {
+      var m = tem(r, j), cl = 'alt' + (q.sel ? ' multi' : '') + (m ? ' marcada' : '') + (est ? (tem(est.certa, j) ? ' certa' : (m ? ' errada' : '')) : '');
+      return '<button type="button" class="' + cl + '" data-j="' + j + '" aria-pressed="' + (m ? 'true' : 'false') + '"' + (est ? ' disabled' : '') + '><span class="l">' + L[j] + '</span><span>' + esc(t) + (est && tem(est.certa, j) && !m ? ' <em class="faltou">era certa</em>' : '') + '</span>' + (est ? '<span class="pq">' + esc(est.pq[j]) + '</span>' : '') + '</button>';
+    }).join('') + '</div>' + (P.modo === 'estudo' && q.sel && !est ? '<p class="acoes"><button type="button" class="btn" id="pCorrige"' + (n === q.sel ? '' : ' disabled') + '>Corrigir</button></p>' : '') + (est ? viniHTML(est, true) : '');
     $('#pQuestao').innerHTML = h;
     $('#pQuestao').querySelectorAll('.alt').forEach(function (b) { b.onclick = function () { responde(i, +b.dataset.j); }; });
+    if ($('#pCorrige')) $('#pCorrige').onclick = function () { corrige(i); };
     $('#pRev').checked = !!P.rev[i];
     // na última questão, o "Próxima" vira o caminho pra entregar
     var ult = i === P.qs.length - 1, px = $('#pProx');
@@ -356,30 +388,39 @@
     var topo = $('.topo').offsetHeight + $('.barra').offsetHeight + 24, y = $('#pQuestao').getBoundingClientRect().top + window.scrollY - topo;
     if (window.scrollY > y) window.scrollTo(0, Math.max(0, y));
   }
+  function corrige(i) {
+    var q = P.qs[i];
+    pede('/ctfl/resp', { id: P.id, n: q.n, r: P.resp[i] }).then(function (r) { if (r.s === 200) { P.est[q.n] = r.j; salva(); mostra(i); } else aviso((r.j && r.j.erro) || 'Não consegui corrigir agora.'); });
+  }
   function responde(i, j) {
-    P.resp[i] = j; salva();
-    if (P.modo === 'estudo') {
-      var q = P.qs[i];
-      pede('/ctfl/resp', { id: P.id, n: q.n, r: j }).then(function (r) { if (r.s === 200) { P.est[q.n] = r.j; salva(); mostra(i); } else aviso((r.j && r.j.erro) || 'Não consegui corrigir agora.'); });
-    } else {
+    var q = P.qs[i];
+    if (q.sel) {
+      // duas respostas: clicar marca e desmarca. Com as duas marcadas, precisa desmarcar uma pra trocar
+      var l = Array.isArray(P.resp[i]) ? P.resp[i].slice() : [], k = l.indexOf(j);
+      if (k >= 0) l.splice(k, 1); else if (l.length < q.sel) l.push(j); else return aviso('Você já marcou duas. Desmarque uma pra trocar.');
+      P.resp[i] = l.length ? l.sort(function (a, b) { return a - b; }) : null;
+    } else P.resp[i] = j;
+    salva();
+    if (P.modo === 'estudo') { if (q.sel) mostra(i); else corrige(i); }
+    else {
       mostra(i);
-      if (!P.falou.todas && P.resp.every(function (x) { return x != null; })) { P.falou.todas = 1; salva(); fala('Respondeu todas. Quando quiser, é só entregar.'); }
+      if (!P.falou.todas && respondidas() === P.qs.length) { P.falou.todas = 1; salva(); fala('Respondeu todas. Quando quiser, é só entregar.'); }
     }
   }
   function grade() {
     // a folha de respostas: uma linha por questão, com as bolinhas A, B, C e D
     $('#pGrade').innerHTML = P.qs.map(function (q, i) {
-      var r = P.resp[i], st = r != null ? 'respondida, letra ' + L[r] : 'em branco';
+      var r = P.resp[i], st = feita(q, r) ? 'respondida, letra ' + letras(r) : (r != null ? 'falta marcar uma' : 'em branco');
       return '<button type="button" data-i="' + i + '" class="' + (P.rev[i] ? 'rev' : '') + (i === P.i ? ' atual' : '') + '" aria-label="Questão ' + (i + 1) + ', ' + st + (P.rev[i] ? ', marcada pra revisar' : '') + '"' + (i === P.i ? ' aria-current="true"' : '') + '><span class="n">' + String(i + 1).padStart(2, '0') + '</span>' +
-        [0, 1, 2, 3].map(function (j) { return '<span class="b' + (r === j ? ' on' : '') + '">' + L[j] + '</span>'; }).join('') + '</button>';
+        q.alt.map(function (t, j) { return '<span class="b' + (tem(r, j) ? ' on' : '') + '">' + L[j] + '</span>'; }).join('') + '</button>';
     }).join('');
     $('#pGrade').querySelectorAll('button').forEach(function (b) { b.onclick = function () { mostra(+b.dataset.i); }; });
   }
   document.addEventListener('keydown', function (e) {
     if ($('#sProva').hidden || !P || P.fim || !$('#pFinal').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
     if (document.querySelector('.modal:not([hidden])') || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
-    var k = e.key.toLowerCase(), j = 'abcd'.indexOf(k);
-    if (j < 0 && /^[1-4]$/.test(k)) j = +k - 1;
+    var k = e.key.toLowerCase(), j = 'abcde'.indexOf(k);
+    if (j < 0 && /^[1-5]$/.test(k)) j = +k - 1;
     if (j >= 0) { var b = $('#pQuestao .alt[data-j="' + j + '"]'); if (b && !b.disabled) { e.preventDefault(); responde(P.i, j); } }
     else if (k === 'arrowright' && P.i < P.qs.length - 1) { e.preventDefault(); mostra(P.i + 1); }
     else if (k === 'arrowleft' && P.i > 0) { e.preventDefault(); mostra(P.i - 1); }
@@ -391,25 +432,25 @@
   $('#pRev').onchange = function () { P.rev[P.i] = this.checked; salva(); grade(); };
   $('#pEntregar').onclick = function () {
     if (P.modo === 'prova') return abreFinal();
-    var resp = P.resp.filter(function (x) { return x != null; }).length;
+    var resp = respondidas();
     $('#eTxt').textContent = 'Você respondeu ' + resp + ' de ' + P.qs.length + ' no modo estudo.';
     abre('#mEntrega');
   };
   // a revisão final: o resumo, a folha inteira e as listas do que está em branco e do que foi marcado
   function abreFinal() {
     $('.prova-g').hidden = true; $('#pFinal').hidden = false; $('#pEntregar').hidden = true;
-    var resp = P.resp.filter(function (x) { return x != null; }).length, br = P.qs.length - resp, rv = P.rev.filter(Boolean).length;
+    var resp = respondidas(), br = P.qs.length - resp, rv = P.rev.filter(Boolean).length;
     $('#fnResumo').innerHTML = '<span class="fn-c ok"><b>' + resp + '</b> respondidas</span><span class="fn-c' + (br ? ' br' : '') + '"><b>' + br + '</b> em branco</span><span class="fn-c' + (rv ? ' rv' : '') + '"><b>' + rv + '</b> marcadas pra revisar</span>';
     $('#fnGrade').innerHTML = P.qs.map(function (q, i) {
-      var r = P.resp[i];
-      return '<button type="button" data-i="' + i + '" class="' + (r == null ? 'br' : 'ok') + (P.rev[i] ? ' rv' : '') + '" aria-label="Questão ' + (i + 1) + ', ' + (r == null ? 'em branco' : 'letra ' + L[r]) + (P.rev[i] ? ', marcada pra revisar' : '') + '"><span>' + (i + 1) + '</span><b>' + (r == null ? '–' : L[r]) + '</b></button>';
+      var r = P.resp[i], ok = feita(q, r);
+      return '<button type="button" data-i="' + i + '" class="' + (ok ? 'ok' : 'br') + (P.rev[i] ? ' rv' : '') + '" aria-label="Questão ' + (i + 1) + ', ' + (ok ? 'letra ' + letras(r) : r == null ? 'em branco' : 'falta marcar uma') + (P.rev[i] ? ', marcada pra revisar' : '') + '"><span>' + (i + 1) + '</span><b>' + (r == null ? '–' : Array.isArray(r) ? r.map(function (j) { return L[j]; }).join('') + (ok ? '' : '?') : L[r]) + '</b></button>';
     }).join('');
     var lista = function (tit, cl, idx) {
       if (!idx.length) return '';
-      return '<h3 class="fn-t ' + cl + '">' + tit + '</h3><div class="fn-lista">' + idx.map(function (i) { var t = P.qs[i].q; return '<button type="button" data-i="' + i + '"><b>' + (i + 1) + '</b><span>' + esc(t.length > 120 ? t.slice(0, 118) + '…' : t) + '</span>' + (P.resp[i] != null ? '<i>' + L[P.resp[i]] + '</i>' : '') + '</button>'; }).join('') + '</div>';
+      return '<h3 class="fn-t ' + cl + '">' + tit + '</h3><div class="fn-lista">' + idx.map(function (i) { var t = P.qs[i].q + (P.qs[i].q2 ? ' ' + P.qs[i].q2 : ''); return '<button type="button" data-i="' + i + '"><b>' + (i + 1) + '</b><span>' + esc(t.length > 120 ? t.slice(0, 118) + '…' : t) + '</span>' + (P.resp[i] != null ? (Array.isArray(P.resp[i]) ? P.resp[i] : [P.resp[i]]).map(function (j) { return '<i>' + L[j] + '</i>'; }).join('') : '') + '</button>'; }).join('') + '</div>';
     };
     var idx = P.qs.map(function (q, i) { return i; });
-    $('#fnListas').innerHTML = lista('Em branco: conta como erro', 'br', idx.filter(function (i) { return P.resp[i] == null; })) + lista('Marcadas pra revisar', 'rv', idx.filter(function (i) { return P.rev[i]; }));
+    $('#fnListas').innerHTML = lista('Em branco: conta como erro', 'br', idx.filter(function (i) { return !feita(P.qs[i], P.resp[i]); })) + lista('Marcadas pra revisar', 'rv', idx.filter(function (i) { return P.rev[i]; }));
     $('#pFinal').querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { fechaFinal(); mostra(+b.dataset.i); }; });
     fala(br ? 'Ainda tem ' + br + (br === 1 ? ' questão em branco.' : ' questões em branco.') + (br === 1 ? ' Dá tempo de voltar nela.' : ' Dá tempo de voltar nelas.') : (rv ? 'Tudo respondido. Confere as marcadas e entrega.' : 'Tudo respondido. Quando quiser, é só entregar.'));
     window.scrollTo(0, 0);
@@ -520,8 +561,8 @@
       return '<a href="#rq' + it.n + '" class="' + (it.certo ? 'ok' : (it.resposta == null ? 'br' : 'nao')) + '" aria-label="Questão ' + it.n + ': ' + (it.certo ? 'acertou' : (it.resposta == null ? 'em branco' : 'errou')) + '">' + it.n + '</a>';
     }).join('') + '</div><div class="filtro"><button type="button" data-f="nao"' + (erradas ? ' class="on"' : '') + '>Só as erradas (' + erradas + ')</button><button type="button" data-f="ok">Só as certas (' + (R.total - erradas) + ')</button><button type="button" data-f="todas"' + (erradas ? '' : ' class="on"') + '>Todas</button></div><div class="revisao">' + R.itens.map(function (it, i) {
       var q = prova.qs[i];
-      return '<div class="item ' + (it.certo ? 'ok' : 'nao') + '" id="rq' + it.n + '" data-ok="' + (it.certo ? 1 : 0) + '"' + (erradas && it.certo ? ' hidden' : '') + '><h3>Questão ' + it.n + ' · ' + esc(CAPS[it.cap]) + ' · ' + (it.certo ? 'acertou' : (it.resposta == null ? 'em branco' : 'errou')) + (prova.rev[i] ? ' · marcada pra revisar' : '') + '</h3><p class="enun">' + esc(q.q) + '</p><div class="alts">' +
-        q.alt.map(function (t, j) { var cl = 'alt' + (j === it.certa ? ' certa' : (j === it.resposta ? ' errada' : '')); return '<div class="' + cl + '"><span class="l">' + L[j] + '</span><span>' + esc(t) + '</span>' + (it.pq ? '<span class="pq">' + esc(it.pq[j]) + '</span>' : '') + '</div>'; }).join('') +
+      return '<div class="item ' + (it.certo ? 'ok' : 'nao') + '" id="rq' + it.n + '" data-ok="' + (it.certo ? 1 : 0) + '"' + (erradas && it.certo ? ' hidden' : '') + '><h3>Questão ' + it.n + ' · ' + esc(CAPS[it.cap]) + ' · ' + (it.certo ? 'acertou' : (it.resposta == null ? 'em branco' : 'errou')) + (prova.rev[i] ? ' · marcada pra revisar' : '') + '</h3>' + enunHTML(q) + (q.sel ? '<p class="sel">Selecione DUAS opções.</p>' : '') + '<div class="alts">' +
+        q.alt.map(function (t, j) { var c = tem(it.certa, j), m = tem(it.resposta, j), cl = 'alt' + (q.sel ? ' multi' : '') + (c ? ' certa' : (m ? ' errada' : '')); return '<div class="' + cl + '"><span class="l">' + L[j] + '</span><span>' + esc(t) + (q.sel && m ? ' <em class="faltou">você marcou</em>' : '') + '</span>' + (it.pq ? '<span class="pq">' + esc(it.pq[j]) + '</span>' : '') + '</div>'; }).join('') +
         '</div>' + (it.vini ? viniHTML(it) : (it.sec ? '<span class="ref">Programa CTFL 4.0, seção ' + esc(it.sec) + '</span>' : '')) + '</div>';
     }).join('') + '</div>';
     h += '<p class="acoes" style="margin-top:24px">' + (R.acesso ? '<button type="button" class="btn" id="rDe">Fazer outra prova</button> ' : '') + '<button type="button" class="btn sec" id="rVolta">Voltar ao início</button></p>';

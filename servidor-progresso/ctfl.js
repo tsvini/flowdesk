@@ -71,26 +71,51 @@ export const GERA = {
   },
 };
 
-// monta uma prova de 40 questões na divisão oficial; a ordem das alternativas muda a cada prova
+// a mistura de formatos por prova, medida nos simulados oficiais do ISTQB (A, B e D) que o BSTQB publica:
+// duas = pede duas respostas · combina = associar, combinar ou ordenar · nega = "qual NÃO é" · quadro = com tabela, diagrama, história ou código
+export const FORMATOS = { duas: 2, combina: 4, nega: 3, quadro: 5 };
+const temQuadro = (q) => !!q.fig && q.fig.tipo !== 'lista' && q.fig.tipo !== 'pares';
+const formato = (q) => (q.fmt === 'duas' || q.fmt === 'combina' || q.fmt === 'nega' ? q.fmt : temQuadro(q) ? 'quadro' : 'simples');
+
+// monta uma prova de 40 questões na divisão oficial (capítulo e nível K) e com a mistura oficial de formatos
 // vistas: os ids que a pessoa já viu, da mais antiga pra mais recente. Saem primeiro as que ela nunca viu e, depois, as que viu há mais tempo
 export function montaProva(banco, vistas = []) {
-  const qs = [], vez = new Map(vistas.map((id, i) => [id, i + 1])), quando = (q) => vez.get(q.id) || 0;
-  for (const [chave, n] of Object.entries(PLANO)) {
-    const [cap, k] = chave.split('|').map(Number);
-    const pool = embaralha(banco.filter((q) => q.cap === cap && q.k === k)).sort((a, b) => quando(a) - quando(b));
-    if (pool.length < n) throw new Error(`banco sem questões suficientes em ${chave}`);
-    qs.push(...pool.slice(0, n));
-  }
+  const vez = new Map(vistas.map((id, i) => [id, i + 1])), quando = (q) => vez.get(q.id) || 0;
+  const vaga = { ...PLANO }, chave = (q) => `${q.cap}|${q.k}`, qs = [], usadas = new Set(), los = new Map();
+  // o mesmo objetivo só se repete quando não tem outra opção
+  const fila = (l) => embaralha(l).sort((a, b) => quando(a) - quando(b));
+  const pega = (l, n) => {
+    const novas = l.filter((q) => !quando(q)), velhas = l.filter(quando);
+    for (const [lista, teto] of [[novas, 1], [novas, 2], [velhas, 1], [velhas, 2], [novas, 99], [velhas, 99]]) for (const q of lista) {
+      if (n <= 0) return;
+      if (usadas.has(q.id) || !vaga[chave(q)] || (los.get(q.lo) || 0) >= teto) continue;
+      qs.push(q); usadas.add(q.id); los.set(q.lo, (los.get(q.lo) || 0) + 1); vaga[chave(q)]--; n--;
+    }
+  };
+  for (const [f, n] of Object.entries(FORMATOS)) pega(fila(banco.filter((q) => formato(q) === f)), n);
+  // o que faltar vem das questões simples; se não der, de qualquer uma
+  for (const c of Object.keys(PLANO)) pega(fila(banco.filter((q) => chave(q) === c && formato(q) === 'simples')), vaga[c]);
+  for (const c of Object.keys(PLANO)) { pega(fila(banco.filter((q) => chave(q) === c)), vaga[c]); if (vaga[c]) throw new Error(`banco sem questões suficientes em ${c}`); }
   // na prova real as questões vêm na ordem dos capítulos (dentro de cada capítulo, a ordem muda)
   const porCap = [1, 2, 3, 4, 5, 6].flatMap((c) => embaralha(qs.filter((q) => q.cap === c)));
   return porCap.map((base, i) => {
     const q = base.gen && GERA[base.gen] ? GERA[base.gen](base) : base;
-    const alt = embaralha(q.alt);
-    return { n: i + 1, id: base.id, cap: base.cap, k: base.k, lo: base.lo, sec: base.sec, q: q.q, alt: alt.map((a) => a.t), pq: alt.map((a) => a.pq), certa: alt.findIndex((a) => a.ok), vini: q.vini || base.vini };
+    const alt = embaralha(q.alt), certas = alt.flatMap((a, j) => (a.ok ? [j] : []));
+    return { n: i + 1, id: base.id, cap: base.cap, k: base.k, lo: base.lo, sec: base.sec, q: q.q, ...(q.fig ? { fig: q.fig } : {}), ...(q.q2 ? { q2: q.q2 } : {}), ...(certas.length > 1 ? { sel: certas.length } : {}),
+      alt: alt.map((a) => a.t), pq: alt.map((a) => a.pq), certa: certas.length > 1 ? certas : certas[0], vini: q.vini || base.vini };
   });
 }
-const publica = (p) => p.map((q) => ({ n: q.n, q: q.q, alt: q.alt }));
+const publica = (p) => p.map((q) => ({ n: q.n, q: q.q, ...(q.fig ? { fig: q.fig } : {}), ...(q.q2 ? { q2: q.q2 } : {}), ...(q.sel ? { sel: q.sel } : {}), alt: q.alt }));
 const explica = (q) => ({ certa: q.certa, pq: q.pq, vini: q.vini, sec: q.sec, lo: q.lo });
+// a resposta de uma questão: um número, ou uma lista em ordem quando ela pede duas. Inválida vira null (em branco)
+export function limpaResposta(q, r) {
+  const vale = (x) => Number.isInteger(x) && x >= 0 && x < q.alt.length;
+  if (!q.sel) return vale(r) ? r : null;
+  const l = [...new Set((Array.isArray(r) ? r : [r]).filter(vale))].sort((a, b) => a - b);
+  return l.length && l.length <= q.sel ? l : null;
+}
+// nas de duas respostas, só vale o ponto quem marcou as duas certas (igual na prova oficial)
+export const acertou = (q, r) => (q.sel ? Array.isArray(r) && r.length === q.certa.length && r.every((x, i) => x === q.certa[i]) : r === q.certa);
 
 // ---------- o cartão: um código fixo, tirado do segredo (não muda com o mês: o arquivo da aula de Setup nunca vence) ----------
 // Se o código vazar: some mais uma edição na lista e tire a antiga (quem já ativou o cartão continua com ele)
@@ -324,17 +349,19 @@ export async function rotasCtfl(u, req, ctx) {
   if (u.pathname === '/ctfl/resp') {
     if (p.modo !== 'estudo' || !p.acesso) return J({ erro: 'Só no modo estudo.' }, 403, h);
     const q = p.qs.find((x) => x.n === +b.n); if (!q) return J({ erro: 'Questão não encontrada.' }, 404, h);
-    return J({ n: q.n, certo: +b.r === q.certa, ...explica(q) }, 200, h);
+    const r = limpaResposta(q, Array.isArray(b.r) ? b.r : +b.r);
+    if (r == null || (q.sel && r.length < q.sel)) return J({ erro: 'Resposta inválida.' }, 400, h);
+    return J({ n: q.n, certo: acertou(q, r), ...explica(q) }, 200, h);
   }
   if (u.pathname === '/ctfl/fim') {
     // a primeira entrega fica gravada: entregar de novo devolve o mesmo resultado (não dá pra corrigir depois de ver o gabarito)
     if (!p.fim) {
       const r = Array.isArray(b.respostas) ? b.respostas : [];
-      const resp = p.qs.map((q, i) => (Number.isInteger(r[i]) && r[i] >= 0 && r[i] < q.alt.length ? r[i] : null));
-      p.fim = { resp, acertos: resp.filter((x, i) => x === p.qs[i].certa).length, quando: Date.now(), noPrazo: Date.now() - p.criado <= TEMPO * 1000 + FOLGA };
+      const resp = p.qs.map((q, i) => limpaResposta(q, r[i]));
+      p.fim = { resp, acertos: resp.filter((x, i) => acertou(p.qs[i], x)).length, quando: Date.now(), noPrazo: Date.now() - p.criado <= TEMPO * 1000 + FOLGA };
       await S.poeProva(String(b.id), p);
     }
-    const itens = p.qs.map((q, i) => ({ n: q.n, cap: q.cap, resposta: p.fim.resp[i], certo: p.fim.resp[i] === q.certa, ...(p.acesso ? explica(q) : { certa: q.certa, sec: q.sec }) }));
+    const itens = p.qs.map((q, i) => ({ n: q.n, cap: q.cap, resposta: p.fim.resp[i], certo: acertou(q, p.fim.resp[i]), ...(p.acesso ? explica(q) : { certa: q.certa, sec: q.sec }) }));
     const acertos = p.fim.acertos, caps = {};
     for (const x of itens) { caps[x.cap] = caps[x.cap] || { certas: 0, total: 0 }; caps[x.cap].total++; if (x.certo) caps[x.cap].certas++; }
     const giros = girosDa(p);
