@@ -111,7 +111,16 @@
         if (x === 'cartao') { $('#kTem').hidden = !!sess; $('#kErro').hidden = true; abre('#mCartao'); }
       };
     });
+    pintaSala();
   }
+  // a cena do topo: a carteira vazia faz o mesmo que o botão principal, e o quadro mostra a que horas a prova acabaria
+  function pintaSala() {
+    var bt = $('#sAcoes [data-acao="continuar"]') || $('#sAcoes [data-acao="prova"]'), m = $('#s3Mesa'), hr = $('#s3Hora'), volta = bt && bt.dataset.acao === 'continuar', d = new Date(Date.now() + 36e5);
+    m.disabled = !bt; m.onclick = function () { if (bt) bt.click(); };
+    m.querySelector('span').textContent = bt ? volta ? 'Voltar pra prova' : 'Começar a prova' : eu && !eu.erro ? 'Volte amanhã' : '';
+    hr.innerHTML = bt && !volta ? 'Se você sentar agora, termina até as <b>' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '</b>' : '';
+  }
+  setInterval(function () { if (!$('#sInicio').hidden) pintaSala(); }, 30000);
 
   // as regras da sala, antes do relógio começar (o relógio só começa no "Começar a prova")
   function regras(bt) {

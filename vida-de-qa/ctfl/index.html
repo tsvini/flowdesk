@@ -16,8 +16,8 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../img/icon.png">
-<link rel="preload" as="image" href="../img/vini_fiscal.webp">
-<link rel="stylesheet" href="sala.css?v=18">
+<link rel="preload" as="image" href="../img/ctfl_prova.webp" imagesrcset="../img/ctfl_prova_p.webp 836w, ../img/ctfl_prova.webp 1672w" imagesizes="(max-width:760px) 140vw, (max-width:1400px) 100vw, 1400px">
+<link rel="stylesheet" href="sala.css?v=19">
 </head>
 <body>
 <header class="topo"><div class="in">
@@ -27,11 +27,19 @@
 
 <main id="sInicio" class="tela-inicio">
   <section class="hero">
-    <figure class="hero-arte"><img src="../img/vini_fiscal.webp" alt="O Vini, fiscal da sala de prova, com o cronômetro e a prancheta" width="1086" height="1448"></figure>
+    <div class="s3">
+      <div class="s3-cena"><div class="s3-tela">
+        <img src="../img/ctfl_prova.webp" srcset="../img/ctfl_prova_p.webp 836w, ../img/ctfl_prova.webp 1672w" sizes="(max-width:760px) 140vw, (max-width:1400px) 100vw, 1400px" alt="Uma sala de prova: o Vini, de cronômetro na mão, vigia os bugs do FlowDesk fazendo a prova. Um dorme, um espia o vizinho, um copia do outro. Na frente tem uma carteira vazia, a sua" width="1672" height="941" fetchpriority="high">
+        <p class="s3-mini" aria-hidden="true">40 questões<br>60 minutos</p>
+        <button type="button" class="s3-mesa" id="s3Mesa" tabindex="-1" aria-hidden="true" disabled><i></i><span></span></button>
+      </div></div>
+      <div class="s3-quadro">
+        <p class="aberta"><i></i>Sala aberta · simulado em português</p>
+        <h1>Faça a prova do CTFL antes da prova de verdade</h1>
+        <p class="s3-hora" id="s3Hora"></p>
+      </div>
+    </div>
     <div class="hero-tx">
-      <p class="aberta"><i></i>Sala aberta · simulado em português</p>
-      <h1>Faça a prova do CTFL antes da prova de verdade</h1>
-      <p class="lead">O Vini é o fiscal. A prova tem o formato da oficial e muda cada vez que você entra.</p>
       <div class="ticket" role="group" aria-label="Como é a prova">
         <div class="tk-main">
           <p class="tk-head"><img src="../img/icon.png" alt=""><span>Cartão de confirmação</span><b>CTFL 4.0</b></p>
@@ -44,9 +52,12 @@
         </div>
         <div class="tk-stub"><span>Prova grátis</span><b>1 por dia</b><i class="barras" aria-hidden="true"></i></div>
       </div>
+      <div class="hero-ac">
+      <p class="lead">O Vini é o fiscal. A prova tem o formato da oficial e muda cada vez que você entra.</p>
       <div class="acoes" id="sAcoes"></div>
       <p class="aviso" id="sAviso" hidden></p>
       <a class="placa-topo" href="#hall"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v3h5v4a6 6 0 0 1-6 6h-.6a7 7 0 0 1-4 3.300V24h4.600v4H10v-4h4.600v-3.700a7 7 0 0 1-4-3.300H10a6 6 0 0 1-6-6V7h5zm0 6H7v1a3 3 0 0 0 2 2.800zm14 0v3.800A3 3 0 0 0 25 11v-1z"/></svg><span><b>Hall dos gabaritos</b><span id="sHallTopo">Quem acerta as 40 entra no Hall.</span></span></a>
+      </div>
     </div>
   </section>
 
@@ -288,6 +299,6 @@
 </div>
 <div class="toast" id="sToast" role="status" aria-live="polite"></div>
 <footer><div class="in"><span>© 2026 Vinícius Torales · simulado independente, não é a prova oficial do ISTQB/BSTQB</span><span><i class="so-fora"><a href="../">Cursos</a> · </i><a href="../tutoriais/">Tutoriais grátis</a></span></div></footer>
-<script src="sala.js?v=27"></script>
+<script src="sala.js?v=28"></script>
 </body>
 </html>
