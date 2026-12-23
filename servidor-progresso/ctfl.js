@@ -92,18 +92,16 @@ export function montaProva(banco, vistas = []) {
 const publica = (p) => p.map((q) => ({ n: q.n, q: q.q, alt: q.alt }));
 const explica = (q) => ({ certa: q.certa, pq: q.pq, vini: q.vini, sec: q.sec, lo: q.lo });
 
-// ---------- o cartão: um código por mês, tirado do segredo (vale o do mês e o do mês anterior) ----------
-async function codigoDoMes(segredo, ym) {
+// ---------- o cartão: um código fixo, tirado do segredo (não muda com o mês: o arquivo da aula de Setup nunca vence) ----------
+// Se o código vazar: some mais uma edição na lista e tire a antiga (quem já ativou o cartão continua com ele)
+const EDICOES = ['curso-1'];
+async function codigoDaEdicao(segredo, edicao) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(segredo), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const b = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('ctfl|' + ym)));
+  const b = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('ctfl|' + edicao)));
   const A = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
   return 'CTFL-' + [...b.slice(0, 6)].map((x) => A[x % A.length]).join('');
 }
-const mesBR = (ms) => new Date(ms - 3 * 3600e3).toISOString().slice(0, 7);
-export async function codigosValidos(segredo, agora = Date.now()) {
-  const d = new Date(agora - 3 * 3600e3); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1);
-  return [await codigoDoMes(segredo, mesBR(agora)), await codigoDoMes(segredo, d.toISOString().slice(0, 7))];
-}
+export const codigosValidos = (segredo) => Promise.all(EDICOES.map((e) => codigoDaEdicao(segredo, e)));
 // semana de segunda a domingo, no horário de Brasília
 const semanaBR = (ms) => { const d = new Date(ms - 3 * 3600e3); const dia = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - dia); return d.toISOString().slice(0, 10); };
 const diaBR = (ms) => new Date(ms - 3 * 3600e3).toISOString().slice(0, 10);
