@@ -145,7 +145,7 @@ const N2 = (() => {
       ['As regras da casa num arquivo', 'AGENTS.md, CLAUDE.md ou .github/copilot-instructions.md', (s) => s.paths.some((p) => /^(AGENTS|CLAUDE)\.md$|^\.github\/copilot-instructions\.md$/.test(p))],
       ['O plano dos cartões do topo', 'Um plano em specs/, revisado contra o card', (s) => s.paths.some((p) => /(^|\/)specs\/.+\.md$/.test(p) && !/README\.md$/i.test(p) && !/^ia\//.test(p))],
       ['Teste dos cartões do topo', 'Confere o resumo-quente com o clima trocado por você', (s) => /resumo-quente/.test(codigo(s)) && /maisQuente|resumo-quente/.test(texto(s, /\.(spec|test)\.(ts|js|mjs)$/))],
-      ['O link da previsão com test.fail', 'Recarrega a página e cita o card', (s) => /test\.fail\([\s\S]{0,300}(link|endere[cç]o)/i.test(codigo(s)) && /\.reload\(/.test(codigo(s))],
+      ['O link da previsão com test.fail', 'Recarrega, ou abre o endereço numa página nova, e cita o card', (s) => /test\.fail\([\s\S]{0,300}(link|endere[cç]o)/i.test(codigo(s)) && /\.reload\(|\.newPage\(/.test(codigo(s))],
       ['Um PR com a prova', 'Um PR aceito que conta que o teste ficou vermelho com ?cartoes=bug', (s) => (s.prs || []).some((p) => /cartoes=bug/.test(p.texto + p.titulo))],
     ] },
     { mod: 8, ep: 'EP56', titulo: 'Desafio final', itens: [
