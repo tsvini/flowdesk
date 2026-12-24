@@ -82,7 +82,7 @@ function desenhaMissoes(s) {
   s = s || LS.get('n2:ultimaLeitura', null);
   const ok = LS.get('n2:ok', {});
   $('#missoes').innerHTML = MISSOES.map((m) => {
-    const res = m.itens.map(([t, d, f], i) => { const k = `${m.ep}-${i}`; const v = s ? !!f(s) : !!ok[k] || (m.ep === 'EP50' && i === 0 && !!reports().sexta); if (v) ok[k] = true; return [t, d, v || !!ok[k]]; });
+    const res = m.itens.map(([t, d, f], i) => { const k = `${m.ep}-${i}`; const v = s ? !!f(s) : !!ok[k] || (m.ep === 'EP56' && i === 0 && !!reports().sexta); if (v) ok[k] = true; return [t, d, v || !!ok[k]]; });
     const todas = res.every((x) => x[2]);
     return `<div class="n2-mod"><h2>Módulo ${m.mod} · ${esc(m.titulo)}</h2><span>Missão do ${m.ep}${todas ? ' · concluída' : ''}</span></div>
       <section class="n2-card" data-test="n2-missao-${m.ep}">${res.map(([t, d, v], i) => `<div class="n2-item ${v ? 'ok' : ''}" data-test="n2-item-${m.ep}-${i}"><b class="c">✓</b><div><strong>${esc(t)}</strong><small>${esc(d)}</small></div></div>`).join('')}</section>`;
@@ -107,7 +107,7 @@ $('#conferir').onclick = async () => {
   // guarda só o resultado de cada item, não o código do aluno
   const ok = LS.get('n2:ok', {}); MISSOES.forEach((m) => m.itens.forEach(([, , f], i) => { if (f(s)) ok[`${m.ep}-${i}`] = true; })); LS.set('n2:ok', ok);
   LS.set('n2:robo', robo(s)); LS.set('n2:resumo', N2.resumo(s)); LS.set('n2:conferidoEm', new Date().toISOString());
-  msg.className = 'n2-msg ok'; msg.textContent = `Conferido: ${s.repo} (${s.paths.length} arquivos, ${s.runs.length} execuções agendadas no Actions).`;
+  msg.className = 'n2-msg ok'; msg.textContent = `Conferido: ${s.repo} (${s.paths.length} arquivos, ${s.runs.length} ${s.runs.length === 1 ? 'execução agendada' : 'execuções agendadas'} no Actions).`;
   $('#quando').textContent = '';
   desenhaMissoes(s); desenhaRobo(s);
 };

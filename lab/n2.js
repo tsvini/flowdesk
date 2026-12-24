@@ -62,7 +62,7 @@ const N2 = (() => {
     { id: 'area-principal', ep: 'EP34', titulo: 'Falta a área principal da página', prazo: 'sprint 22', re: [/(principal|main|landmark)/i] },
     { id: 'regioes', ep: 'EP34', titulo: 'Conteúdo fora das regiões', prazo: 'sprint 22', re: [/(regi[aã]o|regi[oõ]es|region|landmark)/i] },
     { id: 'refatoracao', ep: 'EP47', titulo: 'A versão 2.5 voltou a mostrar −2,5 como −2°', re: [/2[,.]5/, /([-−]\s*[23]\b|arredond)/i] },
-    { id: 'sexta', ep: 'EP49', titulo: 'Sexta, 23h: Dubai sem temperatura', re: [/dubai/i, /(nan|sem temperatura|temperatura)/i, /(campo|temperature_2m|2M|nome)/i] },
+    { id: 'sexta', ep: 'EP55', titulo: 'Sexta, 23h: Dubai sem temperatura', re: [/dubai/i, /(nan|sem temperatura|temperatura)/i, /(campo|temperature_2m|2M|nome)/i] },
   ];
   const reports = () => LS.get('n2:reports', {});
   function confereReport(id, r) {
@@ -98,7 +98,7 @@ const N2 = (() => {
       ['Script typecheck com tsc --noEmit', 'O Playwright não confere tipos sozinho (EP02B)', (s) => /"[^"]+"\s*:\s*"[^"]*\btsc\b[^"]*--noEmit/.test(texto(s, /(^|\/)package\.json$/))],
       ['Lint com o plugin do Playwright', 'eslint-plugin-playwright no package.json (EP02B)', (s) => /"eslint-plugin-playwright"\s*:/.test(texto(s, /(^|\/)package\.json$/))],
       ['Teste que confere as 8 filiais', 'Seletor pelo começo filial- e toHaveCount(8)', (s) => /filial-/.test(codigo(s)) && /toHaveCount\(\s*(8|[\w.]+\.length)\s*\)/.test(codigo(s))],
-      ['Pin de Londres achado pelo papel', "getByRole('button', { name: 'Londres' }) (EP05A)", (s) => /getByRole\(\s*['"]button['"]\s*,\s*\{[^}]*name\s*:\s*(['"]|\/\^?)Londres/.test(codigo(s))],
+      ['Pin de Londres achado pelo papel', "getByRole('button', { name: 'Londres' }) (EP05A)", (s) => /getByRole\(\s*['"]button['"]\s*,\s*\{[^}]*name\s*:\s*((['"]|\/\^?)Londres|nomeDaFilial\()/.test(codigo(s))], // depois do EP10 o nome vem da ClimaPage
     ] },
     { mod: 1, ep: 'EP15', titulo: 'A tela mente', itens: [
       ['Tela conferida contra a API', 'waitForResponse ouvindo a API do clima', (s) => /waitForResponse/.test(codigo(s)) && /(open-meteo|forecast)/i.test(codigo(s))],
@@ -137,7 +137,7 @@ const N2 = (() => {
       // vale verde ou vermelha: um robô vermelho rodou e fez o trabalho dele (um fato errado do FlowBot ao vivo não tira a missão do aluno)
       ['Rodou agendado nas últimas 48 horas', 'Uma execução agendada que terminou, verde ou vermelha', (s) => s.runs.some((r) => r.event === 'schedule' && ['success', 'failure'].includes(r.conclusion) && horas(r.created_at) <= 48)],
     ] },
-    { mod: 7, ep: 'EP50', titulo: 'Desafio final', itens: [
+    { mod: 8, ep: 'EP56', titulo: 'Desafio final', itens: [
       ['Card do bug de sexta', 'Reportado aqui nesta página', () => !!reports().sexta],
       ['Teste que pega o bug de sexta', 'Um teste que abre ?versao=sexta e confere Dubai', (s) => /dubai/i.test(codigo(s)) && /versao=sexta/.test(codigo(s) + workflows(s))],
     ] },
@@ -156,7 +156,7 @@ const N2 = (() => {
     return { ...base, cor: ficou, titulo: `O robô rodou em ${quando} e ficou ${ficou}`, tx: ficou === 'verde' ? 'Tudo certo nas filiais.' : 'Abre a issue que o workflow criou e o relatório publicado.' };
   }
 
-  // números do cartão de conclusão (EP51): só contagens, nada do código do aluno
+  // números do cartão de conclusão (EP57): só contagens, nada do código do aluno
   function resumo(s) {
     // test('…') do Playwright e, pra quem usa Gherkin, os cenários dos .feature
     const testes = (codigo(s).match(/\btest(?:\.only)?\s*\(\s*['"`]/g) || []).length
