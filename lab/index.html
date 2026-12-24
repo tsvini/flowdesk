@@ -353,6 +353,7 @@ const NF=corr('nome-falado');
 if(corr('anuncio-flowbot')){const f=document.getElementById('flowbot');f.setAttribute('role','status');f.setAttribute('aria-live','polite')}
 const arred=v=>(corr('arredonda')&&!(DEPOIS_DA_25&&!corr('refatoracao')))?Math.sign(v)*Math.round(Math.abs(v)):Math.round(v);
 const VERSAO=new URLSearchParams(location.search).get('versao')||'';
+const CARTOES_BUG=new URLSearchParams(location.search).get('cartoes')==='bug';
 const DEPOIS_DA_25=VERSAO==='refatoracao'||VERSAO==='sexta';
 const REN=DEPOIS_DA_25?{temperatura:'temp',linha:'tabela'}:{};
 const dt=(base,id)=>(REN[base]||base)+'-'+id;
@@ -420,7 +421,9 @@ function desenhaMapa(){
   else{av.hidden=true;av.innerHTML='';delete av.dataset.estado}
 
   const chuvosas=FIL.filter(f=>f.clima==='chuva'||f.clima==='tempestade').length;
-  const q=FIL.reduce((a,b)=>b.t>a.t?b:a),fr=FIL.reduce((a,b)=>b.t<a.t?b:a);
+  // ?cartoes=bug (EP52): compara as temperaturas como texto, e aí 9 fica maior que 31
+  const comp=CARTOES_BUG?(x,y)=>(String(x)>String(y)?1:String(x)<String(y)?-1:0):(x,y)=>x-y;
+  const q=FIL.reduce((a,b)=>comp(b.t,a.t)>0?b:a),fr=FIL.reduce((a,b)=>comp(b.t,a.t)<0?b:a);
   document.getElementById('rChuvaRot').textContent=datasReais&&dataDoDado?`Chuva em ${fmt(dataDoDado,{day:'2-digit',month:'2-digit'})}`:'Chuva agora';
   document.getElementById('rChuva').textContent=carregando?'':chuvosas?`${chuvosas} ${chuvosas>1?'filiais':'filial'}`:'Nenhuma';
   document.getElementById('rQuente').textContent=carregando?'':`${q.nome} ${q.t}°`;
@@ -475,7 +478,8 @@ function abreSala(id,dia=2){const f=FIL.find(x=>x.id===id);st.cidade=id;st.dia=d
   st.doSalvo=estado!=='ao-vivo';
   ['dia','nublado','noite','noite-nublada'].forEach(v=>{carrega(`img/${id}-${v}.jpg`);mascaraDe(`img/${id}-${v}.jpg`)});
   document.getElementById('vmapa').classList.add('off');document.getElementById('sala').classList.add('on');scrollTo(0,0);tam();atualiza();
-  try{history.replaceState(null,'','#'+id)}catch(e){}
+  // corrigido=link-do-dia (EP53): o endereço guarda o dia escolhido, e o link da previsão abre na previsão
+  try{history.replaceState(null,'','#'+id+(corr('link-do-dia')&&dia!==2?'/'+dia:''))}catch(e){}
   buscaResumo(id)}
 // PROTÓTIPO LOCAL do resumo do FlowBot: uma chamada própria por filial; ?flowbot=gravado usa o resumo gravado
 const FLOWBOT_PARAM=new URLSearchParams(location.search).get('flowbot');
@@ -624,7 +628,7 @@ function quadro(t){
 
 desenhaMapa();noite();buscaAoVivo();setInterval(()=>buscaAoVivo(),15*60000);setInterval(()=>{if(!document.getElementById('sala').classList.contains('on')){desenhaMapa();noite()}},60000);
 requestAnimationFrame(quadro);
-if(location.hash&&FIL.some(f=>'#'+f.id===location.hash))abreSala(location.hash.slice(1));
+{const [id,d]=location.hash.slice(1).split('/');if(FIL.some(f=>f.id===id))abreSala(id,corr('link-do-dia')&&/^[0-5]$/.test(d||'')?+d:2)}
 }
 </script>
 <script>addEventListener('load', () => { document.title = 'Filiais · FlowDesk Lab'; });</script>

@@ -37,7 +37,8 @@ const N2 = (() => {
         ...codigos.slice(0, 80), ...paths.filter((p) => /\.feature$/.test(p) && !ignora.test(p)).slice(0, 40)])].filter(Boolean);
       const arquivos = {}; await Promise.all(ler.map(async (p) => { arquivos[p] = await raw(p); }));
       const ag = (await api('/actions/runs?event=schedule&per_page=20')) || {}, runs = ag.workflow_runs || []; // só as agendadas: é o robô
-      return { repo, branch: br, paths, arquivos, cfgPath, runs, runsTotal: ag.total_count || runs.length, url: info.html_url, api, raw };
+      const fechados = await api('/pulls?state=closed&per_page=30'), prs = (Array.isArray(fechados) ? fechados : []).filter((p) => p.merged_at).map((p) => ({ titulo: p.title || '', texto: p.body || '' })); // módulo 7: o PR com o teste do agente
+      return { repo, branch: br, paths, arquivos, cfgPath, prs, runs, runsTotal: ag.total_count || runs.length, url: info.html_url, api, raw };
     } catch (e) {
       return { erro: e.message === 'limite' ? 'O GitHub limita as consultas sem login a 60 por hora. Espera um pouco e tenta de novo.' : 'Não deu pra falar com o GitHub agora. Tenta de novo daqui a pouco.' };
     }
@@ -62,6 +63,7 @@ const N2 = (() => {
     { id: 'area-principal', ep: 'EP34', titulo: 'Falta a área principal da página', prazo: 'sprint 22', re: [/(principal|main|landmark)/i] },
     { id: 'regioes', ep: 'EP34', titulo: 'Conteúdo fora das regiões', prazo: 'sprint 22', re: [/(regi[aã]o|regi[oõ]es|region|landmark)/i] },
     { id: 'refatoracao', ep: 'EP47', titulo: 'A versão 2.5 voltou a mostrar −2,5 como −2°', re: [/2[,.]5/, /([-−]\s*[23]\b|arredond)/i] },
+    { id: 'link-do-dia', ep: 'EP53', titulo: 'O link da previsão abre no dia de hoje', re: [/(link|endere[cç]o|url|recarreg|atualiz|F5)/i, /(hoje|agora)/i, /(previs[aã]o|amanh[aã]|dia escolhido|outro dia)/i] },
     { id: 'sexta', ep: 'EP55', titulo: 'Sexta, 23h: Dubai sem temperatura', re: [/dubai/i, /(nan|sem temperatura|temperatura)/i, /(campo|temperature_2m|2M|nome)/i] },
   ];
   const reports = () => LS.get('n2:reports', {});
@@ -136,6 +138,15 @@ const N2 = (() => {
       ['Teste instável conta como falha', 'failOnFlakyTests no config', (s) => /failOnFlakyTests\s*:/.test(cfg(s))],
       // vale verde ou vermelha: um robô vermelho rodou e fez o trabalho dele (um fato errado do FlowBot ao vivo não tira a missão do aluno)
       ['Rodou agendado nas últimas 48 horas', 'Uma execução agendada que terminou, verde ou vermelha', (s) => s.runs.some((r) => r.event === 'schedule' && ['success', 'failure'].includes(r.conclusion) && horas(r.created_at) <= 48)],
+    ] },
+    { mod: 7, ep: 'EP54', titulo: 'Seu agente de testes', itens: [
+      // vale qualquer --loop: .github/agents, .claude/agents, .codex/agents ou .opencode/prompts
+      ['Os agentes do Playwright no projeto', 'npx playwright init-agents, com a ferramenta que você usa', (s) => s.paths.some((p) => /playwright[-_]test[-_]planner/.test(p))],
+      ['As regras da casa num arquivo', 'AGENTS.md, CLAUDE.md ou .github/copilot-instructions.md', (s) => s.paths.some((p) => /^(AGENTS|CLAUDE)\.md$|^\.github\/copilot-instructions\.md$/.test(p))],
+      ['O plano dos cartões do topo', 'Um plano em specs/, revisado contra o card', (s) => s.paths.some((p) => /(^|\/)specs\/.+\.md$/.test(p) && !/README\.md$/i.test(p) && !/^ia\//.test(p))],
+      ['Teste dos cartões do topo', 'Confere o resumo-quente com o clima trocado por você', (s) => /resumo-quente/.test(codigo(s)) && /maisQuente|resumo-quente/.test(texto(s, /\.(spec|test)\.(ts|js|mjs)$/))],
+      ['O link da previsão com test.fail', 'Recarrega a página e cita o card', (s) => /test\.fail\([\s\S]{0,300}(link|endere[cç]o)/i.test(codigo(s)) && /\.reload\(/.test(codigo(s))],
+      ['Um PR com a prova', 'Um PR aceito que conta que o teste ficou vermelho com ?cartoes=bug', (s) => (s.prs || []).some((p) => /cartoes=bug/.test(p.texto + p.titulo))],
     ] },
     { mod: 8, ep: 'EP56', titulo: 'Desafio final', itens: [
       ['Card do bug de sexta', 'Reportado aqui nesta página', () => !!reports().sexta],
