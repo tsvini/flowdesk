@@ -540,7 +540,9 @@ const D1_MISSAO = { id: 'd1', titulo: 'Desafio de efetivação: FD-118', aula: '
   ['Teste as 5 regras e reporte o que achar', (d) => !!(d.desafio || {}).entregue],
   ['Passe com 70 pontos e pelo menos 2 bugs', (d) => (d.conquistas || []).includes('d1')]] };
 const d1Aberto = (d = dados()) => !!d && (d.conquistas || []).includes('ep14') && !(d.conquistas || []).includes('d1');
-const BUG_D1 = () => VERSAO === 16 && d1Aberto();
+// quem passou no Desafio 1 sem fotografar os três chefões volta ao covil pelo Bosstiário: chamados.html?covil=1 mostra a lista como era na Sprint 16, só nessa visita
+const COVIL1 = () => qs.get('covil') === '1' && ((dados() || {}).conquistas || []).includes('d1');
+const BUG_D1 = () => (VERSAO === 16 && d1Aberto()) || COVIL1();
 function garanteDesafio(d) {
   if (!(d.conquistas || []).includes('ep14') || (d.conquistas || []).includes('d1') || d.cards.some((c) => c.id === 'FD-118')) return;
   d.cards.push({ id: 'FD-118', titulo: 'Filtros da lista de chamados', coluna: 'qa', resp: 'voce', tipo: 'story', prioridade: 'Alta', descricao: 'O suporte perde tempo procurando chamado na lista. Filtrar por cliente, status e período, e limpar tudo com um clique.', criterios: [...D1_REGRAS], ok: [], comentarios: [] });
@@ -1340,6 +1342,7 @@ PAGINAS.chamados = () => {
   casca('chamados', `<div class="ch-topo"><div><h2 data-test="titulo-pagina">Chamados</h2><div class="sub">Pedidos de ajuda dos clientes do FlowDesk. É aqui que o suporte trabalha todo dia.</div></div>
       <a class="btn" href="novo-chamado.html" data-test="novo-chamado">+ Novo chamado</a></div>
     ${d1Aberto() ? `<a class="testa-aqui" href="card.html?id=FD-118"><span class="ta-ic">${ico('card')}</span><div><b>Desafio 1: você está testando os filtros desta lista</b><span>Card FD-118 · Filtros da lista de chamados. Cliente, status, período e limpar.</span></div><i>Ver o card ${ico('seta')}</i></a>`
+      : COVIL1() ? `<a class="testa-aqui" href="bestiario.html#chefoes" data-test="covil-aviso"><span class="ta-ic">${ico('bugreal')}</span><div><b>Você voltou ao covil do Desafio 1</b><span>Aqui a lista ainda está com os bugs da Sprint 16. Ache o bug e aperte a câmera com ele na tela.</span></div><i>Sair do covil ${ico('seta')}</i></a>`
       : `<a class="testa-aqui" href="card.html?id=FD-101"><span class="ta-ic">${ico('card')}</span><div><b>Você está testando a tela de Novo chamado</b><span>Card FD-101 · Criar chamado. Cada chamado que você cria aparece nesta lista.</span></div><i>Ver o card ${ico('seta')}</i></a>`}
     <div class="ch-filtros"><label class="busca">${SVG('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')}<input id="busca" type="search" placeholder="Buscar pelo título" data-test="busca-chamado" aria-label="Buscar pelo título"></label>
       <div class="chips" role="group" aria-label="Filtrar por status"><button type="button" class="chip on" data-st="">Todos <b>${n('')}</b></button>${STATUS.map((st) => `<button type="button" class="chip" data-st="${st}"><i style="background:${COR_ST[st]}"></i>${st} <b>${n(st)}</b></button>`).join('')}</div>
@@ -1348,7 +1351,7 @@ PAGINAS.chamados = () => {
         <select class="in" id="fPer" data-test="filtro-periodo" aria-label="Filtrar por período"><option value="">Qualquer data</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select>
         <button type="button" class="btn sec peq" id="fLimpa" data-test="limpar-filtros">Limpar filtros</button></div>` : ''}</div>
     <div class="ch-lista"><table class="tabela ch-tab"><thead><tr><th>Nº</th><th>Título</th><th>Cliente</th><th>Status</th><th>Criado</th></tr></thead><tbody id="linhas"></tbody></table></div>
-    ${d1Aberto() ? '' : `<div class="ch-dica">${fala('vinicius', 'DICA DO VINÍCIUS', dica)}</div>`}`);
+    ${d1Aberto() || COVIL1() ? '' : `<div class="ch-dica">${fala('vinicius', 'DICA DO VINÍCIUS', dica)}</div>`}`);
   const pinta = () => {
     const b = $('#busca').value.trim().toLowerCase(), f = $('#filtro').value;
     $$('.chips .chip').forEach((c) => c.classList.toggle('on', c.dataset.st === f));

@@ -848,7 +848,7 @@
           <span class="bb-portal">${PORTAL[b[0]][1]}</span><span class="bb-fig"><img class="bb-portimg" src="${IMG}portal.webp" alt="">${ok ? corpo(b[0]) : sombra(b[0])}</span>
           <span class="bb-nm">${ok ? esc(b[1]) : '???'}</span><span class="bb-pista">${ok ? `Derrotado em ${dataBR(e.cap[b[0]].quando).split(" ")[0]}` : aberto ? esc(HABITAT[b[0]] || '') : 'Libera no Desafio 2'}</span></button>`; };
       return `<section class="bb-cov ${aberto ? '' : 'bb-fecha'}" data-test="covil-${k}"><h3><span class="bs-gm" style="--c:var(--chefao)"></span>${COVIL[k][0]} · ${COVIL[k][1]} <em>${n}/${C.length}</em></h3>
-        <div class="bb-portais">${C.map(card).join('')}</div>${aberto ? '' : `<p class="bb-trava">${CAD}O covil do Desafio 2 abre no fim do módulo 9.</p>`}</section>`;
+        <div class="bb-portais">${C.map(card).join('')}</div>${k === 1 && n < C.length && conq().includes('d1') ? `<div class="bb-volta"><p>Passou no desafio sem fotografar todos? O covil continua aberto pra você.</p><a class="btn" href="chamados.html?covil=1" data-test="voltar-covil">Voltar ao covil</a></div>` : ''}${aberto ? '' : `<p class="bb-trava">${CAD}O covil do Desafio 2 abre no fim do módulo 9.</p>`}</section>`;
     }).join('');
     ficha(e);
   }
