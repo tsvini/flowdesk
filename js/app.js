@@ -23,8 +23,83 @@ const migra = (d) => { if (!d) return d; const base = semente(); for (const k of
 const garanteDia2 = (d) => { const f = (d.cards || []).find((c) => c.id === 'FD-101'); if (!f || f.coluna !== 'dev') return;
   const dia2 = d.dia2 || (d.conquistas || []).some((c) => c !== 'ep00') || ((d.planos || {})['FD-101'] || []).length > 0;
   if (!dia2) return; f.coluna = 'qa'; const tp = (d.chat || {})['time-produto']; if (tp && !tp.some((m) => /pronto pra QA/.test(m.tx))) tp.push({ de: 'gabriela', tx: 'Bom dia! O FD-101 tá pronto pra QA, pode testar quando quiser 🚀', quando: agora() }); };
-const dados = () => { if (!D) { D = migra(LS.get(chaveDados(), null)); if (D) { garanteDia2(D); andaSprint(D); garanteDesafio(D); garanteD2(D); } } return D; };
-const salvar = () => { LS.set(chaveDados(), D); nuvemSalva(); };
+const dados = () => { if (!D) { D = migra(LS.get(chaveDados(), null)); anotaBase(); if (D) { garanteDia2(D); andaSprint(D); garanteDesafio(D); garanteD2(D); } } return D; };
+// ---------- várias abas abertas ----------
+// Cada aba guarda uma cópia do progresso (D). Antes de salvar, a aba junta o que as outras gravaram, em vez de passar por cima.
+// _base é o progresso como esta aba viu pela última vez: comparando com ele dá pra saber o que mudou aqui e o que mudou lá.
+let _base = null, _baseDe = null, _digitou = false;
+const ABAS = !window.Cypress;  // nos testes do aluno tem uma aba só, e o próprio teste mexe no armazenamento
+const cru = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+function anotaBase() { _baseDe = chaveDados(); _base = cru(_baseDe); }
+const _obj = (x) => !!x && typeof x === 'object';
+const _igual = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+const _comId = (l) => l.every((x) => _obj(x) && x.id !== undefined);
+function junta(base, meu, deles) {
+  if (_igual(meu, base) || _igual(meu, deles)) return deles;
+  if (_igual(deles, base)) return meu;
+  if (Array.isArray(meu) && Array.isArray(deles)) {
+    const b = Array.isArray(base) ? base : [], id = _comId(meu) && _comId(deles) && _comId(b), k = (x) => (id ? String(x.id) : JSON.stringify(x));
+    if (!id && b.length && [...b, ...meu, ...deles].every(_obj) && meu.length >= b.length && deles.length >= b.length) {  // lista sem id (cenários do plano, mensagens): a posição vale, porque a rodada aponta pra ela
+      const r = b.map((x, i) => junta(x, meu[i], deles[i])), novos = deles.slice(b.length), tem = new Set(novos.map(k));
+      return [...r, ...novos, ...meu.slice(b.length).filter((x) => !tem.has(k(x)))];
+    }
+    const mb = new Map(b.map((x) => [k(x), x])), mm = new Map(meu.map((x) => [k(x), x])), md = new Set(deles.map(k)), r = [];
+    for (const x of deles) { const c = k(x); if (mm.has(c)) r.push(id ? junta(mb.get(c), mm.get(c), x) : x); else if (!mb.has(c) || (id && !_igual(x, mb.get(c)))) r.push(x); }  // apagado aqui e parado lá: sai
+    for (const x of meu) { const c = k(x); if (!md.has(c) && (!mb.has(c) || (id && !_igual(x, mb.get(c))))) r.push(x); }
+    return r;
+  }
+  if (_obj(meu) && _obj(deles) && !Array.isArray(meu) && !Array.isArray(deles)) {
+    const b = _obj(base) ? base : {}, r = {};
+    for (const c of new Set([...Object.keys(deles), ...Object.keys(meu)])) { const v = junta(b[c], meu[c], deles[c]); if (v !== undefined) r[c] = v; }
+    return r;
+  }
+  return meu === undefined ? deles : meu;
+}
+// passa o resultado pra dentro do mesmo objeto, porque a tela aberta segura referências pra ele (o card, a lista de cenários...)
+function passaPra(alvo, novo) {
+  const cabe = (a, n) => _obj(a) && _obj(n) && Array.isArray(a) === Array.isArray(n);
+  if (Array.isArray(alvo)) {
+    const id = _comId(alvo) && _comId(novo), m = new Map(alvo.map((x) => [id ? x.id : JSON.stringify(x), x]));
+    const l = novo.map((n) => { const a = m.get(id ? n.id : JSON.stringify(n)); return cabe(a, n) ? passaPra(a, n) : n; });
+    alvo.length = 0; for (const x of l) alvo.push(x); return alvo;
+  }
+  for (const c of Object.keys(alvo)) if (!(c in novo)) delete alvo[c];
+  for (const c of Object.keys(novo)) { if (cabe(alvo[c], novo[c])) passaPra(alvo[c], novo[c]); else alvo[c] = novo[c]; }
+  return alvo;
+}
+// traz pra esta aba o que as outras gravaram; devolve true se veio coisa nova
+function juntaAbas() {
+  if (!ABAS || !D || _baseDe !== chaveDados()) return false;
+  const la = cru(_baseDe); if (!la || la === _base) return false;
+  try { const deles = JSON.parse(la); if (!_obj(deles)) return false; const antes = JSON.stringify(D);
+    passaPra(D, JSON.parse(JSON.stringify(junta(_base ? JSON.parse(_base) : {}, JSON.parse(antes), deles)))); _base = la; return JSON.stringify(D) !== antes;
+  } catch (e) { return false; }
+}
+const salvar = () => {
+  if (ABAS && _baseDe && _baseDe !== chaveDados() && _base) { location.reload(); return; }  // outra aba trocou de conta: não grava o progresso de um aluno na conta do outro
+  juntaAbas(); LS.set(chaveDados(), D); anotaBase(); _digitou = false; nuvemSalva();
+};
+// outra aba gravou: junta na hora e, quando o aluno voltar pra cá, mostra a tela atualizada (sem perder o que ele estiver digitando)
+let _abaVelha = false;
+if (ABAS) {
+  addEventListener('input', () => { _digitou = true; }, true);
+  const digitando = () => _digitou || [...document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"], .modal-fundo')].some((m) => m.getClientRects().length && getComputedStyle(m).visibility !== 'hidden' && getComputedStyle(m).opacity !== '0');
+  const mostra = () => {
+    if (!_abaVelha || document.visibilityState !== 'visible' || !document.hasFocus()) return;
+    if (!digitando()) { _abaVelha = false; location.reload(); return; }
+    if (document.querySelector('[data-test="aba-atualizar"]')) return;
+    const b = document.createElement('div'); b.className = 'toast'; b.dataset.test = 'aba-atualizar'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span>Seu progresso mudou em outra aba. Termina o que está fazendo e atualiza a página.</span><button type="button" class="toast-x" aria-label="Fechar mensagem">×</button>';
+    b.querySelector('button').onclick = () => b.remove(); document.body.appendChild(b); setTimeout(() => b.remove(), 12000);
+  };
+  addEventListener('storage', (e) => {
+    const s = sessao();
+    if (e.key === 'fd:sessao') { if (_baseDe) _abaVelha = true; mostra(); return; }
+    if (!s || (e.key !== chaveDados() && e.key !== 'fd:bestiario:' + s)) return;
+    if (e.key === chaveDados() ? juntaAbas() : e.oldValue !== e.newValue) _abaVelha = true;
+  });
+  addEventListener('focus', () => setTimeout(mostra, 60)); document.addEventListener('visibilitychange', () => setTimeout(mostra, 60));
+}
 // sem ninguém logado (tela de login), a versão é a mais nova que este navegador já viu
 const _conq = (LS.get(chaveDados(), null) || {}).conquistas || Object.keys(localStorage).filter((k) => k.startsWith('fd:dados:')).flatMap((k) => (LS.get(k, null) || {}).conquistas || []);
 const VERSAO = qs.get('versao') ? Math.min(18, Math.max(14, +qs.get('versao') || 14)) : (_conq.includes('ep20') ? 18 : _conq.includes('d1') ? 17 : _conq.includes('ep12') ? 16 : _conq.includes('ep08') ? 15 : 14);
