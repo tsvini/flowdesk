@@ -420,11 +420,11 @@
 
   // ---------- a câmera ----------
   const CAM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>';
-  // chefão entregue na conta: aluno que achou o bug e ficou sem ele por falha do site. A chave é o ID público da conta (o mesmo do mural), nunca o email
-  const ENTREGA = { '88AC66': ['esquecido'] };
+  // chefão entregue na conta: aluno que achou o bug e ficou sem ele por falha do site. A chave é o ID público da conta (o mesmo do mural) ou o começo do número do relato que ela enviou, nunca o email
+  const ENTREGA = { '88AC66': ['esquecido'], 'ddb34919': ['esquecido'] };
   async function entregaChefao() {
     if (!/^(bestiario|dashboard)$/.test(pagina()) || !bossLib() || typeof idPublico !== 'function' || !(window.crypto && crypto.subtle)) return;
-    const slug = (ENTREGA[await idPublico()] || []).find((x) => !pego(x));
+    const slug = [await idPublico(), ...LS.get(chaveRelatos(), []).map((x) => String(x.id).slice(0, 8))].flatMap((k) => ENTREGA[k] || []).find((x) => !pego(x));
     if (slug) setTimeout(() => window.bsFlagraRelato(slug), 900);
   }
   function poeCamera() {
